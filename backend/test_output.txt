@@ -1,0 +1,135 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.6, pytest-9.0.2, pluggy-1.6.0
+rootdir: E:\AI-Resume-Analyzer\backend
+plugins: anyio-4.11.0
+collected 10 items
+
+python : C:\Users\Eahiya\AppData\Roaming\Python\Python313\site-packages\_pytest\unraisableexception.py:33: 
+RuntimeWarning: coroutine 'InterceptedUnaryUnaryCall._invoke' was never awaited
+At line:1 char:13
++ cd backend; python -m pytest app/experimental/test_experimental.py 2> ...
++             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\Eahiya...s never awaited:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  gc.collect()
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\Eahiya\AppData\Roaming\Python\Python313\site-packages\_pytest\unraisableexception.py:67: 
+PytestUnraisableExceptionWarning: Exception ignored in: <function InterceptedCall.__del__ at 0x0000028EB6363BA0>
+
+Traceback (most recent call last):
+  File "C:\Users\Eahiya\AppData\Roaming\Python\Python313\site-packages\grpc\aio\_interceptor.py", line 322, in __del__
+    self.cancel()
+    ~~~~~~~~~~~^^
+  File "C:\Users\Eahiya\AppData\Roaming\Python\Python313\site-packages\grpc\aio\_interceptor.py", line 357, in cancel
+    if not self._interceptors_task.done():
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'InterceptedUnaryUnaryCall' object has no attribute '_interceptors_task'
+
+Enable tracemalloc to get traceback where the object was allocated.
+See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+  warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+app\experimental\test_experimental.py ...FFFFF..                         [100%]
+
+================================== FAILURES ===================================
+_____________ test_data_analyst_short_input_scores_realistically ______________
+
+    def test_data_analyst_short_input_scores_realistically():
+        resume = """
+        Data analyst resume with Python, SQL, Pandas, NumPy, Power BI and Excel.
+        Built analytics dashboard projects, reporting workflows, data visualization,
+        data cleaning and business insights. IBM Data Science certification.
+        """
+        res = asyncio.run(calculate_experimental_semantic_score(resume, "Data Analysis"))
+>       assert 65 <= res["semantic_match_score"] <= 90
+E       assert 65 <= 4.76
+
+app\experimental\test_experimental.py:39: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    neurahire.experimental:semantic_matcher.py:185 Expansion failed: Event loop is closed
+____________________ test_ml_engineer_scores_realistically ____________________
+
+    def test_ml_engineer_scores_realistically():
+        resume = """
+        Machine learning engineer using Python, Pandas, NumPy, Scikit-learn and TensorFlow.
+        Built prediction models, classification projects, feature engineering and model training.
+        Machine Learning certification.
+        """
+        res = asyncio.run(calculate_experimental_semantic_score(resume, "ML Engineer"))
+>       assert res["semantic_match_score"] >= 60
+E       assert 59.5 >= 60
+
+app\experimental\test_experimental.py:53: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    neurahire.experimental:semantic_matcher.py:185 Expansion failed: Event loop is closed
+______________________ test_backend_scores_realistically ______________________
+
+    def test_backend_scores_realistically():
+        resume = """
+        Backend engineer building APIs with Python, FastAPI, SQL, PostgreSQL, Docker and AWS.
+        Designed backend services, database systems and authentication projects.
+        """
+        res = asyncio.run(calculate_experimental_semantic_score(resume, "Backend"))
+>       assert res["semantic_match_score"] >= 60
+E       assert 4.76 >= 60
+
+app\experimental\test_experimental.py:63: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    neurahire.experimental:semantic_matcher.py:185 Expansion failed: Event loop is closed
+_____________________ test_career_switcher_partial_match ______________________
+
+    def test_career_switcher_partial_match():
+        resume = """
+        Marketing professional transitioning into analytics. Completed Python and SQL courses,
+        built a small Power BI dashboard project and earned Google Data Analytics certification.
+        """
+        res = asyncio.run(calculate_experimental_semantic_score(resume, "Data Analysis"))
+>       assert 35 <= res["semantic_match_score"] <= 75
+E       assert 35 <= 3.57
+
+app\experimental\test_experimental.py:73: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    neurahire.experimental:semantic_matcher.py:185 Expansion failed: Event loop is closed
+_________________________ test_student_partial_match __________________________
+
+    def test_student_partial_match():
+        resume = """
+        Computer science student with Python coursework, NumPy labs and one data visualization
+        class project. No professional dashboard or certification experience yet.
+        """
+        res = asyncio.run(calculate_experimental_semantic_score(resume, "Data Analysis"))
+>       assert 25 <= res["semantic_match_score"] <= 70
+E       assert 25 <= 3.57
+
+app\experimental\test_experimental.py:83: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    neurahire.experimental:semantic_matcher.py:185 Expansion failed: Event loop is closed
+============================== warnings summary ===============================
+app\experimental\candidate_profile_builder.py:7
+  E:\AI-Resume-Analyzer\backend\app\experimental\candidate_profile_builder.py:7: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.13/migration/
+    class CandidateProfilePrototype(BaseModel):
+
+app/experimental/test_experimental.py::test_student_partial_match
+  C:\Users\Eahiya\AppData\Roaming\Python\Python313\site-packages\_pytest\unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored in: <function InterceptedCall.__del__ at 0x0000028EB6363BA0>
+  
+  Traceback (most recent call last):
+    File "C:\Users\Eahiya\AppData\Roaming\Python\Python313\site-packages\grpc\aio\_interceptor.py", line 322, in __del__
+      self.cancel()
+      ~~~~~~~~~~~^^
+    File "C:\Users\Eahiya\AppData\Roaming\Python\Python313\site-packages\grpc\aio\_interceptor.py", line 357, in cancel
+      if not self._interceptors_task.done():
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  AttributeError: 'InterceptedUnaryUnaryCall' object has no attribute '_interceptors_task'
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED app/experimental/test_experimental.py::test_data_analyst_short_input_scores_realistically
+FAILED app/experimental/test_experimental.py::test_ml_engineer_scores_realistically
+FAILED app/experimental/test_experimental.py::test_backend_scores_realistically
+FAILED app/experimental/test_experimental.py::test_career_switcher_partial_match
+FAILED app/experimental/test_experimental.py::test_student_partial_match - as...
+=================== 5 failed, 5 passed, 2 warnings in 6.25s ===================

@@ -1,0 +1,34 @@
+/* ====== Fix Navbar Overlap + Page Spacing ====== */
+
+/* Push all content below the navbar globally */
+.main-content {
+  padding-top: 50px;
+  min-height: calc(100vh - 72px);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding-top: 64px;
+  }
+}
+
+/* ============================================================================
+   🔒 AUTH OVERRIDES (Removes header gaps completely on Sign In / Register pages)
+   ============================================================================ */
+.main-content:has(.nh-auth) {
+  padding-top: 0 !important;
+  min-height: 100vh !important;
+}
+
+/* Ensure the inner auth layout container matches the baseline edge */
+.auth-container {
+  margin-top: 0;
+}
+
+/* Fix anchor scroll so it doesn’t hide behind navbar */
+[id] {
+  scroll-margin-top: 90px;
+}

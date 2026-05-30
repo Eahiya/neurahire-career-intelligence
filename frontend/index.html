@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- BASIC META -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuraHire | Career Intelligence</title>
+
+  <!-- FAVICON -->
+  <link rel="icon" type="image/png" href="./src/assets/neurahire-logo.png" />
+  <meta name="theme-color" content="#08090a" />
+
+  <!-- DESCRIPTION -->
+  <meta name="description"
+    content="NeuraHire helps you get interview-ready by analyzing your career profile with AI Career Intelligence. Get instant ATS insights, keyword optimization, and smart feedback to boost your chances." />
+
+  <!-- SEO & SOCIAL -->
+  <meta property="og:title" content="NeuraHire | AI Career Intelligence Platform" />
+  <meta property="og:description"
+    content="Get AI-powered career profile feedback and optimize for ATS systems to land interviews faster with our Career Intelligence Engine." />
+  <meta property="og:image" content="./src/assets/neurahire-logo.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://neurahire.com" />
+
+  <!-- PERFORMANCE OPTIMIZATIONS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap"
+    as="style" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap"
+    rel="stylesheet" />
+  <link rel="preload" href="./src/assets/neurahire-logo.png" as="image" />
+
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: #08090a;
+      color: white;
+      font-family: "Inter", "Poppins", sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Premium Preloader ── */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: #08090a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 9999;
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 0.6s;
+      overflow: hidden;
+    }
+
+    #preloader.fade-out {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+    }
+
+    /* Background glow */
+    #preloader::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 65%);
+      animation: preGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes preGlow {
+      0% {
+        opacity: 0.4;
+        transform: translate(-50%, -50%) scale(0.9);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+    }
+
+    /* Logo mark */
+    .pre-logo {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 2.5rem;
+    }
+
+    .pre-logo__icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 40px rgba(99, 102, 241, 0.45);
+      animation: preIconPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+    }
+
+    .pre-logo__icon svg {
+      width: 24px;
+      height: 24px;
+      fill: #fff;
+      stroke: none;
+    }
+
+    .pre-logo__text {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #f4f4f5;
+      opacity: 0;
+      animation: preTextIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+    }
+
+    @keyframes preIconPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.4) rotate(-15deg);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes preTextIn {
+      0% {
+        opacity: 0;
+        transform: translateX(-16px);
+        letter-spacing: 0.12em;
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+        letter-spacing: -0.04em;
+      }
+    }
+
+    /* Progress bar */
+    .pre-progress {
+      position: relative;
+      z-index: 1;
+      width: 220px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: preFadeIn 0.4s ease 0.7s both;
+    }
+
+    .pre-progress__fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6, #6366f1);
+      background-size: 200% 100%;
+      border-radius: 4px;
+      animation: preBarGrow 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.8s both,
+        preBarShimmer 1.2s ease infinite;
+    }
+
+    @keyframes preBarGrow {
+      0% {
+        width: 0;
+      }
+
+      40% {
+        width: 45%;
+      }
+
+      70% {
+        width: 72%;
+      }
+
+      100% {
+        width: 100%;
+      }
+    }
+
+    @keyframes preBarShimmer {
+      0% {
+        background-position: 200% 0;
+      }
+
+      100% {
+        background-position: -200% 0;
+      }
+    }
+
+    @keyframes preFadeIn {
+      0% {
+        opacity: 0;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    /* Status text */
+    .pre-status {
+      position: relative;
+      z-index: 1;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: rgba(161, 161, 170, 0.6);
+      letter-spacing: 0.05em;
+      opacity: 0;
+      animation: preFadeIn 0.4s ease 0.9s both;
+    }
+
+    /* Sweep line */
+    .pre-sweep {
+      position: absolute;
+      top: 50%;
+      left: -100%;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.45), transparent);
+      z-index: 0;
+      animation: preSweep 2.2s ease-in-out 0.15s both;
+    }
+
+    @keyframes preSweep {
+      0% {
+        left: -100%;
+        opacity: 0;
+      }
+
+      25% {
+        opacity: 1;
+      }
+
+      100% {
+        left: 100%;
+        opacity: 0;
+      }
+    }
+
+    /* Floating particles */
+    .pre-particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(99, 102, 241, 0.5);
+      z-index: 0;
+    }
+
+    .pre-particle:nth-child(2) {
+      top: 30%;
+      left: 20%;
+      animation: preFloat 3s ease-in-out infinite alternate;
+    }
+
+    .pre-particle:nth-child(3) {
+      top: 65%;
+      right: 25%;
+      animation: preFloat 4s ease-in-out 0.5s infinite alternate-reverse;
+      background: rgba(139, 92, 246, 0.4);
+    }
+
+    .pre-particle:nth-child(4) {
+      top: 40%;
+      right: 15%;
+      animation: preFloat 3.5s ease-in-out 1s infinite alternate;
+      background: rgba(6, 182, 212, 0.3);
+      width: 2px;
+      height: 2px;
+    }
+
+    @keyframes preFloat {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 0.3;
+      }
+
+      50% {
+        transform: translateY(-20px) scale(1.5);
+        opacity: 0.8;
+      }
+
+      100% {
+        transform: translateY(10px) scale(0.8);
+        opacity: 0.2;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="preloader">
+    <div class="pre-sweep"></div>
+    <div class="pre-particle"></div>
+    <div class="pre-particle"></div>
+    <div class="pre-particle"></div>
+    <div class="pre-logo">
+      <div class="pre-logo__icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+        </svg>
+      </div>
+      <span class="pre-logo__text">NeuraHire</span>
+    </div>
+    <div class="pre-progress">
+      <div class="pre-progress__fill"></div>
+    </div>
+    <div class="pre-status">Loading AI engine…</div>
+  </div>
+
+  <div id="root"></div>
+
+  <script type="module" src="./src/index.jsx"></script>
+  <script>
+    window.addEventListener("load", () => {
+      const preloader = document.getElementById("preloader");
+      if (preloader) {
+        setTimeout(() => {
+          preloader.classList.add("fade-out");
+          setTimeout(() => preloader.remove(), 600);
+        }, 500);
+      }
+    });
+  </script>
+</body>
+
+</html>

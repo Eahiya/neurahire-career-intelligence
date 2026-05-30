@@ -1,0 +1,179 @@
+// ============================================
+// Dashboard.jsx — Industry-Grade v2.0
+// ============================================
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { useAuth } from "../context/AuthContext";
+import { useNavigate, Link } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import { fetchHistoryStats, fetchRecentHistory } from "../utils/apiClient";
+import { BarChart2, FileText, TrendingUp, Clock, ChevronRight, Plus } from "lucide-react";
+import ScoreHistoryChart from "../components/ScoreHistoryChart";
+import CareerProgressionPanel from "../components/progression/CareerProgressionPanel";
+import "../DashboardShared.css";
+
+const fade = (delay = 0) => ({
+  initial: { opacity: 0, y: 16 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.45, delay },
+});
+
+function KpiCard({ icon, label, value, sub, accent = "#6366f1" }) {
+  return (
+    <motion.div className="db-kpi" {...fade(0)}>
+      <div className="db-kpi__icon" style={{ background: `${accent}18`, color: accent }}>{icon}</div>
+      <div className="db-kpi__body">
+        <span className="db-kpi__label">{label}</span>
+        <strong className="db-kpi__value">{value ?? "—"}</strong>
+        {sub && <span className="db-kpi__sub">{sub}</span>}
+      </div>
+    </motion.div>
+  );
+}
+
+function ScoreBadge({ score }) {
+  const s = Math.round(score ?? 0);
+  const cls = s >= 75 ? "excellent" : s >= 55 ? "good" : s >= 40 ? "average" : "low";
+  return <span className={`ds-grade ${cls}`}>{s}%</span>;
+}
+
+export default function Dashboard() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [stats, setStats] = useState(null);
+  const [recent, setRecent] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user?.token) { toast.error("Session expired."); navigate("/login"); return; }
+    (async () => {
+      try {
+        const [sr, rr] = await Promise.allSettled([fetchHistoryStats(), fetchRecentHistory(8)]);
+        if (sr.status === "fulfilled") setStats(sr.value);
+        if (rr.status === "fulfilled") setRecent(rr.value);
+      } catch { toast.error("Failed to load dashboard."); }
+      finally { setLoading(false); }
+    })();
+  }, [user, navigate]);
+
+  const firstName = user?.name?.split(" ")[0] ?? "there";
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+
+  const avgATS = stats?.avg_ats_score ?? null;
+  const best = stats?.best_score ?? null;
+  const total = stats?.count ?? null;
+  const lastScan = recent[0]?.created_at ? new Date(recent[0].created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : null;
+
+  if (loading) return (
+    <div className="db-loading">
+      <div className="ds-spinner" style={{ width: 32, height: 32, borderWidth: 3 }} />
+    </div>
+  );
+
+  return (
+    <div className="db-page">
+      {/* Background */}
+      <div className="db-bg" aria-hidden>
+        <div className="db-bg__orb" />
+      </div>
+
+      <div className="db-container">
+        {/* Header */}
+        <motion.div className="db-header" {...fade(0)}>
+          <div>
+            <p className="db-header__greeting">{greeting}, {firstName} 👋</p>
+            <h1 className="db-header__title">Your Career Intelligence Dashboard</h1>
+          </div>
+          <Link to="/#analyzer" className="ds-btn-primary" onClick={e => { e.preventDefault(); window.location.href = "/#analyzer"; }}>
+            <Plus size={15} /> New Analysis
+          </Link>
+        </motion.div>
+
+        {/* Career Progression AI Panel (Phase 3) */}
+        <motion.div {...fade(0.04)}>
+          <CareerProgressionPanel />
+        </motion.div>
+
+        {/* KPI row */}
+        <motion.div className="db-kpi-row" {...fade(0.08)}>
+          <KpiCard icon={<FileText size={18} />} label="Total Analyses" value={total} accent="#6366f1" />
+          <KpiCard icon={<BarChart2 size={18} />} label="Average ATS Score" value={avgATS ? `${Math.round(avgATS)}%` : null} accent="#10b981" />
+          <KpiCard icon={<TrendingUp size={18} />} label="Best Score" value={best ? `${Math.round(best)}%` : null} accent="#f59e0b" />
+          <KpiCard icon={<Clock size={18} />} label="Last Scan" value={lastScan} accent="#8b5cf6" />
+        </motion.div>
+
+        {/* Score History */}
+        {recent.length > 0 && (
+          <motion.div className="db-card" {...fade(0.12)}>
+            <div className="db-card__header">
+              <h2 className="db-card__title">Score Trend</h2>
+            </div>
+            <ScoreHistoryChart records={[...recent].reverse()} />
+          </motion.div>
+        )}
+
+        {/* Recent analyses */}
+        <motion.div className="db-card" {...fade(0.16)}>
+          <div className="db-card__header">
+            <h2 className="db-card__title">Recent Analyses</h2>
+            <Link to="/my-reports" className="db-card__viewall">
+              View all <ChevronRight size={14} />
+            </Link>
+          </div>
+
+          {recent.length === 0 ? (
+            <div className="db-empty">
+              <FileText size={32} color="var(--text-3)" />
+              <p>No analyses yet.</p>
+              <a href="/#analyzer" className="ds-btn-primary" style={{ marginTop: "1rem" }}>
+                Analyze your first career profile
+              </a>
+            </div>
+          ) : (
+            <div className="db-table">
+              <div className="db-table__head">
+                <span>File</span>
+                <span>ATS</span>
+                <span>AI Score</span>
+                <span>Date</span>
+              </div>
+              {recent.map((r, i) => (
+                <motion.div key={r.id ?? i} className="db-table__row" {...fade(0.18 + i * 0.04)}>
+                  <span className="db-table__file">
+                    <FileText size={13} color="var(--text-3)" />
+                    <span>{r.filename ?? r.file_name ?? `Profile #${i + 1}`}</span>
+                  </span>
+                  <span><ScoreBadge score={r.ats_score} /></span>
+                  <span><ScoreBadge score={r.ai_score} /></span>
+                  <span className="db-table__date">
+                    {r.created_at ? new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" }) : "—"}
+                  </span>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </motion.div>
+
+        {/* Quick links */}
+        <motion.div className="db-quicklinks" {...fade(0.24)}>
+          {[
+            { to: "/resume-feedback", label: "AI Feedback", icon: <BarChart2 size={16} />, desc: "Deep-dive profile critique" },
+            { to: "/resume-studio", label: "AI Career Studio", icon: <TrendingUp size={16} />, desc: "Build a smarter career profile" },
+            { to: "/my-reports", label: "My Reports", icon: <FileText size={16} />, desc: "History & downloads" },
+          ].map(({ to, label, icon, desc }) => (
+            <Link key={to} to={to} className="db-quicklink">
+              <div className="db-quicklink__icon">{icon}</div>
+              <div>
+                <strong>{label}</strong>
+                <span>{desc}</span>
+              </div>
+              <ChevronRight size={14} className="db-quicklink__arrow" />
+            </Link>
+          ))}
+        </motion.div>
+      </div>
+    </div>
+  );
+}

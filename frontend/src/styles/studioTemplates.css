@@ -1,0 +1,216 @@
+/* ====================================================
+   ResumeStudio — Template Engine CSS
+   5 Templates: classic | minimal | technical | startup | executive
+   ==================================================== */
+
+/* ─────────────────────────────────────────────────
+   TEMPLATE: CLASSIC (default)
+   Clean, understated, traditional structure
+   ───────────────────────────────────────────────── */
+.resume-canvas[data-template="classic"] {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  --t-name-size: 1.7rem;
+  --t-name-weight: 700;
+  --t-name-color: #1a1a2e;
+  --t-section-title-color: #1a1a2e;
+  --t-section-border: 1.5px solid #cbd5e1;
+  --t-bullet-marker: '▸';
+}
+
+.resume-canvas[data-template="classic"] .contact-name-input {
+  font-family: 'Georgia', serif;
+  font-size: var(--t-name-size);
+  font-weight: var(--t-name-weight);
+  color: var(--rs-text);
+}
+
+.resume-canvas[data-template="classic"] .canvas-section-title {
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  border-bottom: 1.5px solid rgba(255,255,255,0.08);
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+
+/* ─────────────────────────────────────────────────
+   TEMPLATE: MINIMAL ATS
+   Zero decoration, max parsing compatibility
+   ───────────────────────────────────────────────── */
+.resume-canvas[data-template="minimal"] {
+  font-family: 'Inter', 'Arial', sans-serif;
+}
+
+.resume-canvas[data-template="minimal"] .canvas-section {
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding: 1rem 1.5rem;
+}
+
+.resume-canvas[data-template="minimal"] .canvas-section-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-text-3);
+  gap: 0;
+}
+
+.resume-canvas[data-template="minimal"] .canvas-section-title svg {
+  display: none;
+}
+
+.resume-canvas[data-template="minimal"] .contact-name-input {
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.resume-canvas[data-template="minimal"] .experience-entry,
+.resume-canvas[data-template="minimal"] .education-entry {
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed rgba(255,255,255,0.06);
+  border-radius: 0;
+  padding: 0.6rem 0;
+}
+
+/* ─────────────────────────────────────────────────
+   TEMPLATE: TECHNICAL
+   Engineering-grade: monospace accents, data-focused
+   ───────────────────────────────────────────────── */
+.resume-canvas[data-template="technical"] {
+  font-family: 'Inter', sans-serif;
+}
+
+.resume-canvas[data-template="technical"] .contact-name-input {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #60a5fa;
+}
+
+.resume-canvas[data-template="technical"] .canvas-section {
+  border-left: 2px solid rgba(99,102,241,0.3);
+  padding-left: 1.25rem;
+}
+
+.resume-canvas[data-template="technical"] .canvas-section-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: #60a5fa;
+  letter-spacing: 0.05em;
+}
+
+.resume-canvas[data-template="technical"] .canvas-section-title svg {
+  color: #60a5fa;
+}
+
+.resume-canvas[data-template="technical"] .skill-chip-edit {
+  background: rgba(59,130,246,0.06);
+  border-color: rgba(59,130,246,0.2);
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.resume-canvas[data-template="technical"] .skill-chip-input {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+}
+
+.resume-canvas[data-template="technical"] .entry-title-input {
+  color: #93c5fd;
+}
+
+/* ─────────────────────────────────────────────────
+   TEMPLATE: STARTUP
+   Bold, energetic, growth-oriented
+   ───────────────────────────────────────────────── */
+.resume-canvas[data-template="startup"] {
+  font-family: 'Inter', sans-serif;
+}
+
+.resume-canvas[data-template="startup"] .canvas-section--contact {
+  background: linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(16,185,129,0.04) 100%);
+  border-bottom: 2px solid rgba(99,102,241,0.2);
+}
+
+.resume-canvas[data-template="startup"] .contact-name-input {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, #a5b4fc 0%, #34d399 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.resume-canvas[data-template="startup"] .canvas-section-title {
+  color: #a5b4fc;
+}
+
+.resume-canvas[data-template="startup"] .canvas-section-title svg {
+  color: #34d399;
+}
+
+.resume-canvas[data-template="startup"] .experience-entry {
+  border-left: 3px solid rgba(99,102,241,0.4);
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 0 8px 8px 0;
+}
+
+.resume-canvas[data-template="startup"] .entry-title-input {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+/* ─────────────────────────────────────────────────
+   TEMPLATE: EXECUTIVE
+   Premium, leadership-grade, authoritative
+   ───────────────────────────────────────────────── */
+.resume-canvas[data-template="executive"] {
+  font-family: 'Inter', sans-serif;
+}
+
+.resume-canvas[data-template="executive"] .canvas-section--contact {
+  background: linear-gradient(180deg, rgba(245,158,11,0.06) 0%, transparent 100%);
+  border-bottom: 1px solid rgba(245,158,11,0.15);
+  padding-bottom: 1.5rem;
+}
+
+.resume-canvas[data-template="executive"] .contact-name-input {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fbbf24;
+}
+
+.resume-canvas[data-template="executive"] .canvas-section-title {
+  color: #fbbf24;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+.resume-canvas[data-template="executive"] .canvas-section-title svg {
+  color: #fbbf24;
+}
+
+.resume-canvas[data-template="executive"] .canvas-section {
+  border-left: 3px solid rgba(245,158,11,0.2);
+  padding-left: 1.25rem;
+}
+
+.resume-canvas[data-template="executive"] .entry-title-input {
+  color: #fde68a;
+  font-size: 0.95rem;
+}
+
+.resume-canvas[data-template="executive"] .entry-company-input {
+  color: #d97706;
+  font-weight: 600;
+}

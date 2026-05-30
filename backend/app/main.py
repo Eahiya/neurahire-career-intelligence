@@ -1,0 +1,129 @@
+# ==========================================================
+# NeuraHire Backend — Resume Version Intelligence
+# + Recruiter Rejection + Role Mismatch + Resume Risk
+# SAFE + Backward Compatible
+# ==========================================================
+
+import os, sys, tempfile, hashlib
+from datetime import datetime, timezone
+from typing import Optional
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='{"time": "%(asctime)s", "level": "%(levelname)s", "logger": "%(name)s", "message": "%(message)s"}',
+)
+logger = logging.getLogger("neurahire")
+
+from fastapi import FastAPI, UploadFile, Form, Depends, Header, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+from dotenv import load_dotenv
+
+# ==========================================
+# ENV / PATHS
+# ==========================================
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PARENT_DIR = os.path.dirname(BASE_DIR)
+ENV_PATH = os.path.join(PARENT_DIR, ".env")
+
+if os.path.exists(ENV_PATH):
+    load_dotenv(ENV_PATH)
+
+if BASE_DIR not in sys.path:
+    sys.path.append(BASE_DIR)
+    sys.path.append(PARENT_DIR)
+
+# ==========================================
+# INTERNAL IMPORTS
+# ==========================================
+from app.database import SessionLocal, init_db, User
+from app.auth import decode_access_token
+from app.db.models import AnalysisHistory
+from app.api.index import api_router
+
+from app.services.resume_scoring import resume_scoring_pipeline
+from app.services.resume_parser import extract_text_from_pdf
+from app.services.role_recommender import recommend_roles
+
+# ==========================================
+# FASTAPI INIT
+# ==========================================
+init_db()
+
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+from app.limiter_config import limiter
+from slowapi import _rate_limit_exceeded_handler
+
+app = FastAPI(title="NeuraHire AI Backend", version="4.4")
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_middleware(SlowAPIMiddleware)
+
+# ==========================================
+# GLOBAL ERROR HANDLER
+# ==========================================
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Unhandled error: {str(exc)}", exc_info=True)
+    return {
+        "status": "error",
+        "message": "An internal server error occurred.",
+        "detail": str(exc) if settings.DEBUG else None
+    }
+
+from app.config import settings
+
+# ==========================================
+# CORS
+# ==========================================
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# ==========================================
+# CENTRALIZED LLM CONFIG
+# ==========================================
+from app.services.llm_gateway import llm_gateway
+logger.info(f"🚀 LLM Gateway initialized. Active Provider: {llm_gateway.provider_name.upper()}")
+
+# ==========================================
+# OPENROUTER CONFIG
+# ==========================================
+OPENROUTER_API_KEY = settings.OPENROUTER_API_KEY
+OPENROUTER_MODEL = settings.OPENROUTER_MODEL
+
+if OPENROUTER_API_KEY:
+    logger.info("✅ OpenRouter API key configured")
+else:
+    logger.warning("❌ Missing OPENROUTER_API_KEY in environment variables")
+
+# ==========================================
+# ROOT
+# ==========================================
+@app.get("/")
+def root():
+    return {"message": "🚀 NeuraHire backend is running!"}
+
+# ==========================================
+# DB SESSION
+# ==========================================
+def get_db_session():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+# ==========================================
+# ROUTERS
+# ==========================================
+app.include_router(api_router, prefix="/api")
+
+logger.info("✅ Version + Rejection + Role Mismatch + Risk ENABLED")

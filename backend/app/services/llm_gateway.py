@@ -1,0 +1,215 @@
+# backend/app/services/llm_gateway.py
+import time
+import json
+import uuid
+import logging
+import asyncio
+from typing import AsyncGenerator, Optional, List, Dict
+from app.config import settings
+from app.providers.base_provider import BaseLLMProvider
+from app.providers.gemini_provider import GeminiProvider
+from app.providers.openrouter_provider import OpenRouterProvider
+from app.providers.mock_provider import MockProvider
+from app.utils.prompt_sanitizer import sanitize_input
+
+logger = logging.getLogger("neurahire.llm_gateway")
+
+# Circuit Breaker Configuration
+MAX_FAILURES = 5
+FAILURE_WINDOW_SECONDS = 60
+
+class CircuitBreaker:
+    def __init__(self):
+        self.failures = []
+        self.is_open = False
+        self.open_until = 0
+
+    def record_failure(self):
+        now = time.time()
+        self.failures.append(now)
+        # Clean up old failures
+        self.failures = [f for f in self.failures if now - f <= FAILURE_WINDOW_SECONDS]
+        
+        if len(self.failures) >= MAX_FAILURES:
+            self.is_open = True
+            self.open_until = now + FAILURE_WINDOW_SECONDS
+            logger.warning(f"CIRCUIT BREAKER OPENED for {FAILURE_WINDOW_SECONDS} seconds due to {MAX_FAILURES} failures.")
+            
+    def record_success(self):
+        if self.is_open and time.time() > self.open_until:
+            logger.info("CIRCUIT BREAKER CLOSED. Resuming traffic.")
+            self.is_open = False
+            self.failures.clear()
+            
+    def can_execute(self) -> bool:
+        if self.is_open:
+            if time.time() > self.open_until:
+                self.is_open = False
+                self.failures.clear()
+                return True
+            return False
+        return True
+
+class LLMGateway:
+    def __init__(self):
+        self.circuit_breaker = CircuitBreaker()
+        self.providers: List[BaseLLMProvider] = []
+        
+        # Primary Provider
+        provider_name = getattr(settings, "LLM_PROVIDER", "openrouter").lower()
+        self.provider_name = provider_name
+        
+        if provider_name == "openrouter":
+            self.providers.append(OpenRouterProvider(api_key=settings.OPENROUTER_API_KEY, default_model=settings.OPENROUTER_MODEL))
+            self.providers.append(GeminiProvider(api_key=settings.GEMINI_API_KEY, default_model=settings.GEMINI_MODEL))
+        elif provider_name == "gemini":
+            self.providers.append(GeminiProvider(api_key=settings.GEMINI_API_KEY, default_model=settings.GEMINI_MODEL))
+            self.providers.append(OpenRouterProvider(api_key=settings.OPENROUTER_API_KEY, default_model=settings.OPENROUTER_MODEL))
+            
+        # Fallback Local Provider always appended last
+        self.mock_provider = MockProvider()
+
+    def _inject_metadata(self, response_text: str, provider_name: str, request_id: str, degraded: bool) -> str:
+        """Attempts to inject response metadata if the output is JSON."""
+        try:
+            # Strip markdown code blocks if any
+            clean_text = response_text.strip()
+            if clean_text.startswith("```json"):
+                clean_text = clean_text[7:]
+            if clean_text.startswith("```"):
+                clean_text = clean_text[3:]
+            if clean_text.endswith("```"):
+                clean_text = clean_text[:-3]
+            clean_text = clean_text.strip()
+            
+            data = json.loads(clean_text)
+            if isinstance(data, dict):
+                data["_metadata"] = {
+                    "provider": provider_name,
+                    "degraded_mode": degraded,
+                    "request_id": request_id
+                }
+                return json.dumps(data)
+        except Exception:
+            pass # Not valid JSON or parsing failed, return as is
+        return response_text
+
+    async def generate(
+        self,
+        prompt: str,
+        system_instruction: Optional[str] = None,
+        temperature: float = 0.7,
+        model: Optional[str] = None
+    ) -> str:
+        """Centralized synchronous text generation routing with fallback and sanitization."""
+        request_id = str(uuid.uuid4())
+        prompt = sanitize_input(prompt)
+        system_instruction = sanitize_input(system_instruction) if system_instruction else None
+        
+        prompt_size = len(prompt) + (len(system_instruction) if system_instruction else 0)
+        start_time = time.time()
+        
+        logger.info(f"LLM REQ [{request_id}] - Initiated. Prompt Size: {prompt_size} chars.")
+
+        if self.circuit_breaker.can_execute():
+            for idx, provider in enumerate(self.providers):
+                provider_name = provider.__class__.__name__
+                active_model = model or getattr(provider, "default_model", "unknown-model")
+                
+                try:
+                    logger.info(f"LLM REQ [{request_id}] - Trying {provider_name} ({active_model})...")
+                    result = await provider.generate(
+                        prompt=prompt,
+                        system_instruction=system_instruction,
+                        temperature=temperature,
+                        model=model
+                    )
+                    latency = time.time() - start_time
+                    self.circuit_breaker.record_success()
+                    logger.info(f"LLM SUCCESS [{request_id}] - Provider: {provider_name}, Latency: {latency:.3f}s")
+                    
+                    return self._inject_metadata(result, provider_name, request_id, degraded=False)
+                    
+                except Exception as e:
+                    logger.warning(f"LLM ERROR [{request_id}] - Provider {provider_name} failed: {e}")
+                    # If this was the primary provider, record a failure against the circuit breaker
+                    if idx == 0:
+                        self.circuit_breaker.record_failure()
+        else:
+            logger.warning(f"LLM REQ [{request_id}] - Circuit breaker open. Bypassing external providers.")
+
+        # Local Fallback
+        latency = time.time() - start_time
+        logger.warning(f"LLM FALLBACK [{request_id}] - Using MockProvider. Latency so far: {latency:.3f}s")
+        try:
+            result = await self.mock_provider.generate(prompt, system_instruction, temperature, model)
+            return self._inject_metadata(result, "fallback-local", request_id, degraded=True)
+        except Exception as mock_err:
+            logger.critical(f"LLM CRITICAL [{request_id}] - MockProvider fallback failed: {mock_err}")
+            raise
+
+    async def generate_stream(
+        self,
+        prompt: str,
+        system_instruction: Optional[str] = None,
+        temperature: float = 0.7,
+        model: Optional[str] = None
+    ) -> AsyncGenerator[str, None]:
+        """Centralized streaming text generation routing with fallback protection."""
+        request_id = str(uuid.uuid4())
+        prompt = sanitize_input(prompt)
+        system_instruction = sanitize_input(system_instruction) if system_instruction else None
+        
+        logger.info(f"LLM STREAM REQ [{request_id}] - Initiated.")
+
+        if self.circuit_breaker.can_execute():
+            for idx, provider in enumerate(self.providers):
+                provider_name = provider.__class__.__name__
+                try:
+                    logger.info(f"LLM STREAM REQ [{request_id}] - Trying {provider_name}...")
+                    
+                    async def consume_stream():
+                        async for chunk in provider.generate_stream(
+                            prompt=prompt,
+                            system_instruction=system_instruction,
+                            temperature=temperature,
+                            model=model
+                        ):
+                            yield chunk
+                    
+                    # Ensure stream starts successfully
+                    stream_gen = consume_stream()
+                    try:
+                        first_chunk = await stream_gen.__anext__()
+                    except StopAsyncIteration:
+                        logger.warning(f"LLM STREAM ERROR [{request_id}] - Provider {provider_name} returned empty stream.")
+                        if idx == 0:
+                            self.circuit_breaker.record_failure()
+                        continue # Try next provider
+                        
+                    self.circuit_breaker.record_success()
+                    
+                    yield first_chunk
+                    async for chunk in stream_gen:
+                        yield chunk
+                        
+                    logger.info(f"LLM STREAM SUCCESS [{request_id}] - Provider: {provider_name}")
+                    return
+                except Exception as e:
+                    logger.warning(f"LLM STREAM ERROR [{request_id}] - Provider {provider_name} failed: {e}")
+                    if idx == 0:
+                        self.circuit_breaker.record_failure()
+        else:
+            logger.warning(f"LLM STREAM REQ [{request_id}] - Circuit breaker open. Bypassing external providers.")
+
+        # Local Fallback
+        logger.warning(f"LLM STREAM FALLBACK [{request_id}] - Using MockProvider.")
+        try:
+            async for chunk in self.mock_provider.generate_stream(prompt, system_instruction, temperature, model):
+                yield chunk
+        except Exception as mock_err:
+            logger.critical(f"LLM STREAM CRITICAL [{request_id}] - MockProvider fallback failed: {mock_err}")
+            raise
+
+# Global gateway instance
+llm_gateway = LLMGateway()

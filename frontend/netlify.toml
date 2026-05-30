@@ -1,0 +1,16 @@
+[build]
+  base = ""
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22.17.0"         # 👈 use your local Node version (check with `node -v`)
+  NPM_FLAGS = "--legacy-peer-deps" # avoids dependency conflicts during Netlify build
+  VITE_APP_ENV = "production"
+  VITE_APP_NAME = "NeuraHire"
+  VITE_API_BASE_URL = "https://neurahire-resume-analyzer.onrender.com"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

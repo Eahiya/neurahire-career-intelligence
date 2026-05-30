@@ -1,0 +1,627 @@
+// =========================================
+// src/utils/apiClient.js — ✅ FINAL & FIXED
+// =========================================
+
+import { API_BASE } from "../config/api";
+import { toast } from "react-hot-toast";
+
+let isRefreshing = false;
+let refreshSubscribers = [];
+
+function subscribeTokenRefresh(cb) {
+  refreshSubscribers.push(cb);
+}
+
+function onRefreshed(newToken) {
+  refreshSubscribers.forEach((cb) => cb(newToken));
+  refreshSubscribers = [];
+}
+
+async function authFetch(url, options = {}) {
+  let res = await fetch(url, options);
+  if (res.status === 401) {
+    try {
+      const raw = localStorage.getItem("neura_user");
+      if (raw) {
+        const user = JSON.parse(raw);
+        const refreshToken = user?.refresh_token;
+
+        if (refreshToken) {
+          if (!isRefreshing) {
+            isRefreshing = true;
+            try {
+              const body = new URLSearchParams();
+              body.append("refresh_token", refreshToken);
+
+              const refreshRes = await fetch(`${API_BASE}/api/refresh`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: body.toString()
+              });
+
+              if (refreshRes.ok) {
+                const refreshData = await refreshRes.json();
+                const updatedUser = {
+                  ...user,
+                  token: refreshData.token,
+                  refresh_token: refreshData.refresh_token || refreshToken
+                };
+                localStorage.setItem("neura_user", JSON.stringify(updatedUser));
+                isRefreshing = false;
+                onRefreshed(refreshData.token);
+              } else {
+                isRefreshing = false;
+                localStorage.removeItem("neura_user");
+                toast.error("Session expired. Please log in again.");
+                window.location.href = "/login";
+                return res;
+              }
+            } catch (err) {
+              isRefreshing = false;
+              localStorage.removeItem("neura_user");
+              toast.error("Session expired. Please log in again.");
+              window.location.href = "/login";
+              return res;
+            }
+          }
+
+          const retryRequest = new Promise((resolve) => {
+            subscribeTokenRefresh((newToken) => {
+              const updatedOptions = { ...options };
+              if (!updatedOptions.headers) {
+                updatedOptions.headers = {};
+              }
+              updatedOptions.headers["Authorization"] = `Bearer ${newToken}`;
+              resolve(fetch(url, updatedOptions));
+            });
+          });
+
+          const retriedRes = await retryRequest;
+          return retriedRes;
+        }
+      }
+    } catch (e) {
+      console.error("Token refresh processing error:", e);
+    }
+
+    localStorage.removeItem("neura_user");
+    toast.error("Session expired. Please log in again.");
+    window.location.href = "/login";
+    return res;
+  }
+
+
+
+
+
+
+
+
+
+  return res;
+}
+
+// -----------------------------------------
+// 🔐 AUTH HEADER (SAFE)
+// -----------------------------------------
+export function getAuthHeaderOptional() {
+  try {
+    const raw = localStorage.getItem("neura_user");
+    if (!raw) return {};
+
+    const user = JSON.parse(raw);
+    if (user?.token) {
+      return {
+        Authorization: `Bearer ${user.token}`,
+      };
+    }
+  } catch (err) {
+    console.warn("⚠️ Failed to read auth token:", err);
+  }
+  return {};
+}
+
+// -----------------------------------------
+// ⚡ REQUEST CACHING ENGINE (TTL + CONCURRENT DEDUPLICATION)
+// -----------------------------------------
+const apiCache = new Map();
+const inflightPromises = new Map();
+
+async function cachedFetch(url, cacheKey, ttl = 5000) {
+  const now = Date.now();
+  const cached = apiCache.get(cacheKey);
+
+  // 1. Check if there's valid cached data
+  if (cached && now - cached.timestamp < ttl) {
+    return cached.data;
+  }
+
+  // 2. Check if there's an active in-flight request to deduplicate concurrent requests
+  if (inflightPromises.has(cacheKey)) {
+    return inflightPromises.get(cacheKey);
+  }
+
+  // 3. Make the request and store the promise
+  const promise = (async () => {
+    try {
+      const headers = getAuthHeaderOptional();
+      const res = await authFetch(url, { headers });
+      if (!res.ok) {
+        throw new Error(`Fetch failed for ${url}`);
+      }
+      const data = await res.json();
+      apiCache.set(cacheKey, {
+        timestamp: Date.now(),
+        data
+      });
+      return data;
+    } finally {
+      inflightPromises.delete(cacheKey);
+    }
+  })();
+
+  inflightPromises.set(cacheKey, promise);
+  return promise;
+}
+
+export function invalidateApiCache(pattern = null) {
+  if (!pattern) {
+    apiCache.clear();
+  } else {
+    for (const key of apiCache.keys()) {
+      if (key.includes(pattern)) {
+        apiCache.delete(key);
+      }
+    }
+  }
+  inflightPromises.clear();
+}
+
+// -----------------------------------------
+// 🧠 ANALYZE RESUME (GUEST + AUTH)
+// -----------------------------------------
+export async function analyzeResume(file, jobDescription = "") {
+  if (!file) throw new Error("No resume file provided");
+
+  const formData = new FormData();
+  formData.append("resume", file);
+  formData.append("job_description", jobDescription);
+
+  const res = await authFetch(`${API_BASE}/api/analyze_v2`, {
+    method: "POST",
+    headers: getAuthHeaderOptional(),
+    body: formData,
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || "Resume analysis failed");
+  }
+
+  return await res.json();
+}
+
+// -----------------------------------------
+// 🧠 ANALYZE RAW TEXT (LIVE STUDIO)
+// -----------------------------------------
+export async function analyzeRawText(text, jobDescription = "") {
+  if (!text) throw new Error("No text provided");
+
+  const res = await authFetch(`${API_BASE}/api/analyze-text`, {
+    method: "POST",
+    headers: {
+      ...getAuthHeaderOptional(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      text,
+      job_description: jobDescription,
+    }),
+  });
+
+  if (!res.ok) {
+    const errorText = await res.text();
+    throw new Error(errorText || "Live text analysis failed");
+  }
+
+  return await res.json();
+}
+
+// -----------------------------------------
+// 📊 HISTORY
+// -----------------------------------------
+export async function fetchHistoryStats() {
+  const res = await authFetch(`${API_BASE}/api/history/stats`, {
+    headers: getAuthHeaderOptional(),
+  });
+
+  if (!res.ok) throw new Error("Unauthorized");
+  return await res.json();
+}
+
+export async function fetchHistoryTrend() {
+  const res = await authFetch(`${API_BASE}/api/history/risk-trend`, {
+    headers: getAuthHeaderOptional(),
+  });
+
+  if (!res.ok) throw new Error("Unauthorized");
+  return await res.json();
+}
+
+export async function fetchRecentHistory(limit = 6) {
+  const res = await authFetch(`${API_BASE}/api/history?limit=${limit}`, {
+    headers: getAuthHeaderOptional(),
+  });
+
+  if (!res.ok) throw new Error("Unauthorized");
+  return await res.json();
+}
+
+// -----------------------------------------
+// 🚀 CAREER PROFILE
+// -----------------------------------------
+export async function fetchCareerProfile() {
+  return cachedFetch(`${API_BASE}/api/profile`, 'profile');
+}
+
+export async function fetchResumeComparison(prevId = null, currId = null) {
+  const headers = getAuthHeaderOptional();
+  if (!headers.Authorization) throw new Error("Unauthorized");
+
+  let url = `${API_BASE}/api/profile/resume-comparison`;
+  const params = [];
+  if (prevId) params.push(`prev_id=${prevId}`);
+  if (currId) params.push(`curr_id=${currId}`);
+  if (params.length > 0) {
+    url += `?${params.join("&")}`;
+  }
+
+  const res = await authFetch(url, { headers });
+  if (!res.ok) {
+    throw new Error("Resume version comparison fetch failed");
+  }
+  return await res.json();
+}
+
+export async function fetchCareerGoals() {
+  return cachedFetch(`${API_BASE}/api/profile/goals`, 'goals');
+}
+
+export async function createCareerGoal(payload) {
+  const headers = getAuthHeaderOptional();
+  if (!headers.Authorization) throw new Error("Unauthorized");
+
+  const res = await authFetch(`${API_BASE}/api/profile/goals`, {
+    method: "POST",
+    headers: {
+      ...headers,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    throw new Error("Failed to create career goal");
+  }
+  
+  // Invalidate goals and insights alerts to fetch fresh milestones
+  invalidateApiCache('goals');
+  invalidateApiCache('insights');
+  invalidateApiCache('missions');
+  invalidateApiCache('streak');
+  invalidateApiCache('achievements');
+  invalidateApiCache('daily-brief');
+  
+  return await res.json();
+}
+
+export async function fetchCareerInsights() {
+  return cachedFetch(`${API_BASE}/api/profile/insights`, 'insights');
+}
+
+export async function markCareerInsightRead(insightId) {
+  const headers = getAuthHeaderOptional();
+  if (!headers.Authorization) throw new Error("Unauthorized");
+
+  const res = await authFetch(`${API_BASE}/api/profile/insights/${insightId}/read`, {
+    method: "PATCH",
+    headers
+  });
+  if (!res.ok) {
+    throw new Error("Failed to mark career insight as read");
+  }
+  
+  invalidateApiCache('insights');
+  
+  return await res.json();
+}
+
+export async function fetchMarketIntelligence() {
+  return cachedFetch(`${API_BASE}/api/profile/market-intelligence`, 'market-intel');
+}
+
+export async function fetchWeeklyMissions() {
+  return cachedFetch(`${API_BASE}/api/profile/missions`, 'missions');
+}
+
+export async function markMissionComplete(missionId) {
+  const headers = getAuthHeaderOptional();
+  if (!headers.Authorization) throw new Error("Unauthorized");
+
+  const res = await authFetch(`${API_BASE}/api/profile/missions/${missionId}/complete`, {
+    method: "PATCH",
+    headers
+  });
+  if (!res.ok) {
+    throw new Error("Failed to complete mission");
+  }
+  
+  // Invalidate cache for dependent data so fresh values are populated immediately
+  invalidateApiCache('missions');
+  invalidateApiCache('insights');
+  invalidateApiCache('adaptive-signals');
+  invalidateApiCache('achievements');
+  invalidateApiCache('profile');
+  invalidateApiCache('streak');
+  invalidateApiCache('daily-brief');
+  
+  return await res.json();
+}
+
+export async function fetchDailyBrief() {
+  const localTime = encodeURIComponent(new Date().toISOString());
+  return cachedFetch(`${API_BASE}/api/profile/daily-brief?local_time=${localTime}`, 'daily-brief');
+}
+
+export async function fetchAdaptiveSignals() {
+  return cachedFetch(`${API_BASE}/api/profile/adaptive-signals`, 'adaptive-signals');
+}
+
+export async function fetchAchievements() {
+  return cachedFetch(`${API_BASE}/api/profile/achievements`, 'achievements');
+}
+
+export async function fetchCareerStreak() {
+  return cachedFetch(`${API_BASE}/api/profile/streak`, 'streak');
+}
+
+// -----------------------------------------
+// CAREER INTELLIGENCE: SMART MATCH PREVIEW
+// -----------------------------------------
+export async function fetchSmartMatch(analysisId) {
+  if (!analysisId) return null;
+
+  try {
+    const headers = getAuthHeaderOptional();
+    if (!headers.Authorization) return null;
+
+    const res = await fetch(`${API_BASE}/api/internal/intelligence/smart-match-preview/${analysisId}`, {
+      headers,
+    });
+
+    if (!res.ok) return { status: "unavailable" };
+    return await res.json();
+  } catch (err) {
+    console.warn("Smart Match unavailable:", err);
+    return { status: "unavailable" };
+  }
+}
+
+export async function clearHistory() {
+  const res = await authFetch(`${API_BASE}/api/history/clear`, {
+    method: "DELETE",
+    headers: getAuthHeaderOptional(),
+  });
+
+  if (!res.ok) throw new Error("Unauthorized");
+  return await res.json();
+}
+
+export async function saveOpportunity(payload) {
+  console.log("SENDING PAYLOAD", payload);
+  
+  // Phase 3 & 4: Robust payload mapper with safe defaults
+  const mappedPayload = {
+    opportunity_id: payload.opportunity_id || payload.id || `opp_gen_${Date.now()}`,
+    title: payload.title || "Unknown",
+    company: payload.company || "Unknown",
+    match_score: typeof payload.match_score === "number" 
+      ? payload.match_score 
+      : (typeof payload.fit_score === "number" ? payload.fit_score : 0),
+    type: payload.type || payload.source || "Internal",
+    difficulty: payload.difficulty || "Medium",
+    missing_skills: Array.isArray(payload.missing_skills) ? payload.missing_skills : [],
+    reason: payload.reason || "Matched standard pathway requirements.",
+    notes: payload.notes || "Direct match recommendation."
+  };
+
+  console.log("MAPPED PAYLOAD SENT TO BACKEND", mappedPayload);
+
+  const res = await authFetch(`${API_BASE}/api/opportunities/save`, {
+    method: "POST",
+    headers: {
+      ...getAuthHeaderOptional(),
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(mappedPayload)
+  });
+  
+  if (!res.ok) {
+    const text = await res.text();
+    let errorMessage = "Failed to save opportunity";
+    
+    // Phase 5: Structured error parsing, prevent raw validation JSON inside card
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed.detail) {
+        if (Array.isArray(parsed.detail)) {
+          errorMessage = parsed.detail.map(d => `${d.loc.join('.')}: ${d.msg}`).join(', ');
+        } else if (typeof parsed.detail === "string") {
+          errorMessage = parsed.detail;
+        }
+      }
+    } catch (e) {
+      if (text) errorMessage = text;
+    }
+    
+    throw new Error(errorMessage);
+  }
+  return await res.json();
+}
+
+export async function changeOpportunityStatus(opportunity_id, status, notes = null) {
+  const res = await authFetch(`${API_BASE}/api/opportunities/status`, {
+    method: "PATCH",
+    headers: {
+      ...getAuthHeaderOptional(),
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ opportunity_id, status, notes })
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || "Failed to update opportunity status");
+  }
+  return await res.json();
+}
+
+export async function fetchTrackedOpportunities() {
+  return cachedFetch(`${API_BASE}/api/opportunities/tracker`, 'tracked_opportunities');
+}
+
+export async function fetchOpportunitiesFeedback() {
+  return cachedFetch(`${API_BASE}/api/opportunities/feedback`, 'opportunities_feedback');
+}
+
+export async function fetchOpportunitiesFollowups() {
+  return cachedFetch(`${API_BASE}/api/opportunities/followups`, 'opportunities_followups');
+}
+
+export async function fetchOpportunities() {
+  return cachedFetch(`${API_BASE}/api/opportunities`, 'opportunities');
+}
+
+export async function fetchReport(analysisId) {
+  const res = await authFetch(`${API_BASE}/api/history/${analysisId}`, {
+    headers: getAuthHeaderOptional(),
+  });
+
+  if (!res.ok) {
+    throw new Error("Report not found or unauthorized");
+  }
+
+  return await res.json();
+}
+
+export async function fetchCommunications() {
+  return cachedFetch(`${API_BASE}/api/communications`, 'communications');
+}
+
+export async function saveCommunication(payload) {
+  const res = await authFetch(`${API_BASE}/api/communications`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaderOptional()
+    },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.detail || "Failed to save draft");
+  }
+  return res.json();
+}
+
+export async function updateCommunication(draftId, payload) {
+  const res = await authFetch(`${API_BASE}/api/communications/${draftId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaderOptional()
+    },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.detail || "Failed to update draft");
+  }
+  return res.json();
+}
+
+export async function deleteCommunication(draftId) {
+  const res = await authFetch(`${API_BASE}/api/communications/${draftId}`, {
+    method: "DELETE",
+    headers: getAuthHeaderOptional()
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.detail || "Failed to delete draft");
+  }
+  return res.json();
+}
+
+export async function updateProfilePicture(profilePictureUrl) {
+  const res = await authFetch(`${API_BASE}/api/profile/picture`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaderOptional()
+    },
+    body: JSON.stringify({ profile_picture_url: profilePictureUrl })
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.detail || "Failed to update profile picture");
+  }
+  return res.json();
+}
+
+export async function deleteProfilePicture() {
+  const res = await authFetch(`${API_BASE}/api/profile/picture`, {
+    method: "DELETE",
+    headers: getAuthHeaderOptional()
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.detail || "Failed to delete profile picture");
+  }
+  return res.json();
+}
+
+// -----------------------------------------
+// 🎯 ROLE OPTIMIZER
+// -----------------------------------------
+export async function optimizeForRole(role) {
+  if (!role || typeof role !== 'string' || !role.trim()) {
+    throw new Error("Role must be a non-empty string");
+  }
+
+  const res = await authFetch(`${API_BASE}/api/optimize-role`, {
+    method: "POST",
+    headers: {
+      ...getAuthHeaderOptional(),
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ role: role.trim() })
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    let errorMessage = "Failed to optimize for role";
+    
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed.detail) {
+        errorMessage = parsed.detail;
+      }
+    } catch (e) {
+      if (text) errorMessage = text;
+    }
+    
+    throw new Error(errorMessage);
+  }
+
+  return await res.json();
+}
