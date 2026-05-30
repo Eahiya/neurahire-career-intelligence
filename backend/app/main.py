@@ -80,7 +80,7 @@ from app.config import settings
 # ==========================================
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.ALLOWED_ORIGINS,
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -104,11 +104,15 @@ else:
     logger.warning("❌ Missing OPENROUTER_API_KEY in environment variables")
 
 # ==========================================
-# ROOT
+# ROOT & HEALTH
 # ==========================================
 @app.get("/")
 def root():
     return {"message": "🚀 NeuraHire backend is running!"}
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
 
 # ==========================================
 # DB SESSION

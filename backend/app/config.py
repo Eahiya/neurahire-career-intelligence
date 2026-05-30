@@ -35,7 +35,7 @@ class Settings(BaseModel):
     LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "openrouter")
     
     # Database
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./neurahire.db")
+    DATABASE_URL: str = os.getenv("DATABASE_URL")
     
     # JWT
     # Note: Use JWT_SECRET_KEY as in auth.py or SECRET_KEY
@@ -49,11 +49,16 @@ class Settings(BaseModel):
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "production")
     
     # CORS
-    ALLOWED_ORIGINS: List[str] = [
-        "http://localhost:5173",
-        "https://neurahire-resume-analyzer.netlify.app",
-        "https://ai-resume-analyzer.vercel.app",
-    ]
+    @property
+    def cors_origins(self) -> List[str]:
+        origins = os.getenv("ALLOWED_ORIGINS")
+        if origins:
+            return [o.strip() for o in origins.split(",")]
+        return [
+            "http://localhost:5173",
+            "https://neurahire-resume-analyzer.netlify.app",
+            "https://ai-resume-analyzer.vercel.app",
+        ]
 
 settings = Settings()
 

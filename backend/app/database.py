@@ -2,36 +2,24 @@ from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 from app.config import settings
 
+import os
+
 def get_database_url() -> str:
-    url = settings.DATABASE_URL
-    if url:
-        return url
-        
-    env = settings.ENVIRONMENT.lower()
-    if env == "development":
-        return "sqlite:///./neurahire.db"
-    
-    user = os.getenv("POSTGRES_USER", "postgres")
-    password = os.getenv("POSTGRES_PASSWORD", "postgres")
-    host = os.getenv("POSTGRES_HOST", "localhost")
-    port = os.getenv("POSTGRES_PORT", "5432")
-    db = os.getenv("POSTGRES_DB", "neurahire")
-    return f"postgresql://{user}:{password}@{host}:{port}/{db}"
+    url = os.getenv("DATABASE_URL")
+    if not url:
+        raise ValueError("CRITICAL: DATABASE_URL environment variable is missing!")
+    return url
 
 DATABASE_URL = get_database_url()
 
-# Dynamic connection parameters (Phase 1 & 5)
-engine_args = {"echo": False}
-if DATABASE_URL.startswith("sqlite"):
-    engine_args["connect_args"] = {"check_same_thread": False}
-else:
-    # Production-ready PostgreSQL pooling & stability
-    engine_args.update({
-        "pool_size": 20,
-        "max_overflow": 10,
-        "pool_recycle": 1800,
-        "pool_pre_ping": True,
-    })
+# Production-ready PostgreSQL pooling & stability
+engine_args = {
+    "echo": False,
+    "pool_size": 20,
+    "max_overflow": 10,
+    "pool_recycle": 1800,
+    "pool_pre_ping": True,
+}
 
 naming_convention = {
     "ix": "ix_%(column_0_label)s",
@@ -42,16 +30,8 @@ naming_convention = {
 }
 
 from sqlalchemy.engine import Engine
-from sqlalchemy import event
 
 engine = create_engine(DATABASE_URL, **engine_args)
-
-@event.listens_for(Engine, "connect")
-def set_sqlite_pragma(dbapi_connection, connection_record):
-    if DATABASE_URL.startswith("sqlite"):
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 Base = declarative_base(metadata=MetaData(naming_convention=naming_convention))
@@ -110,18 +90,12 @@ def init_db():
     """Initialize the database and create all tables."""
     Base.metadata.create_all(bind=engine)
     
-    # Dynamic SQLite/PostgreSQL schema migration check
+    # PostgreSQL schema migration check
     try:
         from sqlalchemy import text
         db = SessionLocal()
-        if DATABASE_URL.startswith("sqlite"):
-            columns = [c[1] for c in db.execute(text("PRAGMA table_info(users)")).fetchall()]
-            if "profile_picture_url" not in columns:
-                db.execute(text("ALTER TABLE users ADD COLUMN profile_picture_url TEXT"))
-                db.commit()
-        else:
-            db.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_picture_url TEXT"))
-            db.commit()
+        db.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_picture_url TEXT"))
+        db.commit()
         db.close()
     except Exception as e:
         print(f"Skipping database schema migration check: {e}")

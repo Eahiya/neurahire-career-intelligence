@@ -1,4 +1,4 @@
-﻿# --- Build Tools (required for Render) ---
+# --- Build Tools (required for Render/Railway) ---
 setuptools>=65.0.0
 wheel
 build
@@ -7,9 +7,13 @@ build
 fastapi==0.115.0
 uvicorn==0.30.6
 starlette==0.37.2
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
 
 # --- ORM & Database ---
 SQLAlchemy==2.0.44
+alembic
+psycopg[binary]
 
 # --- Authentication & Security ---
 bcrypt==4.1.2                  # ✅ Force C-backend to fix "password >72 bytes" bug
@@ -20,10 +24,15 @@ cryptography==42.0.5
 # --- Form & File Handling ---
 python-multipart==0.0.9
 PyPDF2==3.0.1
+PyMuPDF==1.24.10
 
 # --- Environment & Config ---
 python-dotenv==1.0.1
 jinja2==3.1.4
+
+# --- API Clients & Streaming ---
+requests==2.31.0
+httpx
 
 # --- ML & Scoring Utilities ---
 # (Locked to Python-3.11 compatible versions)
@@ -31,16 +40,13 @@ numpy==1.24.4
 scikit-learn==1.3.2
 scipy==1.10.1
 joblib==1.3.2
+google-generativeai==0.8.2
 
 # --- Misc Utilities ---
 typing_extensions>=4.13.0
 anyio==4.3.0
 sniffio==1.3.1
 colorama==0.4.6
-google-generativeai==0.8.2
-PyMuPDF==1.24.10
-requests==2.31.0
-
 
 # --- Rate Limiting ---
 slowapi==0.1.9
