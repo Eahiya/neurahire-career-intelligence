@@ -1,8 +1,9 @@
 // frontend/src/services/careerProgressionAiService.js
+import { API_BASE } from "../config/api";
 
 export async function fetchCareerHealth() {
     try {
-        const response = await fetch("http://localhost:8000/api/career-progression/health", {
+        const response = await fetch(`${API_BASE}/api/career-progression/health`, {
             headers: {
                 "Authorization": `Bearer ${localStorage.getItem("neurahire_token")}`
             }
@@ -17,7 +18,7 @@ export async function fetchCareerHealth() {
 
 export async function fetchMissionsStream(onChunk, onComplete, onError) {
     try {
-        const response = await fetch("http://localhost:8000/api/career-progression/missions", {
+        const response = await fetch(`${API_BASE}/api/career-progression/missions`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -72,7 +73,7 @@ export async function fetchMissionsStream(onChunk, onComplete, onError) {
 
 export async function fetchWeeklyReportStream(onChunk, onComplete, onError) {
     try {
-        const response = await fetch("http://localhost:8000/api/career-progression/weekly-report", {
+        const response = await fetch(`${API_BASE}/api/career-progression/weekly-report`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
