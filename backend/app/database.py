@@ -12,6 +12,14 @@ def get_database_url() -> str:
 
 DATABASE_URL = get_database_url()
 
+# Render/Postgres compatibility fix
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgres://",
+        "postgresql+psycopg://",
+        1
+    )
+
 # Production-ready PostgreSQL pooling & stability
 engine_args = {
     "echo": False,
