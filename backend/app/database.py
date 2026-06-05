@@ -12,13 +12,22 @@ def get_database_url() -> str:
 
 DATABASE_URL = get_database_url()
 
-# Render/Postgres compatibility fix
+# Force SQLAlchemy to use psycopg v3 instead of psycopg2
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace(
         "postgres://",
         "postgresql+psycopg://",
         1
     )
+
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql://",
+        "postgresql+psycopg://",
+        1
+    )
+
+print("FINAL DATABASE URL DRIVER:", DATABASE_URL.split(":")[0])
 
 # Production-ready PostgreSQL pooling & stability
 engine_args = {
