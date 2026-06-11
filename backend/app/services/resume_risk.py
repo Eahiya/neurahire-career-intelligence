@@ -1,5 +1,5 @@
 # =========================================
-# Resume Risk Scoring Engine v1.0
+# Resume Optimization Priority Engine v1.1
 # =========================================
 
 from typing import Dict, List
@@ -17,56 +17,60 @@ def resume_risk_score(
     Returns:
     {
       "risk_score": int (0–100),
-      "risk_level": str,
-      "contributors": List[str]
+      "optimization_priority": str,
+      "optimization_signals": List[str]
     }
     """
 
     risk = 0
-    contributors = []
+    signals = []
 
     # 1️⃣ ATS Risk (30%)
     if ats_score < 70:
         penalty = min(30, (70 - ats_score) * 0.6)
         risk += penalty
-        contributors.append("Low ATS compatibility")
+        signals.append("ATS parser alignment opportunities")
 
     # 2️⃣ Role / Intent Risk (25%)
     intent_gap = 100 - ((similarity_score * 0.6) + (ai_score * 0.4))
     penalty = min(25, intent_gap * 0.25)
     if penalty > 8:
         risk += penalty
-        contributors.append("Weak alignment with target role")
+        signals.append("Semantic overlap improvement areas")
 
     # 3️⃣ Readability Risk (15%)
     if readability_score < 45:
         penalty = min(15, (45 - readability_score) * 0.4)
         risk += penalty
-        contributors.append("Hard to scan quickly")
+        signals.append("Readability optimization potential")
 
     # 4️⃣ Skill Gap Risk (15%)
     if len(missing_skills) >= 3:
-        penalty = min(15, len(missing_skills) * 3)
+        # Phase 3/8: Adaptive fairness for career switchers. If AI score is decent, halve the penalty
+        base_penalty = len(missing_skills) * 3
+        if ai_score >= 60:
+            base_penalty = base_penalty * 0.5
+        penalty = min(15, base_penalty)
         risk += penalty
-        contributors.append("Critical skills missing")
+        signals.append("Core skill gap identified")
 
     # 5️⃣ Recruiter Red Flags (15%)
-    if recruiter_rejection.get("severity") == "high":
+    if recruiter_rejection.get("optimization_priority") == "High Priority":
         risk += 15
-        contributors.append("Immediate recruiter red flags")
+        signals.append("Simulated recruiter friction detected")
 
-    # Cap and normalize
-    risk_score = round(min(100, risk))
+    # Cap and normalize without pseudo-scientific precision
+    risk_score = int(min(100, risk))
 
     if risk_score < 30:
-        level = "Low Risk"
+        level = "Low Priority"
     elif risk_score < 60:
-        level = "Moderate Risk"
+        level = "Medium Priority"
     else:
-        level = "High Risk"
+        level = "High Priority"
 
     return {
         "risk_score": risk_score,
-        "risk_level": level,
-        "contributors": contributors,
+        "optimization_priority": level,
+        "optimization_signals": signals,
     }

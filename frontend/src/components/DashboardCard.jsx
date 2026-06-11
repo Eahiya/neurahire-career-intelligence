@@ -270,7 +270,7 @@ export default function DashboardCard() {
           Tone Distribution
         </h3>
         <div style={{ height: "160px" }}>
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
             <BarChart data={chartData}>
               <XAxis dataKey="tone" stroke="#9ca3af" />
               <Tooltip
@@ -344,7 +344,7 @@ export default function DashboardCard() {
             ATS Score Progression
           </h3>
           <div style={{ height: "220px", background: "rgba(0,0,0,0.1)", borderRadius: "12px", padding: "10px" }}>
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
               <LineChart data={trend}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
                 <XAxis

@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { User, LogOut, LayoutDashboard, FileText, Sparkles, ChevronDown, Menu, X, Bell, Mail, Camera, Upload, Trash2, Trophy, AlertTriangle, Lightbulb, CheckCircle, Check, Trash } from "lucide-react";
+import { User, LogOut, LayoutDashboard, FileText, Sparkles, ChevronDown, Menu, X, Bell, Mail, Camera, Upload, Trash2, Trophy, AlertTriangle, Lightbulb, CheckCircle, Check, Trash, CreditCard } from "lucide-react";
 import logo from "../assets/neurahire-logo.png";
 import { fetchCareerInsights, markCareerInsightRead, updateProfilePicture, deleteProfilePicture } from "../utils/apiClient";
 import { getCroppedImg } from "../utils/cropImage";
 import ProfilePictureModal from "./ProfilePictureModal";
+import CreditDisplay from "./billing/CreditDisplay";
 
 import { toast } from "react-hot-toast";
 
@@ -234,16 +235,7 @@ export default function Navbar() {
                 className="nh-nav__link"
                 onClick={e => { e.preventDefault(); scrollToSection("hero"); }}
               >
-                Home
-              </a>
-            </li>
-            <li>
-              <a
-                href="#analyzer"
-                className="nh-nav__link"
-                onClick={e => { e.preventDefault(); scrollToSection("analyzer"); }}
-              >
-                Analyze
+                Product
               </a>
             </li>
             <li>
@@ -252,11 +244,28 @@ export default function Navbar() {
                 className="nh-nav__link"
                 onClick={e => { e.preventDefault(); scrollToSection("how-it-works"); }}
               >
-                How It Works
+                How it works
+              </a>
+            </li>
+            <li>
+              <a
+                href="#upload"
+                className="nh-nav__link"
+                onClick={e => { e.preventDefault(); scrollToSection("upload"); }}
+              >
+                Analyze
               </a>
             </li>
             {user && (
               <>
+                <li>
+                  <Link
+                    to="/resume-studio"
+                    className={`nh-nav__link ${isActive("/resume-studio") ? "nh-nav__link--active" : ""}`}
+                  >
+                    Resume Studio
+                  </Link>
+                </li>
                 <li>
                   <Link
                     to="/ai-interview"
@@ -265,39 +274,24 @@ export default function Navbar() {
                     AI Interview
                   </Link>
                 </li>
-                <li>
-                  <Link
-                    to="/resume-studio"
-                    className={`nh-nav__link ${isActive("/resume-studio") ? "nh-nav__link--active" : ""}`}
-                  >
-                    Studio
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/opportunities"
-                    className={`nh-nav__link ${isActive("/opportunities") ? "nh-nav__link--active" : ""}`}
-                  >
-                    Opportunities
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/communications"
-                    className={`nh-nav__link ${isActive("/communications") ? "nh-nav__link--active" : ""}`}
-                  >
-                    Outreach
-                  </Link>
-                </li>
-
               </>
             )}
+
+            <li>
+              <Link
+                to="/pricing"
+                className={`nh-nav__link ${isActive("/pricing") ? "nh-nav__link--active" : ""}`}
+              >
+                Pricing
+              </Link>
+            </li>
           </ul>
 
           {/* ── Right-side actions ── */}
           <div className="nh-nav__actions">
             {user ? (
               <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+                <CreditDisplay />
                 {/* ── Bell Notification Dropdown ── */}
                 <div style={{ position: "relative" }} ref={bellRef}>
                   <button 
@@ -333,15 +327,16 @@ export default function Navbar() {
 
                     return (
                       <div 
-                        className="rounded-xl border border-white/10 shadow-[0_20px_40px_rgba(0,0,0,.6)]" 
+                        className="nh-notification-dropdown" 
                         style={{ 
                           position: "absolute",
                           right: 0,
                           top: "3rem",
-                          width: "360px",
                           zIndex: 99999,
-                          background: "rgba(15, 23, 42, 0.98)",
-                          backdropFilter: "blur(12px)",
+                          background: "#09090b",
+                          border: "1px solid #27272a",
+                          borderRadius: "12px",
+                          boxShadow: "0 24px 48px rgba(0,0,0,0.6)",
                           display: "flex",
                           flexDirection: "column",
                           maxHeight: "480px",
@@ -360,11 +355,11 @@ export default function Navbar() {
                           .premium-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
                         `}</style>
                         {/* Premium Header */}
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.85rem 1rem", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.85rem 1rem", borderBottom: "1px solid #27272a" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                             <span style={{ fontWeight: "600", fontSize: "0.85rem", color: "#f8fafc" }}>Notifications</span>
                             {unreadCount > 0 && (
-                              <span style={{ background: "rgba(99,102,241,0.2)", color: "#818cf8", fontSize: "0.65rem", fontWeight: "700", padding: "2px 6px", borderRadius: "8px" }}>
+                              <span style={{ background: "#fafafa", color: "#09090b", fontSize: "0.65rem", fontWeight: "700", padding: "2px 6px", borderRadius: "4px" }}>
                                 {unreadCount} new
                               </span>
                             )}
@@ -410,21 +405,21 @@ export default function Navbar() {
                           ) : (
                             slicedInsights.map((ins, idx) => {
                               let Icon = Sparkles;
-                              let iconColor = "#818cf8";
-                              let iconBg = "rgba(99,102,241,0.15)";
+                              let iconColor = "#38bdf8";
+                              let iconBg = "#18181b";
 
                               if (ins.type === "achievement" || ins.title?.toLowerCase().includes("achievement")) {
                                 Icon = Trophy;
                                 iconColor = "#fbbf24";
-                                iconBg = "rgba(251,191,36,0.15)";
+                                iconBg = "#18181b";
                               } else if (ins.priority === "high") {
                                 Icon = AlertTriangle;
                                 iconColor = "#f87171";
-                                iconBg = "rgba(248,113,113,0.15)";
+                                iconBg = "#18181b";
                               } else if (ins.type === "career_tip" || ins.priority === "low") {
                                 Icon = Lightbulb;
-                                iconColor = "#34d399";
-                                iconBg = "rgba(52,211,153,0.15)";
+                                iconColor = "#10b981";
+                                iconBg = "#18181b";
                               }
 
                               const timeStamps = ["Just now", "2m ago", "12m ago", "1h ago", "3h ago", "Yesterday", "Yesterday"];
@@ -477,7 +472,7 @@ export default function Navbar() {
                                   <button
                                     onClick={(e) => handleDismiss(e, ins.id)}
                                     className="opacity-0 group-hover:opacity-100"
-                                    style={{ position: "absolute", right: "0.5rem", top: "0.6rem", background: "rgba(255,255,255,0.1)", border: "none", color: "#cbd5e1", borderRadius: "4px", padding: "2px", cursor: "pointer", transition: "opacity 0.2s" }}
+                                    style={{ position: "absolute", right: "0.5rem", top: "0.6rem", background: "#27272a", border: "none", color: "#a1a1aa", borderRadius: "4px", padding: "2px", cursor: "pointer", transition: "opacity 0.2s" }}
                                   >
                                     <X size={12} />
                                   </button>
@@ -550,6 +545,13 @@ export default function Navbar() {
                       >
                         <Mail size={14} /> Outreach Workspace
                       </Link>
+                      <Link
+                        to="/billing"
+                        className="nh-nav__drop-item"
+                        onClick={() => setDropOpen(false)}
+                      >
+                        <CreditCard size={14} /> Billing & Plan
+                      </Link>
                       
                       {/* Edit Avatar Crop Modal Action */}
                       <button
@@ -575,6 +577,7 @@ export default function Navbar() {
               </div>
             ) : (
               <>
+                <Link to="/pricing" className="nh-nav__login-btn">Pricing</Link>
                 <Link to="/login" className="nh-nav__login-btn">Sign in</Link>
                 <Link to="/register" className="nh-nav__cta-btn">Get Started</Link>
               </>
@@ -622,44 +625,47 @@ export default function Navbar() {
           
           {/* Navigation Links */}
           <a href="#hero" className="nh-mobile-link" onClick={e => { e.preventDefault(); scrollToSection("hero"); }}>
-            🏠 Home
+            Home
           </a>
-          <a href="#analyzer" className="nh-mobile-link" onClick={e => { e.preventDefault(); scrollToSection("analyzer"); }}>
-            🔍 Analyze
+          <a href="#upload" className="nh-mobile-link" onClick={e => { e.preventDefault(); scrollToSection("upload"); }}>
+            Analyze
           </a>
           <a href="#how-it-works" className="nh-mobile-link" onClick={e => { e.preventDefault(); scrollToSection("how-it-works"); }}>
-            ⚙️ How It Works
+            How It Works
           </a>
+          <Link to="/pricing" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
+            Pricing
+          </Link>
           
           {user && (
             <>
               <div className="nh-mobile-divider" />
               <Link to="/ai-interview" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                🤖 AI Interview
+                AI Interview
               </Link>
               <Link to="/resume-studio" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                🎨 AI Studio
+                AI Studio
               </Link>
               <Link to="/opportunities" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                💼 Opportunities
+                Opportunities
               </Link>
               <Link to="/communications" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                ✉️ Outreach Workspace
+                Outreach Workspace
               </Link>
               <Link to="/dashboard" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                📊 Dashboard
+                Dashboard
               </Link>
 
               <Link to="/career-profile" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                👤 Career Profile
+                Career Profile
               </Link>
               <Link to="/my-reports" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                📄 My Reports
+                My Reports
               </Link>
               
               <div className="nh-mobile-divider" />
               <button className="nh-mobile-link nh-mobile-link--danger" onClick={handleLogoutClick}>
-                🚪 Sign out
+                Sign out
               </button>
             </>
           )}
@@ -668,10 +674,10 @@ export default function Navbar() {
             <>
               <div className="nh-mobile-divider" />
               <Link to="/login" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                🔑 Sign in
+                Sign in
               </Link>
               <Link to="/register" className="nh-mobile-cta" onClick={() => setMenuOpen(false)}>
-                🚀 Get Started
+                Get Started
               </Link>
             </>
           )}
@@ -732,13 +738,13 @@ export default function Navbar() {
           margin: 0 2rem;
         }
         .nh-nav__link {
-          display: block; padding: 0.5rem 1.1rem; border-radius: 8px;
-          font-size: 1rem; font-weight: 500; color: #a1a1aa;
+          display: block; padding: 0.45rem 0.85rem; border-radius: 8px;
+          font-size: 0.9rem; font-weight: 500; color: #71717a;
           text-decoration: none; transition: all 0.15s ease;
-          white-space: nowrap;
+          white-space: nowrap; letter-spacing: -0.005em;
         }
-        .nh-nav__link:hover     { color: #f4f4f5; background: rgba(255,255,255,0.06); }
-        .nh-nav__link--active   { color: #f4f4f5; background: rgba(255,255,255,0.08); }
+        .nh-nav__link:hover     { color: #f4f4f5; background: rgba(255,255,255,0.05); }
+        .nh-nav__link--active   { color: #f4f4f5; background: rgba(255,255,255,0.07); }
 
         /* Right actions */
         .nh-nav__actions {
@@ -754,17 +760,18 @@ export default function Navbar() {
 
         .nh-nav__cta-btn {
           display: inline-flex; align-items: center;
-          background: #6366f1; color: #fff;
-          font-weight: 600; font-size: 0.95rem;
-          padding: 0.6rem 1.5rem; border-radius: 999px;
+          background: rgba(99,102,241,0.9); color: #fff;
+          font-weight: 600; font-size: 0.875rem;
+          padding: 0.55rem 1.25rem; border-radius: 10px;
           text-decoration: none;
-          border: 1px solid rgba(99,102,241,0.4);
-          box-shadow: 0 0 20px rgba(99,102,241,0.2);
+          border: 1px solid rgba(255,255,255,0.1);
+          box-shadow: 0 2px 12px rgba(99,102,241,0.25);
           transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+          letter-spacing: -0.01em;
         }
         .nh-nav__cta-btn:hover {
-          background: #4f52d9; transform: translateY(-1px);
-          box-shadow: 0 6px 20px rgba(99,102,241,0.35);
+          background: #5558e8; transform: translateY(-1px);
+          box-shadow: 0 4px 20px rgba(99,102,241,0.4);
         }
 
         /* User avatar & dropdown */
@@ -841,26 +848,31 @@ export default function Navbar() {
 
         /* ── Mobile Drawer ── */
         .nh-mobile-overlay {
-          position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 198;
-          backdrop-filter: blur(8px);
-          animation: fadeIn 0.2s ease;
+          position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 198;
+          backdrop-filter: blur(12px);
+          animation: fadeIn 0.3s cubic-bezier(0.4,0,0.2,1);
         }
         .nh-mobile-drawer {
-          position: fixed; top: 0; right: 0; width: 320px; height: 100vh; z-index: 199;
-          background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
-          border-left: 1px solid rgba(255,255,255,0.1);
-          transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+          position: fixed; top: 0; right: 0; width: 100%; max-width: 400px; height: 100vh; z-index: 199;
+          background: linear-gradient(180deg, rgba(15,23,42,0.95) 0%, rgba(2,6,23,0.95) 100%);
+          backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+          border-left: 1px solid rgba(255,255,255,0.08);
+          transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
           box-shadow: -24px 0 64px rgba(0,0,0,0.6);
           overflow-y: auto;
+          /* iOS Safe Area Padding */
+          padding-bottom: env(safe-area-inset-bottom, 20px);
+          padding-top: env(safe-area-inset-top, 0px);
         }
         .nh-mobile-drawer--open { transform: translateX(0); }
         .nh-mobile-drawer__inner {
-          display: flex; flex-direction: column; gap: 0.5rem;
-          padding: 7rem 1.5rem 2rem;
+          display: flex; flex-direction: column; gap: 0.6rem;
+          padding: 6rem 1.5rem 3rem;
+          min-height: 100%;
         }
         .nh-mobile-link {
-          display: flex; align-items: center; padding: 1rem 1.2rem; border-radius: 12px;
-          font-size: 1rem; font-weight: 500; color: #d1d5db;
+          display: flex; align-items: center; padding: 1.1rem 1.2rem; border-radius: 16px;
+          font-size: 1.05rem; font-weight: 500; color: #e2e8f0;
           text-decoration: none; cursor: pointer; border: none;
           background: rgba(255,255,255,0.03); text-align: left; width: 100%;
           transition: all 0.2s ease;
@@ -931,6 +943,10 @@ export default function Navbar() {
         }
 
         /* ── Responsive ── */
+        .nh-notification-dropdown {
+          width: 360px;
+        }
+
         @media (max-width: 900px) {
           .nh-nav { padding: 0 1.5rem; }
           .nh-nav__links { margin: 0 1rem; }
@@ -938,10 +954,29 @@ export default function Navbar() {
         }
         @media (max-width: 768px) {
           .nh-nav { padding: 0 1rem; }
+          .nh-nav__logo-text { display: none; } /* Hide text, keep icon */
           .nh-nav__links { display: none; }
           .nh-nav__login-btn, .nh-nav__cta-btn { display: none; }
-          .nh-nav__hamburger { display: flex; }
+          .nh-nav__hamburger { display: flex; margin-left: 0.5rem; }
           .nh-nav__user-menu .nh-nav__username { display: none; }
+          
+          /* Hide Credit Display on Mobile Navbar to save space */
+          .nh-nav__actions > div > div:first-child:not([style*="position"]) { display: none !important; }
+          
+          /* Fullscreen Notification Dropdown on Mobile */
+          .nh-notification-dropdown {
+            position: fixed !important;
+            top: 64px !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            height: calc(100vh - 64px) !important;
+            max-height: calc(100vh - 64px) !important;
+            border-radius: 0 !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-bottom: none !important;
+          }
         }
       `}</style>
 

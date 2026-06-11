@@ -538,6 +538,42 @@ export default function ProfilePictureModal({
         @keyframes spin {
           to { transform: rotate(360deg); }
         }
+
+        /* ────────────────────────────────────
+           MOBILE OPTIMIZATIONS (Bottom Sheet)
+        ──────────────────────────────────── */
+        @media (max-width: 768px) {
+          .nh-modal-root { 
+            padding: 0; 
+            align-items: flex-end; 
+          }
+          .nh-modal-container { 
+            border-radius: 24px 24px 0 0; 
+            border-bottom: none; 
+            max-width: 100%; 
+            padding-bottom: env(safe-area-inset-bottom, 20px);
+          }
+          .nh-modal-footer { 
+            flex-direction: column; 
+            gap: 1rem; 
+          }
+          .nh-modal-footer-left,
+          .nh-modal-footer-right { 
+            width: 100%; 
+          }
+          .nh-modal-footer-right { 
+            flex-direction: column; 
+            margin-left: 0; 
+          }
+          .nh-btn-danger, .nh-btn-secondary, .nh-btn-primary { 
+            width: 100%; 
+            justify-content: center; 
+            padding: 14px;
+          }
+          .nh-cropper-container { 
+            height: 60vh; 
+          }
+        }
       `}</style>
     </AnimatePresence>
   );

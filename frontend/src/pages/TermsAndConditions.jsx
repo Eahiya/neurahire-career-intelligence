@@ -21,6 +21,7 @@ import {
   Clock 
 } from "lucide-react";
 import { termsContent } from "../data/termsContent";
+import Footer from "../components/Footer";
 
 const IconMap = {
   ShieldCheck: ShieldCheck,
@@ -77,13 +78,13 @@ export default function TermsAndConditions() {
   };
 
   return (
-    <div style={{ background: "#09090b", color: "#e4e4e7", minHeight: "100vh", position: "relative", overflow: "hidden", fontFamily: "'Inter', sans-serif", padding: "80px 24px 60px" }}>
+    <div style={{ background: "#09090b", color: "#e4e4e7", minHeight: "100vh", position: "relative", overflow: "hidden", fontFamily: "'Inter', sans-serif", paddingTop: "80px" }}>
 
       {/* Floating neon ambient lights */}
       <div style={{ position: "absolute", top: "10%", left: "20%", width: "400px", height: "400px", background: "radial-gradient(circle, rgba(99,102,241,0.05) 0%, transparent 80%)", pointerEvents: "none", zIndex: 0 }} />
       <div style={{ position: "absolute", bottom: "10%", right: "15%", width: "450px", height: "450px", background: "radial-gradient(circle, rgba(6,182,212,0.04) 0%, transparent 80%)", pointerEvents: "none", zIndex: 0 }} />
 
-      <div style={{ maxWidth: "1280px", margin: "0 auto", position: "relative", zIndex: 1 }}>
+      <div style={{ maxWidth: "1280px", margin: "0 auto", position: "relative", zIndex: 1, padding: "0 24px 100px" }}>
         
         {/* ================= HERO TITLE PANEL (Phase 3) ================= */}
         <header style={{ textAlign: "center", marginBottom: "4rem" }}>
@@ -249,6 +250,7 @@ export default function TermsAndConditions() {
           }
         }
       `}</style>
+      <Footer />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { BrainCircuit, ChevronDown, ShieldCheck, Sparkles, AlertCircle, RefreshCw, Check, Loader2 } from "lucide-react";
 import { fetchSmartMatch } from "../utils/apiClient";
 import { motion, AnimatePresence } from "framer-motion";
+import AIFallbackState from "./AIFallbackState";
 
 const ENABLE_SMARTMATCH_SCORING = false;
 const PROCESSING_LABEL = "Processing";
@@ -58,15 +59,15 @@ function clampScore(value) {
 
 function confidenceFromScore(score) {
   if (score === null || score === undefined) return "Low";
-  if (score <= 30) return "Low";
-  if (score <= 70) return "Medium";
-  return "High";
+  if (score <= 30) return "Low Signal";
+  if (score <= 70) return "Moderate Alignment";
+  return "High Confidence";
 }
 
 function confidenceClass(confidence) {
   const level = String(confidence || "").toLowerCase();
-  if (level === "high") return "excellent";
-  if (level === "medium") return "average";
+  if (level.includes("high")) return "excellent";
+  if (level.includes("moderate") || level.includes("medium")) return "average";
   return "low";
 }
 
@@ -125,7 +126,7 @@ function SmartMatchSkeleton() {
           <Sparkles className="smc__loading-sparkle" size={18} />
           <div>
             <h4 className="smc__loading-title">Synthesizing Career Insights</h4>
-            <p className="smc__loading-subtitle">Calibrating matching vectors using advanced role ontology...</p>
+            <p className="smc__loading-subtitle">Estimating alignment patterns using role ontology...</p>
           </div>
         </div>
 
@@ -323,34 +324,39 @@ export default function SmartMatchCard({ analysisId, onRetry }) {
   const isEmpty = state.status === "empty";
 
   const getVerdict = (score) => {
-    if (score >= 75) return "Strong Alignment";
-    if (score >= 55) return "Promising Alignment";
-    if (score >= 35) return "Emerging Alignment";
-    return "Needs Development";
+    if (score >= 75) return "Strong Estimated Alignment";
+    if (score >= 55) return "Moderate Estimated Alignment";
+    if (score >= 35) return "Emerging Alignment Signals";
+    return "Optimization Recommended";
   };
   const verdict = isEmpty ? "N/A" : getVerdict(view.score);
 
   const verdictClass = (v) => {
-    if (v === "Strong Alignment") return "excellent";
-    if (v === "Promising Alignment") return "average";
-    if (v === "Emerging Alignment") return "average emerging-badge";
+    if (v === "Strong Estimated Alignment") return "excellent";
+    if (v === "Moderate Estimated Alignment") return "average";
+    if (v === "Emerging Alignment Signals") return "average emerging-badge";
     return "low";
   };
 
+  const isDegraded = state.data?.insights?._metadata?.degraded_mode === true;
+
   return (
     <div className="smc-wrapper">
+      {isDegraded && (
+        <AIFallbackState message="Skill analysis running in fallback mode due to infrastructure load. Vector alignment accuracy may be reduced." />
+      )}
       <section className={`smc ${isEmpty ? "smc--empty-state" : ""}`} aria-label="Smart Match">
         <div className="smc__top">
           <div className="smc__title-wrap">
             <span className="smc__icon"><BrainCircuit size={18} /></span>
             <div className="smc__header-text">
               <h3 className="smc__title">
-              {ENABLE_SMARTMATCH_SCORING ? "Smart Match Career Intelligence" : "Career Alignment Summary"}
+              {ENABLE_SMARTMATCH_SCORING ? "Estimated Market Alignment" : "Strategic Alignment Estimate"}
             </h3>
             <p className="smc__sub">
               {ENABLE_SMARTMATCH_SCORING 
-                ? "Precision vector alignment against real-time market role guidelines"
-                : "This assessment is based on skills, projects, experience signals and career pathways."}
+                ? "Estimated alignment against market role patterns"
+                : "This assessment is an estimation based on detected experience signals."}
             </p>
           </div>
         </div>
@@ -379,7 +385,7 @@ export default function SmartMatchCard({ analysisId, onRetry }) {
         {/* Left Column: Strengths */}
         <div className="smc__col">
           <h4 className="smc__label">
-            {ENABLE_SMARTMATCH_SCORING ? "Validated Technical Strengths" : "Strength Signals"}
+            {ENABLE_SMARTMATCH_SCORING ? "Detected Strength Signals" : "Strength Signals"}
           </h4>
           {view.strengths.length > 0 ? (
             <div className="smc__pill-row">
@@ -395,7 +401,7 @@ export default function SmartMatchCard({ analysisId, onRetry }) {
         {/* Right Column: Dynamic Categorized Skill Gaps */}
         <div className="smc__col">
           <h4 className="smc__label">
-            {ENABLE_SMARTMATCH_SCORING ? "Identified Skill Gaps (Categorized)" : "Growth Areas"}
+            {ENABLE_SMARTMATCH_SCORING ? "Identified Gap Signals" : "Optimization Areas"}
           </h4>
           {flatGapsList.length > 0 ? (
             <div className="smc__pill-row">
@@ -434,7 +440,7 @@ export default function SmartMatchCard({ analysisId, onRetry }) {
       <div className="smc__drawer">
         <button className="smc__toggle" type="button" onClick={() => setExpanded((value) => !value)}>
           <span>
-            {ENABLE_SMARTMATCH_SCORING ? "Explainability Summary & Intelligence Logic" : "Transition Notes"}
+            {ENABLE_SMARTMATCH_SCORING ? "Methodology & Signal Explanation" : "Estimation Notes"}
           </span>
           <ChevronDown size={15} className={expanded ? "smc__chevron smc__chevron--open" : "smc__chevron"} />
         </button>

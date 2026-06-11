@@ -132,26 +132,28 @@ export default function Dashboard() {
               </a>
             </div>
           ) : (
-            <div className="db-table">
-              <div className="db-table__head">
-                <span>File</span>
-                <span>ATS</span>
-                <span>AI Score</span>
-                <span>Date</span>
+            <div className="db-table-wrapper">
+              <div className="db-table">
+                <div className="db-table__head">
+                  <span>File</span>
+                  <span>ATS</span>
+                  <span>AI Score</span>
+                  <span>Date</span>
+                </div>
+                {recent.map((r, i) => (
+                  <motion.div key={r.id ?? i} className="db-table__row" {...fade(0.18 + i * 0.04)}>
+                    <span className="db-table__file">
+                      <FileText size={13} color="var(--text-3)" />
+                      <span>{r.filename ?? r.file_name ?? `Profile #${i + 1}`}</span>
+                    </span>
+                    <span><ScoreBadge score={r.ats_score} /></span>
+                    <span><ScoreBadge score={r.ai_score} /></span>
+                    <span className="db-table__date">
+                      {r.created_at ? new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" }) : "—"}
+                    </span>
+                  </motion.div>
+                ))}
               </div>
-              {recent.map((r, i) => (
-                <motion.div key={r.id ?? i} className="db-table__row" {...fade(0.18 + i * 0.04)}>
-                  <span className="db-table__file">
-                    <FileText size={13} color="var(--text-3)" />
-                    <span>{r.filename ?? r.file_name ?? `Profile #${i + 1}`}</span>
-                  </span>
-                  <span><ScoreBadge score={r.ats_score} /></span>
-                  <span><ScoreBadge score={r.ai_score} /></span>
-                  <span className="db-table__date">
-                    {r.created_at ? new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" }) : "—"}
-                  </span>
-                </motion.div>
-              ))}
             </div>
           )}
         </motion.div>

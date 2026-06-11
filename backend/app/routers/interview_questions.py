@@ -2,7 +2,9 @@ import json
 import time
 import logging
 import asyncio
+import edge_tts
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
 from app.limiter_config import limiter
@@ -195,10 +197,11 @@ async def init_live_interview(
     Generate the opening statement to greet the candidate and ask the VERY FIRST question.
     Keep it conversational, natural, and matching the tone of the mode.
     Do not give the candidate any hints on how to answer.
+    CRITICAL: DO NOT use any placeholders like "[Name/Candidate]" or "[Name]". Do NOT ask for their name. Just start the interview smoothly (e.g. "Welcome to the interview! Let's get started...").
     
     Return your response strictly as a JSON object:
     {{
-      "message": "Hello [Name/Candidate], let's get started. Tell me about...",
+      "message": "Welcome to the interview. To start off, tell me about...",
       "mood": "neutral"  // Options: neutral, impressed, skeptical, pushing, analytical
     }}
     """
@@ -254,9 +257,13 @@ async def live_interview_turn(
     USER: {payload.user_answer}
 
     Your task:
-    1. Evaluate the latest answer internally.
-    2. Formulate your next response. You MUST act like a real human interviewer. If the answer is weak, challenge them. If strong, probe deeper or move to a new topic.
-    3. Update your mood based on their performance.
+    1. Perform a deep psychological and sentiment analysis of the candidate's latest answer.
+    2. Evaluate relevance STRICTLY: Did they actually answer the specific question asked? If the answer is irrelevant, evasive, or nonsense, you MUST NOT move on. Challenge them directly on their evasion or ask them to clarify how their answer relates to the question.
+    3. Formulate your next response. Act exactly like a real human interviewer.
+       - If irrelevant/evasive: Interrupt the flow, express confusion or skepticism, and strictly redirect them back to the question.
+       - If weak/shallow: Probe deeper into the missing details.
+       - If strong: Validate briefly and move to a more complex topic.
+    4. Update your mood based on their performance.
 
     Return strictly a JSON object:
     {{
@@ -264,10 +271,11 @@ async def live_interview_turn(
         "confidence_score": integer 0-100,
         "clarity_score": integer 0-100,
         "technical_depth_score": integer 0-100,
-        "feedback": "A very brief, internal strategic note on how the candidate did (1 sentence)."
+        "sentiment": "e.g., confident, anxious, defensive, evasive, confused",
+        "feedback": "Internal psychological observation and strategic note on how the candidate did (1 sentence)."
       }},
-      "next_message": "Your spoken response to the candidate. Keep it conversational, natural, and perfectly aligned with your personality.",
-      "mood": "neutral" // Options: neutral, impressed, skeptical, pushing, analytical
+      "next_message": "Your spoken response to the candidate. Keep it highly conversational, natural, and perfectly aligned with your personality. If they evaded the question, strictly redirect them.",
+      "mood": "neutral" // Options: neutral, impressed, skeptical, pushing, analytical, frustrated
     }}
     """
 
@@ -276,6 +284,7 @@ async def live_interview_turn(
             "confidence_score": 75,
             "clarity_score": 75,
             "technical_depth_score": 75,
+            "sentiment": "neutral",
             "feedback": "Fallback evaluation triggered due to generation error."
         },
         "next_message": "Interesting point. Can you elaborate further on your exact responsibilities in that scenario?",
@@ -293,4 +302,21 @@ async def live_interview_turn(
     except Exception as e:
         logger.error(f"❌ Live interview turn error: {e}")
         return {"status": "success", "data": fallback}
+
+class TTSRequest(BaseModel):
+    text: str
+    voice: str
+
+async def tts_generator(text: str, voice: str):
+    communicate = edge_tts.Communicate(text, voice)
+    async for chunk in communicate.stream():
+        if chunk["type"] == "audio":
+            yield chunk["data"]
+
+@router.post("/tts")
+async def generate_tts(payload: TTSRequest):
+    return StreamingResponse(
+        tts_generator(payload.text, payload.voice), 
+        media_type="audio/mpeg"
+    )
 

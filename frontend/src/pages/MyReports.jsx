@@ -91,51 +91,53 @@ export default function MyReports() {
           </motion.div>
         ) : (
           <motion.div className="db-card" {...fade(0.12)} style={{ marginTop: "1.5rem" }}>
-            <div className="db-table reports-table">
-              <div className="db-table__head" style={{ gridTemplateColumns: "1fr 100px 100px 130px 130px" }}>
-                <span>Profile Name</span>
-                <span>ATS Score</span>
-                <span>AI Score</span>
-                <span>Top Match</span>
-                <span>Date</span>
-              </div>
+            <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", paddingBottom: "1rem", margin: "0 -1rem", padding: "0 1rem" }}>
+              <div className="db-table reports-table" style={{ minWidth: "700px" }}>
+                <div className="db-table__head" style={{ gridTemplateColumns: "1fr 100px 100px 130px 130px" }}>
+                  <span>Profile Name</span>
+                  <span>ATS Score</span>
+                  <span>AI Score</span>
+                  <span>Top Match</span>
+                  <span>Date</span>
+                </div>
 
-              {reports.map((r, i) => {
-                const roles = (r.recommended_roles || []).filter(Boolean);
-                const topRole = roles.length > 0 ? roles[0] : "General";
+                {reports.map((r, i) => {
+                  const roles = (r.recommended_roles || []).filter(Boolean);
+                  const topRole = roles.length > 0 ? roles[0] : "General";
 
-                return (
-                  <motion.Link
-                    to={`/report/${r.id}`}
-                    key={r.id || i}
-                    className="db-table__row reports-row"
-                    {...fade(0.15 + i * 0.03)}
-                    style={{ gridTemplateColumns: "1fr 100px 100px 130px 130px", textDecoration: "none", color: "inherit" }}
-                  >
-                    <span className="db-table__file" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                      <div className="file-icon-box">
-                        <FileText size={15} color="#8b5cf6" />
-                      </div>
-                      <span style={{ fontWeight: 500, color: "var(--text-1)" }}>
-                        {r.resume_name || r.filename || r.file_name || `Optimization Report #${r.id}`}
+                  return (
+                    <motion.Link
+                      to={`/report/${r.id}`}
+                      key={r.id || i}
+                      className="db-table__row reports-row"
+                      {...fade(0.15 + i * 0.03)}
+                      style={{ gridTemplateColumns: "1fr 100px 100px 130px 130px", textDecoration: "none", color: "inherit" }}
+                    >
+                      <span className="db-table__file" style={{ display: "flex", alignItems: "center", gap: "10px", paddingRight: "1rem" }}>
+                        <div className="file-icon-box">
+                          <FileText size={15} color="#8b5cf6" />
+                        </div>
+                        <span style={{ fontWeight: 500, color: "var(--text-1)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                          {r.resume_name || r.filename || r.file_name || `Optimization Report #${r.id}`}
+                        </span>
                       </span>
-                    </span>
 
-                    <span><ScoreBadge score={r.ats_score} /></span>
-                    <span><ScoreBadge score={r.ai_score} /></span>
+                      <span><ScoreBadge score={r.ats_score} /></span>
+                      <span><ScoreBadge score={r.ai_score} /></span>
 
-                    <span className="reports-top-role">
-                      <Star size={12} color="#f59e0b" fill="#f59e0b" />
-                      {topRole}
-                    </span>
+                      <span className="reports-top-role" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        <Star size={12} color="#f59e0b" fill="#f59e0b" style={{ flexShrink: 0 }} />
+                        {topRole}
+                      </span>
 
-                    <span className="db-table__date" style={{ display: "flex", alignItems: "center", gap: "12px", justifyContent: "space-between" }}>
-                      {r.created_at ? new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"}
-                      <Download size={14} className="download-icon" />
-                    </span>
-                  </motion.Link>
-                );
-              })}
+                      <span className="db-table__date" style={{ display: "flex", alignItems: "center", gap: "12px", justifyContent: "space-between", whiteSpace: "nowrap" }}>
+                        {r.created_at ? new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"}
+                        <Download size={14} className="download-icon" />
+                      </span>
+                    </motion.Link>
+                  );
+                })}
+              </div>
             </div>
           </motion.div>
         )}

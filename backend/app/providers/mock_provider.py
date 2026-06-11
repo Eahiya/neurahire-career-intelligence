@@ -18,48 +18,46 @@ class MockProvider(BaseLLMProvider):
         # Check if the prompt is asking for the resume coach JSON format
         if "STRICT REQUIREMENT" in prompt or "summary" in prompt:
             return json.dumps({
-                "summary": "Experienced technology generalist and software strategist optimized for modern distributed architectures and results-focused system iterations.",
-                "skills": ["Python", "SQL", "Distributed Systems", "Cloud Infrastructure", "API Design"],
+                "summary": "[Fallback Mode] AI system is currently operating in local degraded mode. A generic professional summary is provided to maintain platform stability.",
+                "skills": ["Communication", "Problem Solving", "Adaptability"],
                 "expBullets": [
-                    "Architected high-performance scalable modules to optimize overall query response latency.",
-                    "Spearheaded core systems integration pipelines achieving reduced operational runtime costs.",
-                    "Orchestrated cross-functional collaboration channels to synchronize milestone deliveries."
+                    "Maintained operational stability during temporary infrastructure degradation.",
+                    "Demonstrated robust fallback execution under constrained environments."
                 ],
                 "tips": [
-                    "Include distinct business performance metrics under experience bullets.",
-                    "Highlight direct leadership roles and architectural ownership achievements."
+                    "Wait for full AI connectivity to receive personalized, semantic career insights."
                 ]
             })
             
         if "INSTRUCTIONS FOR INTELLIGENT TRAJECTORY" in prompt:
             return json.dumps({
-                "trajectory_confidence": "Moderate",
-                "market_demand": "High",
-                "competition_level": "Moderate",
+                "trajectory_confidence": "Low",
+                "market_demand": "Unknown",
+                "competition_level": "Unknown",
                 "trajectory_roles": [
                     {
-                        "role": "AI Architect (Fallback Mock)",
-                        "transition_readiness": 70,
-                        "missing_skills": ["Advanced Deep Learning"]
+                        "role": "General Professional (Safe Fallback)",
+                        "transition_readiness": 50,
+                        "missing_skills": ["Full Semantic Analysis Required"]
                     }
                 ],
-                "next_steps": ["Learn advanced deep learning", "Lead an AI initiative"]
+                "next_steps": ["Please wait for AI connection to restore for personalized roadmap guidance."]
             })
             
         if "INSTRUCTIONS FOR PREMIUM RECRUITER INTELLIGENCE" in prompt:
             return json.dumps({
-                "readiness_score": 75,
-                "recruiter_confidence": "Moderate",
+                "readiness_score": 50,
+                "recruiter_confidence": "Low",
                 "recruiter_reasoning": [
-                    "Candidate shows baseline skills for the role.",
-                    "Missing some specific requirements."
+                    "The system is currently operating in offline fallback mode.",
+                    "Unable to simulate full recruiter intelligence without external LLM access."
                 ],
-                "missing_skills": ["Mock Skill"],
-                "biggest_blocker": "Lack of direct experience",
-                "fastest_improvement": "Build a portfolio project"
+                "missing_skills": ["Awaiting semantic extraction"],
+                "biggest_blocker": "AI system connectivity",
+                "fastest_improvement": "Retry analysis once external AI providers are responsive"
             })
             
-        return "This is a simulated, high-trust mock text response generated locally in air-gapped mode."
+        return "This is a safe, structurally constrained text response generated locally in air-gapped fallback mode."
 
     async def generate_stream(
         self,

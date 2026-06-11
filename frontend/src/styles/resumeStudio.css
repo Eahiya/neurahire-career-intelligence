@@ -1831,6 +1831,48 @@
   to { transform: rotate(360deg); }
 }
 
+/* ─── Dynamic Section Reordering (Drag and Drop) ───────── */
+.v3-reorderable-section {
+  position: relative;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  border-radius: 8px;
+}
+
+.v3-reorderable-section:hover .v3-section-drag-handle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.v3-section-drag-handle {
+  position: absolute;
+  top: 12px;
+  left: -24px;
+  opacity: 0;
+  pointer-events: none;
+  cursor: grab;
+  color: var(--rs-text-3);
+  background: var(--rs-surface-2);
+  border: 1px solid var(--rs-border);
+  border-radius: 4px;
+  padding: 4px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease, background 0.2s ease, transform 0.1s ease;
+  z-index: 10;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.v3-section-drag-handle:hover {
+  background: var(--rs-surface-3);
+  color: var(--rs-text);
+  transform: scale(1.05);
+}
+
+.v3-section-drag-handle:active {
+  cursor: grabbing;
+}
+
 /* ─── Responsive ──────────────────────────────────────── */
 /* ─── Responsive ──────────────────────────────────────── */
 @media (max-width: 1200px) {

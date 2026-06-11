@@ -4,7 +4,8 @@
 // ============================================
 import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { RotateCcw, User2, Briefcase, AlertOctagon, ShieldCheck, Clock, Sparkles, Plus, Minus } from "lucide-react";
+import { BarChart2, ShieldAlert, Zap, Layers, Activity, FileText, Briefcase, Eye, ShieldCheck, Download, Code, Award, Info, CheckCircle2, RotateCcw, AlertTriangle, Sparkles, User2, MessageSquare } from "lucide-react";
+import AIFallbackState from "./AIFallbackState";
 
 const BLACKLIST = new Set([
   "and", "with", "from", "this", "that", "will", "have", "your",
@@ -14,6 +15,32 @@ const BLACKLIST = new Set([
   "role", "candidate", "position", "work", "duties", "collaborate",
   "teamwork", "flexible", "motivated", "the", "for", "a", "an", "of", "to", "in"
 ]);
+
+function parseGuidance(s, index) {
+  let clean = s.replace(/^[\u{1F300}-\u{1FFFF}✅🚀💡]/u, "").trim();
+  const boldMatch = clean.match(/^\*\*(.*?)\*\*/);
+  let title = `Action Recommendation ${index + 1}`;
+  let desc = clean;
+  
+  if (boldMatch) {
+    title = boldMatch[1].replace(/:$/, "").trim();
+    desc = clean.replace(/^\*\*(.*?)\*\*/, "").replace(/^:\s*/, "").trim();
+  }
+  
+  let impact = "High";
+  const descLower = desc.toLowerCase();
+  if (descLower.includes("dashboard") || descLower.includes("project") || descLower.includes("system") || descLower.includes("model")) {
+    impact = "High";
+  } else if (descLower.includes("cert") || descLower.includes("course") || descLower.includes("degree") || descLower.includes("impact")) {
+    impact = "Medium";
+  } else if (descLower.includes("keyword") || descLower.includes("align") || descLower.includes("format") || descLower.includes("font")) {
+    impact = "High";
+  } else if (descLower.includes("python") || descLower.includes("sql") || descLower.includes("api")) {
+    impact = "High";
+  }
+  
+  return { title, desc, impact, action: "Optimize" };
+}
 
 function categorizeGap(skill) {
   const s = skill.toLowerCase().trim();
@@ -194,21 +221,27 @@ export default function ResultCard({ data, onReset }) {
     }
   }, [ats_score, confidence_score, raw_missing_skills]);
 
-  const rejectionReasons = useMemo(() => {
+  const frictionSignals = useMemo(() => {
     const r = [];
-    if (ats_score < 55) r.push({ text: "Low ATS score — resume may not reach a human screening phase.", sev: "high" });
-    if (similarity_score < 35) r.push({ text: "Weak alignment with key job description terminology.", sev: "high" });
+    if (ats_score < 55) r.push({ text: "Estimated ATS readability is low; standardized formatting may improve parser retention.", sev: "high" });
+    if (similarity_score < 35) r.push({ text: "Limited semantic overlap detected with core job description terminology.", sev: "high" });
     if (raw_missing_skills.length >= 5) {
-      r.push({ text: "Too many core technical skills are currently missing.", sev: "high" });
+      r.push({ text: "A significant number of core technical expectations are currently missing.", sev: "high" });
     } else if (raw_missing_skills.length >= 3) {
       r.push({ text: "Several expected skills are missing from standard guidelines.", sev: "medium" });
     }
-    if (readability_score < 45) r.push({ text: "Dense layout structure — difficult to parse within 6 seconds.", sev: "medium" });
-    if (!r.length) r.push({ text: "No immediate red flags detected — rejection would depend on peer competition.", sev: "low" });
+    if (readability_score < 45) r.push({ text: "Dense layout structure detected; this can create visual friction during a 6-second skim.", sev: "medium" });
+    if (!r.length) r.push({ text: "No immediate structural friction points detected.", sev: "low" });
     return r;
   }, [ats_score, similarity_score, readability_score, raw_missing_skills]);
 
   const strategicGuidance = useMemo(() => {
+    const suggestions = data.suggestions || [];
+    if (suggestions.length > 0) {
+      return suggestions.map((s, idx) => parseGuidance(s, idx));
+    }
+    
+    // Fallback if LLM fails to provide suggestions
     const g = [];
     if (ats_score < 55) g.push({ title: "ATS Friction Detected", desc: "Your technical summary is unoptimized. Standardize section headers to ensure parsing.", impact: "High", action: "Fix Layout" });
     else if (ats_score < 80) g.push({ title: "ATS Optimization Possible", desc: "Minor parsing friction. Consider removing complex formatting or columns.", impact: "Medium", action: "Simplify" });
@@ -223,9 +256,9 @@ export default function ResultCard({ data, onReset }) {
 
     if (readability_score < 50) g.push({ title: "Low Skimmability", desc: "Dense text blocks detected. Recruiters spend 6 seconds per resume—use more bullet points.", impact: "High", action: "Add Bullets" });
 
-    if (!g.length) g.push({ title: "Highly Competitive Profile", desc: "No immediate red flags. Your profile demonstrates strong survivability and visual hierarchy.", impact: "Low", action: "Apply Now" });
+    if (!g.length) g.push({ title: "Strong Baseline Profile", desc: "No immediate friction points detected. Profile demonstrates clear visual hierarchy and alignment.", impact: "Low", action: "Continue" });
     return g.slice(0, 4); // Keep UI clean
-  }, [ats_score, similarity_score, readability_score, raw_missing_skills]);
+  }, [ats_score, similarity_score, readability_score, raw_missing_skills, data.suggestions]);
 
   return (
     <div className="rc-wrapper">
@@ -247,7 +280,7 @@ export default function ResultCard({ data, onReset }) {
           className={`rc-tab ${tab === "recruiter" ? "rc-tab--active rc-tab--danger" : ""}`}
           onClick={() => setTab("recruiter")}
         >
-          <Briefcase size={14} /> Recruiter Intelligence Check
+          <Briefcase size={14} /> Simulated Manager Evaluation
         </button>
       </div>
 
@@ -262,7 +295,7 @@ export default function ResultCard({ data, onReset }) {
           >
             {/* Phase 5 Metrics Matrix */}
             <div className="rc-metrics-row">
-              <MetricPill label="ATS Compatibility" value={ats_score} accent="#6366f1" />
+              <MetricPill label="Estimated ATS Readability" value={ats_score} accent="#6366f1" />
               <MetricPill label="Keyword Alignment" value={similarity_score} accent="#10b981" />
               <MetricPill label="AI Relevance Factor" value={ai_score} accent="#f59e0b" />
               <MetricPill label="Readability Health" value={readability_score} accent="#8b5cf6" />
@@ -373,7 +406,7 @@ export default function ResultCard({ data, onReset }) {
             {isScanning ? (
               <div className="rs-scanner">
                 <div className="rs-scanner-core" />
-                <h3 className="rs-scanner-title">Recruiter Intelligence Engine</h3>
+                <h3 className="rs-scanner-title">Simulated Manager Evaluation Engine</h3>
                 <p className="rs-scanner-sub">Simulating real-time profile evaluation...</p>
                 <div className="rs-scanner-stages">
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="rs-stage"><span className="rs-dot"></span> Scanning visual hierarchy & formatting...</motion.div>
@@ -389,9 +422,13 @@ export default function ResultCard({ data, onReset }) {
                 {/* Top Row: Survivability Diagnostics */}
                 <div className="rs-metrics-grid">
                   <div className="rs-metric-card">
-                    <div className="rs-metric-lbl">ATS Survivability</div>
+                    <div className="rs-metric-lbl">Estimated ATS Readability</div>
                     <div className="rs-metric-val" style={{ color: ats_score > 75 ? '#34d399' : ats_score > 55 ? '#fbbf24' : '#f87171' }}>{ats_score}%</div>
-                    <div className="rs-metric-sub">Parsing success rate</div>
+                    <div className="rs-metric-sub">
+                        {ats_score > 75 
+                          ? "Formatting supports major semantic parsers."
+                          : "Formatting commonly causes parser friction."}
+                    </div>
                   </div>
                   <div className="rs-metric-card">
                     <div className="rs-metric-lbl">Scan Retention</div>
@@ -399,9 +436,9 @@ export default function ResultCard({ data, onReset }) {
                     <div className="rs-metric-sub">6-second skim survival</div>
                   </div>
                   <div className="rs-metric-card">
-                    <div className="rs-metric-lbl">Role Alignment</div>
+                    <div className="rs-metric-lbl">Semantic Role Overlap</div>
                     <div className="rs-metric-val" style={{ color: confidence_score > 70 ? '#10b981' : confidence_score > 50 ? '#f59e0b' : '#f87171' }}>{confidence_score}%</div>
-                    <div className="rs-metric-sub">Recruiter confidence</div>
+                    <div className="rs-metric-sub">Calculated profile fit</div>
                   </div>
                 </div>
 
@@ -445,7 +482,7 @@ export default function ResultCard({ data, onReset }) {
 
                   {/* Right Col: Strategic Guidance */}
                   <div className="rs-strategy-panel">
-                    <h4 className="rs-panel-title"><Sparkles size={15}/> Strategic Recruiter Guidance</h4>
+                    <h4 className="rs-panel-title"><Sparkles size={15}/> Strategic Optimization Guidance</h4>
                     <div className="rs-strategy-list">
                       {strategicGuidance.map((g, i) => (
                         <motion.div key={i} className="rs-strategy-card" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.1 }}>

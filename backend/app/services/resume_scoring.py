@@ -89,15 +89,18 @@ def analyze_tone(text: str) -> Dict[str, float]:
 
     formal_words = [
         "professional", "organization", "responsible", "experience",
-        "expertise", "demonstrated", "proficient"
+        "expertise", "demonstrated", "proficient", "developed", "supported",
+        "maintained", "ensured", "created", "analyzed"
     ]
     confident_words = [
         "led", "achieved", "managed", "delivered", "built",
-        "designed", "improved", "optimized"
+        "designed", "improved", "optimized", "completed", "resolved",
+        "drove", "executed"
     ]
     team_words = [
         "team", "collaborated", "worked", "together",
-        "cross-functional", "stakeholders"
+        "cross-functional", "stakeholders", "partnered", "assisted",
+        "facilitated", "guided"
     ]
 
     formal = sum(lower.count(w) for w in formal_words)
@@ -106,13 +109,19 @@ def analyze_tone(text: str) -> Dict[str, float]:
 
     total = formal + confident + team
 
+    # Normalize baseline to prevent penalizing highly concise or non-native phrasing
     if total == 0:
         return {"formal": 33.33, "confident": 33.33, "team": 33.33}
 
+    # Smooth the distribution so one category doesn't completely eclipse the others
+    # just because a candidate wrote plainly.
+    base_boost = 0.5
+    total_adjusted = total + (base_boost * 3)
+
     return {
-        "formal": round((formal / total) * 100, 2),
-        "confident": round((confident / total) * 100, 2),
-        "team": round((team / total) * 100, 2),
+        "formal": round(((formal + base_boost) / total_adjusted) * 100, 2),
+        "confident": round(((confident + base_boost) / total_adjusted) * 100, 2),
+        "team": round(((team + base_boost) / total_adjusted) * 100, 2),
     }
 
 
@@ -181,17 +190,16 @@ def resume_scoring_pipeline(resume_text: str, job_text: str) -> Dict[str, Any]:
 
     # ✅ Rebalanced weights — similarity (JD-driven) now weighs more than ATS (structure)
     # Without a JD, similarity_score is 0, so the pipeline naturally scores lower.
-    final_score = round(
+    final_score = int(round(
         (
             0.30 * ats_score         # Structure & keyword match
             + 0.35 * similarity_score # JD semantic alignment (most important)
             + 0.25 * ai_score         # Skill coverage
             + 0.10 * tone_avg         # Writing tone
-        ),
-        2,
-    )
+        )
+    ))
 
-    final_score = max(0.0, min(100.0, final_score))
+    final_score = int(max(0, min(100, final_score)))
 
     # === 7️⃣ Floor Rule: Strong evidence + low gaps cannot produce scores under 20% ===
     is_strong_evidence = role_evidence_explanation.get("confidence_score", 0.0) >= 70.0 if role_evidence_explanation else False
@@ -265,11 +273,11 @@ def resume_scoring_pipeline(resume_text: str, job_text: str) -> Dict[str, Any]:
     print("=========================================")
 
     return {
-        "ats_score": ats_score,
-        "similarity_score": similarity_score,
-        "ai_score": ai_score,
-        "readability_score": readability_score,
-        "tone_scores": tone_scores,
+        "ats_score": int(round(ats_score)),
+        "similarity_score": int(round(similarity_score)),
+        "ai_score": int(round(ai_score)),
+        "readability_score": int(round(readability_score)),
+        "tone_scores": {k: int(round(v)) for k, v in tone_scores.items()} if tone_scores else {},
         "matched_skills": matched_skills,
         "missing_skills": missing_skills,
         "missing_keywords": missing_keywords,
@@ -282,3 +290,22 @@ def resume_scoring_pipeline(resume_text: str, job_text: str) -> Dict[str, Any]:
         "warnings": warnings,  # 🆕 Layout warnings
         "role_evidence_explanation": role_evidence_explanation,  # 🆕 Recruiter evidence breakdown
     }
+
+async def async_resume_scoring_pipeline(resume_text: str, job_text: str) -> Dict[str, Any]:
+    """
+    Asynchronous wrapper that attempts to score the resume via the LLM API.
+    Gracefully falls back to the heuristic `resume_scoring_pipeline` if the LLM fails or times out.
+    """
+    from app.services.llm_scoring_engine import analyze_resume_with_llm
+    import asyncio
+    
+    try:
+        # Wrap the LLM call with a strict timeout so the UI doesn't hang forever
+        # Using 90 seconds as the timeout given complex OpenRouter operations and fallbacks
+        results = await asyncio.wait_for(analyze_resume_with_llm(resume_text, job_text), timeout=90.0)
+        log_event(event_type="llm_scoring_success", message="Successfully analyzed resume via LLM engine")
+        return results
+    except Exception as e:
+        log_event(event_type="llm_scoring_fallback", message=f"LLM Engine failed/timed out, falling back to heuristic parsing: {e}")
+        # Fall back to the synchronous heuristic pipeline
+        return resume_scoring_pipeline(resume_text, job_text)

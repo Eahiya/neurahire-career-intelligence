@@ -50,7 +50,7 @@ class OpenRouterProvider(BaseLLMProvider):
         logger.info(f"Headers configured correctly: {'Authorization' in headers}")
         logger.info(f"==================================================")
 
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=60.0) as client:
             try:
                 response = await client.post(self.endpoint, headers=headers, json=payload)
                 logger.info(f"OPENROUTER GENERATE HTTP STATUS: {response.status_code}")
@@ -97,7 +97,7 @@ class OpenRouterProvider(BaseLLMProvider):
         logger.info(f"Headers configured correctly: {'Authorization' in headers}")
         logger.info(f"==================================================")
 
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=60.0) as client:
             try:
                 async with client.stream("POST", self.endpoint, headers=headers, json=payload) as response:
                     logger.info(f"OPENROUTER STREAM HTTP STATUS: {response.status_code}")

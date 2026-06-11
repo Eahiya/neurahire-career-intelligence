@@ -8,6 +8,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight, Shield, Star, TrendingUp, Zap, Lock, CheckCircle2 } from "lucide-react";
 import OAuthGroup from "../components/OAuthGroup";
+import logo from "../assets/neurahire-logo.png";
 
 const BENEFITS = [
   { icon: <Shield size={15} color="#6366f1" />, text: "Save & track all your analyses" },
@@ -84,9 +85,12 @@ export default function Register() {
     <div className="nh-auth">
       {/* Brand left */}
       <div className="nh-auth__brand nh-auth__brand--register">
+        <div className="nh-auth__brand-orb" />
+        <div className="nh-auth__brand-orb nh-auth__brand-orb--2" />
+        <div className="nh-auth__brand-orb nh-auth__brand-orb--3" />
         <div className="nh-auth__brand-inner">
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} className="nh-auth__brand-logo">
-            <Zap size={20} color="#6366f1" fill="#6366f1" />
+            <img src={logo} alt="NeuraHire Logo" width="20" height="20" style={{ objectFit: 'contain' }} />
             <span>NeuraHire</span>
           </motion.div>
           <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }} className="nh-auth__brand-headline">
@@ -232,12 +236,26 @@ export default function Register() {
         }
         .nh-auth__brand-inner { position: relative; z-index: 2; max-width: 440px; }
         .nh-auth__brand-orb {
-          position: absolute; width: 800px; height: 800px; border-radius: 50%;
-          background: radial-gradient(circle, rgba(16,185,129,0.06) 0%, transparent 60%);
-          top: -20%; right: -30%; filter: blur(60px);
-          animation: pulse-orb 10s ease-in-out infinite alternate;
+          position: absolute; width: 600px; height: 600px; border-radius: 50%;
+          background: radial-gradient(circle, rgba(16,185,129,0.1) 0%, transparent 60%);
+          top: -10%; left: -10%; filter: blur(80px);
+          animation: pulse-orb 15s ease-in-out infinite alternate;
         }
-        @keyframes pulse-orb { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.1); opacity: 1; } }
+        .nh-auth__brand-orb--2 {
+            background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 60%);
+            top: 40%; right: -20%; left: auto;
+            animation-delay: -5s;
+        }
+        .nh-auth__brand-orb--3 {
+            background: radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 60%);
+            bottom: -20%; left: 20%; top: auto;
+            animation-delay: -10s;
+        }
+        @keyframes pulse-orb {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.8; }
+            50% { transform: scale(1.2) translate(5%, 5%); opacity: 1; }
+            100% { transform: scale(0.9) translate(-5%, -5%); opacity: 0.8; }
+        }
         
         .nh-auth__brand-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.15rem; color: var(--nh-text-main); margin-bottom: 3.5rem; letter-spacing: -0.02em; }
         .nh-auth__brand-headline { font-size: clamp(2rem, 3.5vw, 2.75rem); font-weight: 800; line-height: 1.15; color: var(--nh-text-main); margin-bottom: 1.5rem; letter-spacing: -0.02em; }
@@ -311,7 +329,12 @@ export default function Register() {
 
         @media (max-width: 768px) {
           .nh-auth__brand { display: none; }
-          .nh-auth__form-panel { padding: 1.5rem; }
+          .nh-auth__form-panel { 
+            padding: 1.5rem; 
+            align-items: flex-start; /* Prevents center-cut off when keyboard opens */
+            padding-top: 3rem;
+          }
+          .nh-auth__form-box { max-width: 100%; }
         }
       `}</style>
     </div>

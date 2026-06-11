@@ -1,6 +1,5 @@
 // src/utils/exportPDF.js
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
+import html2pdf from "html2pdf.js";
 
 /**
  * Export a DOM node to a crisp, A4 PDF with proper scaling.
@@ -48,72 +47,24 @@ export async function exportElementToPDF(node, filename = "NeuraHire_Report.pdf"
     }
   });
 
-  document.body.appendChild(wrapper);
-
-  // ---- 2) Render to a high-res canvas ----
-  const canvas = await html2canvas(wrapper, {
-    scale: 3,            // crisp text
-    useCORS: true,
-    backgroundColor: "#ffffff",
-    scrollY: 0,
-    logging: false,
-    windowWidth: wrapper.scrollWidth,
+  // Enforce page breaks avoiding
+  clone.querySelectorAll(".tc-item, .tm-item, .tc-section, .tm-section").forEach(el => {
+    el.style.pageBreakInside = "avoid";
+    el.style.breakInside = "avoid";
   });
 
-  // ---- 3) Paginate to A4 ----
-  const imgData = canvas.toDataURL("image/jpeg", 1.0);
-  const pdf = new jsPDF("p", "mm", "a4");
+  document.body.appendChild(wrapper);
 
-  const pageWidth = pdf.internal.pageSize.getWidth();     // ~210
-  const pageHeight = pdf.internal.pageSize.getHeight();   // ~297
+  const opt = {
+    margin:       10, // 10mm margins on all sides
+    filename:     filename,
+    image:        { type: 'jpeg', quality: 1.0 },
+    html2canvas:  { scale: 3, useCORS: true, letterRendering: true, logging: false },
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak:    { mode: ['css', 'legacy'] }
+  };
 
-  const imgWidth = pageWidth;
-  const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-  // If content fits one page
-  if (imgHeight <= pageHeight) {
-    pdf.addImage(imgData, "JPEG", 0, 0, imgWidth, imgHeight, undefined, "FAST");
-  } else {
-    // Multi-page: draw slices of the tall image
-    let remaining = imgHeight;
-    let yOffsetPx = 0; // how far down the source image we are (in px)
-    const pxPerMm = canvas.height / imgHeight; // convert mm back to px
-
-    while (remaining > 0) {
-      // Create a page-sized slice canvas
-      const sliceCanvas = document.createElement("canvas");
-      sliceCanvas.width = canvas.width;
-      sliceCanvas.height = Math.min(
-        Math.round(pageHeight * pxPerMm),
-        canvas.height - yOffsetPx
-      );
-      const ctx = sliceCanvas.getContext("2d");
-      ctx.drawImage(
-        canvas,
-        0,
-        yOffsetPx,
-        sliceCanvas.width,
-        sliceCanvas.height,
-        0,
-        0,
-        sliceCanvas.width,
-        sliceCanvas.height
-      );
-
-      const sliceData = sliceCanvas.toDataURL("image/jpeg", 1.0);
-      if (yOffsetPx === 0) {
-        pdf.addImage(sliceData, "JPEG", 0, 0, imgWidth, (sliceCanvas.height / pxPerMm), undefined, "FAST");
-      } else {
-        pdf.addPage();
-        pdf.addImage(sliceData, "JPEG", 0, 0, imgWidth, (sliceCanvas.height / pxPerMm), undefined, "FAST");
-      }
-
-      yOffsetPx += sliceCanvas.height;
-      remaining -= (sliceCanvas.height / pxPerMm);
-    }
-  }
-
-  pdf.save(filename);
+  await html2pdf().set(opt).from(wrapper).save();
 
   // ---- 4) Cleanup ----
   document.body.removeChild(wrapper);

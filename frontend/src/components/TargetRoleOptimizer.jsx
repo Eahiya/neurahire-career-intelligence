@@ -8,6 +8,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { optimizeForRole } from "../utils/apiClient";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { Check } from "lucide-react";
 
 // ─── Constants ──────────────────────────────────────────────
@@ -48,24 +50,18 @@ function ScoreRing({ score, confidence }) {
 
   return (
     <div className="ars-ring-wrap">
-      <svg width={96} height={96} style={{ transform: "rotate(-90deg)" }}>
-        <circle cx={48} cy={48} r={r} fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth={6} />
+      <svg width={96} height={96} style={{ transform: "rotate(-90deg)" }} viewBox="0 0 96 96">
+        <circle cx={48} cy={48} r={r} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={6} />
         <circle cx={48} cy={48} r={r} fill="none"
-          stroke="url(#arsGrad)" strokeWidth={6}
+          stroke="#ededed" strokeWidth={6}
           strokeDasharray={`${arc} ${circ - arc}`}
           strokeLinecap="round"
           style={{ transition: "stroke-dasharray 1s ease" }}
         />
-        <defs>
-          <linearGradient id="arsGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#6366f1" />
-            <stop offset="100%" stopColor="#10b981" />
-          </linearGradient>
-        </defs>
       </svg>
       <div className="ars-ring-inner">
         <span className="ars-ring-score">{score}%</span>
-        <span className="ars-ring-conf" style={{ color: confColor }}>MATCH</span>
+        <span className="ars-ring-conf" style={{ color: "#a1a1aa" }}>MATCH</span>
       </div>
     </div>
   );
@@ -79,6 +75,9 @@ export default function TargetRoleOptimizer({ data }) {
   const [stagesDone, setStagesDone]   = useState([]);
   const [activeStage, setActiveStage] = useState(null);
   const [result, setResult]           = useState(null);
+  
+  const { user } = useAuth();
+  const navigate = useNavigate();
   
   // Step-state & Expansion tracking
   const [activeStep, setActiveStep]   = useState(1);
@@ -164,11 +163,6 @@ export default function TargetRoleOptimizer({ data }) {
             <p className="ars-hero-sub">
               Recruiter-grade intelligence powered by live market signals
             </p>
-          </div>
-          <div className="ars-status-chips">
-            <span className="ars-chip chip-ai">AI ACTIVE</span>
-            <span className="ars-chip chip-or">OPENROUTER</span>
-            <span className="ars-chip chip-rt">REALTIME</span>
           </div>
         </div>
 
@@ -470,7 +464,12 @@ export default function TargetRoleOptimizer({ data }) {
                       <div
                         className="ars-action-card"
                         onClick={() => {
-                          window.location.href = "/resume-studio";
+                          if (!user) {
+                            toast("Please sign in or create an account to unlock Resume Studio 🚀", { icon: "🔒" });
+                            navigate("/register");
+                          } else {
+                            navigate("/resume-studio");
+                          }
                         }}
                       >
                         <div className="ars-action-icon">✍️</div>
@@ -677,19 +676,20 @@ export default function TargetRoleOptimizer({ data }) {
           max-width: 1100px;
           margin: 2rem auto;
           padding: 0 1.5rem;
-          font-family: inherit;
+          font-family: 'DM Sans', 'Inter', sans-serif;
         }
 
-        /* ─── Primary glass container ─── */
+        /* ─── Clean SaaS Container ─── */
         .ars-glass {
           background: rgb(8, 17, 32);
           border: 1px solid rgba(255, 255, 255, 0.08);
-          border-radius: 28px;
-          box-shadow: 0 20px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.04);
-          padding: 2rem;
+          border-radius: 12px;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+          padding: 2.5rem;
           display: flex;
           flex-direction: column;
           gap: 0;
+          position: relative;
         }
 
         /* ─── Hero ─── */
@@ -698,54 +698,61 @@ export default function TargetRoleOptimizer({ data }) {
           align-items: flex-start;
           justify-content: space-between;
           gap: 1.5rem;
-          margin-bottom: 1.5rem;
+          margin-bottom: 2rem;
           flex-wrap: wrap;
         }
         .ars-hero-eyebrow {
           display: flex; align-items: center; gap: 8px;
-          font-size: 1.15rem; font-weight: 700; color: #fff;
-          letter-spacing: -0.02em; margin-bottom: 5px;
+          font-size: 1.25rem; font-weight: 700; color: #ededed;
+          letter-spacing: -0.01em; margin-bottom: 6px;
         }
         .ars-eyebrow-dot {
-          width: 8px; height: 8px; border-radius: 50%; background: #6366f1; flex-shrink: 0;
-          box-shadow: 0 0 8px rgba(99,102,241,0.6);
+          width: 8px; height: 8px; border-radius: 50%; background: #4f46e5; flex-shrink: 0;
         }
-        .ars-hero-sub { margin: 0; font-size: 0.85rem; color: #475569; }
+        .ars-hero-sub { margin: 0; font-size: 0.9rem; color: #a1a1aa; font-weight: 400; }
 
-        .ars-status-chips { display: flex; gap: 5px; flex-wrap: wrap; align-items: flex-start; }
+        .ars-status-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; }
         .ars-chip {
-          font-size: 0.6rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
-          text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap;
+          font-size: 0.65rem; font-weight: 600; padding: 4px 8px; border-radius: 6px;
+          text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
+          background: #111111; border: 1px solid rgba(255, 255, 255, 0.1); color: #a1a1aa;
         }
-        .chip-ai  { background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3); color: #818cf8; }
-        .chip-or  { background: rgba(16,185,129,0.1);  border: 1px solid rgba(16,185,129,0.25); color: #34d399; }
-        .chip-rt  { background: rgba(236,72,153,0.08); border: 1px solid rgba(236,72,153,0.2);  color: #f9a8d4; }
 
-        /* ─── Input ─── */
-        .ars-input-wrap { margin-bottom: 0; }
+        /* ─── Command Bar Input ─── */
+        .ars-input-wrap { 
+          margin-bottom: 2rem;
+          padding: 6px;
+          background: rgba(0,0,0,0.2);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 8px;
+          box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+          transition: all 0.2s ease;
+        }
+        .ars-input-wrap:focus-within {
+          border-color: #4f46e5;
+          box-shadow: 0 0 0 1px #4f46e5;
+        }
         .ars-input-row { display: flex; gap: 8px; }
         .ars-input {
-          flex: 1; padding: 0.7rem 1.1rem;
-          background: rgba(255,255,255,0.03);
-          border: 1px solid rgba(255,255,255,0.08);
-          border-radius: 12px; outline: none;
-          color: #f1f5f9; font-size: 0.9rem; font-family: inherit;
-          transition: border-color 0.2s, box-shadow 0.2s;
+          flex: 1; padding: 0.75rem 1rem;
+          background: transparent;
+          border: none;
+          outline: none;
+          color: #ededed; font-size: 0.95rem; font-family: inherit;
         }
-        .ars-input:focus {
-          border-color: rgba(99,102,241,0.45);
-          box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
-        }
-        .ars-input:disabled { opacity: 0.45; }
+        .ars-input::placeholder { color: #a1a1aa; font-weight: 400; }
+        .ars-input:disabled { opacity: 0.5; }
         .ars-btn {
-          padding: 0.7rem 1.5rem; border-radius: 12px; border: none;
-          background: linear-gradient(135deg, #6366f1, #8b5cf6);
-          color: #fff; font-weight: 700; font-size: 0.875rem; font-family: inherit;
-          cursor: pointer; white-space: nowrap; letter-spacing: 0.01em;
-          box-shadow: 0 4px 18px rgba(99,102,241,0.35);
-          transition: opacity 0.2s;
+          padding: 0.75rem 1.5rem; border-radius: 6px; border: none;
+          background: #ededed;
+          color: #0a0a0a; font-weight: 600; font-size: 0.9rem; font-family: inherit;
+          cursor: pointer; white-space: nowrap;
+          transition: all 0.2s ease;
         }
-        .ars-btn:disabled { cursor: not-allowed; }
+        .ars-btn:hover:not(:disabled) {
+          background: #ffffff;
+        }
+        .ars-btn:disabled { cursor: not-allowed; opacity: 0.5; }
 
         /* ─── Premium AI Pipeline Loading Sequence ─── */
         .ai-pipeline-container {
@@ -979,55 +986,50 @@ export default function TargetRoleOptimizer({ data }) {
           font-size: 0.78rem; color: #fbbf24; font-weight: 500;
         }
 
-        /* ─── Step Navigation ─── */
+        /* ─── Timeline Navigation ─── */
         .ars-step-nav {
           display: flex;
           align-items: center;
-          justify-content: space-between;
-          padding: 1.5rem 0 1rem;
-          border-top: 1px solid rgba(255, 255, 255, 0.04);
-          margin-top: 1.25rem;
-          gap: 0.5rem;
+          padding: 1.5rem 0;
+          margin-top: 1.5rem;
+          position: relative;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          gap: 2rem;
         }
+        .ars-step-nav::before { display: none; }
         .ars-step-tab {
-          background: none;
+          background: transparent;
           border: none;
           display: flex;
           align-items: center;
-          gap: 10px;
+          gap: 12px;
           cursor: pointer;
-          opacity: 0.4;
-          transition: all 0.25s ease;
-          padding: 6px 12px;
-          border-radius: 12px;
-          text-align: left;
+          opacity: 0.5;
+          transition: opacity 0.2s;
+          padding: 8px 0;
+          position: relative;
         }
         .ars-step-tab.active {
           opacity: 1;
-          background: rgba(255, 255, 255, 0.03);
-          box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+        .ars-step-tab.active::after {
+          content: "";
+          position: absolute;
+          bottom: -1.5rem; left: 0; right: 0;
+          height: 2px;
+          background: #ededed;
         }
         .step-num {
-          font-size: 0.8rem;
-          font-weight: 800;
-          color: #6366f1;
-          background: rgba(99, 102, 241, 0.1);
-          padding: 2px 7px;
-          border-radius: 6px;
+          font-size: 0.85rem;
+          font-weight: 600;
+          color: #a1a1aa;
         }
         .step-lbl {
-          font-size: 0.85rem;
-          font-weight: 700;
-          color: #f8fafc;
-          letter-spacing: -0.01em;
+          font-size: 0.9rem;
+          font-weight: 500;
+          color: #ededed;
         }
-        .ars-step-line {
-          flex: 1;
-          height: 1px;
-          background: rgba(255, 255, 255, 0.06);
-          margin: 0 0.5rem;
-          max-width: 60px;
-        }
+        .ars-step-line { display: none; }
 
         /* ─── Step Content Panel ─── */
         .ars-step-content-panel {
@@ -1039,13 +1041,18 @@ export default function TargetRoleOptimizer({ data }) {
         .ars-hero-fit-card {
           background: rgba(255, 255, 255, 0.02);
           border: 1px solid rgba(255, 255, 255, 0.06);
-          border-radius: 20px;
-          padding: 1.5rem;
+          border-radius: 12px;
+          padding: 2rem;
           display: flex;
-          gap: 1.75rem;
+          gap: 2.5rem;
           align-items: center;
-          max-width: 600px;
-          margin: 0 auto 1.25rem;
+          max-width: 650px;
+          margin: 1.5rem auto;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+          transition: all 0.2s ease;
+        }
+        .ars-hero-fit-card:hover {
+          border-color: rgba(255, 255, 255, 0.2);
         }
         .ars-ring-wrap {
           position: relative; width: 96px; height: 96px; flex-shrink: 0;
@@ -1140,40 +1147,43 @@ export default function TargetRoleOptimizer({ data }) {
 
         /* ─── SECTION 2: WHAT SHOULD IMPROVE ─── */
         .ars-recs-lead-text {
-          font-size: 0.85rem;
-          color: #94a3b8;
+          font-size: 0.9rem;
+          color: #a1a1aa;
           text-align: center;
-          margin-bottom: 1.25rem;
-          max-width: 65ch;
+          margin-bottom: 1.5rem;
+          max-width: 70ch;
           margin-left: auto;
           margin-right: auto;
         }
         .ars-recs-stack {
           display: flex;
           flex-direction: column;
-          gap: 10px;
-          max-width: 680px;
+          gap: 12px;
+          max-width: 700px;
           margin: 0 auto 1.5rem;
         }
         .ars-rec-priority-card {
           background: rgba(255, 255, 255, 0.015);
           border: 1px solid rgba(255, 255, 255, 0.05);
-          border-left: 3px solid;
-          border-radius: 14px;
-          padding: 1rem;
+          border-radius: 12px;
+          padding: 1.25rem;
           display: flex;
-          gap: 1rem;
+          gap: 1.25rem;
           align-items: flex-start;
-          transition: transform 0.2s;
+          transition: all 0.2s ease;
+        }
+        .ars-rec-priority-card:hover {
+          border-color: rgba(255, 255, 255, 0.2);
         }
         .ars-rec-card-num {
-          font-size: 1.15rem;
-          font-weight: 800;
-          color: #6366f1;
-          background: rgba(99, 102, 241, 0.1);
-          width: 26px;
-          height: 26px;
-          border-radius: 8px;
+          font-size: 1rem;
+          font-weight: 700;
+          color: #ededed;
+          background: #111111;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          width: 28px;
+          height: 28px;
+          border-radius: 6px;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -1227,27 +1237,27 @@ export default function TargetRoleOptimizer({ data }) {
         .ars-action-grid {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
-          gap: 12px;
-          max-width: 800px;
+          gap: 16px;
+          max-width: 850px;
           margin: 0 auto 1.5rem;
         }
         .ars-action-card {
           background: rgba(255, 255, 255, 0.015);
           border: 1px solid rgba(255, 255, 255, 0.05);
-          border-radius: 16px;
-          padding: 1.25rem 1rem;
+          border-radius: 12px;
+          padding: 1.5rem;
           text-align: center;
           cursor: pointer;
           transition: all 0.2s ease;
           display: flex;
           flex-direction: column;
-          gap: 6px;
+          gap: 8px;
           align-items: center;
         }
         .ars-action-card:hover {
-          background: rgba(255, 255, 255, 0.03);
-          border-color: rgba(99, 102, 241, 0.25);
+          border-color: rgba(255, 255, 255, 0.2);
           transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0,0,0,0.5);
         }
         .ars-action-icon {
           font-size: 1.5rem;
@@ -1275,7 +1285,7 @@ export default function TargetRoleOptimizer({ data }) {
 
         /* ─── Collapsible Drawer ─── */
         .ars-advanced-drawer-wrap {
-          border-top: 1px solid rgba(255, 255, 255, 0.04);
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
           margin-top: 0.5rem;
           padding-top: 1rem;
         }
@@ -1283,7 +1293,7 @@ export default function TargetRoleOptimizer({ data }) {
           width: 100%;
           background: rgba(255, 255, 255, 0.015);
           border: 1px solid rgba(255, 255, 255, 0.05);
-          border-radius: 12px;
+          border-radius: 8px;
           display: flex;
           justify-content: space-between;
           align-items: center;
@@ -1297,14 +1307,14 @@ export default function TargetRoleOptimizer({ data }) {
         .ars-advanced-title {
           font-size: 0.78rem;
           font-weight: 700;
-          color: #cbd5e1;
+          color: #ededed;
           text-transform: uppercase;
           letter-spacing: 0.06em;
         }
         .ars-advanced-icon-toggle {
           font-size: 0.72rem;
           font-weight: 600;
-          color: #64748b;
+          color: #a1a1aa;
         }
 
         .ars-advanced-drawer-body {
@@ -1322,10 +1332,10 @@ export default function TargetRoleOptimizer({ data }) {
         }
         .ars-adv-label {
           font-size: 0.65rem;
-          font-weight: 800;
+          font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.08em;
-          color: #475569;
+          color: #a1a1aa;
           margin-bottom: 2px;
         }
 
@@ -1336,7 +1346,7 @@ export default function TargetRoleOptimizer({ data }) {
           justify-content: space-between;
           background: rgba(255, 255, 255, 0.01);
           border: 1px solid rgba(255, 255, 255, 0.03);
-          border-radius: 16px;
+          border-radius: 12px;
           padding: 1rem 1.25rem;
         }
         .ars-rm-step {
@@ -1347,18 +1357,18 @@ export default function TargetRoleOptimizer({ data }) {
           flex: 1;
         }
         .ars-rm-step-dot {
-          width: 22px;
-          height: 22px;
-          border-radius: 50%;
-          background: rgba(99, 102, 241, 0.1);
-          border: 1px solid rgba(99, 102, 241, 0.25);
-          color: #818cf8;
+          width: 24px;
+          height: 24px;
+          border-radius: 6px;
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          color: #ededed;
           font-size: 0.72rem;
-          font-weight: 800;
+          font-weight: 700;
           display: flex;
           align-items: center;
           justify-content: center;
-          margin-bottom: 4px;
+          margin-bottom: 6px;
         }
         .ars-rm-step-lbl {
           font-size: 0.7rem;
@@ -1387,21 +1397,21 @@ export default function TargetRoleOptimizer({ data }) {
         }
         .ars-ats-summary-col {
           flex: 1;
-          background: rgba(255, 255, 255, 0.015);
-          border: 1px solid rgba(255, 255, 255, 0.04);
-          border-radius: 12px;
-          padding: 8px 12px;
+          background: rgba(255, 255, 255, 0.005);
+          border: 1px solid rgba(255, 255, 255, 0.05);
+          border-radius: 8px;
+          padding: 12px 16px;
           display: flex;
           flex-direction: column;
-          gap: 1px;
+          gap: 2px;
         }
         .ars-ats-summary-col.bg-amber {
-          border-left: 2px solid #fbbf24;
+          border-left: 3px solid #fbbf24;
         }
         .ars-ats-sum-val {
           font-size: 0.85rem;
-          font-weight: 700;
-          color: #e2e8f0;
+          font-weight: 600;
+          color: #ededed;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -1410,8 +1420,8 @@ export default function TargetRoleOptimizer({ data }) {
           color: #fbbf24;
         }
         .ars-ats-sum-key {
-          font-size: 0.6rem;
-          color: #475569;
+          font-size: 0.65rem;
+          color: #a1a1aa;
           text-transform: uppercase;
           letter-spacing: 0.04em;
         }

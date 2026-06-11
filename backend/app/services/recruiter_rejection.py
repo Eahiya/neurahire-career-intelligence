@@ -7,39 +7,37 @@ def recruiter_rejection_analysis(results: Dict) -> Dict:
     readability = results.get("readability_score", 0)
     missing_skills = results.get("missing_skills", [])
 
-    reasons: List[str] = []
+    friction_points: List[str] = []
 
     if sim < 40:
-        reasons.append("Low keyword match for the target role")
+        friction_points.append("Opportunity to translate past experience into target role terminology")
 
     if ai < 50:
-        reasons.append("Low AI relevance (experience does not strongly match role intent)")
+        friction_points.append("Consider highlighting foundational transferable skills for stronger alignment")
 
     if ats < 60:
-        reasons.append("ATS compatibility issues (format or structure problems)")
+        friction_points.append("Simplifying formatting will improve automated parser extraction")
 
     if readability < 45:
-        reasons.append("Hard to scan quickly (low readability)")
+        friction_points.append("Streamlining layout will enhance readability and impact")
 
     if len(missing_skills) >= 3:
-        reasons.append(
-            f"Missing critical skills: {', '.join(missing_skills[:4])}"
+        friction_points.append(
+            f"Potential areas for upskilling or keyword addition: {', '.join(missing_skills[:4])}"
         )
 
-    # Risk score (same formula as earlier)
-    risk_score = round(
-        100 - (0.4 * ats + 0.3 * sim + 0.3 * ai), 2
-    )
+    # Risk score (normalized, no false precision decimals)
+    risk_score = int(100 - (0.4 * ats + 0.3 * sim + 0.3 * ai))
 
     if risk_score <= 30:
-        level = "Low"
+        priority = "Low Priority"
     elif risk_score <= 60:
-        level = "Medium"
+        priority = "Medium Priority"
     else:
-        level = "High"
+        priority = "High Priority"
 
     return {
         "risk_score": risk_score,
-        "risk_level": level,
-        "rejection_reasons": reasons or ["No major rejection signals detected"]
+        "optimization_priority": priority,
+        "friction_points": friction_points or ["No major optimization signals detected"]
     }

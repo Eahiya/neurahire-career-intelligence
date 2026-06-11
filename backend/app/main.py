@@ -15,8 +15,10 @@ logging.basicConfig(
 )
 logger = logging.getLogger("neurahire")
 
-from fastapi import FastAPI, UploadFile, Form, Depends, Header, HTTPException, Request
+from fastapi import FastAPI, UploadFile, Form, Depends, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+import time
+import uuid
 from sqlalchemy.orm import Session
 from dotenv import load_dotenv
 
@@ -62,11 +64,33 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
 
 # ==========================================
-# GLOBAL ERROR HANDLER
+# GLOBAL ERROR HANDLER & TRACING MIDDLEWARE
 # ==========================================
+@app.middleware("http")
+async def structured_logging_middleware(request: Request, call_next):
+    request_id = str(uuid.uuid4())
+    start_time = time.time()
+    
+    # Attach to request state for downstream use
+    request.state.request_id = request_id
+    
+    logger.info(f"API REQ [{request_id}] - {request.method} {request.url.path}")
+    
+    try:
+        response = await call_next(request)
+        process_time = time.time() - start_time
+        logger.info(f"API RES [{request_id}] - {request.method} {request.url.path} - {response.status_code} - {process_time:.3f}s")
+        response.headers["X-Request-ID"] = request_id
+        return response
+    except Exception as exc:
+        process_time = time.time() - start_time
+        logger.error(f"API EXCEPTION [{request_id}] - {request.method} {request.url.path} - Failed in {process_time:.3f}s: {exc}", exc_info=True)
+        raise
+
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    logger.error(f"Unhandled error: {str(exc)}", exc_info=True)
+    req_id = getattr(request.state, "request_id", "unknown")
+    logger.error(f"Unhandled error [{req_id}]: {str(exc)}", exc_info=True)
     return {
         "status": "error",
         "message": "An internal server error occurred.",

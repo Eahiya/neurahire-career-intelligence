@@ -250,7 +250,7 @@ export default function Communications() {
       padding: "2.5rem 1.5rem",
       fontFamily: "'Inter', sans-serif"
     }}>
-      <Toaster position="bottom-center" />
+
 
       {/* ── HEADER ── */}
       <header style={{ maxWidth: "1350px", margin: "0 auto 3rem auto", display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1.5rem" }}>
@@ -308,13 +308,13 @@ export default function Communications() {
         </div>
       </header>
 
-      <main style={{ maxWidth: "1350px", margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 360px", gap: "2.5rem" }}>
+      <main className="comms-main" style={{ maxWidth: "1350px", margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 360px", gap: "2.5rem" }}>
         
         {/* LEFT COLUMN: Main Workspace & Drafts */}
         <section style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
           
           {/* 1. OUTREACH STATISTICS GRID */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem" }}>
+          <div className="comms-stats" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem" }}>
             {[
               { label: "Total Campaigns", val: drafts.length, change: "Active", color: "#6366f1" },
               { label: "Response Forecast", val: "76%", change: "+4% vs. avg", color: "#10b981" },
@@ -334,7 +334,7 @@ export default function Communications() {
             <h3 style={{ fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#fff", fontWeight: "700", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "6px" }}>
               <Zap size={14} style={{ color: "#6366f1" }} /> Quick Outreach Templates
             </h3>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1rem" }}>
+            <div className="comms-presets" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1rem" }}>
               {PRESETS.map((p, idx) => (
                 <div 
                   key={p.title} 
@@ -849,7 +849,7 @@ export default function Communications() {
                 </div>
 
                 {/* Grid Type + Company/Role */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+                <div className="comms-drawer-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                   {/* Category Type */}
                   <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
                     <label style={{ fontSize: "0.75rem", fontWeight: "700", color: "#a1a1aa", textTransform: "uppercase" }}>
@@ -972,6 +972,27 @@ export default function Communications() {
         )}
       </AnimatePresence>
 
+      <style>{`
+        @media (max-width: 1024px) {
+          .comms-main {
+            grid-template-columns: 1fr !important;
+          }
+          .comms-stats {
+            grid-template-columns: repeat(2, 1fr) !important;
+          }
+          .comms-presets {
+            grid-template-columns: 1fr !important;
+          }
+        }
+        @media (max-width: 768px) {
+          .comms-stats {
+            grid-template-columns: 1fr !important;
+          }
+          .comms-drawer-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

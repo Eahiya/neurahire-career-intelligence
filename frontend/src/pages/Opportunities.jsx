@@ -360,7 +360,7 @@ ${user?.name || "NeuraHire Candidate"}`;
       padding: "2.5rem 1.5rem",
       fontFamily: "'Inter', sans-serif"
     }}>
-      <Toaster position="bottom-center" />
+
       
       {/* ── HEADER BLOCK ── */}
       <header style={{ maxWidth: "1280px", margin: "0 auto 3rem auto", display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1.5rem" }}>
@@ -402,7 +402,7 @@ ${user?.name || "NeuraHire Candidate"}`;
       <main style={{ maxWidth: "1280px", margin: "0 auto" }}>
         
         {/* ── WORKSPACE TAB SWITCHER ── */}
-        <section style={{ display: "flex", borderBottom: "1px solid rgba(255,255,255,0.08)", marginBottom: "2.5rem", gap: "2rem", overflowX: "auto" }}>
+        <section className="opps-tabs-container" style={{ display: "flex", borderBottom: "1px solid rgba(255,255,255,0.08)", marginBottom: "2.5rem", gap: "2rem", overflowX: "auto" }}>
           <button
             onClick={() => setActiveTab("matches")}
             style={{
@@ -520,7 +520,7 @@ ${user?.name || "NeuraHire Candidate"}`;
         {/* ── LOADER FOR ALL TABS ── */}
         {loading ? (
           activeTab === "matches" ? (
-            <div style={{ display: "grid", gridTemplateColumns: "250px 1fr 300px", gap: "2rem", alignItems: "start" }}>
+            <div className="opps-matches-skeleton" style={{ display: "grid", gridTemplateColumns: "250px 1fr 300px", gap: "2rem", alignItems: "start" }}>
               <div style={{ background: "rgba(255,255,255,0.02)", borderRadius: "16px", padding: "1.5rem", height: "400px" }}>
                 <SkeletonLoader height="20px" width="40%" style={{ marginBottom: "2rem" }} />
                 {[1, 2, 3, 4, 5].map(i => <SkeletonLoader key={i} height="40px" width="100%" style={{ marginBottom: "1rem", borderRadius: "10px" }} />)}
@@ -539,7 +539,7 @@ ${user?.name || "NeuraHire Candidate"}`;
               </div>
             </div>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))", gap: "1.5rem" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1.5rem" }}>
               {[1, 2, 3].map(idx => (
                 <div key={idx} style={{ background: "rgba(255,255,255,0.01)", border: "1px solid rgba(255,255,255,0.04)", padding: "1.5rem", borderRadius: "20px", height: "340px" }}>
                   <SkeletonLoader height="30px" width="70%" style={{ marginBottom: "1rem" }} />
@@ -599,7 +599,7 @@ ${user?.name || "NeuraHire Candidate"}`;
               </div>
             ) : (
               /* Followups Grid Layout (Phase 6 sorted by urgency levels) */
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))", gap: "2rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "2rem" }}>
                 {followups.map((f, idx) => {
                   const urgStyle = getUrgencyBadgeStyle(f.urgency);
                   const showTemplate = emailTemplate.id === f.opportunity_id;
@@ -1023,7 +1023,7 @@ ${user?.name || "NeuraHire Candidate"}`;
             {activeTab === "matches" ? (
               <div style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
                 gap: "2rem"
               }}>
                 <style>{`
@@ -1186,7 +1186,7 @@ ${user?.name || "NeuraHire Candidate"}`;
                 ) : (
                   <motion.div 
                     layout
-                    style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))", gap: "2rem" }}
+                    style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "2rem" }}
                   >
                     <AnimatePresence mode="popLayout">
                       {filteredItems.map((opp, idx) => {
@@ -1332,6 +1332,34 @@ ${user?.name || "NeuraHire Candidate"}`;
 
       </main>
 
+      <style>{`
+        @media (max-width: 1024px) {
+          .opps-matches-skeleton {
+            grid-template-columns: 220px 1fr !important;
+          }
+          .opps-matches-skeleton > div:nth-child(3) {
+            display: none !important;
+          }
+        }
+        @media (max-width: 768px) {
+          .opps-matches-skeleton {
+            grid-template-columns: 1fr !important;
+          }
+          .opps-matches-skeleton > div:nth-child(1) {
+            display: none !important;
+          }
+        }
+        .opps-tabs-container::-webkit-scrollbar {
+          display: none;
+        }
+        .opps-tabs-container {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+        .opps-tabs-container button {
+          flex-shrink: 0;
+        }
+      `}</style>
     </div>
   );
 }

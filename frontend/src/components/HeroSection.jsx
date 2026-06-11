@@ -1,307 +1,545 @@
-// ============================================
-// HeroSection.jsx — v3.0  (particles + refined alignment)
-// ============================================
-import React from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle, Zap } from "lucide-react";
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
+import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { ArrowRight, Play, CheckCircle2, Target, Brain, ShieldCheck, Sparkles, Home, FileText, Layers, Link as LinkIcon, Settings } from "lucide-react";
 
-const PROOF = ["ATS Analysis", "Skill Gap Detection", "AI Action Plan"];
+const EASE_SMOOTH = [0.22, 1, 0.36, 1];
 
-export default function HeroSection() {
+const fadeUp = (delay = 0, y = 20) => ({
+  initial: { opacity: 0, y },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.8, delay, ease: EASE_SMOOTH },
+});
+
+// ── Radar Floor ───────────────────────────────────────────
+function RadarFloor() {
   return (
-    <section id="hero" className="nh-hero">
+    <div style={{
+      position: "absolute",
+      bottom: "-15%",
+      left: "50%",
+      transform: "translateX(-50%) rotateX(75deg)",
+      width: "1200px",
+      height: "1200px",
+      pointerEvents: "none",
+      zIndex: 0,
+      opacity: 0.6
+    }}>
+      <svg width="100%" height="100%" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="15" stroke="rgba(99, 102, 241, 0.3)" strokeWidth="0.2" />
+        <circle cx="50" cy="50" r="30" stroke="rgba(99, 102, 241, 0.2)" strokeWidth="0.2" />
+        <circle cx="50" cy="50" r="45" stroke="rgba(99, 102, 241, 0.1)" strokeWidth="0.2" />
+        {/* Glow point */}
+        <circle cx="20" cy="50" r="1" fill="#818cf8" style={{ filter: "drop-shadow(0 0 4px #818cf8)" }} />
+        <circle cx="75" cy="25" r="1.5" fill="#a5b4fc" style={{ filter: "drop-shadow(0 0 4px #a5b4fc)" }} />
+      </svg>
+      {/* Central glow */}
+      <div style={{
+        position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
+        width: "600px", height: "600px",
+        background: "radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 60%)",
+        filter: "blur(40px)"
+      }} />
+    </div>
+  );
+}
 
-      {/* ── Content ── */}
-      <div className="nh-hero-content">
+// ── Connective SVG Lines ──────────────────────────────────
+function ConnectiveLines() {
+  return (
+    <svg style={{
+      position: "absolute", top: 0, left: 0, width: "100%", height: "100%",
+      pointerEvents: "none", zIndex: 5, overflow: "visible"
+    }}>
+      <defs>
+        <linearGradient id="line-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="rgba(129, 140, 248, 0)" />
+          <stop offset="50%" stopColor="rgba(129, 140, 248, 0.8)" />
+          <stop offset="100%" stopColor="rgba(129, 140, 248, 0)" />
+        </linearGradient>
+      </defs>
+      
+      {/* Left to Recruiter View */}
+      <path d="M -100 150 Q -50 150 0 200" fill="none" stroke="url(#line-glow)" strokeWidth="1.5" strokeDasharray="4 4" style={{ filter: "drop-shadow(0 0 4px rgba(129,140,248,0.5))" }} />
+      {/* Right to Career AI */}
+      <path d="M 600 200 Q 650 200 680 180" fill="none" stroke="url(#line-glow)" strokeWidth="1.5" strokeDasharray="4 4" style={{ filter: "drop-shadow(0 0 4px rgba(129,140,248,0.5))" }} />
+    </svg>
+  );
+}
 
-        {/* Badge */}
-        <motion.div className="nh-hero-badge"
-          initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}>
-          <Zap size={11} color="#6366f1" fill="#6366f1" />
-          <span>Trusted by <strong>2,400+</strong> job seekers · ★ 4.9</span>
-        </motion.div>
+// ── Floating Insight Cards ────────────────────────────────
+function RecruiterViewCard() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.8, duration: 0.8 }}
+      style={{ position: "absolute", top: "12%", left: "-28%", zIndex: 20 }}
+    >
+      <motion.div
+        animate={{ y: [0, -10, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.2 }}
+        style={{
+          background: "rgba(15, 23, 42, 0.8)", backdropFilter: "blur(12px)",
+          border: "1px solid rgba(255,255,255,0.08)", borderRadius: "16px",
+          padding: "1.2rem", width: "240px",
+          boxShadow: "0 20px 40px rgba(0,0,0,0.5)"
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "0.8rem" }}>
+          <Target size={14} color="#10b981" />
+          <span style={{ fontSize: "0.65rem", fontWeight: "700", color: "#10b981", letterSpacing: "0.1em" }}>RECRUITER VIEW</span>
+        </div>
+        <p style={{ fontSize: "0.85rem", color: "#e2e8f0", lineHeight: 1.5, margin: 0 }}>
+          Strong product leadership signals for Series B companies.
+        </p>
+      </motion.div>
+    </motion.div>
+  );
+}
 
-        {/* Headline */}
-        <motion.h1 className="nh-hero-h1"
-          initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}>
-          Get hired faster with{" "}
-          <span className="nh-hero-h1__accent">AI‑powered Career Intelligence Engine</span>
-        </motion.h1>
+function CareerAICard() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.0, duration: 0.8 }}
+      style={{ position: "absolute", top: "15%", right: "-25%", zIndex: 20 }}
+    >
+      <motion.div
+        animate={{ y: [0, -12, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+        style={{
+          background: "rgba(15, 23, 42, 0.8)", backdropFilter: "blur(12px)",
+          border: "1px solid rgba(255,255,255,0.08)", borderRadius: "16px",
+          padding: "1.2rem", width: "220px",
+          boxShadow: "0 20px 40px rgba(0,0,0,0.5)"
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "0.8rem" }}>
+          <Brain size={14} color="#818cf8" />
+          <span style={{ fontSize: "0.65rem", fontWeight: "700", color: "#818cf8", letterSpacing: "0.1em" }}>CAREER AI</span>
+        </div>
+        <p style={{ fontSize: "0.8rem", color: "#cbd5e1", lineHeight: 1.4, margin: "0 0 1rem 0" }}>
+          High career trajectory probability
+        </p>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+          <span style={{ fontSize: "2rem", fontWeight: "700", color: "#fff", lineHeight: 1 }}>92%</span>
+          <svg width="60" height="24" viewBox="0 0 60 24" fill="none">
+            <path d="M0 20 L15 10 L30 15 L45 5 L60 8" stroke="#818cf8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
 
-        {/* Sub */}
-        <motion.p className="nh-hero-sub"
-          initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.4 }}>
-          Upload your resume, paste a job description, and get instant AI
-          feedback — ATS score, skill gaps, keyword analysis, and a
-          personalised action plan.
-        </motion.p>
+function ATSSignalCard() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 0.8 }}
+      style={{ position: "absolute", bottom: "25%", right: "-30%", zIndex: 20 }}
+    >
+      <motion.div
+        animate={{ y: [0, -8, 0] }} transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
+        style={{
+          background: "rgba(15, 23, 42, 0.8)", backdropFilter: "blur(12px)",
+          border: "1px solid rgba(255,255,255,0.08)", borderRadius: "16px",
+          padding: "1.2rem", width: "220px",
+          boxShadow: "0 20px 40px rgba(0,0,0,0.5)"
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "0.8rem" }}>
+          <ShieldCheck size={14} color="#f59e0b" />
+          <span style={{ fontSize: "0.65rem", fontWeight: "700", color: "#f59e0b", letterSpacing: "0.1em" }}>ATS SIGNAL</span>
+        </div>
+        <p style={{ fontSize: "0.8rem", color: "#e2e8f0", lineHeight: 1.5, margin: 0 }}>
+          Resume passes 94% of Fortune 500 ATS filters
+        </p>
+      </motion.div>
+    </motion.div>
+  );
+}
 
-        {/* Feature pills */}
-        <motion.div className="nh-hero-pills"
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-          transition={{ delay: 0.55, duration: 0.5 }}>
-          {PROOF.map((txt) => (
-            <span key={txt} className="nh-hero-pill">
-              <CheckCircle size={13} color="#10b981" /> {txt}
-            </span>
-          ))}
-        </motion.div>
+function AnalyzingBar() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.4, duration: 0.8 }}
+      style={{ position: "absolute", bottom: "-5%", left: "10%", width: "80%", zIndex: 30 }}
+    >
+      <motion.div
+        animate={{ y: [0, -5, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+        style={{
+          background: "rgba(30, 27, 75, 0.8)", backdropFilter: "blur(16px)",
+          border: "1px solid rgba(99,102,241,0.3)", borderRadius: "999px",
+          padding: "0.8rem 1.5rem", width: "100%",
+          boxShadow: "0 12px 30px rgba(0,0,0,0.4), 0 0 20px rgba(99,102,241,0.2)",
+          display: "flex", alignItems: "center", justifyContent: "space-between"
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <Sparkles size={16} color="#818cf8" />
+          <span style={{ fontSize: "0.85rem", color: "#e2e8f0" }}>AI is analyzing impact, clarity & alignment...</span>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>Analyzing</span>
+          <div style={{ width: "14px", height: "14px", border: "2px solid rgba(129,140,248,0.2)", borderTopColor: "#818cf8", borderRadius: "50%", animation: "spin 1s linear infinite" }} />
+        </div>
+        <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
+      </motion.div>
+    </motion.div>
+  );
+}
 
-        {/* CTAs */}
-        <motion.div className="nh-hero-ctas"
-          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.65, duration: 0.55 }}>
-          <a href="#analyzer" className="nh-hero-btn-primary">
-            <span>Analyze My Career Profile</span> <ArrowRight size={16} />
-          </a>
-          <a href="#how-it-works" className="nh-hero-btn-ghost">
-            See how it works
-          </a>
-        </motion.div>
-
-        {/* Stats */}
-        <motion.div className="nh-hero-stats"
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-          transition={{ delay: 0.8, duration: 0.5 }}>
-          {[
-            { val: "95%", label: "ATS Pass Rate" },
-            { val: "3×", label: "More Callbacks" },
-            { val: "60s", label: "Full Analysis" },
-          ].map(({ val, label }) => (
-            <div key={label} className="nh-hero-stat">
-              <strong>{val}</strong>
-              <span>{label}</span>
+// ── 3D UI Container ───────────────────────────────────────
+function Scene3D() {
+  return (
+    <div style={{ position: "relative", width: "600px", height: "650px", transformStyle: "preserve-3d" }}>
+      
+      {/* Container Frame */}
+      <div style={{
+        position: "absolute", inset: 0,
+        background: "rgba(15, 23, 42, 0.6)", backdropFilter: "blur(20px)",
+        border: "1px solid rgba(255,255,255,0.08)", borderRadius: "20px",
+        boxShadow: "-30px 40px 80px rgba(0,0,0,0.8), inset 1px 1px 0 rgba(255,255,255,0.1)",
+        display: "flex", overflow: "hidden", zIndex: 10
+      }}>
+        {/* Sidebar */}
+        <div style={{ width: "56px", borderRight: "1px solid rgba(255,255,255,0.05)", display: "flex", flexDirection: "column", alignItems: "center", padding: "1.5rem 0", gap: "1.5rem", background: "rgba(0,0,0,0.2)" }}>
+          <motion.div whileHover={{ scale: 1.2 }} style={{ cursor: "pointer" }}><Home size={18} color="#64748b" /></motion.div>
+          <motion.div whileHover={{ scale: 1.2 }} style={{ cursor: "pointer" }}><FileText size={18} color="#818cf8" /></motion.div>
+          <motion.div whileHover={{ scale: 1.2 }} style={{ cursor: "pointer" }}><Layers size={18} color="#64748b" /></motion.div>
+          <motion.div whileHover={{ scale: 1.2 }} style={{ cursor: "pointer" }}><Target size={18} color="#64748b" /></motion.div>
+          <motion.div whileHover={{ scale: 1.2 }} style={{ cursor: "pointer" }}><LinkIcon size={18} color="#64748b" /></motion.div>
+          <div style={{ flex: 1 }} />
+          <motion.div whileHover={{ scale: 1.2 }} style={{ cursor: "pointer" }}><Settings size={18} color="#64748b" /></motion.div>
+        </div>
+        
+        {/* Main Content Area */}
+        <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+          {/* Top Bar */}
+          <div style={{ height: "40px", borderBottom: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", padding: "0 1rem", gap: "1rem" }}>
+            <div style={{ display: "flex", gap: "6px" }}>
+              <span style={{ fontSize: "0.7rem", color: "#94a3b8" }}>&lt; &gt;</span>
             </div>
-          ))}
-        </motion.div>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", background: "rgba(255,255,255,0.03)", padding: "4px 12px", borderRadius: "6px", fontSize: "0.75rem", color: "#cbd5e1", cursor: "pointer", transition: "background 0.2s" }} className="hover-highlight">
+              Resume Studio V3
+              <div style={{ display: "flex", alignItems: "center", gap: "4px", marginLeft: "12px" }}>
+                <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#10b981", boxShadow: "0 0 6px #10b981" }} />
+                <span style={{ color: "#10b981", fontSize: "0.65rem" }}>Live</span>
+              </div>
+            </div>
+          </div>
+          
+          {/* Inner Document */}
+          <div style={{ flex: 1, padding: "1.5rem", background: "#0f172a" }}>
+            <div style={{ background: "#f8fafc", width: "100%", height: "100%", borderRadius: "12px", padding: "3rem", boxShadow: "0 10px 30px rgba(0,0,0,0.5)", overflow: "hidden", cursor: "text" }}>
+              {/* Fake Resume Content */}
+              <h2 style={{ margin: "0 0 0.5rem 0", fontSize: "1.8rem", color: "#0f172a", fontFamily: "Georgia, serif" }}>Alexandra Chen</h2>
+              <p style={{ margin: "0 0 1.5rem 0", color: "#475569", fontSize: "0.95rem", fontWeight: "600", fontStyle: "italic", fontFamily: "Georgia, serif" }}>Senior Product Manager</p>
+              
+              <div style={{ display: "flex", gap: "12px", fontSize: "0.7rem", color: "#64748b", marginBottom: "2rem" }}>
+                <span>📍 San Francisco, CA</span>
+                <span>✉️ alex@domain.com</span>
+                <span>🔗 linkedin.com/in/alexchen</span>
+              </div>
+              
+              <h3 style={{ fontSize: "0.65rem", fontWeight: "700", color: "#334155", letterSpacing: "0.1em", borderBottom: "1px solid #e2e8f0", paddingBottom: "0.4rem", marginBottom: "1rem" }}>PROFESSIONAL EXPERIENCE</h3>
+              
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
+                <span style={{ fontWeight: "700", color: "#1e293b", fontSize: "0.85rem", fontFamily: "Georgia, serif" }}>Senior Product Manager</span>
+                <span style={{ fontSize: "0.7rem", color: "#64748b" }}>2022 – Present</span>
+              </div>
+              <p style={{ margin: "0 0 0.8rem 0", fontSize: "0.8rem", color: "#475569" }}>Stripe</p>
+              
+              <ul style={{ paddingLeft: "1.2rem", margin: "0 0 1.5rem 0", fontSize: "0.75rem", color: "#475569", lineHeight: 1.6 }}>
+                <li>Led growth initiatives that improved activation by 27%</li>
+                <li>Shipped 3 major products impacting $50M+ ARR</li>
+                <li>Partnered across eng, design, and data to drive execution</li>
+              </ul>
+              
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
+                <span style={{ fontWeight: "700", color: "#1e293b", fontSize: "0.85rem", fontFamily: "Georgia, serif" }}>Product Manager</span>
+                <span style={{ fontSize: "0.7rem", color: "#64748b" }}>2020 – 2022</span>
+              </div>
+              <p style={{ margin: "0 0 0.8rem 0", fontSize: "0.8rem", color: "#475569" }}>Figma</p>
+              
+              <ul style={{ paddingLeft: "1.2rem", margin: "0 0 1.5rem 0", fontSize: "0.75rem", color: "#475569", lineHeight: 1.6 }}>
+                <li>Owned core collaboration workflows used by 4M+ users</li>
+                <li>Increased user retention by 32% through product iterations</li>
+                <li>Built analytics dashboards adopted across the company</li>
+              </ul>
+              
+              <h3 style={{ fontSize: "0.65rem", fontWeight: "700", color: "#334155", letterSpacing: "0.1em", borderBottom: "1px solid #e2e8f0", paddingBottom: "0.4rem", marginBottom: "1rem" }}>SKILLS</h3>
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                {["Product Strategy", "Analytics", "AI/ML", "GTM", "Leadership", "A/B Testing"].map(s => (
+                  <motion.span 
+                    key={s} 
+                    whileHover={{ scale: 1.05, background: "#cbd5e1" }}
+                    style={{ background: "#e2e8f0", color: "#475569", padding: "4px 8px", borderRadius: "4px", fontSize: "0.65rem", cursor: "pointer" }}
+                  >
+                    {s}
+                  </motion.span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* ── Scoped Styles ── */}
+      <div className="nh-hero-floating"><ConnectiveLines /></div>
+      <div className="nh-hero-floating"><RecruiterViewCard /></div>
+      <div className="nh-hero-floating"><CareerAICard /></div>
+      <div className="nh-hero-floating"><ATSSignalCard /></div>
+      <div className="nh-hero-floating"><AnalyzingBar /></div>
+    </div>
+  );
+}
+
+// ── Main Component ─────────────────────────────────────────
+export default function HeroSection() {
+  const containerRef = useRef(null);
+  const { user } = useAuth();
+
+  // Mouse tracking for interactive 3D tilt
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const smoothX = useSpring(mouseX, { damping: 40, stiffness: 100, mass: 1.5 });
+  const smoothY = useSpring(mouseY, { damping: 40, stiffness: 100, mass: 1.5 });
+
+  // Add the base rotation (X: 6, Y: -16) directly into the transform mapping to prevent 3D stretching/skew
+  const tiltX = useTransform(smoothY, [-0.5, 0.5], [6 + 8, 6 - 8]); 
+  const tiltY = useTransform(smoothX, [-0.5, 0.5], [-16 - 10, -16 + 10]); 
+
+  const transformTemplate = useMotionTemplate`rotateX(${tiltX}deg) rotateY(${tiltY}deg) rotateZ(2deg)`;
+
+  const handleMouseMove = (e) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(x);
+    mouseY.set(y);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  return (
+    <section
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      id="hero"
+      style={{
+        position: "relative",
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+        background: "transparent", // Enabled background aurora by making this transparent
+        padding: "8rem 2rem 4rem",
+      }}
+    >
+      <div className="nh-hero-container" style={{
+        width: "100%", maxWidth: "1400px", margin: "-6rem auto 0", // Shifted upwards
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        gap: "4rem", position: "relative", zIndex: 10
+      }}>
+        
+        {/* ── Left Column: Narrative ── */}
+        <div className="nh-hero-left" style={{ 
+          flex: "0 1 540px", // slightly narrower
+          zIndex: 20,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
+          textAlign: "left"
+        }}>
+          {/* Eyebrow */}
+          <motion.div {...fadeUp(0.1, 20)} style={{ marginBottom: "1.2rem" }}>
+            <div style={{
+              display: "inline-flex", alignItems: "center", gap: "0.4rem",
+              padding: "0.35rem 1rem",
+              background: "rgba(99, 102, 241, 0.08)",
+              border: "1px solid rgba(99, 102, 241, 0.2)",
+              borderRadius: "999px",
+              fontSize: "0.6rem", fontWeight: "700",
+              color: "#818cf8", letterSpacing: "0.1em",
+              textTransform: "uppercase",
+            }}>
+              <Sparkles size={12} />
+              AI-Native Career Operating System
+            </div>
+          </motion.div>
+
+          {/* Headline */}
+          <motion.h1
+            {...fadeUp(0.2, 30)}
+            style={{
+              fontFamily: "'DM Sans', sans-serif",
+              fontSize: "clamp(2rem, 3.5vw, 3.25rem)",
+              fontWeight: "700",
+              lineHeight: 1.1,
+              letterSpacing: "-0.04em",
+              color: "#ffffff",
+              margin: "0 0 1.2rem 0",
+            }}
+          >
+            Optimize your<br/>
+            resume for <span style={{
+              background: "linear-gradient(135deg, #a5b4fc 0%, #6366f1 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+            }}>every<br/>opportunity.</span>
+          </motion.h1>
+
+          {/* Subtext */}
+          <motion.p
+            {...fadeUp(0.3, 30)}
+            style={{
+              fontSize: "1rem", // Reduced size
+              lineHeight: 1.6,
+              color: "#94a3b8",
+              margin: "0 0 2rem 0",
+              maxWidth: "460px",
+            }}
+          >
+            NeuraHire understands your ambitions, simulates how top recruiters think, and builds a persistent intelligence layer that grows with your career.
+          </motion.p>
+
+          {/* CTAs */}
+          <motion.div className="nh-hero-ctas" {...fadeUp(0.4, 30)} style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "2.5rem" }}>
+            <Link
+              to={user ? "/resume-studio" : "/register"}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: "0.6rem",
+                padding: "0.9rem 1.8rem",
+                background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+                color: "#ffffff",
+                fontWeight: "600", fontSize: "0.95rem",
+                borderRadius: "12px",
+                textDecoration: "none",
+                boxShadow: "0 8px 24px rgba(99,102,241,0.3)",
+                transition: "all 0.2s ease",
+              }}
+              className="nh7-cta-primary"
+            >
+              {user ? "Enter Resume Studio" : "Get Started Free"}
+              <ArrowRight size={18} />
+            </Link>
+
+            <Link
+              to={user ? "/ai-interview" : "/register"}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: "0.8rem",
+                padding: "1rem 1.5rem",
+                background: "rgba(255,255,255,0.03)",
+                border: "1px solid rgba(255,255,255,0.1)",
+                color: "#e2e8f0",
+                fontWeight: "600", fontSize: "0.95rem",
+                borderRadius: "12px",
+                textDecoration: "none",
+                transition: "all 0.2s ease",
+              }}
+              className="nh7-cta-ghost"
+            >
+              <Play size={16} color="#94a3b8" />
+              {user ? "Take Interview" : "See How it Works"}
+            </Link>
+          </motion.div>
+
+          {/* Social Proof */}
+          <motion.div className="nh-hero-social" {...fadeUp(0.5, 30)} style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+            <div className="nh-hero-avatars" style={{ display: "flex", alignItems: "center" }}>
+              {[11, 12, 13, 14].map((id, index) => (
+                <img 
+                  key={id}
+                  src={`https://i.pravatar.cc/100?img=${id}`} 
+                  alt="User avatar"
+                  style={{
+                    width: "36px", height: "36px", borderRadius: "50%",
+                    border: "2px solid #060814",
+                    marginLeft: index === 0 ? "0" : "-12px",
+                    zIndex: 10 - index
+                  }}
+                />
+              ))}
+            </div>
+            <div className="nh-hero-social-text" style={{ display: "flex", flexDirection: "column" }}>
+              <span style={{ fontSize: "0.85rem", color: "#cbd5e1" }}>Trusted by 3,200+ professionals</span>
+              <span style={{ fontSize: "0.75rem", color: "#64748b" }}>from Meta, Google, Stripe & more</span>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* ── Right Column: 3D Scene ── */}
+        <div className="nh-hero-3d" style={{ flex: "1", display: "flex", justifyContent: "flex-end", perspective: "1600px", zIndex: 10 }}>
+          {/* Base offset container */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, x: -80, y: -20 }}
+            animate={{ opacity: 1, scale: 0.85, x: -120, y: -20 }}
+            transition={{ duration: 1.5, delay: 0.2, ease: EASE_SMOOTH }}
+            style={{ position: "relative" }}
+          >
+            {/* Interactive Tilt Container */}
+            <motion.div
+              style={{
+                transform: transformTemplate,
+                transformStyle: "preserve-3d"
+              }}
+            >
+              <RadarFloor />
+              <Scene3D />
+            </motion.div>
+          </motion.div>
+        </div>
+      </div>
+
       <style>{`
-        /* ── Section ── */
-        .nh-hero {
-          position: relative;
-          min-height: 100vh;
-          display: flex; align-items: center; justify-content: center;
-        }
-
-        /* ── Content ── */
-        .nh-hero-content {
-          position: relative; z-index: 3;
-          max-width: 960px; width: 100%;
-          margin: 0 auto;
-          padding: 9rem 1.5rem 5rem;
-          display: flex; flex-direction: column;
-          align-items: center; text-align: center;
-          gap: 1.6rem;
-        }
-
-        /* Badge */
-        .nh-hero-badge {
-          display: inline-flex; align-items: center; gap: 7px;
-          padding: 0.4rem 1.1rem;
-          background: rgba(99,102,241,0.08);
-          border: 1px solid rgba(99,102,241,0.22);
-          border-radius: 999px;
-          font-size: 0.82rem; color: #a1a1aa;
-          backdrop-filter: blur(8px);
-        }
-        .nh-hero-badge strong { color: #f4f4f5; }
-
-        /* Headline */
-        .nh-hero-h1 {
-          font-family: 'DM Sans', sans-serif;
-          font-size: clamp(2.4rem, 6vw, 4rem);
-          font-weight: 800; line-height: 1.12;
-          letter-spacing: -0.04em;
-          color: var(--text-1);
-          margin: 0;
-        }
-        .nh-hero-h1__accent {
-          background: linear-gradient(135deg, #818cf8 0%, #6366f1 40%, #06b6d4 90%);
-          -webkit-background-clip: text; background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-size: 200% 200%;
-          animation: heroGradShift 6s ease infinite alternate;
-        }
-        @keyframes heroGradShift {
-          0%   { background-position: 0% 50%; }
-          100% { background-position: 100% 50%; }
-        }
-
-        /* Sub */
-        .nh-hero-sub {
-          max-width: 550px; line-height: 1.78;
-          color: var(--text-2); font-size: 1.05rem;
-          margin: 0;
-        }
-
-        /* Pills */
-        .nh-hero-pills {
-          display: flex; flex-wrap: wrap;
-          align-items: center; justify-content: center;
-          gap: 0.55rem;
-        }
-        .nh-hero-pill {
-          display: inline-flex; align-items: center; gap: 5px;
-          font-size: 0.82rem; color: var(--text-2);
-          background: rgba(255,255,255,0.04);
-          border: 1px solid var(--border);
-          border-radius: 999px; padding: 0.32rem 0.85rem;
-          backdrop-filter: blur(6px);
-        }
-
-        /* CTAs */
-        .nh-hero-ctas {
-          display: flex; align-items: center;
-          gap: 1.2rem; flex-wrap: wrap; justify-content: center;
-          margin-top: 0.25rem;
-        }
-        .nh-hero-btn-primary {
-          display: inline-flex; align-items: center; gap: 8px;
-          background: #6366f1; color: #fff;
-          font-weight: 600; font-size: 1rem;
-          padding: 0.85rem 2.2rem; border-radius: 999px;
-          text-decoration: none; position: relative; overflow: hidden;
-          box-shadow: 0 0 0 1px rgba(99,102,241,0.4), 0 8px 28px rgba(99,102,241,0.3);
-          transition: all 0.2s ease;
-        }
-        .nh-hero-btn-primary::before {
-          content: ''; position: absolute; inset: 0;
-          background: linear-gradient(135deg, rgba(255,255,255,0.14) 0%, transparent 55%);
-          border-radius: inherit;
-        }
-        .nh-hero-btn-primary:hover {
-          background: #4f52d9; transform: translateY(-2px);
-          box-shadow: 0 0 0 1px rgba(99,102,241,0.5), 0 14px 40px rgba(99,102,241,0.4);
-        }
-        .nh-hero-btn-ghost {
-          color: var(--text-2); font-weight: 500; font-size: 0.95rem;
-          text-decoration: none; padding: 0.85rem 1.2rem;
-          transition: color 0.15s;
-        }
-        .nh-hero-btn-ghost:hover { color: var(--text-1); }
-
-        /* Stats */
-        .nh-hero-stats {
-          display: flex; gap: 3.5rem; flex-wrap: wrap; justify-content: center;
-          padding-top: 1rem;
-          border-top: 1px solid rgba(255,255,255,0.07);
-          width: 100%; max-width: 480px;
-        }
-        .nh-hero-stat { text-align: center; }
-        .nh-hero-stat strong {
-          display: block; font-family: 'DM Sans', sans-serif;
-          font-size: 1.8rem; font-weight: 800;
-          color: var(--text-1); letter-spacing: -0.03em; line-height: 1;
-        }
-        .nh-hero-stat span {
-          font-size: 0.78rem; color: var(--text-3);
-          margin-top: 4px; display: block;
-        }
-
-        /* ── Mobile ── */
-        @media (max-width: 768px) {
-          .nh-hero {
-            min-height: 90vh;
-            padding-top: 80px; /* Account for full-width navbar */
+        /* ── Hero Mobile Optimizations ── */
+        @media (max-width: 900px) {
+          .nh-hero-container {
+            flex-direction: column;
+            margin-top: -2rem !important;
+            text-align: center !important;
+            align-items: center !important;
           }
-          .nh-hero-content { 
-            padding: 2rem 1rem 3rem; 
-            gap: 1.5rem;
-            text-align: center;
+          .nh-hero-left {
+            align-items: center !important;
+            text-align: center !important;
+            flex: 1 1 auto !important;
           }
-          .nh-hero-badge {
-            font-size: 0.75rem;
-            padding: 0.35rem 0.9rem;
-            margin-bottom: 0.5rem;
+          .nh-hero-ctas {
+            flex-direction: column;
+            width: 100%;
           }
-          .nh-hero-h1 {
-            font-size: clamp(1.8rem, 8vw, 2.5rem);
-            line-height: 1.2;
-            margin-bottom: 0.5rem;
-          }
-          .nh-hero-sub {
-            font-size: 0.95rem;
-            line-height: 1.6;
-            max-width: 100%;
-            padding: 0 0.5rem;
-          }
-          .nh-hero-pills {
-            gap: 0.5rem;
-            margin: 1rem 0;
+          .nh-hero-ctas a {
+            width: 100%;
             justify-content: center;
           }
-          .nh-hero-pill {
-            font-size: 0.75rem;
-            padding: 0.4rem 0.8rem;
+          /* Center the social proof block and stack it */
+          .nh-hero-social {
+            flex-direction: column !important;
+            gap: 0.5rem !important;
+            justify-content: center;
           }
-          .nh-hero-ctas { 
-            flex-direction: column; 
-            width: 100%;
-            gap: 1rem;
-            margin-top: 1rem;
-          }
-          .nh-hero-btn-primary,
-          .nh-hero-btn-ghost { 
-            width: 100%; 
-            justify-content: center; 
-            text-align: center;
-            padding: 1rem 2rem;
-            font-size: 1rem;
-          }
-          .nh-hero-stats { 
-            gap: 1.5rem;
-            margin-top: 2rem;
-            width: 100%;
-            max-width: none;
-          }
-          .nh-hero-stat {
-            flex: 1;
-            min-width: 80px;
-          }
-          .nh-hero-stat strong {
-            font-size: 1.5rem;
-          }
-          .nh-hero-stat span {
-            font-size: 0.7rem;
-          }
-        }
-
-        @media (max-width: 480px) {
-          .nh-hero-content {
-            padding: 1.5rem 0.75rem 2rem;
-          }
-          .nh-hero-h1 {
-            font-size: clamp(1.5rem, 10vw, 2rem);
-          }
-          .nh-hero-sub {
-            font-size: 0.9rem;
-          }
-          .nh-hero-pills {
-            flex-direction: column;
+          .nh-hero-social-text {
             align-items: center;
-            gap: 0.75rem;
+            text-align: center;
           }
-          .nh-hero-pill {
+          
+          /* Hide the floating elements that overlap text */
+          .nh-hero-floating {
+            display: none !important;
+          }
+          /* Keep the base 3D scene but scale it down and counter the framer-motion x:-120 */
+          .nh-hero-3d {
+            transform: scale(0.65) translateY(-20px);
             width: 100%;
-            max-width: 280px;
-            justify-content: center;
-          }
-          .nh-hero-stats {
-            flex-direction: column;
-            gap: 1rem;
-          }
-          .nh-hero-stat {
-            flex-direction: row;
-            justify-content: space-between;
-            padding: 1rem;
-            background: rgba(255,255,255,0.03);
-            border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.08);
+            justify-content: center !important;
+            margin-bottom: -220px;
+            margin-left: 80px; /* Counteracts the Framer motion x offset to visually center */
           }
         }
       `}</style>

@@ -85,6 +85,7 @@ export default function HowItWorks() {
           background: transparent;
           position: relative;
           z-index: 1;
+          border-top: none;
         }
         
         .hiw__container {

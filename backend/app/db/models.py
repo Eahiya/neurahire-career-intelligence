@@ -124,6 +124,10 @@ class CareerMemory(Base):
     career_momentum_history = Column(JSONBType, nullable=True)
     resume_versions = Column(JSONBType, nullable=True)
     milestones = Column(JSONBType, nullable=True)
+    
+    # Phase 3.1: Expanded memory
+    target_companies = Column(JSONBType, nullable=True)
+    recurring_weaknesses = Column(JSONBType, nullable=True)
 
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False, index=True)
 
@@ -297,5 +301,57 @@ class BetaFeedback(Base):
 
     __table_args__ = (
         Index("idx_beta_feedback_user_resolved", "user_id", "resolved"),
+    )
+
+
+# ==========================================================
+# TRACK 4: AI USAGE LOG
+# Tracks every AI credit-consuming action for analytics,
+# abuse detection, and billing intelligence.
+# ==========================================================
+class UsageLog(Base):
+    __tablename__ = "usage_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    feature = Column(String, nullable=False, index=True)       # e.g. "resume_scan", "interview", "recruiter_sim"
+    route = Column(String, nullable=True)                       # API route path
+    credits_cost = Column(Integer, nullable=False, default=1)   # credits consumed
+    credits_before = Column(Integer, nullable=True)             # snapshot before deduction
+    credits_after = Column(Integer, nullable=True)              # snapshot after deduction
+    subscription_tier = Column(String, nullable=True)           # plan at time of request
+
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+
+    __table_args__ = (
+        Index("idx_usage_log_user_feature", "user_id", "feature"),
+        Index("idx_usage_log_user_created", "user_id", "created_at"),
+    )
+
+
+# ==========================================================
+# TRACK 4: BILLING EVENT LOG
+# Audit trail for all Stripe lifecycle events.
+# ==========================================================
+class BillingEvent(Base):
+    __tablename__ = "billing_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+
+    event_type = Column(String, nullable=False, index=True)    # e.g. "subscription.created", "payment.failed"
+    stripe_event_id = Column(String, nullable=True, unique=True, index=True)  # idempotency
+    stripe_customer_id = Column(String, nullable=True, index=True)
+    stripe_subscription_id = Column(String, nullable=True)
+    plan_name = Column(String, nullable=True)                   # plan at event time
+    amount_usd = Column(Float, nullable=True)                   # amount in USD (if payment event)
+    status = Column(String, nullable=True)                      # outcome status
+    raw_payload = Column(JSONBType, nullable=True)              # full Stripe event for debugging
+
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+
+    __table_args__ = (
+        Index("idx_billing_event_user", "user_id", "event_type"),
     )
 

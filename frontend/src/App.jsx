@@ -22,7 +22,6 @@ import {
 // === COMPONENTS ===
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
-import StatsSection from "./components/StatsSection";
 import HowItWorks from "./components/HowItWorks";
 import UploadForm from "./components/UploadForm";
 import ResultCard from "./components/ResultCard";
@@ -31,8 +30,6 @@ import SmartAISuggestions from "./components/SmartAISuggestions";
 import TargetRoleOptimizer from "./components/TargetRoleOptimizer";
 import CoverLetterCard from "./components/CoverLetterCard";
 import FAQSection from "./components/FAQSection";
-import TipsCarousel from "./components/TipsCarousel";
-import AIResumeTips from "./components/AIResumeTips";
 import Testimonials from "./components/Testimonials";
 import Footer from "./components/Footer";
 import BackToTop from "./components/BackToTop";
@@ -43,6 +40,11 @@ import ScrollToTop from "./components/ScrollToTop";
 import SkeletonLoader from "./components/SkeletonLoader";
 import SmartMatchCard from "./components/SmartMatchCard";
 import HeroAurora from "./components/HeroAurora";
+// === TRACK 5: Brand Identity Sections ===
+import TrustSection from "./components/TrustSection";
+import ProblemNarrative from "./components/ProblemNarrative";
+import StudioShowcase from "./components/StudioShowcase";
+import ConversionSection from "./components/ConversionSection";
 
 // === PAGES (LAZY-LOADED FOR CODE-SPLITTING) ===
 const Login = lazy(() => import("./pages/Login"));
@@ -56,12 +58,17 @@ const CareerProfile = lazy(() => import("./pages/CareerProfile"));
 const Opportunities = lazy(() => import("./pages/Opportunities"));
 const Communications = lazy(() => import("./pages/Communications"));
 const TermsAndConditions = lazy(() => import("./pages/TermsAndConditions"));
-
-
-// === CONTEXTS ===
+const Pricing = lazy(() => import("./pages/Pricing"));
+const Billing = lazy(() => import("./pages/Billing"));
+const About = lazy(() => import("./pages/About"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const Security = lazy(() => import("./pages/Security"));
+const AITransparency = lazy(() => import("./pages/AITransparency"));
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ResumeProvider } from "./context/ResumeContext";
+import { SubscriptionProvider } from "./context/SubscriptionContext";
 import ErrorBoundary from "./components/ErrorBoundary";
+import * as Sentry from "@sentry/react";
 
 // === UTILS & STYLES ===
 import { exportElementToPDF } from "./utils/exportPDF";
@@ -137,142 +144,103 @@ function AnimatedRoutes({
                       <div className="home-background-system">
                         <HeroAurora />
                         <div className="home-content-layer">
-                          {/* ✅ HERO section wrapped for ScrollSpy */}
+
+                          {/* === ACT 1: HERO — The Vision Hook === */}
                           <section id="hero">
                             <HeroSection />
                           </section>
 
-                      <section id="how-it-works">
-                        <HowItWorks />
-                      </section>
+                          {/* === ACT 2: TRUST — Immediate Credibility === */}
+                          <TrustSection />
 
-                      {/* === ANALYZER SECTION WITH SKELETON === */}
-                      <section id="analyzer" className="analyzer-section">
-                        <Motion.h2
-                          className="analyzer-title"
-                          initial={{ opacity: 0, y: -20 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true }}
-                          transition={{ duration: 0.7 }}
-                        >
-                        </Motion.h2>
+                          {/* === ACT 3: PROBLEM — Why Tools Fail === */}
+                          <ProblemNarrative />
 
-                        <Motion.div
-                          initial={{ opacity: 0, scale: 0.95 }}
-                          whileInView={{ opacity: 1, scale: 1 }}
-                          viewport={{ once: true }}
-                          transition={{ duration: 0.7 }}
-                        >
-                          <UploadForm
-                            onAnalyze={handleAnalysis}
-                            onStartLoading={handleStartLoading}
-                          />
-                        </Motion.div>
+                          {/* === ACT 4: RESUME STUDIO SHOWCASE === */}
+                          <StudioShowcase />
 
-                        {/* === Skeleton Loader (shows while analyzing) === */}
-                        {loading && (
-                          <Motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ duration: 0.4 }}
-                          >
-                            <SkeletonLoader />
-                          </Motion.div>
-                        )}
+                          {/* === ACT 6: ANALYZER — Direct Access Tool === */}
+                          <section id="how-it-works" style={{ borderTop: "none" }}>
+                            <HowItWorks />
+                          </section>
 
-                        {/* === Results Section (only after analysis complete) === */}
-                        {!loading && result && (
-                          <Motion.div
-                            ref={resultRef}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ duration: 0.6, ease: "easeOut" }}
-                          >
+                          <section id="analyzer" className="analyzer-section">
                             <Motion.div
-                              initial={{ opacity: 0, y: 30 }}
-                              animate={{ opacity: 1, y: 0 }}
+                              initial={{ opacity: 0, scale: 0.97 }}
+                              whileInView={{ opacity: 1, scale: 1 }}
+                              viewport={{ once: true }}
                               transition={{ duration: 0.6 }}
                             >
-                              <SmartScoreDashboard analysis={result.data || result} />
-                              <SmartMatchCard analysisId={(result.data || result)?.analysis_id || result?.analysis_id} />
-                            </Motion.div>
-
-                            <Motion.div
-                              initial={{ opacity: 0, y: 40 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ duration: 0.6, delay: 0.2 }}
-                            >
-                              <TargetRoleOptimizer data={result} />
-                              <CoverLetterCard
-                                resumeText={JSON.stringify(result.data || result)}
-                                defaultRole={(result.data?.recommended_roles || result?.recommended_roles || [])[0] || ""}
+                              <UploadForm
+                                onAnalyze={handleAnalysis}
+                                onStartLoading={handleStartLoading}
                               />
                             </Motion.div>
 
-                            <Motion.div
-                              initial={{ opacity: 0, y: 50 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ duration: 0.6, delay: 0.4 }}
-                            >
-                              <ResultCard
-                                data={result}
-                                onReset={handleReset}
-                                onExportPDF={handleExportPDF}
+                            {loading && (
+                              <Motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
+                                <SkeletonLoader />
+                              </Motion.div>
+                            )}
+
+                            {!loading && result && (
+                              <Motion.div
+                                ref={resultRef}
+                                initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                                transition={{ duration: 0.6, ease: "easeOut" }}
+                              >
+                                <Motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+                                  <SmartScoreDashboard analysis={result.data || result} />
+                                  <SmartMatchCard analysisId={(result.data || result)?.analysis_id || result?.analysis_id} />
+                                </Motion.div>
+                                <Motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
+                                  <TargetRoleOptimizer data={result} />
+                                  <CoverLetterCard
+                                    resumeText={JSON.stringify(result.data || result)}
+                                    defaultRole={(result.data?.recommended_roles || result?.recommended_roles || [])[0] || ""}
+                                  />
+                                </Motion.div>
+                                <Motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }}>
+                                  <ResultCard data={result} onReset={handleReset} onExportPDF={handleExportPDF} />
+                                </Motion.div>
+                              </Motion.div>
+                            )}
+                          </section>
+
+                          {/* === ACT 7: CONVERSION === */}
+                          {/* <ConversionSection /> */ }
+
+                          {/* === FOOTER === */}
+                          <FAQSection />
+                          <Footer />
+                          <BackToTop />
+
+
+                          {loading && (
+                            <div className="loading-overlay">
+                              <Motion.div
+                                className="loading-orb"
+                                animate={{
+                                  scale: [1, 1.15, 1],
+                                  opacity: [0.7, 1, 0.7],
+                                  boxShadow: [
+                                    "0 0 20px rgba(37,99,235,0.5)",
+                                    "0 0 40px rgba(124,58,237,0.6)",
+                                    "0 0 20px rgba(37,99,235,0.5)",
+                                  ],
+                                }}
+                                transition={{ duration: 1.5, repeat: Infinity }}
+                                style={{
+                                  width: "60px", height: "60px",
+                                  borderRadius: "50%",
+                                  background: "radial-gradient(circle,#7b61ff,#3b82f6)",
+                                }}
                               />
-                            </Motion.div>
-                          </Motion.div>
-                        )}
-                      </section>
-
-                      {/* === FAQ SECTION === */}
-                      <FAQSection />
-
-                      <section id="tips">
-                        <TipsCarousel />
-                      </section>
-
-                      {/* <AIResumeTips /> */}
-
-                      <section id="testimonials">
-                        <Testimonials />
-                      </section>
-
-                      <Footer />
-
-                      <BackToTop />
-
-                      <Toaster 
-                        position="bottom-center" 
-                        containerStyle={{ zIndex: 999999 }}
-                      />
-
-                      {loading && (
-                        <div className="loading-overlay">
-                          <Motion.div
-                            className="loading-orb"
-                            animate={{
-                              scale: [1, 1.15, 1],
-                              opacity: [0.7, 1, 0.7],
-                              boxShadow: [
-                                "0 0 20px rgba(37,99,235,0.5)",
-                                "0 0 40px rgba(124,58,237,0.6)",
-                                "0 0 20px rgba(37,99,235,0.5)",
-                              ],
-                            }}
-                            transition={{ duration: 1.5, repeat: Infinity }}
-                            style={{
-                              width: "60px",
-                              height: "60px",
-                              borderRadius: "50%",
-                              background:
-                                "radial-gradient(circle,#7b61ff,#3b82f6)",
-                            }}
-                          />
-                          <AIStatusMessages active={loading} />
+                              <AIStatusMessages active={loading} />
+                            </div>
+                          )}
                         </div>
-                      )}
-                        </div> {/* end home-content-layer */}
-                      </div> {/* end home-background-system */}
+                      </div>
                     </div>
                   </PageTransition>
                 }
@@ -349,6 +317,55 @@ function AnimatedRoutes({
                 element={
                   <PageTransition>
                     <SharedReport />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/about"
+                element={
+                  <PageTransition>
+                    <About />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/privacy"
+                element={
+                  <PageTransition>
+                    <PrivacyPolicy />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/security"
+                element={
+                  <PageTransition>
+                    <Security />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/ai-transparency"
+                element={
+                  <PageTransition>
+                    <AITransparency />
+                  </PageTransition>
+                }
+              />
+              {/* === TRACK 4: MONETIZATION ROUTES === */}
+              <Route
+                path="/pricing"
+                element={
+                  <PageTransition>
+                    <Pricing />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/billing"
+                element={
+                  <PageTransition>
+                    <ProtectedRoute element={<Billing />} />
                   </PageTransition>
                 }
               />
@@ -434,11 +451,35 @@ export default function App() {
 
   return (
     <Router>
-      <AuthProvider>
-        <ErrorBoundary>
+      <Sentry.ErrorBoundary fallback={<div style={{ padding: '2rem', textAlign: 'center', color: '#fff' }}><h2>Something went wrong.</h2><p>Our team has been notified. Please refresh the page.</p></div>}>
+        <AuthProvider>
+          <SubscriptionProvider>
+          <ErrorBoundary>
           <ResumeProvider>
             <LazyMotion features={domAnimation}>
               <div className="main-content">
+                <Toaster 
+                  position="bottom-center" 
+                  containerStyle={{ zIndex: 999999 }}
+                  toastOptions={{
+                    style: {
+                      background: '#09090b',
+                      color: '#f8fafc',
+                      border: '1px solid #27272a',
+                      borderRadius: '8px',
+                      boxShadow: '0 12px 32px rgba(0, 0, 0, 0.8)',
+                      fontSize: '0.85rem',
+                      fontWeight: '500',
+                      letterSpacing: '0.01em',
+                    },
+                    success: {
+                      iconTheme: { primary: '#10b981', secondary: '#09090b' },
+                    },
+                    error: {
+                      iconTheme: { primary: '#ef4444', secondary: '#09090b' },
+                    },
+                  }}
+                />
                 <AnimatedRoutes
                   handleAnalysis={handleAnalysis}
                   handleStartLoading={handleStartLoading}
@@ -451,8 +492,10 @@ export default function App() {
               </div>
             </LazyMotion>
           </ResumeProvider>
-        </ErrorBoundary>
-      </AuthProvider>
+          </ErrorBoundary>
+          </SubscriptionProvider>
+        </AuthProvider>
+      </Sentry.ErrorBoundary>
     </Router>
   );
 }

@@ -45,12 +45,12 @@ def recruiter_scan(text: str):
         red_flags.append("No quantified impact metrics (%, $, count) detected — duties look purely task-oriented.")
 
     # 2. Strong Leadership / Active Action Verbs
-    strong_verbs = ["led", "managed", "built", "implemented", "delivered", "designed", "optimized", "spearheaded", "architected", "drove", "increased", "reduced"]
+    strong_verbs = ["led", "managed", "built", "implemented", "delivered", "designed", "optimized", "spearheaded", "architected", "drove", "increased", "reduced", "supported", "maintained", "facilitated", "developed", "ensured", "created"]
     found_verbs = [v for v in strong_verbs if rf"\b{v}\b" in lower]
     if found_verbs:
-        evidence_points.append(f"Strong active voice verified via leadership/execution verbs: {', '.join(found_verbs[:4])}.")
+        evidence_points.append(f"Active professional voice verified via verbs: {', '.join(found_verbs[:4])}.")
     else:
-        red_flags.append("Lacks strong active voice verbs (e.g. spearheaded, architected) — phrasing feels passive.")
+        red_flags.append("Lacks clear active verbs (e.g. built, delivered, supported) — phrasing may obscure actual contributions.")
 
     # 3. Passive Filler / Weak Wording
     weak_phrases = ["responsible for", "assisted with", "team player", "hard worker", "duties included"]
@@ -60,23 +60,23 @@ def recruiter_scan(text: str):
 
     # 4. Length and Formatting structural check
     word_count = len(text.split())
-    if word_count < 150:
-        red_flags.append("Resume is extremely short (under 150 words) — lacks critical details to establish capability.")
+    if word_count < 80:
+        red_flags.append("Resume is extremely brief (under 80 words) — may lack sufficient detail to establish capability.")
     elif word_count > 600:
         evidence_points.append("Comprehensive professional history with solid detail density.")
 
     # Construct the verdict summary based on accumulated concrete evidence
     if not red_flags:
-        verdict = "Excellent first scan. Highly action-driven and metric-backed."
+        verdict = "Strong initial impression: High density of actionable metrics and verified experience."
     elif len(red_flags) == 1:
-        verdict = "Strong layout, but missing active metrics or action verbs in key sections."
+        verdict = "Adequate structure: Baseline format is met, but lacks optimal active metrics in key sections."
     else:
-        verdict = "Needs calibration. Bullet points lack active ownership or business impact."
+        verdict = "Calibration recommended: Bullet points lack active ownership or definitive business impact."
 
     return {
         "noticed_sections": sections,
         "top_keywords": common_terms[:8],
         "red_flags": red_flags,
         "scan_verdict": verdict,
-        "evidence_notes": " | ".join(evidence_points) if evidence_points else "No active evidence verified. Re-write achievements using the STAR method."
+        "evidence_notes": " | ".join(evidence_points) if evidence_points else "Evidence threshold not met. Consider rewriting achievements using the STAR method to improve clarity."
     }

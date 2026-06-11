@@ -6,9 +6,10 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   TrendingUp, Cpu, BarChart2, AlertTriangle, CheckCircle2, Zap, 
-  ChevronDown, ChevronUp, Award, Code, Sparkles, User 
+  ChevronDown, ChevronUp, Award, Code, Sparkles, User, FileText, Info, ShieldCheck
 } from "lucide-react";
 import AnimatedCounter from "./AnimatedCounter";
+import AIFallbackState from "./AIFallbackState";
 
 const EXCLUDED_WORDS = new Set([
   "alignment", "content", "destination", "global", "partner", "technology", 
@@ -163,8 +164,13 @@ export default function SmartScoreDashboard({ analysis = {} }) {
   const data = analysis?.data || analysis;
 
   const similarity_score = data.similarity_score ?? data.keyword_match ?? 0;
+  const atsReadabilityInfo = data.ats_readability_explanation || "Resume structural health evaluated against modern parsing patterns.";
+  const parsingFriction = data.potential_parsing_friction || [];
+  const adversarialWarnings = data.warnings ? data.warnings.filter(w => w.includes("Optimization Notice") || w.includes("Parser Anomaly")) : [];
+  const hasAdversarialFlags = adversarialWarnings.length > 0;
   const ai_score = data.ai_score ?? data.ai_relevance ?? 0;
   const ats_score = data.ats_score ?? data.ats_compatibility ?? 0;
+  const authenticity_score = data.authenticity_score ?? 100;
   const matched_skills = data.matched_skills ?? [];
   const missing_skills = data.missing_skills ?? [];
   const suggestions = data.suggestions ?? [];
@@ -190,25 +196,38 @@ export default function SmartScoreDashboard({ analysis = {} }) {
     });
 
   const overallVerdict = ats_score >= 75
-    ? { icon: <CheckCircle2 size={16} />, text: "Strong ATS compatibility — your resume is ready to apply.", cls: "ssd-banner--green" }
+    ? { icon: <CheckCircle2 size={16} />, text: "Strong structural foundation — your profile demonstrates clean formatting.", cls: "ssd-banner--green" }
     : ats_score >= 55
-      ? { icon: <TrendingUp size={16} />, text: "Good foundation. Fine-tune a few keywords for better parsing.", cls: "ssd-banner--blue" }
-      : { icon: <AlertTriangle size={16} />, text: "Needs revision. Some sections may not pass ATS systems.", cls: "ssd-banner--amber" };
+      ? { icon: <TrendingUp size={16} />, text: "Baseline formatting detected. Standardizing layout may improve machine readability.", cls: "ssd-banner--blue" }
+      : { icon: <AlertTriangle size={16} />, text: "Formatting detected that commonly causes parser friction. Simplification recommended.", cls: "ssd-banner--amber" };
+
+  const isDegraded = data?._metadata?.degraded_mode === true;
 
   return (
     <section className="ssd">
+      {isDegraded && (
+        <AIFallbackState message="AI infrastructure is operating in fallback mode. Showing cached or generalized career intelligence." />
+      )}
+      
       {/* Header */}
       <motion.div className="ssd__header" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
         <span className="ds-section-label"><Zap size={11} /> Analysis Results</span>
-        <h2 className="ssd__title">Smart AI Score Report</h2>
-        <p className="ssd__sub">At-a-glance strengths, weaknesses, and readiness — powered by AI.</p>
+        <h2 className="ssd__title">Strategic Intelligence Summary</h2>
+        <p className="ssd__sub">At-a-glance estimations of structural readiness and semantic alignment.</p>
       </motion.div>
 
       {/* Score bars */}
       <div className="ssd__bars">
-        <ScoreBar icon={<BarChart2 size={18} color="#6366f1" />} label="ATS Compatibility" description="How well your resume parses through applicant tracking systems" value={ats_score} delay={0} />
-        <ScoreBar icon={<TrendingUp size={18} color="#10b981" />} label="Keyword Match" description="Semantic overlap with the job description via TF-IDF analysis" value={similarity_score} delay={0.08} />
-        <ScoreBar icon={<Cpu size={18} color="#f59e0b" />} label="AI Relevance Score" description="Overall contextual fit analysed by skill coverage and alignment" value={ai_score} delay={0.16} />
+        <ScoreBar 
+          icon={<FileText size={20} color="#10b981" />} 
+          label="Estimated ATS Readability" 
+          description="Structural and parsing health estimate" 
+          value={ats_score} 
+          delay={0.1} 
+        />
+        <ScoreBar icon={<TrendingUp size={18} color="#10b981" />} label="Semantic Alignment" description="Estimated semantic overlap with provided role expectations" value={similarity_score} delay={0.08} />
+        <ScoreBar icon={<Cpu size={18} color="#f59e0b" />} label="Strategic Relevance Estimate" description="Calculated contextual fit based on skill coverage and trajectory" value={ai_score} delay={0.16} />
+        <ScoreBar icon={<ShieldCheck size={18} color="#8b5cf6" />} label="Authenticity Score" description="Semantic realism and credibility check" value={authenticity_score} delay={0.24} />
       </div>
 
       {/* Verdict banner */}
@@ -230,10 +249,31 @@ export default function SmartScoreDashboard({ analysis = {} }) {
         >
           <div className="ssd-card-header">
             <h3 className="ssd-card-title"><Code size={16} color="#10b981" /> Technical Strengths</h3>
-            <span className="ssd-card-subtitle">Recruiter-Grade Ontology View</span>
+            <span className="ssd-card-subtitle">Estimated Skill Ontology Mapping</span>
           </div>
 
           <div className="ssd-skills-scroller">
+            <div className="ssd-banner ssd-banner--info" style={{ marginTop: "1rem", background: "rgba(99, 102, 241, 0.08)", border: "1px solid rgba(99, 102, 241, 0.2)", color: "#818cf8", fontSize: "0.85rem", padding: "12px", borderRadius: "8px" }}>
+              <Info size={16} /> 
+              <div>
+                <strong>Understanding Parsing:</strong> ATS systems (like Workday, Greenhouse, Taleo) use varying extraction engines. This score estimates universal readability and structural health, not a guaranteed pass/fail outcome.
+                {parsingFriction.length > 0 && (
+                  <div style={{ marginTop: "6px", color: "#fbbf24" }}>
+                    <strong>Potential Parsing Friction:</strong> {parsingFriction[0]}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {hasAdversarialFlags && (
+              <div className="ssd-banner" style={{ marginTop: "1rem", background: "rgba(245, 158, 11, 0.08)", border: "1px solid rgba(245, 158, 11, 0.2)", color: "#fbbf24", fontSize: "0.85rem", padding: "12px", borderRadius: "8px" }}>
+                <AlertTriangle size={16} />
+                <div>
+                  <strong>Optimization Insight:</strong> {adversarialWarnings[0]}
+                </div>
+              </div>
+            )}
+
             {/* Core Skills (Green) */}
             {core.length > 0 && (
               <div className="ssd__skill-group">
@@ -322,7 +362,7 @@ export default function SmartScoreDashboard({ analysis = {} }) {
             {priorityGaps.length > 0 && (
               <div className="ssd__skill-group" style={{ marginTop: "1rem" }}>
                 <div className="ssd-group-subheader">
-                  <span className="ssd-group-tag gap"><AlertTriangle size={12} /> Priority Gaps</span>
+                  <span className="ssd-group-tag gap"><AlertTriangle size={12} /> Identified Gap Signals</span>
                 </div>
                 <div className="ssd__pill-row">
                   {priorityGaps.map((s, i) => (

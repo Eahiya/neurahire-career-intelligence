@@ -4,6 +4,7 @@ import json
 import uuid
 import logging
 import asyncio
+from collections import OrderedDict
 from typing import AsyncGenerator, Optional, List, Dict
 from app.config import settings
 from app.providers.base_provider import BaseLLMProvider
@@ -50,10 +51,29 @@ class CircuitBreaker:
             return False
         return True
 
+class AsyncLRUCache:
+    def __init__(self, capacity=100):
+        self.capacity = capacity
+        self.cache = OrderedDict()
+        
+    def get(self, key):
+        if key not in self.cache:
+            return None
+        self.cache.move_to_end(key)
+        return self.cache[key]
+        
+    def put(self, key, value):
+        if key in self.cache:
+            self.cache.move_to_end(key)
+        self.cache[key] = value
+        if len(self.cache) > self.capacity:
+            self.cache.popitem(last=False)
+
 class LLMGateway:
     def __init__(self):
         self.circuit_breaker = CircuitBreaker()
         self.providers: List[BaseLLMProvider] = []
+        self.lru_cache = AsyncLRUCache(capacity=200)
         
         # Primary Provider
         provider_name = getattr(settings, "LLM_PROVIDER", "openrouter").lower()
@@ -99,12 +119,23 @@ class LLMGateway:
         prompt: str,
         system_instruction: Optional[str] = None,
         temperature: float = 0.7,
-        model: Optional[str] = None
+        model: Optional[str] = None,
+        use_cache: bool = False
     ) -> str:
         """Centralized synchronous text generation routing with fallback and sanitization."""
         request_id = str(uuid.uuid4())
         prompt = sanitize_input(prompt)
         system_instruction = sanitize_input(system_instruction) if system_instruction else None
+        
+        cache_key = None
+        if use_cache:
+            # We don't cache requests longer than 2000 chars to save memory
+            if len(prompt) < 2000:
+                cache_key = f"{model}:{temperature}:{prompt}:{system_instruction}"
+                cached = self.lru_cache.get(cache_key)
+                if cached:
+                    logger.info(f"LLM CACHE HIT [{request_id}] - Returning memoized response.")
+                    return cached
         
         prompt_size = len(prompt) + (len(system_instruction) if system_instruction else 0)
         start_time = time.time()
@@ -128,7 +159,10 @@ class LLMGateway:
                     self.circuit_breaker.record_success()
                     logger.info(f"LLM SUCCESS [{request_id}] - Provider: {provider_name}, Latency: {latency:.3f}s")
                     
-                    return self._inject_metadata(result, provider_name, request_id, degraded=False)
+                    final_response = self._inject_metadata(result, provider_name, request_id, degraded=False)
+                    if use_cache and cache_key:
+                        self.lru_cache.put(cache_key, final_response)
+                    return final_response
                     
                 except Exception as e:
                     logger.warning(f"LLM ERROR [{request_id}] - Provider {provider_name} failed: {e}")
@@ -189,11 +223,14 @@ class LLMGateway:
                         
                     self.circuit_breaker.record_success()
                     
-                    yield first_chunk
-                    async for chunk in stream_gen:
-                        yield chunk
-                        
-                    logger.info(f"LLM STREAM SUCCESS [{request_id}] - Provider: {provider_name}")
+                    try:
+                        yield first_chunk
+                        async for chunk in stream_gen:
+                            yield chunk
+                        logger.info(f"LLM STREAM SUCCESS [{request_id}] - Provider: {provider_name}")
+                    except asyncio.CancelledError:
+                        logger.warning(f"LLM STREAM CANCELLED [{request_id}] - Client disconnected prematurely. Flushing chunks.")
+                        raise
                     return
                 except Exception as e:
                     logger.warning(f"LLM STREAM ERROR [{request_id}] - Provider {provider_name} failed: {e}")

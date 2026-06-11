@@ -15,6 +15,7 @@ from app.routers import (
     profile_routes,
     feedback_routes,
     career_intelligence_routes,
+    billing_routes,
 )
 
 api_router = APIRouter()
@@ -90,3 +91,9 @@ api_router.include_router(career_intelligence_routes.router)
 # =========================
 from app.routers import career_progression_routes
 api_router.include_router(career_progression_routes.router)
+
+# =========================
+# BILLING & MONETIZATION (Track 4)
+# =========================
+api_router.include_router(billing_routes.router)
+

@@ -71,9 +71,9 @@ INSTRUCTIONS:
 
 RULES:
 - Role names should be standard industry job titles
-- Confidence must be 0.0 to 1.0
+- Confidence must be 0.0 to 1.0. If you are not confident, SCORE IT LOW.
 - Be specific (e.g., "Senior Frontend Developer" not just "Developer")
-- Consider the full context: skills, experience level, industry
+- SEMANTIC GROUNDING: ONLY recommend roles strictly supported by the actual skills present. Do NOT hallucinate tech stacks or invent career paths.
 - NO markdown, NO explanations outside JSON
 """
 
@@ -89,10 +89,23 @@ RULES:
                 
                 try:
                     roles_data = json.loads(text)
+                    valid_roles = []
+                    
                     if isinstance(roles_data, list):
-                        return [(r["role"], r["confidence"]) for r in roles_data if "role" in r and "confidence" in r]
+                        role_list = roles_data
                     elif isinstance(roles_data, dict) and "roles" in roles_data:
-                        return [(r["role"], r["confidence"]) for r in roles_data["roles"]]
+                        role_list = roles_data["roles"]
+                    else:
+                        role_list = []
+                        
+                    for r in role_list:
+                        if "role" in r and "confidence" in r:
+                            conf = float(r["confidence"])
+                            # Phase 10: Reject hallucinated or low-confidence recommendations
+                            if conf >= 0.60:
+                                valid_roles.append((r["role"], conf))
+                    
+                    return valid_roles
                 except json.JSONDecodeError:
                     logger.warning("⚠️ AI role detection returned invalid JSON")
                     return []

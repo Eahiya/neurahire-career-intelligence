@@ -38,6 +38,7 @@ import {
   Shield,
   Star
 } from "lucide-react";
+import RecruiterSimulation from "../components/progression/RecruiterSimulation";
 
 export default function CareerProfile() {
   const { user } = useAuth();
@@ -2055,46 +2056,14 @@ export default function CareerProfile() {
             </div>
           </motion.section>
 
-          {/* Learning Recommendations */}
-          <motion.section 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-            style={{ 
-              background: "rgba(255,255,255,0.02)", 
-              border: "1px solid rgba(255,255,255,0.06)", 
-              padding: "2rem", 
-              borderRadius: "20px"
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1.5rem" }}>
-              <BookOpen size={18} style={{ color: "#f59e0b" }} />
-              <h2 style={{ color: "#fff", fontSize: "1.25rem", fontWeight: "600", margin: 0 }}>Learning Recommendations</h2>
-            </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              {learning_recommendations.length > 0 ? (
-                learning_recommendations.map((rec, idx) => (
-                  <div key={idx} style={{ 
-                    background: "rgba(245, 158, 11, 0.03)", 
-                    borderLeft: "3px solid #f59e0b", 
-                    padding: "1rem", 
-                    borderRadius: "0 10px 10px 0",
-                    border: "1px solid rgba(245, 158, 11, 0.05)",
-                    borderLeftWidth: "3px"
-                  }}>
-                    <h4 style={{ color: "#f59e0b", margin: 0, fontSize: "0.95rem", fontWeight: "600" }}>Focus on: {rec.topic}</h4>
-                    <p style={{ fontSize: "0.85rem", color: "#a1a1aa", marginTop: "0.25rem", marginBottom: "0.25rem" }}>{rec.reason}</p>
-                    <p style={{ fontSize: "0.8rem", color: "#71717a", fontStyle: "italic", margin: 0 }}>{rec.action}</p>
-                  </div>
-                ))
-              ) : (
-                <div style={{ color: "#71717a", textAlign: "center", padding: "2rem 0" }}>
-                  Awaiting profile synchronization. We will recommend specific tools here.
-                </div>
-              )}
-            </div>
-          </motion.section>
+
+
+          {/* ── Recruiter Simulation (Track 3) ── */}
+          <RecruiterSimulation 
+            resumeText={safeData.user_info?.bio || 'No resume data available. Upload your resume first.'} 
+            targetRole={mainRole} 
+          />
         </div>
 
       </div>

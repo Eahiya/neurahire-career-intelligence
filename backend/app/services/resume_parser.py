@@ -322,10 +322,21 @@ def extract_text_from_pdf(path: str) -> str:
                     warning_count=1
                 )
                 return "IMAGE_BASED_RESUME_WARNING"
+                
+            if len(text.split()) > 3500:
+                log_event(
+                    event_type="security_warning",
+                    message="Massive text dump detected. Potential hidden text exploit.",
+                    resume_id=os.path.basename(path),
+                    warning_count=1
+                )
+                # Cap the text to prevent token exhaustion and highlight exploit
+                text = text[:15000] + "\n\n[SYSTEM WARNING: PARSER EXPLOIT DETECTED. TEXT CAPPED.]"
 
             # Append column meta comments
             col_meta = "<!-- columns: 2 -->" if has_two_columns_global else "<!-- columns: 1 -->"
-            text = f"{text}\n\n{col_meta}"
+            parser_confidence = 0.95 if not has_two_columns_global else 0.85
+            text = f"{text}\n\n{col_meta}\n<!-- parser_confidence: {parser_confidence} -->"
 
             return text
 
@@ -359,6 +370,7 @@ def extract_text_from_pdf(path: str) -> str:
             return "IMAGE_BASED_RESUME_WARNING"
 
         if len(text) > 100:
+            text = f"{text}\n\n<!-- columns: 1 -->\n<!-- parser_confidence: 0.70 -->"
             return text
 
     except Exception as e:

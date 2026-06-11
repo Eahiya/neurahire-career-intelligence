@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey, MetaData
+from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey, MetaData, DateTime, Boolean
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 from app.config import settings
 
@@ -65,6 +65,19 @@ class User(Base):
     password = Column(String, nullable=False)
     profile_picture_url = Column(String, nullable=True)
 
+    # Phase 3.7: Monetization Infrastructure (Track 3)
+    subscription_tier = Column(String, default="free", nullable=False)
+    ai_credits = Column(Integer, default=50, nullable=False)
+
+    # Phase 4: Full Billing Architecture (Track 4)
+    stripe_customer_id = Column(String, nullable=True, index=True)
+    subscription_id = Column(String, nullable=True)
+    subscription_status = Column(String, default="free", nullable=False)  # free|active|trialing|canceled|past_due
+    subscription_expires_at = Column(DateTime, nullable=True)
+    billing_cycle_start = Column(DateTime, nullable=True)
+    plan_monthly_credits = Column(Integer, default=50, nullable=False)
+    credits_reset_at = Column(DateTime, nullable=True)
+
     reports = relationship("Report", back_populates="user", cascade="all, delete-orphan")
     
     # Career Intelligence sidecars cascade deletions
@@ -106,13 +119,27 @@ class Report(Base):
 def init_db():
     """Initialize the database and create all tables."""
     Base.metadata.create_all(bind=engine)
-    
-    # PostgreSQL schema migration check
+
+    # Inline migration: add columns if missing (safe for all envs)
+    migration_statements = [
+        "ALTER TABLE users ADD COLUMN profile_picture_url TEXT",
+        "ALTER TABLE users ADD COLUMN stripe_customer_id TEXT",
+        "ALTER TABLE users ADD COLUMN subscription_id TEXT",
+        "ALTER TABLE users ADD COLUMN subscription_status VARCHAR DEFAULT 'free' NOT NULL",
+        "ALTER TABLE users ADD COLUMN subscription_expires_at TIMESTAMP",
+        "ALTER TABLE users ADD COLUMN billing_cycle_start TIMESTAMP",
+        "ALTER TABLE users ADD COLUMN plan_monthly_credits INTEGER DEFAULT 50 NOT NULL",
+        "ALTER TABLE users ADD COLUMN credits_reset_at TIMESTAMP",
+    ]
     try:
         from sqlalchemy import text
         db = SessionLocal()
-        db.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_picture_url TEXT"))
-        db.commit()
+        for stmt in migration_statements:
+            try:
+                db.execute(text(stmt))
+                db.commit()
+            except Exception:
+                db.rollback()
         db.close()
     except Exception as e:
         print(f"Skipping database schema migration check: {e}")

@@ -11,7 +11,8 @@ from app.database import get_db, User
 from app.auth import decode_access_token, get_current_user
 from app.db.models import AnalysisHistory
 from app.config import settings
-from app.services.resume_scoring import resume_scoring_pipeline
+from app.limiter_config import limiter
+from app.services.resume_scoring import resume_scoring_pipeline, async_resume_scoring_pipeline
 from app.services.intelligence_bridge import get_experimental_semantic_score_safe
 from app.services.resume_parser import extract_text_from_pdf
 from app.services.role_recommender import recommend_roles
@@ -21,6 +22,7 @@ from app.services.role_mismatch import role_mismatch_analysis
 from app.services.resume_risk import resume_risk_score
 from app.services.performance_monitor import start_transaction, end_transaction, set_transaction_metadata, get_stage_durations
 from app.services.logger_service import log_event
+from app.utils.credit_gate import GATE_RESUME_SCAN, GATE_RESUME_TEXT
 from pydantic import BaseModel
 
 logger = logging.getLogger("neurahire.analyze")
@@ -34,6 +36,7 @@ class AnalyzeTextRequest(BaseModel):
 # Centralized LLM Gateway active
 
 @router.post("/analyze_v2")
+@limiter.limit("5/minute")
 async def analyze_v2(
     request: Request,
     background_tasks: BackgroundTasks,
@@ -61,6 +64,10 @@ async def analyze_v2(
             resume_id=resume.filename,
             user_id=str(user.id) if user else None,
         )
+
+        # -------- Credit Gate (authenticated users) --------
+        if user:
+            GATE_RESUME_SCAN.check(user, db)
 
         # -------- Save temp resume --------
         suffix = os.path.splitext(resume.filename)[-1] or ".pdf"
@@ -91,7 +98,7 @@ async def analyze_v2(
         )
 
         # -------- Core Scoring --------
-        results = resume_scoring_pipeline(resume_text, job_description)
+        results = await async_resume_scoring_pipeline(resume_text, job_description)
         recommended_roles, confidence_scores = recommend_roles(resume_text)
         
         role = results.get("detected_role", "unknown")
@@ -275,7 +282,9 @@ async def recruiter_pov(resume: UploadFile = File(...)):
             os.unlink(tmp_path)
 
 @router.post("/analyze-text")
+@limiter.limit("20/minute")
 async def analyze_raw_text(
+    request: Request,
     payload: AnalyzeTextRequest,
     current_user=Depends(get_current_user)
 ):
@@ -295,7 +304,7 @@ async def analyze_raw_text(
             )
             
         # Run unified scoring pipeline directly
-        results = resume_scoring_pipeline(raw_text, job_desc)
+        results = await async_resume_scoring_pipeline(raw_text, job_desc)
 
         return {
             "message": "✅ Text analyzed successfully",
@@ -313,7 +322,8 @@ async def analyze_raw_text(
 
 
 @router.post("/analyze-text-studio")
-async def analyze_raw_text_studio(payload: AnalyzeTextRequest):
+@limiter.limit("30/minute")
+async def analyze_raw_text_studio(request: Request, payload: AnalyzeTextRequest):
     """
     ✅ Public version of analyze-text for the ResumeStudio live ATS panel.
     No authentication required — intentionally limited to scoring only.
@@ -328,7 +338,7 @@ async def analyze_raw_text_studio(payload: AnalyzeTextRequest):
                 detail="Not enough content to analyze."
             )
 
-        results = resume_scoring_pipeline(raw_text, job_desc)
+        results = await async_resume_scoring_pipeline(raw_text, job_desc)
         return {
             "message": "✅ Studio analysis complete",
             "data": results,

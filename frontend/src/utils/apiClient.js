@@ -625,3 +625,36 @@ export async function optimizeForRole(role) {
 
   return await res.json();
 }
+
+// -----------------------------------------
+// ?? RECRUITER SIMULATION
+// -----------------------------------------
+export async function fetchRecruiterSimulation(payload) {
+  const headers = getAuthHeaderOptional();
+  const res = await fetch(API_BASE + '/api/career-intelligence/recruiter-simulation', {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) throw new Error('Failed to run recruiter simulation');
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let result = null;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const chunkStr = decoder.decode(value);
+    const lines = chunkStr.split('\n');
+    for (let line of lines) {
+      if (line.startsWith('data: ')) {
+        try {
+          const data = JSON.parse(line.slice(6));
+          if (data.result) result = data.result;
+        } catch (e) {}
+      }
+    }
+  }
+  return { result };
+}

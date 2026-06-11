@@ -11,9 +11,17 @@ from app.auth import get_current_user
 from app.services.llm_gateway import llm_gateway
 from app.services.opportunity_intelligence import build_opportunity_insight_prompt
 from app.services.career_trajectory import build_career_trajectory_prompt
+from app.services.recruiter_simulator import build_recruiter_simulation_prompt
 from app.db.models import AnalysisHistory, IntelligenceMetadata, CandidateProfile, CareerMemory
 
 logger = logging.getLogger("neurahire.career_intelligence")
+
+from app.utils.credit_gate import (
+    GATE_OPPORTUNITY_INSIGHT,
+    GATE_CAREER_TRAJECTORY,
+    GATE_RECRUITER_SIM,
+    FEATURE_RECRUITER_SIM,
+)
 
 router = APIRouter(prefix="/career-intelligence", tags=["Career Intelligence"])
 
@@ -41,7 +49,10 @@ async def generate_opportunity_insight(
     progressively back to the client, utilizing candidate profile context.
     """
     user_id = current_user.id
-    
+
+    # Credit gate
+    GATE_OPPORTUNITY_INSIGHT.check(current_user, db)
+
     # 1. Fetch Candidate Profile for deep context
     candidate_profile = db.query(CandidateProfile).filter(CandidateProfile.user_id == user_id).first()
     candidate_bio = candidate_profile.bio if candidate_profile and candidate_profile.bio else ""
@@ -126,6 +137,10 @@ async def generate_career_trajectory(
     Streams AI-predicted career trajectories based on candidate skills.
     """
     user_id = current_user.id
+
+    # Credit gate
+    GATE_CAREER_TRAJECTORY.check(current_user, db)
+
     candidate_profile = db.query(CandidateProfile).filter(CandidateProfile.user_id == user_id).first()
     candidate_bio = candidate_profile.bio if candidate_profile and candidate_profile.bio else ""
     candidate_level = "Mid-Level"
@@ -171,6 +186,61 @@ async def generate_career_trajectory(
             except Exception as e:
                 logger.error(f"Failed to parse trajectory output: {e}")
                 yield sse({"error": "Failed to structure trajectory intelligence.", "done": True})
+
+        except Exception as e:
+            logger.error(f"Error in stream: {e}")
+            yield sse({"error": str(e), "done": True})
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+
+class RecruiterSimRequest(BaseModel):
+    resume_text: str
+    target_role: str
+    persona: str = "startup"
+
+@router.post("/recruiter-simulation")
+async def generate_recruiter_simulation(
+    req: RecruiterSimRequest,
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
+):
+    """
+    Streams a simulated recruiter POV analysis of the resume.
+    """
+    # Feature gate: recruiter simulation requires Pro or higher
+    FEATURE_RECRUITER_SIM.check(current_user)
+    # Credit gate
+    GATE_RECRUITER_SIM.check(current_user, db)
+
+    prompt = build_recruiter_simulation_prompt(
+        resume_text=req.resume_text,
+        target_role=req.target_role,
+        persona=req.persona.lower()
+    )
+
+    async def event_generator():
+        def sse(payload):
+            return f"data: {json.dumps(payload)}\n\n"
+
+        accumulated_text = ""
+        try:
+            async for chunk in llm_gateway.generate_stream(prompt=prompt, temperature=0.7):
+                if not chunk: continue
+                accumulated_text += chunk
+                yield sse({"chunk": chunk, "done": False})
+            
+            try:
+                clean = accumulated_text.strip()
+                if clean.startswith("```json"): clean = clean[7:]
+                if clean.startswith("```"): clean = clean[3:]
+                if clean.endswith("```"): clean = clean[:-3]
+                
+                final_obj = json.loads(clean.strip())
+                yield sse({"result": final_obj, "done": True})
+            except Exception as e:
+                logger.error(f"Failed to parse recruiter simulation output: {e}")
+                yield sse({"error": "Failed to structure simulation.", "done": True})
 
         except Exception as e:
             logger.error(f"Error in stream: {e}")

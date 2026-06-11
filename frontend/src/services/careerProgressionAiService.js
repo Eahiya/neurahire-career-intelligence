@@ -1,12 +1,11 @@
 // frontend/src/services/careerProgressionAiService.js
 import { API_BASE } from "../config/api";
+import { getAuthHeaderOptional } from "../utils/apiClient";
 
 export async function fetchCareerHealth() {
     try {
         const response = await fetch(`${API_BASE}/api/career-progression/health`, {
-            headers: {
-                "Authorization": `Bearer ${localStorage.getItem("neurahire_token")}`
-            }
+            headers: getAuthHeaderOptional()
         });
         if (!response.ok) throw new Error("Failed to fetch health score");
         return await response.json();
@@ -22,7 +21,7 @@ export async function fetchMissionsStream(onChunk, onComplete, onError) {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${localStorage.getItem("neurahire_token")}`
+                ...getAuthHeaderOptional()
             }
         });
 
@@ -77,7 +76,7 @@ export async function fetchWeeklyReportStream(onChunk, onComplete, onError) {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${localStorage.getItem("neurahire_token")}`
+                ...getAuthHeaderOptional()
             }
         });
 

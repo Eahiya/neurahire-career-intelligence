@@ -1,5 +1,63 @@
 /* ===== Global ===== */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap");
+
+/* ===================================================
+   SPACING DESIGN TOKEN SYSTEM — NeuraHire v4
+   Rhythm scale: 4px base unit
+   =================================================== */
+:root {
+  /* Spacing scale */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  24px;
+  --sp-6:  32px;
+  --sp-7:  48px;
+  --sp-8:  64px;
+  --sp-9:  96px;
+  --sp-10: 128px;
+
+  /* Section rhythm */
+  --section-py:    6rem;   /* 96px — standard section vertical padding */
+  --section-py-lg: 8rem;   /* 128px — hero / showcase sections */
+  --section-py-sm: 4rem;   /* 64px — compact sections */
+  --section-px:    1.5rem; /* horizontal side padding */
+
+  /* Container widths */
+  --container-xs:  480px;
+  --container-sm:  640px;
+  --container-md:  800px;
+  --container-lg:  1100px;
+  --container-xl:  1160px;
+
+  /* Navbar height reference (sync with Navbar.jsx) */
+  --navbar-h: 64px;
+
+  /* Typography rhythm (Fluid Clamp System) */
+  --text-xs:   clamp(0.7rem, 1vw, 0.72rem);
+  --text-sm:   clamp(0.75rem, 1.2vw, 0.82rem);
+  --text-base: clamp(0.85rem, 1.5vw, 0.95rem);
+  --text-md:   clamp(0.95rem, 1.8vw, 1rem);
+  --text-lg:   clamp(1rem, 2vw, 1.1rem);
+  --text-xl:   clamp(1.15rem, 2.5vw, 1.25rem);
+  --text-2xl:  clamp(1.3rem, 3vw, 1.5rem);
+  --text-3xl:  clamp(1.6rem, 4vw, 1.875rem);
+  --text-4xl:  clamp(2rem, 5vw, 2.25rem);
+
+  /* Colors — single source of truth */
+  --text-1:   #f9fafb;
+  --text-2:   #d1d5db;
+  --text-3:   #9ca3af;
+  --text-4:   #6b7280;
+  --text-5:   #4b5563;
+  --border:   rgba(255,255,255,0.08);
+  --border-hover: rgba(255,255,255,0.14);
+
+  /* Easing */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out:    cubic-bezier(0.4, 0, 0.2, 1);
+}
 
 html,
 body {
@@ -53,34 +111,66 @@ body {
   pointer-events: none;
 }
 
-/* ===== Mobile Optimizations ===== */
+/* ===== Mobile Optimizations (Touch & Spacing) ===== */
 @media (max-width: 768px) {
+  :root {
+    --section-py: 4rem;
+    --section-py-lg: 5rem;
+    --section-py-sm: 2.5rem;
+    --section-px: 1rem;
+  }
+
   html {
-    font-size: 14px;
+    font-size: 15px;
   }
   
   body {
-    font-size: 0.9rem;
-    line-height: 1.5;
+    line-height: 1.6;
+    background: #0a0a0a; /* Ensure bottom overscroll matches */
   }
   
-  /* ✅ Better touch targets */
-  button, a, input, textarea, select {
+  /* ✅ Strict Mobile Touch Targets */
+  button, 
+  a, 
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  select,
+  .touch-target {
     min-height: 44px;
+    /* Ensure hit area is large enough without visually breaking layout if possible */
+  }
+
+  /* Relax minimum width to avoid horizontal scrolling on tight containers */
+  button, select {
     min-width: 44px;
   }
   
-  /* ✅ Prevent zoom on input focus */
+  /* ✅ Prevent zoom on input focus (iOS Safari) */
   input[type="text"], 
   input[type="email"], 
   input[type="password"], 
-  textarea {
-    font-size: 16px;
+  input[type="number"], 
+  textarea,
+  select {
+    font-size: 16px !important;
   }
   
-  /* ✅ Smooth scrolling */
+  /* ✅ Smooth momentum scrolling */
   * {
     -webkit-overflow-scrolling: touch;
+  }
+
+  /* ✅ Hide scrollbars on mobile for cleaner look */
+  ::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+  }
+
+  /* Safe Area env() variables for modern phones with notches */
+  .safe-padding-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 20px);
   }
 }
 
@@ -457,16 +547,8 @@ body {
 
 
 
-/* ===== Hero Section ===== */
+/* Legacy .hero class — scoped no-op; our new hero uses scoped inline styles */
 .hero {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  background: linear-gradient(180deg, #0a0a0a, #111827);
-  padding: 8.5rem 1rem 6rem;
   position: relative;
   z-index: 2;
   overflow: hidden;
@@ -557,7 +639,7 @@ section h2 {
   font-size: 2rem;
   font-weight: 700;
   color: #f3f4f6;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 }
 
 /* ===== How It Works ===== */
@@ -694,7 +776,7 @@ section h2 {
 
 /* ===== Analyzer Section ===== */
 .analyzer-section {
-  padding: 6rem 1rem;
+  padding: 4rem 1.5rem;
   text-align: center;
   background: transparent;
 }
@@ -4289,14 +4371,12 @@ a,
 /* Transparent (Hero section) */
 .navbar.top {
   background: rgba(15, 15, 20, 0.25);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: none;
 }
 
 /* Solid background after scroll */
 .navbar.scrolled {
   background: rgba(11, 11, 15, 0.92);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   transform: translateY(0);
 }
@@ -4401,7 +4481,6 @@ a,
 .navbar.scrolled {
   background: rgba(11, 11, 15, 0.85);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   transition: all 0.4s ease;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }

@@ -5,12 +5,84 @@ import {
   Terminal, Zap, UserCheck, Cpu, Mic, Send, RotateCcw, Shield, 
   Sparkles, CheckCircle, Play, Sliders, Settings, MessageSquare, 
   Award, FileText, Activity, AlertTriangle, AlertCircle, ChevronDown, 
-  ChevronUp, ChevronRight, ShieldAlert, CheckSquare, Square, Info, HelpCircle, X, Maximize2, Minimize2, Eye, Award as Ribbon
+  ChevronUp, ChevronRight, ShieldAlert, CheckSquare, Square, Info, HelpCircle, X, Maximize2, Minimize2, Eye, Award as Ribbon, Volume2, Copy, Share2, Bookmark, Lock, Wifi, Download
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { API_BASE } from "../config/api";
 import HeroAurora from "../components/HeroAurora";
 import "../styles/aiInterview.css";
+
+// ============================================================
+// HELPER COMPONENTS
+// ============================================================
+const GaugeIcon = ({ percentage, color }) => {
+  return (
+    <div className="aii-gauge-wrapper">
+      <svg height="48" width="64" viewBox="0 0 64 48">
+        <path
+          d="M 12 40 A 20 20 0 0 1 52 40"
+          fill="transparent"
+          stroke="rgba(255,255,255,0.08)"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 12 40 A 20 20 0 0 1 52 40"
+          fill="transparent"
+          stroke={percentage === 0 ? "rgba(255,255,255,0.08)" : color}
+          strokeWidth="6"
+          strokeLinecap="round"
+          pathLength="100"
+          strokeDasharray="100"
+          strokeDashoffset={100 - percentage}
+          style={{ transition: "stroke-dashoffset 0.5s ease" }}
+        />
+      </svg>
+    </div>
+  );
+};
+
+const RadialScoreRing = ({ percentage, color, label }) => {
+  const radius = 38;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (percentage / 100) * circumference;
+
+  return (
+    <div className="aii-radial-container">
+      <div className="aii-radial-svg-wrapper">
+        <svg height="100" width="100" viewBox="0 0 100 100" style={{ transform: "rotate(-90deg)" }}>
+          <circle
+            cx="50"
+            cy="50"
+            r={radius}
+            stroke="rgba(255,255,255,0.05)"
+            strokeWidth="8"
+            fill="transparent"
+          />
+          <motion.circle
+            cx="50"
+            cy="50"
+            r={radius}
+            stroke={percentage === 0 ? "rgba(255,255,255,0.05)" : color}
+            strokeWidth="8"
+            fill="transparent"
+            strokeDasharray={circumference}
+            initial={{ strokeDashoffset: circumference }}
+            animate={{ strokeDashoffset }}
+            transition={{ duration: 1.5, ease: "easeOut", delay: 0.2 }}
+            strokeLinecap="round"
+            style={{ filter: `drop-shadow(0 0 4px ${color}60)` }}
+          />
+        </svg>
+        <div className="aii-radial-score-text">
+          <span>{percentage > 0 ? `${percentage}` : '--'}</span>
+          <small>%</small>
+        </div>
+      </div>
+      <span className="aii-radial-label">{label}</span>
+    </div>
+  );
+};
 
 // ============================================================
 // DATA: High-fidelity Profiles & Visual Themes (Aesthetic Match)
@@ -184,10 +256,48 @@ export default function AIInterview({ apiBaseUrl }) {
 
   const starStatus = checkSTAR(userAnswer);
 
+  // TTS Voice Synthesis using Edge-TTS via backend
+  const playVoice = async (text, personaId) => {
+    // Stop any currently playing audio
+    if (window.currentAudio) {
+      window.currentAudio.pause();
+      window.currentAudio.currentTime = 0;
+    }
+
+    let voiceName = "en-US-JennyNeural"; // default
+    if (personaId === "sarah") voiceName = "en-US-AriaNeural";
+    else if (personaId === "elena") voiceName = "en-GB-SoniaNeural";
+    else if (personaId === "marcus") voiceName = "en-US-ChristopherNeural";
+
+    try {
+      const res = await fetch(`${API_BASE}/api/tts`, {
+        method: "POST",
+        headers: getAuthHeader(),
+        body: JSON.stringify({ text, voice: voiceName })
+      });
+
+      if (!res.ok) throw new Error("TTS streaming failed");
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      window.currentAudio = audio;
+      audio.play();
+      
+      // Clean up blob url after playback to prevent memory leaks
+      audio.onended = () => URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Voice Error:", err);
+    }
+  };
+
   // Recruiter speech typewriter effect
   const typeMessage = (text, onComplete) => {
     setIsTyping(true);
     setTypedMessage("");
+    
+    // Play voice simultaneously with typing
+    playVoice(text, interviewerPersona);
     
     let i = 0;
     const interval = setInterval(() => {
@@ -208,7 +318,7 @@ export default function AIInterview({ apiBaseUrl }) {
         setTypedMessage("");
         if (onComplete) onComplete();
       }
-    }, 8);
+    }, 15); // Slightly slower to match reading speed better
   };
 
   // Initiate Simulation Session
@@ -347,10 +457,12 @@ export default function AIInterview({ apiBaseUrl }) {
   };
 
   const handleEndSession = () => {
+    if (window.currentAudio) window.currentAudio.pause();
     setSimState('completed');
   };
 
   const handleResetWorkspace = () => {
+    if (window.currentAudio) window.currentAudio.pause();
     setSimState('lobby');
     setPrepStep(1);
     setChatHistory([]);
@@ -775,27 +887,6 @@ export default function AIInterview({ apiBaseUrl }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.5 }}
             >
-              {/* Header Navigation */}
-              <header className="aii-cockpit-header">
-                <div className="aii-header-left">
-                  <span className="aii-header-logo">NEURAHIRE</span>
-                  <span className="aii-header-divider" />
-                  <span className="aii-header-tag">{targetRole} Simulator</span>
-                </div>
-                
-                <div className="aii-header-center">
-                  <span className="aii-timer-pill">
-                    <span className="aii-timer-dot" /> Elapsed: {formatTime(sessionTime)}
-                  </span>
-                </div>
-
-                <div className="aii-header-right">
-                  <button className="aii-end-btn" onClick={handleEndSession}>
-                    End Assessment Session
-                  </button>
-                </div>
-              </header>
-
               {/* Main Grid: 3-Zone Architecture */}
               <div className="aii-cockpit-grid">
                 
@@ -810,17 +901,13 @@ export default function AIInterview({ apiBaseUrl }) {
                     <div className="aii-card-glow-layer" style={{ background: `radial-gradient(circle at 50% 0%, ${getMoodColor(recruiterMood)}15 0%, transparent 70%)` }} />
                     
                     <div className="aii-recruiter-header-block">
-                      <div className="aii-recruiter-avatar-frame">
-                        <div className="aii-avatar-ring aii-ring-1" style={{ borderColor: `${getMoodColor(recruiterMood)}25` }} />
-                        <div className="aii-avatar-ring aii-ring-2" style={{ borderColor: `${getMoodColor(recruiterMood)}15` }} />
-                        <div className="aii-avatar-ring aii-ring-3" style={{ borderColor: `${getMoodColor(recruiterMood)}08` }} />
+                      <div className="aii-recruiter-avatar-frame-mockup">
                         <div className="aii-avatar-gradient-core" style={{ background: selectedRecruiter.avatarBg }}>
                           {selectedRecruiter.name.split(" ").map(n => n[0]).join("")}
                         </div>
-                        <div className="aii-avatar-pulse-glow" style={{ borderColor: getMoodColor(recruiterMood) }} />
-                        <div className="aii-avatar-mood-badge" style={{ background: getMoodColor(recruiterMood), boxShadow: `0 4px 12px ${getMoodColor(recruiterMood)}40` }}>
-                          <span className="aii-avatar-mood-dot" />
-                          {getMoodLabel(recruiterMood)}
+                        <div className="aii-avatar-mood-badge-mockup" style={{ background: getMoodColor(recruiterMood) }}>
+                          <Sparkles size={10} style={{marginRight: '4px'}} />
+                          {getMoodLabel(recruiterMood).toUpperCase()}
                         </div>
                       </div>
                       <h3>{selectedRecruiter.name}</h3>
@@ -855,19 +942,34 @@ export default function AIInterview({ apiBaseUrl }) {
                     </div>
 
                     <div className="aii-recruiter-feedback-box">
-                      <label>Recruiter Assessment</label>
+                      <label>RECRUITER ASSESSMENT</label>
                       <div className="aii-recruiter-thinking-line">
-                        {isTyping || simState === 'analyzing' ? (
-                          <div className="aii-thinking-pulse-group">
-                            <span className="aii-thinking-dot" style={{ background: getMoodColor(recruiterMood) }} />
-                            <span className="aii-thinking-dot delay-1" style={{ background: getMoodColor(recruiterMood) }} />
-                            <span className="aii-thinking-dot delay-2" style={{ background: getMoodColor(recruiterMood) }} />
-                          </div>
-                        ) : (
-                          <span className="aii-listening-dot" style={{ background: getMoodColor(recruiterMood) }} />
-                        )}
+                        <span className="aii-listening-dot-mockup" style={{ background: getMoodColor(recruiterMood) }} />
                         <p style={{ color: getMoodColor(recruiterMood) }}>{getRecruiterReaction()}</p>
                       </div>
+                      <div className="aii-assessment-progress-wrapper">
+                        <div className="aii-assessment-progress-bar">
+                          <div 
+                            className="aii-assessment-progress-fill" 
+                            style={{ 
+                              width: `${Math.min((evaluations.length + 1) * 20, 100)}%`,
+                              background: getMoodColor(recruiterMood) 
+                            }} 
+                          />
+                        </div>
+                        <span className="aii-assessment-percent">{Math.min((evaluations.length + 1) * 20, 100)}% completed</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Need Help Card */}
+                  <div className="aii-need-help-card">
+                    <div className="aii-need-help-icon-wrapper">
+                      <FileText size={16} className="aii-need-help-icon" />
+                    </div>
+                    <div className="aii-need-help-text">
+                      <strong>Need help?</strong>
+                      <span>View interview guidelines</span>
                     </div>
                   </div>
                 </motion.aside>
@@ -880,15 +982,31 @@ export default function AIInterview({ apiBaseUrl }) {
                   transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
                 >
                   
-                  {/* Recruiter Briefing Card */}
-                  <section className="aii-cockpit-card briefing-card">
-                    <div className="aii-briefing-head">
-                      <div className="aii-briefing-badge">
-                        <Ribbon size={12} /> Strategic Evaluation Node #{evaluations.length + 1}
-                      </div>
-                      <span className="aii-briefing-status">
-                        {isTyping ? "Streaming Data..." : "Telemetry Synced"}
+                  {/* Top Status Card Mockup */}
+                  <div className="aii-cockpit-card top-status-card-mockup">
+                    <div className="aii-status-left">
+                      <span className="aii-live-dot"></span>
+                      <span className="aii-header-title">Live Interview</span>
+                      <span className="aii-header-timer">
+                        <span className="aii-timer-icon">⏱</span> {formatTime(sessionTime)}
                       </span>
+                    </div>
+                    <div className="aii-status-right">
+                      <span className="aii-telemetry-synced">
+                        <Wifi size={14} className="aii-wifi-icon" /> Telemetry Synced
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Recruiter Briefing Card */}
+                  <section className="aii-cockpit-card briefing-card-mockup">
+                    <div className="aii-briefing-head-mockup">
+                      <div className="aii-briefing-badge-mockup">
+                        STRATEGIC EVALUATION NODE #{evaluations.length + 1}
+                      </div>
+                      <button className="aii-live-feed-btn-mockup">
+                        <Activity size={12} /> Live Intelligence Feed
+                      </button>
                     </div>
                     
                     <div className="aii-briefing-content">
@@ -904,123 +1022,119 @@ export default function AIInterview({ apiBaseUrl }) {
 
                       <div className="aii-briefing-divider" />
 
-                      <div className="aii-briefing-question">
-                        <strong>Follow-Up Investigation:</strong>
-                        <div className="aii-question-display">
-                          {isTyping ? (
-                            <p className="typing">
-                              {typedMessage}
-                              <span className="aii-caret">|</span>
-                            </p>
-                          ) : (
-                            <AnimatePresence mode="wait">
-                              <motion.p
-                                key={chatHistory.filter(m => m.role === 'ai').length}
-                                initial={{ opacity: 0, y: 6 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.3, ease: "easeOut" }}
-                              >
-                                {chatHistory.filter(m => m.role === 'ai').slice(-1)[0]?.content || "Initiating dialogue feeder link..."}
-                              </motion.p>
-                            </AnimatePresence>
-                          )}
+                      <div className="aii-chat-bubble-container">
+                        <div className="aii-chat-avatar">
+                          <Sparkles size={14} />
+                        </div>
+                        <div className="aii-chat-content">
+                          <div className="aii-chat-header">
+                            <strong>AI INTERVIEWER</strong>
+                          </div>
+                          <div className="aii-chat-text">
+                            {isTyping ? (
+                              <p className="typing">
+                                {typedMessage}
+                                <span className="aii-caret">|</span>
+                              </p>
+                            ) : (
+                              <AnimatePresence mode="wait">
+                                <motion.p
+                                  key={chatHistory.filter(m => m.role === 'ai').length}
+                                  initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+                                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                                  exit={{ opacity: 0, filter: "blur(4px)" }}
+                                  transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                                >
+                                  {chatHistory.filter(m => m.role === 'ai').slice(-1)[0]?.content || "Initiating dialogue feeder link..."}
+                                </motion.p>
+                              </AnimatePresence>
+                            )}
+                          </div>
+                          <div className="aii-chat-actions">
+                            <button><Volume2 size={13} /></button>
+                            <button><Copy size={13} /></button>
+                            <button><Share2 size={13} /></button>
+                            <button><Bookmark size={13} /></button>
+                          </div>
                         </div>
                       </div>
                     </div>
                   </section>
+
+                  {/* ACTIVE VOICE / STREAMING UI PREP */}
+                  <AnimatePresence>
+                    {isRecording && (
+                      <motion.div 
+                        className="aii-voice-streaming-dock"
+                        initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                        animate={{ opacity: 1, height: "auto", marginTop: 20 }}
+                        exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <div className="aii-voice-wave-container">
+                          <div className="aii-wave-bar w1"></div>
+                          <div className="aii-wave-bar w2"></div>
+                          <div className="aii-wave-bar w3"></div>
+                          <div className="aii-wave-bar w4"></div>
+                          <div className="aii-wave-bar w5"></div>
+                          <div className="aii-wave-bar w6"></div>
+                          <div className="aii-wave-bar w7"></div>
+                        </div>
+                        <span className="aii-voice-status">Listening... (Real-time stream active)</span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
                   {/* CANDIDATE RESPONSE WORKSPACE */}
-                  <section className="aii-cockpit-card workspace-card">
-                    <div className="aii-workspace-head">
-                      <h4>Candidate Response Workspace</h4>
-                      <div className="aii-workspace-actions">
-                        <button 
-                          className="aii-expand-editor-btn"
-                          onClick={() => setIsEditorExpanded(!isEditorExpanded)}
-                          title="Toggle Expanded Editor"
-                        >
-                          {isEditorExpanded ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
-                          <span>{isEditorExpanded ? "Collapse Editor" : "Expand Editor"}</span>
-                        </button>
+                  <div className="aii-workspace-container-wrapper">
+                    <section className="aii-cockpit-card workspace-card-mockup">
+                      <div className="aii-workspace-head-mockup">
+                        <h4>YOUR RESPONSE</h4>
                       </div>
-                    </div>
 
-                    <div className="aii-composer-area">
-                      <textarea 
-                        ref={responseInputRef}
-                        className={`aii-composer-textarea ${isEditorExpanded ? 'expanded' : ''}`}
-                        value={userAnswer}
-                        onChange={(e) => setUserAnswer(e.target.value)}
-                        placeholder={
-                          isTyping ? "Awaiting dialogue stream..." : 
-                          "Formulate your architectural walkthrough or strategy here..."
-                        }
-                        disabled={isTyping}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !e.shiftKey) {
-                            e.preventDefault();
-                            submitAnswer();
+                      <div className="aii-composer-container-mockup">
+                        <textarea 
+                          ref={responseInputRef}
+                          className="aii-composer-textarea-mockup"
+                          value={userAnswer}
+                          onChange={(e) => setUserAnswer(e.target.value)}
+                          placeholder={
+                            isTyping ? "Awaiting dialogue stream..." : 
+                            "Type your answer here..."
                           }
-                        }}
-                      />
-                    </div>
-
-                    {/* STAR Checklist & Counters */}
-                    <div className="aii-workspace-telemetry">
-                      <div className="aii-star-indicator-grid">
-                        <span className="aii-star-label">STAR HELPER</span>
-                        <div className="aii-star-check-group">
-                          <span className={`aii-star-check ${starStatus.s ? 'active' : ''}`}>
-                            {starStatus.s ? <CheckSquare size={12} /> : <Square size={12} />} S
-                          </span>
-                          <span className={`aii-star-check ${starStatus.t ? 'active' : ''}`}>
-                            {starStatus.t ? <CheckSquare size={12} /> : <Square size={12} />} T
-                          </span>
-                          <span className={`aii-star-check ${starStatus.a ? 'active' : ''}`}>
-                            {starStatus.a ? <CheckSquare size={12} /> : <Square size={12} />} A
-                          </span>
-                          <span className={`aii-star-check ${starStatus.r ? 'active' : ''}`}>
-                            {starStatus.r ? <CheckSquare size={12} /> : <Square size={12} />} R
-                          </span>
+                          disabled={isTyping}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                              e.preventDefault();
+                              submitAnswer();
+                            }
+                          }}
+                        />
+                        <div className="aii-composer-bottom-actions">
+                          <button 
+                            className={`aii-mic-btn-mockup ${isRecording ? 'active' : ''}`}
+                            onClick={handleVoiceToggle}
+                            disabled={isTyping}
+                          >
+                            <Mic size={14} /> Start Voice Input
+                          </button>
+                          <div className="aii-submit-group-mockup">
+                            <span className="aii-enter-hint">Press Enter to send</span>
+                            <button 
+                              className="aii-send-btn-mockup"
+                              onClick={submitAnswer}
+                              disabled={!userAnswer.trim() || isTyping}
+                            >
+                              <Send size={14} /> Send
+                            </button>
+                          </div>
                         </div>
                       </div>
-
-                      <div className="aii-char-counter">
-                        <span>{userAnswer.length} characters</span>
-                      </div>
+                    </section>
+                    <div className="aii-secure-footer-mockup">
+                      <Lock size={12} /> Interview is being recorded and analyzed
                     </div>
-
-                    {/* Quality Hints & Submission Footer */}
-                    <div className="aii-workspace-footer">
-                      <div className="aii-quality-hint">
-                        <Info size={12} className="blue" />
-                        <span>
-                          {userAnswer.length === 0 ? "Include exact latency sizing or core data constraints." :
-                           !starStatus.r ? "Pro Tip: Quantify your results or metric gains (STAR compliance)." :
-                           "Response quality metrics are optimal. Ready to submit."}
-                        </span>
-                      </div>
-
-                      <div className="aii-composer-triggers">
-                        <button 
-                          className={`aii-mic-trigger ${isRecording ? 'active' : ''}`}
-                          onClick={handleVoiceToggle}
-                          disabled={isTyping}
-                          title="Toggle Voice Capture Input"
-                        >
-                          <Mic size={14} />
-                        </button>
-                        <button 
-                          className="aii-submit-trigger"
-                          onClick={submitAnswer}
-                          disabled={!userAnswer.trim() || isTyping}
-                        >
-                          <Send size={12} /> <span>Submit Answer</span>
-                        </button>
-                      </div>
-                    </div>
-                  </section>
+                  </div>
 
                 </motion.main>
 
@@ -1031,95 +1145,118 @@ export default function AIInterview({ apiBaseUrl }) {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
                 >
-                  <div className="aii-cockpit-card intelligence-card">
-                    <h4>Live Recruiter Intelligence</h4>
+                  <button className="aii-end-btn-mockup" onClick={handleEndSession}>
+                    End Assessment
+                  </button>
+
+                  <div className="aii-cockpit-card intelligence-card-mockup">
+                    <h4 className="aii-panel-title-mockup">
+                      <Activity size={14} className="aii-panel-icon" /> LIVE RECRUITER INTELLIGENCE
+                    </h4>
                     
                     {/* 5 Premium Metrics Cards */}
-                    <div className="aii-intel-metrics-grid">
+                    <div className="aii-intel-metrics-list-mockup">
                       
-                      <div className="aii-intel-metric-card">
-                        <div className="aii-intel-metric-head">
-                          <span>Recruiter Confidence</span>
-                          <strong>{metrics.confidence}%</strong>
-                        </div>
-                        <div className="aii-mini-progress-bar">
-                          <div className="aii-mini-progress-fill green" style={{ width: `${metrics.confidence}%` }} />
-                        </div>
-                      </div>
-
-                      <div className="aii-intel-metric-card">
-                        <div className="aii-intel-metric-head">
-                          <span>Technical Signal Strength</span>
-                          <strong>{metrics.technical}%</strong>
-                        </div>
-                        <div className="aii-mini-progress-bar">
-                          <div className="aii-mini-progress-fill purple" style={{ width: `${metrics.technical}%` }} />
+                      <div className="aii-intel-metric-card-mockup">
+                        <GaugeIcon percentage={metrics.confidence} color="#10b981" />
+                        <div className="aii-metric-details">
+                          <div className="aii-metric-header-row">
+                            <span>Recruiter Confidence</span>
+                            <strong>{metrics.confidence}%</strong>
+                          </div>
+                          <span className="aii-metric-subtitle">Signal Analysis</span>
                         </div>
                       </div>
 
-                      <div className="aii-intel-metric-card">
-                        <div className="aii-intel-metric-head">
-                          <span>Leadership Presence</span>
-                          <strong>{metrics.leadership}%</strong>
-                        </div>
-                        <div className="aii-mini-progress-bar">
-                          <div className="aii-mini-progress-fill gold" style={{ width: `${metrics.leadership}%` }} />
-                        </div>
-                      </div>
-
-                      <div className="aii-intel-metric-card">
-                        <div className="aii-intel-metric-head">
-                          <span>Communication Quality</span>
-                          <strong>{metrics.clarity}%</strong>
-                        </div>
-                        <div className="aii-mini-progress-bar">
-                          <div className="aii-mini-progress-fill blue" style={{ width: `${metrics.clarity}%` }} />
+                      <div className="aii-intel-metric-card-mockup">
+                        <GaugeIcon percentage={metrics.technical} color="#a855f7" />
+                        <div className="aii-metric-details">
+                          <div className="aii-metric-header-row">
+                            <span>Technical Signal Strength</span>
+                            <strong>{metrics.technical}%</strong>
+                          </div>
+                          <span className="aii-metric-subtitle">Signal Analysis</span>
                         </div>
                       </div>
 
-                      <div className="aii-intel-metric-card">
-                        <div className="aii-intel-metric-head">
-                          <span>Problem Solving Index</span>
-                          <strong>{metrics.problem_solving}%</strong>
-                        </div>
-                        <div className="aii-mini-progress-bar">
-                          <div className="aii-mini-progress-fill violet" style={{ width: `${metrics.problem_solving}%` }} />
+                      <div className="aii-intel-metric-card-mockup">
+                        <GaugeIcon percentage={metrics.leadership} color="#eab308" />
+                        <div className="aii-metric-details">
+                          <div className="aii-metric-header-row">
+                            <span>Leadership Presence</span>
+                            <strong>{metrics.leadership}%</strong>
+                          </div>
+                          <span className="aii-metric-subtitle">Signal Analysis</span>
                         </div>
                       </div>
 
-                    </div>
-
-                    <div className="aii-divider" />
-
-                    {/* Live Observer Critique Logs */}
-                    <div className="aii-intel-critiques">
-                      <h5>Observer Intelligence Logs</h5>
-                      
-                      <div className="aii-insights-feed-list">
-                        <AnimatePresence mode="wait">
-                          {getDynamicInsightsList().map((item, i) => (
-                            <motion.div 
-                              key={item.id + (evaluations.length)} 
-                              className={`aii-critique-card insight-item-${item.colorClass}`}
-                              initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                              animate={{ opacity: 1, y: 0, scale: 1 }}
-                              exit={{ opacity: 0, scale: 0.98 }}
-                              transition={{ duration: 0.35, ease: "easeOut", delay: i * 0.08 }}
-                            >
-                              <div className="aii-critique-head">
-                                <div className={`aii-critique-badge observation ${item.colorClass}`}>
-                                  {item.icon} {item.title}
-                                </div>
-                                <span className="aii-critique-status-pill">{item.status}</span>
-                              </div>
-                              <p>{item.text}</p>
-                            </motion.div>
-                          ))}
-                        </AnimatePresence>
+                      <div className="aii-intel-metric-card-mockup">
+                        <GaugeIcon percentage={metrics.clarity} color="#3b82f6" />
+                        <div className="aii-metric-details">
+                          <div className="aii-metric-header-row">
+                            <span>Communication Quality</span>
+                            <strong>{metrics.clarity}%</strong>
+                          </div>
+                          <span className="aii-metric-subtitle">Signal Analysis</span>
+                        </div>
                       </div>
+
+                      <div className="aii-intel-metric-card-mockup">
+                        <GaugeIcon percentage={metrics.problem_solving} color="#8b5cf6" />
+                        <div className="aii-metric-details">
+                          <div className="aii-metric-header-row">
+                            <span>Problem Solving Index</span>
+                            <strong>{metrics.problem_solving}%</strong>
+                          </div>
+                          <span className="aii-metric-subtitle">Signal Analysis</span>
+                        </div>
+                      </div>
+
                     </div>
                   </div>
-                </motion.aside>
+
+                  {/* Live Observer Critique Logs */}
+                  <div className="aii-cockpit-card observer-logs-card-mockup">
+                    <h4 className="aii-panel-title-mockup">
+                      <Square size={14} className="aii-panel-icon" /> OBSERVER INTELLIGENCE LOGS
+                    </h4>
+                    
+                    <div className="aii-timeline-container">
+                      <AnimatePresence mode="wait">
+                        {getDynamicInsightsList().map((item, i, arr) => (
+                          <motion.div 
+                            key={item.id + (evaluations.length)} 
+                            className="aii-timeline-item"
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
+                            transition={{ duration: 0.35, ease: "easeOut", delay: i * 0.08 }}
+                          >
+                            <div className="aii-timeline-track">
+                              <div className={`aii-timeline-dot ${item.colorClass}`}></div>
+                              {i !== arr.length - 1 && <div className="aii-timeline-line"></div>}
+                            </div>
+                            <div className="aii-timeline-content">
+                              <div className="aii-timeline-head">
+                                <span className={`aii-timeline-title ${item.colorClass}`}>
+                                  {item.icon} {item.title}
+                                </span>
+                                <span className="aii-critique-time-mockup">{formatTime(sessionTime - (i * 12))}</span>
+                              </div>
+                              <p className="aii-timeline-text">{item.text}</p>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </AnimatePresence>
+                    </div>
+
+                      <div className="aii-report-btn-wrapper">
+                        <button className="aii-full-report-btn">
+                          <Download size={14} style={{ marginRight: '8px', verticalAlign: 'middle' }} /> View Full Intelligence Report
+                        </button>
+                      </div>
+                    </div>
+                  </motion.aside>
 
               </div>
             </motion.div>
@@ -1130,148 +1267,88 @@ export default function AIInterview({ apiBaseUrl }) {
                 ============================================================ */
             <motion.div 
               key="completed"
-              className="aii-stage-completed"
+              className="aii-stage-completed premium-glass-stage"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
             >
-              <div className="aii-report-container">
-                <div className="aii-report-header">
-                  <div>
-                    <span className="aii-badge-final">Assessment Stream Closed</span>
-                    <h2>Simulation Intelligence Summary</h2>
+              <div className="aii-report-container-premium">
+                <div className="aii-report-header-premium">
+                  <div className="aii-rh-left">
+                    <span className="aii-badge-final neon-glow">Assessment Stream Closed</span>
+                    <h2 className="gradient-text">Simulation Intelligence Summary</h2>
                     <p>Strategic telemetry analytics of your target role capabilities, alignment scores, and responses.</p>
                   </div>
-                  <button className="aii-btn-restart" onClick={handleResetWorkspace}>
-                    <RotateCcw size={12} /> <span>Initialize New Session</span>
+                  <button className="aii-btn-restart glass-btn" onClick={handleResetWorkspace}>
+                    <RotateCcw size={14} /> <span>Initialize New Session</span>
                   </button>
                 </div>
 
-                {/* Grid layout of 5 premium metrics in the final summary */}
-                <div className="aii-report-metrics-grid">
-                  
-                  <div className="aii-report-metric-card">
-                    <span className="aii-rep-metric-lbl">Recruiter Confidence</span>
-                    <h3>{metrics.confidence > 0 ? `${metrics.confidence}%` : '--'}</h3>
-                    <div className="aii-rep-metric-bar">
-                      <div className="aii-rep-metric-fill green" style={{ width: `${metrics.confidence}%` }} />
-                    </div>
-                  </div>
-
-                  <div className="aii-report-metric-card">
-                    <span className="aii-rep-metric-lbl">Technical Signal Strength</span>
-                    <h3>{metrics.technical > 0 ? `${metrics.technical}%` : '--'}</h3>
-                    <div className="aii-rep-metric-bar">
-                      <div className="aii-rep-metric-fill purple" style={{ width: `${metrics.technical}%` }} />
-                    </div>
-                  </div>
-
-                  <div className="aii-report-metric-card">
-                    <span className="aii-rep-metric-lbl">Leadership Presence</span>
-                    <h3>{metrics.leadership > 0 ? `${metrics.leadership}%` : '--'}</h3>
-                    <div className="aii-rep-metric-bar">
-                      <div className="aii-rep-metric-fill gold" style={{ width: `${metrics.leadership}%` }} />
-                    </div>
-                  </div>
-
-                  <div className="aii-report-metric-card">
-                    <span className="aii-rep-metric-lbl">Communication Quality</span>
-                    <h3>{metrics.clarity > 0 ? `${metrics.clarity}%` : '--'}</h3>
-                    <div className="aii-rep-metric-bar">
-                      <div className="aii-rep-metric-fill blue" style={{ width: `${metrics.clarity}%` }} />
-                    </div>
-                  </div>
-
-                  <div className="aii-report-metric-card">
-                    <span className="aii-rep-metric-lbl">Problem Solving Index</span>
-                    <h3>{metrics.problem_solving > 0 ? `${metrics.problem_solving}%` : '--'}</h3>
-                    <div className="aii-rep-metric-bar">
-                      <div className="aii-rep-metric-fill violet" style={{ width: `${metrics.problem_solving}%` }} />
-                    </div>
-                  </div>
-
+                {/* Grid layout of 5 premium metrics using RadialScoreRing */}
+                <div className="aii-premium-metrics-grid">
+                  <RadialScoreRing percentage={metrics.confidence} color="#10b981" label="Recruiter Confidence" />
+                  <RadialScoreRing percentage={metrics.technical} color="#8b5cf6" label="Technical Signal Strength" />
+                  <RadialScoreRing percentage={metrics.leadership} color="#f59e0b" label="Leadership Presence" />
+                  <RadialScoreRing percentage={metrics.clarity} color="#3b82f6" label="Communication Quality" />
+                  <RadialScoreRing percentage={metrics.problem_solving} color="#ec4899" label="Problem Solving Index" />
                 </div>
 
-                <h3 className="aii-report-transcript-heading">Exchange Telemetry & Observer Log Checkpoints</h3>
-                
-                {evaluations.length === 0 ? (
-                  <div className="aii-empty-report">
-                    <AlertCircle size={32} className="aii-empty-icon" />
-                    <p>No active exchange dialogue turns were logged in this session run.</p>
-                  </div>
-                ) : (
-                  <div className="aii-report-transcript-list">
-                    {evaluations.map((ev, idx) => {
-                      const aiIdx = idx * 2;
-                      const userIdx = (idx * 2) + 1;
-                      const question = chatHistory[aiIdx]?.content || "Evaluation Feeder Query";
-                      const answer = chatHistory[userIdx]?.content || "Initial calibration response walkthrough";
-                      const isOpen = expandedExchange === idx;
+                <div className="aii-premium-timeline-section">
+                  <h3 className="aii-report-transcript-heading gradient-text">Exchange Telemetry & Observer Log Checkpoints</h3>
+                  
+                  {evaluations.length === 0 ? (
+                    <div className="aii-empty-report glass-panel">
+                      <AlertCircle size={32} className="aii-empty-icon" />
+                      <p>No active exchange dialogue turns were logged in this session run.</p>
+                    </div>
+                  ) : (
+                    <div className="aii-premium-timeline">
+                      {evaluations.map((ev, idx) => {
+                        const aiIdx = idx * 2;
+                        const userIdx = (idx * 2) + 1;
+                        const question = chatHistory[aiIdx]?.content || "Evaluation Feeder Query";
+                        const answer = chatHistory[userIdx]?.content || "Initial calibration response walkthrough";
 
-                      return (
-                        <div key={idx} className={`aii-report-exchange-card ${isOpen ? 'open' : ''}`}>
-                          <div 
-                            className="aii-exchange-header"
-                            onClick={() => setExpandedExchange(isOpen ? -1 : idx)}
+                        return (
+                          <motion.div 
+                            key={idx} 
+                            className="aii-timeline-exchange-node"
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.5, delay: idx * 0.15 }}
                           >
-                            <div className="aii-exch-left">
-                              <span className="aii-exchange-badge">Exchange {idx + 1}</span>
-                              <span className="aii-exchange-preview">{question}</span>
+                            <div className="aii-timeline-step-indicator">
+                              <div className="aii-step-number">Exchange {idx + 1}</div>
+                              <div className="aii-step-line"></div>
                             </div>
-                            {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                          </div>
-
-                          {isOpen ? (
-                            <motion.div 
-                              className="aii-exchange-body"
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: "auto", opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.2 }}
-                            >
-                              <div className="aii-exchange-block border-left-purple">
-                                <label>PROBED QUESTION</label>
+                            <div className="aii-timeline-exchange-content glass-panel">
+                              <div className="aii-timeline-bubble ai">
+                                <span className="aii-bubble-label"><Sparkles size={12}/> PROBED QUESTION</span>
                                 <p>"{question}"</p>
                               </div>
-
-                              <div className="aii-exchange-block border-left-green">
-                                <label>CANDIDATE RESPONSE</label>
+                              <div className="aii-timeline-bubble user">
+                                <span className="aii-bubble-label"><UserCheck size={12}/> CANDIDATE RESPONSE</span>
                                 <p>"{answer}"</p>
                               </div>
-
-                              <div className="aii-exchange-block border-left-blue bg-dark">
-                                <div className="aii-exchange-block-split">
-                                  <div className="aii-critique-left">
-                                    <label>RECRUITER FEEDBACK DETAIL</label>
-                                    <p>"{ev.feedback}"</p>
-                                  </div>
-                                  <div className="aii-critique-right">
-                                    <label>ROUND METRICS</label>
-                                    <div className="aii-critique-scores-grid">
-                                      <div className="aii-score-subitem">
-                                        <span>Confidence</span>
-                                        <strong className="green">{ev.confidence_score}%</strong>
-                                      </div>
-                                      <div className="aii-score-subitem">
-                                        <span>Technical Depth</span>
-                                        <strong className="purple">{ev.technical_depth_score || ev.confidence_score}%</strong>
-                                      </div>
-                                      <div className="aii-score-subitem">
-                                        <span>Communication</span>
-                                        <strong className="blue">{ev.clarity_score}%</strong>
-                                      </div>
-                                    </div>
-                                  </div>
+                              <div className="aii-timeline-feedback">
+                                <div className="aii-feedback-head">
+                                  <Shield size={14}/> <span>RECRUITER FEEDBACK & METRICS</span>
+                                </div>
+                                <p className="aii-feedback-text">{ev.feedback}</p>
+                                <div className="aii-feedback-stats">
+                                  <span className="stat green">Confidence: {ev.confidence_score}%</span>
+                                  <span className="stat purple">Technical: {ev.technical_depth_score || ev.confidence_score}%</span>
+                                  <span className="stat blue">Communication: {ev.clarity_score}%</span>
                                 </div>
                               </div>
-                            </motion.div>
-                          ) : null}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                            </div>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
 
               </div>
             </motion.div>
@@ -1280,18 +1357,7 @@ export default function AIInterview({ apiBaseUrl }) {
         </AnimatePresence>
       </div>
       
-      <Toaster 
-        position="bottom-center" 
-        toastOptions={{ 
-          style: { 
-            background: 'rgba(10, 15, 25, 0.95)', 
-            color: '#f8fafc', 
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            fontSize: '0.8rem',
-            borderRadius: '8px'
-          } 
-        }} 
-      />
+
     </div>
   );
 }
