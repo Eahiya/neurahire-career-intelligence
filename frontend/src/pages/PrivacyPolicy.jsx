@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Shield, Eye, Database, Cookie, Lock, FileText, UserCheck, Share2, Mail, Zap } from "lucide-react";
-import { Shield, Eye, Database, Cookie, Lock, FileText, UserCheck, Share2, Mail, Zap } from "lucide-react";
 import Footer from "../components/Footer";
 import SEO from "../components/SEO";
 
