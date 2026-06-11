@@ -53,6 +53,37 @@ from app.services.role_recommender import recommend_roles
 # ==========================================
 init_db()
 
+def run_auto_migrations():
+    from app.database import engine
+    from sqlalchemy import text
+    import logging
+    log = logging.getLogger("neurahire")
+    
+    commands = [
+        "ALTER TABLE users ADD COLUMN subscription_tier VARCHAR DEFAULT 'free' NOT NULL",
+        "ALTER TABLE users ADD COLUMN ai_credits INTEGER DEFAULT 100 NOT NULL",
+        "ALTER TABLE career_memories ADD COLUMN target_companies JSON",
+        "ALTER TABLE career_memories ADD COLUMN recurring_weaknesses JSON",
+        "ALTER TABLE users ADD COLUMN stripe_customer_id VARCHAR",
+        "ALTER TABLE users ADD COLUMN subscription_id VARCHAR",
+        "ALTER TABLE users ADD COLUMN subscription_status VARCHAR",
+        "ALTER TABLE users ADD COLUMN subscription_expires_at TIMESTAMP",
+        "ALTER TABLE users ADD COLUMN billing_cycle_start TIMESTAMP",
+        "ALTER TABLE users ADD COLUMN plan_monthly_credits INTEGER DEFAULT 100",
+        "ALTER TABLE users ADD COLUMN credits_reset_at TIMESTAMP",
+    ]
+    try:
+        with engine.begin() as conn:
+            for cmd in commands:
+                try:
+                    conn.execute(text(cmd))
+                except Exception:
+                    pass
+    except Exception as e:
+        log.warning(f"Auto-migration skipped: {e}")
+
+run_auto_migrations()
+
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from app.limiter_config import limiter
