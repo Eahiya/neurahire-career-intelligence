@@ -9,6 +9,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight, CheckCircle2, Zap, Lock } from "lucide-react";
 import OAuthGroup from "../components/OAuthGroup";
 import logo from "../assets/neurahire-logo.png";
+import SEO from "../components/SEO";
 
 const BRAND_FEATURES = [
   "ATS compatibility scoring matrix",
@@ -45,18 +46,23 @@ export default function Login() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const res = await handleLogin(email, password);
-    if (res && res.success) {
+    const ok = await handleLogin(email, password);
+    if (ok) {
         setSuccess(true);
         setTimeout(() => navigate("/"), 600);
     } else {
         setLoading(false);
-        setError(res ? res.error : "Unable to connect to the server.");
+        setError("Invalid credentials vector. Please try again.");
     }
   };
 
   return (
     <div className="nh-auth">
+      <SEO 
+        title="Log In" 
+        description="Access your NeuraHire account to utilize the AI Career Intelligence platform and Resume Studio."
+        keywords="NeuraHire login, sign in, career intelligence account"
+      />
       {/* Left brand panel */}
       <div className="nh-auth__brand">
         <div className="nh-auth__brand-orb" />
@@ -140,7 +146,7 @@ export default function Login() {
               <motion.div variants={fadeUp} className="nh-auth__field">
                 <div className="nh-auth__field-header">
                     <label className="ds-label" htmlFor="password">Password</label>
-                    <Link to="/forgot-password" className="nh-auth__forgot">Forgot password?</Link>
+                    <a href="#" className="nh-auth__forgot">Forgot password?</a>
                 </div>
                 <div className="nh-auth__pwd-container nh-input-wrapper">
                   <input

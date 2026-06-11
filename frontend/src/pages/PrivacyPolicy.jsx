@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Shield, Eye, Database, Cookie, Lock, FileText, UserCheck, Share2, Mail, Zap } from "lucide-react";
+import { Shield, Eye, Database, Cookie, Lock, FileText, UserCheck, Share2, Mail, Zap } from "lucide-react";
 import Footer from "../components/Footer";
+import SEO from "../components/SEO";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -21,8 +23,6 @@ export default function PrivacyPolicy() {
   const [activeSection, setActiveSection] = useState("intro");
 
   useEffect(() => {
-    document.title = "Privacy Policy | NeuraHire";
-
     const handleScroll = () => {
       const sectionElements = SECTIONS.map(s => document.getElementById(s.id));
       let current = "intro";
@@ -52,7 +52,11 @@ export default function PrivacyPolicy() {
 
   return (
     <div style={{ background: "#020617", minHeight: "100vh", color: "#e2e8f0", fontFamily: "'Inter', sans-serif" }}>
-      
+      <SEO 
+        title="Privacy Policy" 
+        description="Learn how NeuraHire protects your career data and ensures privacy with our AI Career Intelligence."
+        keywords="Privacy Policy, NeuraHire Privacy, data protection"
+      />
       {/* ─── HEADER ─── */}
       <header style={{ padding: "10rem 1.5rem 4rem", background: "linear-gradient(to bottom, rgba(30,27,75,0.4), transparent)", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
         <div style={{ maxWidth: "1000px", margin: "0 auto", textAlign: "center" }}>

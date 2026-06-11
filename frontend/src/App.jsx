@@ -3,6 +3,7 @@
 // ==========================================
 
 import React, { useState, useRef, lazy, Suspense } from "react";
+import { HelmetProvider } from 'react-helmet-async';
 import {
   LazyMotion,
   domAnimation,
@@ -45,13 +46,11 @@ import TrustSection from "./components/TrustSection";
 import ProblemNarrative from "./components/ProblemNarrative";
 import StudioShowcase from "./components/StudioShowcase";
 import ConversionSection from "./components/ConversionSection";
-import DynamicTitle from "./components/DynamicTitle";
+import SEO from "./components/SEO";
 
 // === PAGES (LAZY-LOADED FOR CODE-SPLITTING) ===
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
-const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
-const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const MyReports = lazy(() => import("./pages/MyReports"));
 const AIInterview = lazy(() => import("./pages/AIInterview"));
 const ResumeStudio = lazy(() => import("./pages/ResumeStudio"));
@@ -143,6 +142,7 @@ function AnimatedRoutes({
                 path="/"
                 element={
                   <PageTransition>
+                    <SEO />
                     <div className="app-container">
                       <div className="home-background-system">
                         <HeroAurora />
@@ -392,22 +392,6 @@ function AnimatedRoutes({
               }
             />
             <Route
-              path="/forgot-password"
-              element={
-                <PageTransition>
-                  <ForgotPassword />
-                </PageTransition>
-              }
-            />
-            <Route
-              path="/reset-password"
-              element={
-                <PageTransition>
-                  <ResetPassword />
-                </PageTransition>
-              }
-            />
-            <Route
               path="/terms"
               element={
                 <PageTransition>
@@ -469,8 +453,8 @@ export default function App() {
   };
 
   return (
+    <HelmetProvider>
     <Router>
-      <DynamicTitle />
       <Sentry.ErrorBoundary fallback={<div style={{ padding: '2rem', textAlign: 'center', color: '#fff' }}><h2>Something went wrong.</h2><p>Our team has been notified. Please refresh the page.</p></div>}>
         <AuthProvider>
           <SubscriptionProvider>
@@ -517,5 +501,6 @@ export default function App() {
         </AuthProvider>
       </Sentry.ErrorBoundary>
     </Router>
+    </HelmetProvider>
   );
 }

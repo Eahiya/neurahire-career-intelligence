@@ -16,49 +16,12 @@
     content="NeuraHire helps you get interview-ready by analyzing your career profile with AI Career Intelligence. Get instant ATS insights, keyword optimization, and smart feedback to boost your chances." />
 
   <!-- SEO & SOCIAL -->
-  <meta name="robots" content="index, follow" />
-  <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta property="og:title" content="NeuraHire | AI Career Intelligence Platform" />
   <meta property="og:description"
     content="Get AI-powered career profile feedback and optimize for ATS systems to land interviews faster with our Career Intelligence Engine." />
-  <meta property="og:image" content="https://neurahire.com/src/assets/neurahire-logo.png" />
+  <meta property="og:image" content="./src/assets/neurahire-logo.png" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://neurahire.com" />
-  
-  <!-- TWITTER CARDS -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:site" content="@NeuraHire" />
-  <meta name="twitter:title" content="NeuraHire | Career Intelligence" />
-  <meta name="twitter:description" content="AI-powered career profile feedback and optimization to land your next job." />
-  <meta name="twitter:image" content="https://neurahire.com/src/assets/neurahire-logo.png" />
-
-  <!-- JSON-LD SCHEMA -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "NeuraHire",
-      "operatingSystem": "Web",
-      "applicationCategory": "BusinessApplication",
-      "description": "AI-powered career intelligence platform that helps users analyze and optimize their resumes to pass ATS systems and land interviews.",
-      "url": "https://neurahire.com",
-      "publisher": {
-        "@type": "Organization",
-        "name": "NeuraHire",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://neurahire.com/src/assets/neurahire-logo.png"
-        }
-      },
-      "offers": {
-        "@type": "AggregateOffer",
-        "priceCurrency": "USD",
-        "lowPrice": "0",
-        "highPrice": "49",
-        "offerCount": "3"
-      }
-    }
-  </script>
 
   <!-- PERFORMANCE OPTIMIZATIONS -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -139,19 +102,13 @@
       margin-bottom: 2.5rem;
     }
 
-    .pre-logo__icon {
+    .pre-logo__img {
       width: 48px;
       height: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: preIconPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
-    }
-
-    .pre-logo__icon img {
-      width: 100%;
-      height: 100%;
+      border-radius: 14px;
       object-fit: contain;
+      animation: preIconPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+      box-shadow: 0 0 40px rgba(99, 102, 241, 0.45);
     }
 
     .pre-logo__text {
@@ -349,9 +306,7 @@
     <div class="pre-particle"></div>
     <div class="pre-particle"></div>
     <div class="pre-logo">
-      <div class="pre-logo__icon">
-        <img src="./src/assets/neurahire-logo.png" alt="NeuraHire Logo" />
-      </div>
+      <img src="./src/assets/neurahire-logo.png" class="pre-logo__img" alt="NeuraHire Logo" />
       <span class="pre-logo__text">NeuraHire</span>
     </div>
     <div class="pre-progress">

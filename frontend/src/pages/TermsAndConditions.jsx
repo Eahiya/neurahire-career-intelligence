@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { termsContent } from "../data/termsContent";
 import Footer from "../components/Footer";
+import SEO from "../components/SEO";
 
 const IconMap = {
   ShieldCheck: ShieldCheck,
@@ -79,7 +80,11 @@ export default function TermsAndConditions() {
 
   return (
     <div style={{ background: "#09090b", color: "#e4e4e7", minHeight: "100vh", position: "relative", overflow: "hidden", fontFamily: "'Inter', sans-serif", paddingTop: "80px" }}>
-
+      <SEO 
+        title="Terms and Conditions" 
+        description="Read the NeuraHire Terms and Conditions governing the use of our AI Career Intelligence platform."
+        keywords="Terms of Service, NeuraHire Terms, Career Intelligence terms"
+      />
       {/* Floating neon ambient lights */}
       <div style={{ position: "absolute", top: "10%", left: "20%", width: "400px", height: "400px", background: "radial-gradient(circle, rgba(99,102,241,0.05) 0%, transparent 80%)", pointerEvents: "none", zIndex: 0 }} />
       <div style={{ position: "absolute", bottom: "10%", right: "15%", width: "450px", height: "450px", background: "radial-gradient(circle, rgba(6,182,212,0.04) 0%, transparent 80%)", pointerEvents: "none", zIndex: 0 }} />

@@ -98,7 +98,7 @@ export default function ProblemNarrative() {
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
-            whileHover={{ y: -4, boxShadow: "0 12px 30px rgba(0,0,0,0.4)", borderColor: "rgba(239, 68, 68, 0.15)" }}
+            whileHover={{ y: -6, boxShadow: "0 12px 35px rgba(239, 68, 68, 0.12)", transition: { duration: 0.2 } }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.6, ease: EASE_SMOOTH }}
             style={{
@@ -107,8 +107,7 @@ export default function ProblemNarrative() {
               borderTop: "2px solid rgba(239, 68, 68, 0.2)",
               borderRadius: "12px",
               padding: "2rem",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.2)",
-              transition: "border-color 0.3s ease"
+              boxShadow: "0 4px 20px rgba(0,0,0,0.2)"
             }}
           >
             <div style={{
@@ -138,7 +137,7 @@ export default function ProblemNarrative() {
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
-            whileHover={{ y: -4, boxShadow: "0 12px 30px rgba(99, 102, 241, 0.15)", borderColor: "rgba(99, 102, 241, 0.3)" }}
+            whileHover={{ y: -6, boxShadow: "0 12px 35px rgba(99, 102, 241, 0.15)", transition: { duration: 0.2 } }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.6, delay: 0.1, ease: EASE_SMOOTH }}
             style={{
@@ -147,8 +146,7 @@ export default function ProblemNarrative() {
               borderTop: "2px solid rgba(99, 102, 241, 0.4)",
               borderRadius: "12px",
               padding: "2rem",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
-              transition: "border-color 0.3s ease"
+              boxShadow: "0 4px 20px rgba(0,0,0,0.3)"
             }}
           >
             <div style={{

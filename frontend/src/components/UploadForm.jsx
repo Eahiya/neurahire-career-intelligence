@@ -49,7 +49,7 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
       toast.success(user?.name ? `Analysis complete, ${user.name.split(" ")[0]}!` : "AI Analysis Complete!");
     } catch (err) {
       console.error(err);
-      toast.error(err.message || "Analysis failed. Please try again.");
+      toast.error("Analysis failed. Please try again.");
     } finally {
       setLoading(false);
     }

@@ -33,7 +33,7 @@ export const AuthProvider = ({ children }) => {
     if (!data || data.error || !data.token) {
       const errMsg = (data && (data.error || data.detail)) || "Signup failed";
       toast.error(`⚠️ ${errMsg}`);
-      return { success: false, error: errMsg };
+      return false;
     }
 
     const userData = {
@@ -48,7 +48,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.setItem("neura_user", JSON.stringify(userData));
 
     toast.success("✅ Account created successfully!");
-    return { success: true };
+    return true;
   };
 
   // LOGIN - returns true on success, false on failure
@@ -59,7 +59,7 @@ export const AuthProvider = ({ children }) => {
       // Show a helpful error: backend returns 401 with detail "Invalid credentials"
       const errMsg = (data && (data.error || data.detail)) || "Invalid credentials. Please try again.";
       toast.error(`❌ ${errMsg}`);
-      return { success: false, error: errMsg };
+      return false;
     }
 
     const userData = {
@@ -74,7 +74,7 @@ export const AuthProvider = ({ children }) => {
     setUser(userData);
     localStorage.setItem("neura_user", JSON.stringify(userData));
     toast.success(`🎉 Welcome back, ${data.name || "user"}!`);
-    return { success: true };
+    return true;
   };
 
   // UPDATE USER PROPERTIES

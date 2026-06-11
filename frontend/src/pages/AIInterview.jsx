@@ -127,7 +127,7 @@ const MODES = [
   { 
     id: "dsa", 
     title: "Data Structures & Algorithms", 
-    desc: "In-depth problem solving, complexity analysis (Big O), and optimal code logic.", 
+    desc: "Hardcore Leetcode-style algorithmic problem solving, Big O time/space complexity analysis.", 
     icon: <Activity size={14} />, 
     color: "#ec4899",
     accentClass: "dsa",
@@ -169,12 +169,12 @@ const PERSONAS = [
   { 
     id: "david", 
     name: "David Kim", 
-    title: "Senior Staff Engineer", 
-    company: "Netflix", 
-    focus: "Algorithms & Logic", 
-    desc: "Detail-oriented, focuses on edge cases, space-time complexity, and optimal data structures.", 
+    title: "Staff Algorithms Engineer", 
+    company: "Quantitative Hedge Fund", 
+    focus: "Data Structures & Big O Analysis", 
+    desc: "Extremely rigorous. Focuses on optimal time and space complexity, edge cases, and code elegance.", 
     avatarBg: "linear-gradient(135deg, #ec4899 0%, #be185d 100%)",
-    initialFocus: "Evaluating algorithmic problem-solving speed and edge case awareness."
+    initialFocus: "Evaluating raw algorithmic problem-solving speed and optimal structural choices."
   }
 ];
 
@@ -208,8 +208,8 @@ export default function AIInterview({ apiBaseUrl }) {
   const [expandedExchange, setExpandedExchange] = useState(0);
   const [isEditorExpanded, setIsEditorExpanded] = useState(false);
   const [lastTurnSubmitted, setLastTurnSubmitted] = useState(false);
-  const [warningsCount, setWarningsCount] = useState(0);
-  const [isTerminated, setIsTerminated] = useState(false);
+  const [shortcutWarnings, setShortcutWarnings] = useState(0);
+  const [forceEndReason, setForceEndReason] = useState("");
   
   const chatScrollRef = useRef(null);
   const responseInputRef = useRef(null);
@@ -252,75 +252,73 @@ export default function AIInterview({ apiBaseUrl }) {
     return () => clearInterval(timer);
   }, [simState]);
 
-  // Anti-Cheat System
-  useEffect(() => {
-    if (simState !== 'interviewing' || isTerminated) return;
-
-    const handleWarning = (reason) => {
-      setWarningsCount(prev => {
-        const newCount = prev + 1;
-        if (newCount > 3) {
-          setIsTerminated(true);
-          toast.error("Interview Terminated. Prohibited actions detected.");
-          if (document.exitFullscreen) document.exitFullscreen().catch(()=>{});
-        } else {
-          toast.error(`Warning ${newCount}/3: ${reason}. Please maintain focus on the interview screen.`, {
-            style: { background: "#7f1d1d", color: "#fca5a5" },
-            icon: '🚨'
-          });
-        }
-        return newCount;
-      });
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        handleWarning("Tab switched or window minimized");
-      }
-    };
-
-    const handleBlur = () => {
-      // Sometimes blur happens if they click outside the window (e.g. multi-monitor)
-      handleWarning("Window lost focus");
-    };
-
-    const handleKeyDown = (e) => {
-      // Allow basic typing keys, block modifiers that might be used for cheating
-      if ((e.ctrlKey || e.metaKey || e.altKey) && e.key !== "Control" && e.key !== "Meta" && e.key !== "Alt" && e.key !== "Shift") {
-        e.preventDefault();
-        handleWarning("Prohibited shortcut key used");
-      }
-    };
-
-    const handleFullscreenChange = () => {
-      if (!document.fullscreenElement) {
-        handleWarning("Exited full-screen mode");
-        // Re-request full screen
-        const elem = document.documentElement;
-        if (elem.requestFullscreen) {
-          elem.requestFullscreen().catch(()=>{});
-        }
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    window.addEventListener("blur", handleBlur);
-    window.addEventListener("keydown", handleKeyDown, { capture: true });
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("blur", handleBlur);
-      window.removeEventListener("keydown", handleKeyDown, { capture: true });
-      document.removeEventListener("fullscreenchange", handleFullscreenChange);
-    };
-  }, [simState, isTerminated]);
-
   const formatTime = (sec) => {
     const m = Math.floor(sec / 60).toString().padStart(2, '0');
     const s = (sec % 60).toString().padStart(2, '0');
     return `${m}:${s}`;
   };
+
+  // Handle shortcuts and fullscreen enforcement
+  useEffect(() => {
+    if (simState !== 'interviewing') return;
+
+    const handleKeyDown = (e) => {
+      // Allow F5/Ctrl+R/Cmd+R for emergency reload, but block others
+      if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key === 'r')) {
+        return;
+      }
+      
+      // Prevent Ctrl, Alt, Meta combinations and Escape
+      if (e.ctrlKey || e.altKey || e.metaKey || e.key === 'Escape') {
+        e.preventDefault();
+        
+        setShortcutWarnings(prev => {
+          const newWarnings = prev + 1;
+          if (newWarnings > 3) {
+            setForceEndReason("The interview was terminated because you ignored multiple warnings and continued using shortcut keys or attempting to leave the secure environment.");
+            if (window.currentAudio) window.currentAudio.pause();
+            setSimState('completed');
+            if (document.fullscreenElement) {
+              document.exitFullscreen().catch(()=>{});
+            }
+          } else {
+            toast.error(`Warning ${newWarnings}/3: Shortcut keys are disabled during the interview!`, {
+              duration: 4000,
+              icon: '⚠️'
+            });
+          }
+          return newWarnings;
+        });
+      }
+    };
+
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement && simState === 'interviewing') {
+        setShortcutWarnings(prev => {
+          const newWarnings = prev + 1;
+          if (newWarnings > 3) {
+            setForceEndReason("The interview was terminated because you ignored multiple warnings and repeatedly left the fullscreen secure environment.");
+            if (window.currentAudio) window.currentAudio.pause();
+            setSimState('completed');
+          } else {
+            toast.error(`Warning ${newWarnings}/3: You must remain in fullscreen during the interview!`, {
+              duration: 4000,
+              icon: '⚠️'
+            });
+          }
+          return newWarnings;
+        });
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown, { capture: true });
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown, { capture: true });
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, [simState]);
 
   // Real-time STAR Parser Checkpoints
   const checkSTAR = (text) => {
@@ -411,17 +409,6 @@ export default function AIInterview({ apiBaseUrl }) {
     setSelectedMode(mode);
     setSimState('initializing');
     setBootLogs([]);
-    setWarningsCount(0);
-    setIsTerminated(false);
-
-    try {
-      const elem = document.documentElement;
-      if (elem.requestFullscreen) {
-        await elem.requestFullscreen();
-      }
-    } catch (err) {
-      console.warn("Fullscreen request failed", err);
-    }
     
     const activePersona = PERSONAS.find(p => p.id === interviewerPersona);
     const calibrationLogs = [
@@ -476,6 +463,11 @@ export default function AIInterview({ apiBaseUrl }) {
       setTimeout(() => {
         setSimState('interviewing');
         typeMessage(initData.message);
+        try {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen();
+          }
+        } catch(e) {}
       }, 1400); 
       
     } catch (err) {
@@ -488,6 +480,11 @@ export default function AIInterview({ apiBaseUrl }) {
       setTimeout(() => {
         setSimState('interviewing');
         typeMessage(`Hello, welcome. I am your evaluator Elena. Let's start the technical interview for the ${targetRole} position. Can you walk me through a complex architectural project you engineered and details on its performance layout?`);
+        try {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen();
+          }
+        } catch(e) {}
       }, 1400);
     }
   };
@@ -554,11 +551,17 @@ export default function AIInterview({ apiBaseUrl }) {
 
   const handleEndSession = () => {
     if (window.currentAudio) window.currentAudio.pause();
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(()=>{});
+    }
     setSimState('completed');
   };
 
   const handleResetWorkspace = () => {
     if (window.currentAudio) window.currentAudio.pause();
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(()=>{});
+    }
     setSimState('lobby');
     setPrepStep(1);
     setChatHistory([]);
@@ -566,8 +569,8 @@ export default function AIInterview({ apiBaseUrl }) {
     setUserAnswer("");
     setSessionTime(0);
     setLastTurnSubmitted(false);
-    setIsTerminated(false);
-    setWarningsCount(0);
+    setShortcutWarnings(0);
+    setForceEndReason("");
   };
 
   // Compile final average metrics
@@ -985,33 +988,6 @@ export default function AIInterview({ apiBaseUrl }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.5 }}
             >
-              {isTerminated && (
-                <div style={{
-                  position: "absolute", inset: 0, zIndex: 9999,
-                  background: "rgba(9,9,11,0.95)", backdropFilter: "blur(10px)",
-                  display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-                  color: "#f87171", textAlign: "center", padding: "2rem"
-                }}>
-                  <ShieldAlert size={64} style={{ marginBottom: "1.5rem", color: "#ef4444" }} />
-                  <h2 style={{ fontSize: "2rem", fontWeight: "800", color: "#fca5a5", marginBottom: "1rem" }}>
-                    Interview Terminated
-                  </h2>
-                  <p style={{ fontSize: "1.1rem", color: "#fecaca", maxWidth: "500px", lineHeight: "1.6", marginBottom: "2rem" }}>
-                    You ignored multiple warnings and continued using prohibited shortcuts or left the interview window. This session has been invalidated.
-                  </p>
-                  <button 
-                    onClick={handleResetWorkspace}
-                    style={{
-                      background: "rgba(239,68,68,0.15)", border: "1px solid rgba(239,68,68,0.3)",
-                      padding: "0.8rem 2rem", color: "#fca5a5", borderRadius: "12px",
-                      fontWeight: "600", cursor: "pointer", transition: "all 0.2s"
-                    }}
-                  >
-                    Return to Lobby
-                  </button>
-                </div>
-              )}
-
               {/* Main Grid: 3-Zone Architecture */}
               <div className="aii-cockpit-grid">
                 
@@ -1403,7 +1379,14 @@ export default function AIInterview({ apiBaseUrl }) {
                   <div className="aii-rh-left">
                     <span className="aii-badge-final neon-glow">Assessment Stream Closed</span>
                     <h2 className="gradient-text">Simulation Intelligence Summary</h2>
-                    <p>Strategic telemetry analytics of your target role capabilities, alignment scores, and responses.</p>
+                    {forceEndReason ? (
+                      <p style={{ color: "#ef4444", fontWeight: "600", marginTop: "8px" }}>
+                        <AlertTriangle size={16} style={{ verticalAlign: "text-bottom", marginRight: "4px" }} />
+                        {forceEndReason}
+                      </p>
+                    ) : (
+                      <p>Strategic telemetry analytics of your target role capabilities, alignment scores, and responses.</p>
+                    )}
                   </div>
                   <button className="aii-btn-restart glass-btn" onClick={handleResetWorkspace}>
                     <RotateCcw size={14} /> <span>Initialize New Session</span>

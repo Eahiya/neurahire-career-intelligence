@@ -9,6 +9,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, ArrowRight, Shield, Star, TrendingUp, Zap, Lock, CheckCircle2 } from "lucide-react";
 import OAuthGroup from "../components/OAuthGroup";
 import logo from "../assets/neurahire-logo.png";
+import SEO from "../components/SEO";
 
 const BENEFITS = [
   { icon: <Shield size={15} color="#6366f1" />, text: "Save & track all your analyses" },
@@ -64,13 +65,13 @@ export default function Register() {
     setError("");
     if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
     setLoading(true);
-    const res = await handleSignup(name, email, password);
-    if (res && res.success) {
+    const ok = await handleSignup(name, email, password);
+    if (ok) {
         setSuccess(true);
         setTimeout(() => navigate("/"), 600);
     } else {
         setLoading(false);
-        setError(res ? res.error : "Unable to connect to the server.");
+        setError("That email is already registered. Try logging in.");
     }
   };
 
@@ -83,6 +84,11 @@ export default function Register() {
 
   return (
     <div className="nh-auth">
+      <SEO 
+        title="Create Account" 
+        description="Register for NeuraHire to unlock AI Career Intelligence, ATS scoring, and interview prep."
+        keywords="NeuraHire register, sign up, career intelligence"
+      />
       {/* Brand left */}
       <div className="nh-auth__brand nh-auth__brand--register">
         <div className="nh-auth__brand-orb" />

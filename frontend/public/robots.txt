@@ -1,24 +1,18 @@
 User-agent: *
 Allow: /
 Allow: /about
-Allow: /pricing
-Allow: /terms
-Allow: /privacy
-Allow: /security
-Allow: /ai-transparency
 Allow: /login
 Allow: /register
+Allow: /terms-and-conditions
+Allow: /privacy-policy
 
-# Disallow protected app routes
 Disallow: /dashboard
-Disallow: /resume-studio
-Disallow: /career-profile
 Disallow: /ai-interview
-Disallow: /my-reports
-Disallow: /billing
-Disallow: /communications
+Disallow: /resume-studio
+Disallow: /resume-section
+Disallow: /career-profile
 Disallow: /opportunities
-Disallow: /report/*
+Disallow: /communications
+Disallow: /billing
 
-# Sitemaps
 Sitemap: https://neurahire.com/sitemap.xml

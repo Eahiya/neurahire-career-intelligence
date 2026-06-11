@@ -39,7 +39,7 @@ export default function Footer() {
             <Link to="/career-profile">Career Intelligence</Link>
             <Link to="/ai-interview">AI Interviews</Link>
             <Link to="/opportunities">Opportunities</Link>
-            {/* <Link to="/pricing">Pricing</Link> */}
+            <Link to="/pricing">Pricing</Link>
           </div>
 
           {/* COL 3: COMPANY */}

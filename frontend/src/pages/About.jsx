@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Shield, Brain, Target, Compass, Lock, Eye, Zap, Sparkles, Scale, TrendingUp } from "lucide-react";
 import Footer from "../components/Footer";
+import SEO from "../components/SEO";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -60,12 +61,13 @@ const TRUST_METRICS = [
 export default function About() {
   const navigate = useNavigate();
 
-  useEffect(() => {
-    document.title = "About Us | NeuraHire";
-  }, []);
-
   return (
     <div style={{ background: "#020617", minHeight: "100vh", color: "#f8fafc", fontFamily: "'Inter', sans-serif" }}>
+      <SEO 
+        title="About Us" 
+        description="Learn about NeuraHire's mission to bring strategic clarity to modern careers using AI."
+        keywords="About NeuraHire, Career Intelligence, AI Recruitment, Founders"
+      />
       
       {/* ─── HERO SECTION ─── */}
       <section style={{ position: "relative", paddingTop: "14rem", paddingBottom: "8rem", overflow: "hidden" }}>

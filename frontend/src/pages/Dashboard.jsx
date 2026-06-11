@@ -7,6 +7,7 @@ import { useAuth } from "../context/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { fetchHistoryStats, fetchRecentHistory } from "../utils/apiClient";
+import SEO from "../components/SEO";
 import { BarChart2, FileText, TrendingUp, Clock, ChevronRight, Plus } from "lucide-react";
 import ScoreHistoryChart from "../components/ScoreHistoryChart";
 import CareerProgressionPanel from "../components/progression/CareerProgressionPanel";
@@ -73,7 +74,8 @@ export default function Dashboard() {
   );
 
   return (
-    <div className="db-page">
+    <div className="nh2-dashboard">
+      <SEO title="Dashboard" noindex={true} />
       {/* Background */}
       <div className="db-bg" aria-hidden>
         <div className="db-bg__orb" />

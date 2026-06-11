@@ -193,6 +193,7 @@ async def init_live_interview(
     - behavioral: Empathetic, deep-probing, psychological focus.
     - system: Architecture, highly technical, analytical.
     - stress: Very high pressure, interrupting, challenging.
+    - dsa: Hardcore Data Structures, Algorithms, Big O complexity, and Leetcode-style problem solving.
 
     Generate the opening statement to greet the candidate and ask the VERY FIRST question.
     Keep it conversational, natural, and matching the tone of the mode.

@@ -197,16 +197,7 @@ export async function analyzeResume(file, jobDescription = "") {
 
   if (!res.ok) {
     const text = await res.text();
-    let errorMessage = "Resume analysis failed";
-    try {
-      const parsed = JSON.parse(text);
-      if (parsed.detail) {
-        errorMessage = parsed.detail;
-      }
-    } catch (e) {
-      if (text) errorMessage = text;
-    }
-    throw new Error(errorMessage);
+    throw new Error(text || "Resume analysis failed");
   }
 
   return await res.json();
