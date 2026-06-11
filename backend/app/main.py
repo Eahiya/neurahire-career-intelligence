@@ -16,6 +16,7 @@ logging.basicConfig(
 logger = logging.getLogger("neurahire")
 
 from fastapi import FastAPI, UploadFile, Form, Depends, Header, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import time
 import uuid
@@ -73,12 +74,13 @@ def run_auto_migrations():
         "ALTER TABLE users ADD COLUMN credits_reset_at TIMESTAMP",
     ]
     try:
-        with engine.begin() as conn:
-            for cmd in commands:
-                try:
+        for cmd in commands:
+            try:
+                with engine.connect() as conn:
                     conn.execute(text(cmd))
-                except Exception:
-                    pass
+                    conn.commit()
+            except Exception as e:
+                log.info(f"Migration stmt skipped (likely already exists): {e}")
     except Exception as e:
         log.warning(f"Auto-migration skipped: {e}")
 
@@ -122,11 +124,14 @@ async def structured_logging_middleware(request: Request, call_next):
 async def global_exception_handler(request: Request, exc: Exception):
     req_id = getattr(request.state, "request_id", "unknown")
     logger.error(f"Unhandled error [{req_id}]: {str(exc)}", exc_info=True)
-    return {
-        "status": "error",
-        "message": "An internal server error occurred.",
-        "detail": str(exc) if settings.DEBUG else None
-    }
+    return JSONResponse(
+        status_code=500,
+        content={
+            "status": "error",
+            "message": "An internal server error occurred.",
+            "detail": str(exc) if settings.DEBUG else None
+        }
+    )
 
 from app.config import settings
 
