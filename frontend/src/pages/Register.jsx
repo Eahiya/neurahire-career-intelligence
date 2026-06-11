@@ -64,13 +64,13 @@ export default function Register() {
     setError("");
     if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
     setLoading(true);
-    const ok = await handleSignup(name, email, password);
-    if (ok) {
+    const res = await handleSignup(name, email, password);
+    if (res && res.success) {
         setSuccess(true);
         setTimeout(() => navigate("/"), 600);
     } else {
         setLoading(false);
-        setError("That email is already registered. Try logging in.");
+        setError(res ? res.error : "Unable to connect to the server.");
     }
   };
 

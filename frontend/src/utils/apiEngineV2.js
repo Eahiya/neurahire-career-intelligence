@@ -76,3 +76,43 @@ export function getStoredUser() {
     return null;
   }
 }
+
+// -----------------------------------------
+// 📬 FORGOT PASSWORD
+// -----------------------------------------
+export async function forgotPassword(email) {
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+      method: "POST",
+      body: buildFormData({ email }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      return { error: data.detail || "Request failed" };
+    }
+    return data;
+  } catch (err) {
+    console.error("Network error during forgot password:", err);
+    return { error: "Unable to connect to the server." };
+  }
+}
+
+// -----------------------------------------
+// 🔑 RESET PASSWORD
+// -----------------------------------------
+export async function resetPassword(token, newPassword) {
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/reset-password`, {
+      method: "POST",
+      body: buildFormData({ token, new_password: newPassword }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      return { error: data.detail || "Reset failed" };
+    }
+    return data;
+  } catch (err) {
+    console.error("Network error during reset password:", err);
+    return { error: "Unable to connect to the server." };
+  }
+}

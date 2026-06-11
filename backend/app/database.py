@@ -65,6 +65,10 @@ class User(Base):
     password = Column(String, nullable=False)
     profile_picture_url = Column(String, nullable=True)
 
+    # Authentication / Password Reset
+    reset_password_token = Column(String, nullable=True, index=True)
+    reset_password_expires_at = Column(DateTime, nullable=True)
+
     # Phase 3.7: Monetization Infrastructure (Track 3)
     subscription_tier = Column(String, default="free", nullable=False)
     ai_credits = Column(Integer, default=50, nullable=False)

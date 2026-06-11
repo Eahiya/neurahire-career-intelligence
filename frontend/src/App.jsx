@@ -50,6 +50,8 @@ import DynamicTitle from "./components/DynamicTitle";
 // === PAGES (LAZY-LOADED FOR CODE-SPLITTING) ===
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const MyReports = lazy(() => import("./pages/MyReports"));
 const AIInterview = lazy(() => import("./pages/AIInterview"));
 const ResumeStudio = lazy(() => import("./pages/ResumeStudio"));
@@ -386,6 +388,22 @@ function AnimatedRoutes({
               element={
                 <PageTransition>
                   <Register />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/forgot-password"
+              element={
+                <PageTransition>
+                  <ForgotPassword />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/reset-password"
+              element={
+                <PageTransition>
+                  <ResetPassword />
                 </PageTransition>
               }
             />

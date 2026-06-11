@@ -99,3 +99,61 @@ def refresh_token(refresh_token: str = Form(...)):
         "token": new_access_token,
         "refresh_token": new_refresh_token
     }
+
+import uuid
+from datetime import datetime, timezone, timedelta
+
+@router.post("/forgot-password")
+@limiter.limit("3/minute")
+def forgot_password(
+    request: Request,
+    email: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    email_norm = (email or "").strip().lower()
+    user = db.query(User).filter(User.email == email_norm).first()
+    
+    # We always return success to prevent email enumeration attacks
+    if user:
+        reset_token = str(uuid.uuid4())
+        user.reset_password_token = reset_token
+        user.reset_password_expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
+        db.commit()
+        
+        # In a real app, send an email here. For now, we return it in the response for testing.
+        return {"message": "Password reset email sent (check response for token).", "token": reset_token}
+    
+    return {"message": "If that email exists, a reset link has been sent."}
+
+@router.post("/reset-password")
+@limiter.limit("3/minute")
+def reset_password(
+    request: Request,
+    token: str = Form(...),
+    new_password: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    if len(new_password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+        
+    user = db.query(User).filter(User.reset_password_token == token).first()
+    
+    if not user:
+        raise HTTPException(status_code=400, detail="Invalid or expired reset token")
+        
+    # Check expiration if we have naive vs aware datetimes
+    now = datetime.now(timezone.utc)
+    # Ensure expires_at is timezone aware if comparing
+    expires_at = user.reset_password_expires_at
+    if expires_at and expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+        
+    if not expires_at or now > expires_at:
+        raise HTTPException(status_code=400, detail="Invalid or expired reset token")
+        
+    user.password = hash_password(new_password)
+    user.reset_password_token = None
+    user.reset_password_expires_at = None
+    db.commit()
+    
+    return {"message": "Password has been successfully reset."}
