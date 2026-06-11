@@ -123,7 +123,7 @@ export default function ConversionSection() {
             Start for Free <ArrowRight size={16} />
           </Link>
 
-          <Link
+          {/* <Link
             to="/pricing"
             style={{
               display: "inline-flex", alignItems: "center", gap: "0.5rem",
@@ -137,7 +137,7 @@ export default function ConversionSection() {
             className="nh5-final-ghost"
           >
             View Pricing
-          </Link>
+          </Link> */}
         </motion.div>
 
         {/* Soft reassurance line */}

@@ -435,7 +435,7 @@ export default function UpgradeModal({
                 gap: "10px",
               }}
             >
-              <button
+              {/* <button
                 id="upgrade-modal-cta"
                 onClick={() =>
                   (window.location.href = "/pricing")
@@ -465,7 +465,7 @@ export default function UpgradeModal({
                 }}
               >
                 {config.icon} Upgrade to {config.label} — {config.price}/{config.interval}
-              </button>
+              </button> */}
               <button
                 onClick={onClose}
                 style={{

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.services.llm_gateway import llm_gateway
 gemini_model = None
 
-from app.database import get_db, User
+from app.database import get_db, User, UsageRateLimit
 from app.auth import decode_access_token, get_current_user
 from app.db.models import AnalysisHistory
 from app.config import settings
@@ -64,6 +64,39 @@ async def analyze_v2(
             resume_id=resume.filename,
             user_id=str(user.id) if user else None,
         )
+
+        # -------- STRICT 3/MONTH LIMIT --------
+        if user and user.email == "eahiyaazad@gmail.com":
+            pass  # Admin bypass
+        else:
+            client_ip = request.client.host if request.client else "unknown"
+            current_month = datetime.now(timezone.utc).strftime("%Y-%m")
+            
+            # Find record for user or IP
+            limit_record = None
+            if user:
+                limit_record = db.query(UsageRateLimit).filter_by(user_id=user.id, month_year=current_month).first()
+            else:
+                limit_record = db.query(UsageRateLimit).filter_by(ip_address=client_ip, month_year=current_month, user_id=None).first()
+                
+            if limit_record and limit_record.count >= 3:
+                raise HTTPException(
+                    status_code=429,
+                    detail="You have reached your monthly limit of 3 free resume analyses. Please try again next month."
+                )
+            
+            # Increment usage
+            if not limit_record:
+                limit_record = UsageRateLimit(
+                    ip_address=client_ip if not user else None,
+                    user_id=user.id if user else None,
+                    month_year=current_month,
+                    count=1
+                )
+                db.add(limit_record)
+            else:
+                limit_record.count += 1
+            db.commit()
 
         # -------- Credit Gate (authenticated users) --------
         if user:

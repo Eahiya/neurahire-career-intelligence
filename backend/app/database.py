@@ -114,6 +114,19 @@ class Report(Base):
 
 
 # ======================================
+# 🛑 USAGE RATE LIMIT MODEL
+# ======================================
+class UsageRateLimit(Base):
+    __tablename__ = "usage_rate_limits"
+
+    id = Column(Integer, primary_key=True, index=True)
+    ip_address = Column(String, index=True, nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True)
+    month_year = Column(String, index=True, nullable=False) # Format: YYYY-MM
+    count = Column(Integer, default=0, nullable=False)
+
+
+# ======================================
 # 🧱 INITIALIZATION FUNCTION
 # ======================================
 def init_db():
@@ -130,6 +143,10 @@ def init_db():
         "ALTER TABLE users ADD COLUMN billing_cycle_start TIMESTAMP",
         "ALTER TABLE users ADD COLUMN plan_monthly_credits INTEGER DEFAULT 50 NOT NULL",
         "ALTER TABLE users ADD COLUMN credits_reset_at TIMESTAMP",
+        "CREATE TABLE IF NOT EXISTS usage_rate_limits (id SERIAL PRIMARY KEY, ip_address VARCHAR, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE, month_year VARCHAR NOT NULL, count INTEGER DEFAULT 0 NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS ix_usage_rate_limits_ip_address ON usage_rate_limits(ip_address)",
+        "CREATE INDEX IF NOT EXISTS ix_usage_rate_limits_user_id ON usage_rate_limits(user_id)",
+        "CREATE INDEX IF NOT EXISTS ix_usage_rate_limits_month_year ON usage_rate_limits(month_year)",
     ]
     try:
         from sqlalchemy import text

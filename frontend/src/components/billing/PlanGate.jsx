@@ -158,7 +158,7 @@ export default function PlanGate({
           </div>
 
           {/* CTA button */}
-          <a
+          {/* <a
             href="/pricing"
             id={`plan-gate-upgrade-${feature || requiredPlan}`}
             style={{
@@ -188,7 +188,7 @@ export default function PlanGate({
           >
             <span style={{ fontSize: "0.9rem" }}>{icon}</span>
             Unlock with {planLabel}
-          </a>
+          </a> */}
         </div>
       </motion.div>
     </div>

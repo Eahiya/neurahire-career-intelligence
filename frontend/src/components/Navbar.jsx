@@ -220,6 +220,7 @@ export default function Navbar() {
           {/* ── Logo ── */}
           <a
             href="/"
+            aria-label="NeuraHire Homepage"
             className="nh-nav__logo"
             onClick={e => { e.preventDefault(); scrollToSection("hero"); }}
           >
@@ -277,14 +278,14 @@ export default function Navbar() {
               </>
             )}
 
-            <li>
+            {/* <li>
               <Link
                 to="/pricing"
                 className={`nh-nav__link ${isActive("/pricing") ? "nh-nav__link--active" : ""}`}
               >
                 Pricing
               </Link>
-            </li>
+            </li> */}
           </ul>
 
           {/* ── Right-side actions ── */}
@@ -295,6 +296,7 @@ export default function Navbar() {
                 {/* ── Bell Notification Dropdown ── */}
                 <div style={{ position: "relative" }} ref={bellRef}>
                   <button 
+                    aria-label="Toggle Notifications"
                     onClick={() => setBellOpen(!bellOpen)}
                     style={{ background: "transparent", border: "none", color: scrolled ? "#fff" : "#a1a1aa", cursor: "pointer", position: "relative", padding: "0.25rem", display: "flex", alignItems: "center", transition: "color 0.2s" }}
                     onMouseOver={e => e.currentTarget.style.color = "#fff"}
@@ -490,6 +492,7 @@ export default function Navbar() {
                 <div className="nh-nav__user-menu" ref={dropRef}>
                   <button
                     className="nh-nav__avatar-btn"
+                    aria-label="Open User Menu"
                     onClick={() => setDropOpen(!dropOpen)}
                     aria-expanded={dropOpen}
                     style={{ background: "transparent", border: "none", padding: 0, display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }}
@@ -577,7 +580,7 @@ export default function Navbar() {
               </div>
             ) : (
               <>
-                <Link to="/pricing" className="nh-nav__login-btn">Pricing</Link>
+              {/* <Link to="/pricing" className="nh-nav__login-btn">Pricing</Link> */}
                 <Link to="/login" className="nh-nav__login-btn">Sign in</Link>
                 <Link to="/register" className="nh-nav__cta-btn">Get Started</Link>
               </>
@@ -633,9 +636,9 @@ export default function Navbar() {
           <a href="#how-it-works" className="nh-mobile-link" onClick={e => { e.preventDefault(); scrollToSection("how-it-works"); }}>
             How It Works
           </a>
-          <Link to="/pricing" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
+          {/* <Link to="/pricing" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
             Pricing
-          </Link>
+          </Link> */}
           
           {user && (
             <>

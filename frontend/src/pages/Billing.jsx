@@ -222,7 +222,7 @@ export default function Billing() {
                     Manage Billing
                   </button>
                 )}
-                {!isPaid && (
+                {/* {!isPaid && (
                   <Link
                     to="/pricing"
                     style={{
@@ -237,7 +237,7 @@ export default function Billing() {
                     <Zap size={14} />
                     Upgrade Plan
                   </Link>
-                )}
+                )} */}
                 {isPaid && subscriptionStatus === "active" && !showCancelConfirm && (
                   <button
                     onClick={() => setShowCancelConfirm(true)}
@@ -395,7 +395,7 @@ export default function Billing() {
           </motion.div>
 
           {/* Upgrade CTA for Free Users */}
-          {!isPaid && (
+          {/* {!isPaid && (
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -430,7 +430,7 @@ export default function Billing() {
                 View Plans
               </Link>
             </motion.div>
-          )}
+          )} */}
         </div>
       </div>
     </div>

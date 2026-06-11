@@ -160,7 +160,7 @@ function CreditPopover({ plan, credits, creditsMax, creditsResetAt, onClose }) {
       )}
 
       {/* Upgrade CTA */}
-      {plan !== "premium" && (
+      {/* {plan !== "premium" && (
         <a
           href="/pricing"
           id="credit-popover-upgrade-btn"
@@ -192,7 +192,7 @@ function CreditPopover({ plan, credits, creditsMax, creditsResetAt, onClose }) {
           <span>⚡</span>
           Upgrade Plan
         </a>
-      )}
+      )} */}
     </motion.div>
   );
 }
