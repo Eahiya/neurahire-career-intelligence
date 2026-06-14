@@ -109,5 +109,36 @@ export const generateRecruiterPOVStream = (name, role, summary, skills, onChunk,
     onDone
   );
 
+/** Fetch LLM-powered recruiter critique. */
+export const fetchRecruiterCritique = async (resumeData) => {
+  try {
+    return await apiPost('/api/internal/intelligence/recruiter-critique', resumeData);
+  } catch (err) {
+    console.error("Failed to fetch recruiter critique:", err);
+    return null;
+  }
+};
+
+/** Upload PDF and import into Studio state */
+export const importResumeFromPDF = async (file) => {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const token = localStorage.getItem('token');
+  const headers = {};
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const response = await fetch(`${API_BASE}/api/internal/intelligence/studio/import-resume`, {
+    method: 'POST',
+    headers,
+    body: formData
+  });
+
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+  return response.json();
+};
+
 /** Generate a unique ID for resume entries. */
 export const genId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;

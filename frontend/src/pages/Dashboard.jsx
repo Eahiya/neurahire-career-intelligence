@@ -11,6 +11,7 @@ import SEO from "../components/SEO";
 import { BarChart2, FileText, TrendingUp, Clock, ChevronRight, Plus } from "lucide-react";
 import ScoreHistoryChart from "../components/ScoreHistoryChart";
 import CareerProgressionPanel from "../components/progression/CareerProgressionPanel";
+import FindMyTwinPanel from "../components/progression/FindMyTwinPanel";
 import "../DashboardShared.css";
 
 const fade = (delay = 0) => ({
@@ -96,6 +97,11 @@ export default function Dashboard() {
         {/* Career Progression AI Panel (Phase 3) */}
         <motion.div {...fade(0.04)}>
           <CareerProgressionPanel />
+        </motion.div>
+
+        {/* Predictive Career Pathing (Phase 9) */}
+        <motion.div {...fade(0.06)}>
+          <FindMyTwinPanel />
         </motion.div>
 
         {/* KPI row */}

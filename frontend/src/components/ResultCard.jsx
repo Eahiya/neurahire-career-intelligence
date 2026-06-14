@@ -4,7 +4,8 @@
 // ============================================
 import React, { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BarChart2, ShieldAlert, Zap, Layers, Activity, FileText, Briefcase, Eye, ShieldCheck, Download, Code, Award, Info, CheckCircle2, RotateCcw, AlertTriangle, Sparkles, User2, MessageSquare } from "lucide-react";
+import { BarChart2, ShieldAlert, Zap, Layers, Activity, FileText, Briefcase, Eye, ShieldCheck, Download, Code, Award, Info, CheckCircle2, RotateCcw, AlertTriangle, Sparkles, User2, MessageSquare, Target, ChevronRight, Plus, Minus, Check, Lock } from "lucide-react";
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import AIFallbackState from "./AIFallbackState";
 
 const BLACKLIST = new Set([
@@ -139,6 +140,59 @@ function parseSuggestion(s) {
   };
 }
 
+// --- HEURISTIC ENGINES (PREMIUM FEATURES) ---
+
+function generateRadarData(ats, sim, conf, missingSkills) {
+  const penalty = Math.min(missingSkills.length * 5, 20);
+  return [
+    { subject: 'Technical Depth', A: Math.max(sim - penalty, 40), fullMark: 100 },
+    { subject: 'Problem Solving', A: Math.max((conf + ats) / 2, 50), fullMark: 100 },
+    { subject: 'Communication', A: ats, fullMark: 100 },
+    { subject: 'Domain Expertise', A: conf, fullMark: 100 },
+    { subject: 'Leadership', A: Math.max(conf - 10, 30), fullMark: 100 },
+  ];
+}
+
+function calculateSeniorityTier(confidence, ats) {
+  const score = (confidence + ats) / 2;
+  if (score > 85) return { tier: "Lead / Staff", val: 95, color: "#8b5cf6", next: "Principal", diff: 5 };
+  if (score > 70) return { tier: "Senior", val: 75, color: "#10b981", next: "Lead", diff: 10 };
+  if (score > 50) return { tier: "Mid-Level", val: 55, color: "#f59e0b", next: "Senior", diff: 15 };
+  return { tier: "Junior", val: 30, color: "#6366f1", next: "Mid-Level", diff: 20 };
+}
+
+function detectRedFlags(ats, read, similarity, gaps) {
+  const flags = [];
+  if (read < 50) flags.push({ title: "Formatting Fatigue", desc: "Dense text blocks detected. Recruiters skim for 6 seconds and will skip massive paragraphs.", type: "visual" });
+  if (ats < 60) flags.push({ title: "Passive Language / Vague Metrics", desc: "Lack of strong action verbs and quantifiable impact (STAR method).", type: "content" });
+  if (gaps > 4) flags.push({ title: "High Skill Deficit", desc: `Missing ${gaps} expected requirements signals a steep onboarding curve.`, type: "gap" });
+  if (similarity < 40) flags.push({ title: "Relevancy Disconnect", desc: "Profile reads too generic. Fails to echo the specific terminology of the target role.", type: "content" });
+  
+  if (flags.length === 0) flags.push({ title: "Clean Profile", desc: "No major subconscious red flags detected by the simulation engine.", type: "clean" });
+  return flags.slice(0, 3);
+}
+
+function generateInterviewQuestions(missingSkills) {
+  const questions = [];
+  missingSkills.slice(0, 3).forEach(skill => {
+    const s = skill.toLowerCase();
+    if (s.includes("sql") || s.includes("database")) {
+      questions.push({ q: `We rely heavily on ${skill}. Can you walk me through how you'd optimize a slow-running query in production?`, strategy: `Pivot to a time you worked with large datasets, even if it was pandas or Excel, focusing on data hygiene.` });
+    } else if (s.includes("aws") || s.includes("cloud") || s.includes("azure")) {
+      questions.push({ q: `I see a gap in ${skill}. How would you design a scalable architecture for sudden traffic spikes?`, strategy: `Discuss fundamental system design principles and express eagerness to learn their specific cloud provider.` });
+    } else if (s.includes("python") || s.includes("java") || s.includes("react")) {
+      questions.push({ q: `You don't have explicit experience with ${skill}. How quickly can you ramp up to commit production code?`, strategy: `Highlight your ability to learn quickly by pointing to another language/framework you mastered rapidly.` });
+    } else {
+      questions.push({ q: `The role requires strong ${skill} skills, which seem missing. How will you compensate for this?`, strategy: `Acknowledge the gap confidently, then immediately pivot to a highly transferable skill that solves the same core problem.` });
+    }
+  });
+  
+  if (questions.length === 0) {
+    questions.push({ q: "What is your most significant technical achievement?", strategy: "Since there are no major skill gaps, use this to double down on your biggest impact metric using the STAR method."});
+  }
+  return questions;
+}
+
 function MetricPill({ label, value, accent = "#6366f1" }) {
   const pct = Math.round(value ?? 0);
   return (
@@ -198,6 +252,11 @@ export default function ResultCard({ data, onReset }) {
       ...groupedGaps.Optional.map(s => ({ name: s, cat: "Optional" }))
     ];
   }, [groupedGaps]);
+
+  const radarData = useMemo(() => generateRadarData(ats_score, similarity_score, confidence_score, raw_missing_skills), [ats_score, similarity_score, confidence_score, raw_missing_skills]);
+  const seniorityTier = useMemo(() => calculateSeniorityTier(confidence_score, ats_score), [confidence_score, ats_score]);
+  const redFlags = useMemo(() => detectRedFlags(ats_score, readability_score, similarity_score, raw_missing_skills.length), [ats_score, readability_score, similarity_score, raw_missing_skills.length]);
+  const interviewQuestions = useMemo(() => generateInterviewQuestions(raw_missing_skills), [raw_missing_skills]);
 
   const displayedGaps = expandedGaps ? flatGapsList : flatGapsList.slice(0, 6);
   const hiddenGapsCount = flatGapsList.length - 6;
@@ -299,6 +358,58 @@ export default function ResultCard({ data, onReset }) {
               <MetricPill label="Keyword Alignment" value={similarity_score} accent="#10b981" />
               <MetricPill label="AI Relevance Factor" value={ai_score} accent="#f59e0b" />
               <MetricPill label="Readability Health" value={readability_score} accent="#8b5cf6" />
+            </div>
+
+            <div className="ds-divider" />
+
+            {/* NEW PREMIUM ROW: Competency Bars & Seniority */}
+            <div className="rc-premium-row">
+              <div className="rc-premium-card radar-card">
+                <h3 className="rc-skill-heading">📊 Core Competency Profile</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '1rem' }}>
+                  {radarData.map((item, idx) => (
+                    <div key={idx} style={{ width: '100%' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem', fontSize: '0.85rem', color: '#cbd5e1', fontWeight: '500' }}>
+                        <span>{item.subject}</span>
+                        <span>{Math.round(item.A)}%</span>
+                      </div>
+                      <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '99px', overflow: 'hidden' }}>
+                        <motion.div 
+                          initial={{ width: 0 }}
+                          animate={{ width: `${Math.round(item.A)}%` }}
+                          transition={{ duration: 1.2, delay: idx * 0.1, ease: "easeOut" }}
+                          style={{ 
+                            background: "linear-gradient(90deg, #6366f1, #818cf8)",
+                            height: "100%",
+                            borderRadius: "99px",
+                            boxShadow: "0 0 10px rgba(99,102,241,0.4)"
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rc-premium-card seniority-card">
+                <h3 className="rc-skill-heading">🚀 Market Value Predictor</h3>
+                <div className="seniority-gauge-container">
+                  <div className="seniority-header">
+                    <span className="tier-label" style={{ color: seniorityTier.color }}>{seniorityTier.tier} Tier</span>
+                    <span className="tier-next">Next: {seniorityTier.next}</span>
+                  </div>
+                  <div className="seniority-track">
+                    <motion.div 
+                      className="seniority-fill"
+                      initial={{ width: 0 }}
+                      animate={{ width: `${seniorityTier.val}%` }}
+                      transition={{ duration: 1.5, ease: "easeOut" }}
+                      style={{ background: seniorityTier.color }}
+                    />
+                  </div>
+                  <p className="seniority-desc">Based on your impact metrics and technical depth, you are currently positioned as a <strong>{seniorityTier.tier}</strong> candidate. Bridge {seniorityTier.diff} critical skill gaps to reach {seniorityTier.next} level compensation.</p>
+                </div>
+              </div>
             </div>
 
             <div className="ds-divider" />
@@ -497,6 +608,45 @@ export default function ResultCard({ data, onReset }) {
                     </div>
                   </div>
                 </div>
+
+                {/* NEW PREMIUM ROW: Recruiter Features */}
+                <div className="rs-premium-grid">
+                  <div className="rs-redflags-panel">
+                    <h4 className="rs-panel-title"><AlertTriangle size={15} color="#ef4444"/> Subconscious "Red Flags"</h4>
+                    <p className="rs-panel-subtitle">Simulation of biases a human recruiter might trigger on.</p>
+                    <div className="rs-flags-list">
+                      {redFlags.map((flag, i) => (
+                        <div key={i} className={`rs-flag-card flag-${flag.type}`}>
+                          <div className="rs-flag-header">
+                            {flag.type === 'clean' ? <CheckCircle2 size={16} color="#10b981"/> : <ShieldAlert size={16} />}
+                            <h5>{flag.title}</h5>
+                          </div>
+                          <p>{flag.desc}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rs-interview-panel">
+                    <h4 className="rs-panel-title"><Target size={15} color="#f59e0b"/> AI Interview Predictor</h4>
+                    <p className="rs-panel-subtitle">Based on your skill gaps, expect these high-pressure questions.</p>
+                    <div className="rs-interview-list">
+                      {interviewQuestions.map((iq, i) => (
+                        <div key={i} className="rs-interview-card">
+                          <div className="rs-iq-q">
+                            <span className="rs-iq-icon">Q</span>
+                            <p>"{iq.q}"</p>
+                          </div>
+                          <div className="rs-iq-a">
+                            <span className="rs-iq-icon strat">A</span>
+                            <p><strong>Deflection Strategy:</strong> {iq.strategy}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
               </motion.div>
             )}
           </motion.div>
@@ -999,6 +1149,47 @@ export default function ResultCard({ data, onReset }) {
         @media (max-width: 768px) {
           .rs-metrics-grid { grid-template-columns: 1fr; }
           .rs-main-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Premium Features */
+        .rc-premium-row { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.5rem; margin-top: 1rem; }
+        .rc-premium-card { background: rgba(255, 255, 255, 0.015); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 16px; padding: 1.5rem; }
+        
+        .seniority-gauge-container { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+        .seniority-header { display: flex; justify-content: space-between; align-items: baseline; }
+        .tier-label { font-size: 1.5rem; font-weight: 800; font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
+        .tier-next { font-size: 0.8rem; color: #a1a1aa; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+        .seniority-track { width: 100%; height: 12px; background: rgba(255,255,255,0.05); border-radius: 6px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); }
+        .seniority-fill { height: 100%; border-radius: 6px; box-shadow: 0 0 10px currentColor; }
+        .seniority-desc { font-size: 0.85rem; color: #94a3b8; line-height: 1.6; margin: 0; }
+        .seniority-desc strong { color: #f8fafc; }
+
+        .rs-premium-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; text-align: left; }
+        .rs-panel-subtitle { font-size: 0.8rem; color: #94a3b8; margin: -0.5rem 0 1rem 0; text-align: left; }
+        .rs-flags-list { display: flex; flex-direction: column; gap: 0.75rem; text-align: left; }
+        .rs-flag-card { background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 1.25rem; position: relative; overflow: hidden; }
+        .rs-flag-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+        .flag-visual::before { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+        .flag-content::before { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+        .flag-gap::before { background: #f43f5e; box-shadow: 0 0 10px #f43f5e; }
+        .flag-clean::before { background: #10b981; box-shadow: 0 0 10px #10b981; }
+        .rs-flag-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.5rem; }
+        .rs-flag-header h5 { margin: 0; font-size: 0.95rem; color: #f8fafc; font-weight: 700; letter-spacing: -0.01em; }
+        .rs-flag-card p { margin: 0; font-size: 0.8rem; color: #94a3b8; line-height: 1.6; }
+
+        .rs-interview-list { display: flex; flex-direction: column; gap: 1rem; text-align: left; }
+        .rs-interview-card { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .rs-iq-q { background: linear-gradient(90deg, rgba(59,130,246,0.08), transparent); border-bottom: 1px solid rgba(255,255,255,0.03); padding: 1.25rem; display: flex; gap: 12px; align-items: flex-start; }
+        .rs-iq-q p { margin: 0; font-size: 0.9rem; color: #f8fafc; font-weight: 600; font-style: italic; line-height: 1.6; text-align: left; }
+        .rs-iq-a { padding: 1.25rem; display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(90deg, rgba(245, 158, 11, 0.08), transparent); }
+        .rs-iq-a p { margin: 0; font-size: 0.85rem; color: #cbd5e1; line-height: 1.6; text-align: left; }
+        .rs-iq-a strong { color: #f59e0b; }
+        .rs-iq-icon { font-size: 0.75rem; font-weight: 800; background: #3b82f6; color: #fff; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 6px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(59,130,246,0.4); }
+        .rs-iq-icon.strat { background: #f59e0b; box-shadow: 0 2px 8px rgba(245,158,11,0.4); color: #000; }
+
+        @media (max-width: 900px) {
+          .rc-premium-row { grid-template-columns: 1fr; }
+          .rs-premium-grid { grid-template-columns: 1fr; }
         }
       `}</style>
       </motion.section>

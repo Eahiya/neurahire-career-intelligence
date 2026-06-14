@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   User, Briefcase, BookOpen, Star, Code, Award, Target,
-  Layout, History, Cpu, Clock, RotateCcw, Layers, Sparkles, Wand2, Sliders
+  Layout, History, Cpu, Clock, RotateCcw, Layers, Sparkles, Wand2, Sliders, Eye
 } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import AutoWriteModal from './AutoWriteModal';
@@ -52,7 +52,9 @@ export default function FloatingAIToolbar() {
     isTailoringPanelOpen,
     setIsTailoringPanelOpen,
     isContentPanelOpen,
-    setIsContentPanelOpen
+    setIsContentPanelOpen,
+    isRecruiterMode,
+    setIsRecruiterMode
   } = useResumeStudio();
 
   const [activePanel, setActivePanel] = useState(null); // 'sections' | 'templates' | 'tone' | 'versions'

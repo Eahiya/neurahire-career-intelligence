@@ -3,13 +3,18 @@
 // Premium inline editing directly on the resume page
 // =========================================
 
-import React, { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect, useCallback, useState } from 'react';
 import {
-  Plus, Trash2, Mail, Phone, MapPin, Globe, Linkedin, GripVertical
+  Plus, Trash2, Mail, Phone, MapPin, Globe, Linkedin, GripVertical, Camera, X, Paintbrush,
+  User, Briefcase, LayoutGrid, GraduationCap, FolderGit, Award
 } from 'lucide-react';
-import { Reorder } from 'framer-motion';
+import { Reorder, useDragControls } from 'framer-motion';
 import BulletBlock from './BulletBlock';
 import { genId } from '../../utils/studioAPI';
+import { useResumeStudio } from '../../context/ResumeStudioContext';
+import RecruiterPerspectiveLayer from './RecruiterPerspectiveLayer';
+import PieChartSection from './PieChartSection';
+import IconGridSection from './IconGridSection';
 
 // ─── Auto-resize textarea ─────────────────────────────────
 function AutoTextarea({ value, onChange, placeholder, className, minRows = 1, ...rest }) {
@@ -67,13 +72,46 @@ function AutoInput({ value, onChange, placeholder, className, ...rest }) {
   );
 }
 
-// ─── Contact Header ───────────────────────────────────────
-function ContactSection({ contact, onChange }) {
+export function ContactSection({ contact, onChange, template }) {
   const set = (key, val) => onChange({ ...contact, [key]: val });
+  const fileInputRef = useRef(null);
+
+  const handlePhotoUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => set('photo', reader.result);
+      reader.readAsDataURL(file);
+    }
+  };
 
   return (
     <div className="v3-doc-header" id="section-contact">
-      <input
+      {/* Profile Photo Block */}
+      <div className="v3-doc-photo-wrapper">
+        <input 
+          type="file" 
+          accept="image/*" 
+          ref={fileInputRef} 
+          style={{ display: 'none' }} 
+          onChange={handlePhotoUpload} 
+        />
+        {contact.photo ? (
+          <div className="v3-doc-photo-container">
+            <img src={contact.photo} alt="Profile" className="v3-doc-photo" />
+            <button className="v3-doc-photo-remove" onClick={() => set('photo', '')} title="Remove Photo">
+              <X size={12} />
+            </button>
+          </div>
+        ) : (
+          <button className="v3-doc-photo-upload" onClick={() => fileInputRef.current?.click()} title="Upload Photo">
+            <Camera size={20} />
+          </button>
+        )}
+      </div>
+
+      <div className="v3-doc-header-content">
+        <input
         className="v3-doc-name-input"
         value={contact.name}
         onChange={e => set('name', e.target.value)}
@@ -96,9 +134,10 @@ function ContactSection({ contact, onChange }) {
           { key: 'website',  icon: Globe,    placeholder: 'yourwebsite.com' },
         ].map(({ key, icon: Icon, placeholder }, idx) => (
           <React.Fragment key={key}>
-            {idx > 0 && <span className="v3-doc-contact-sep">·</span>}
+            {idx > 0 && <span className="v3-doc-contact-sep">|</span>}
             <span className="v3-doc-contact-field">
-              <Icon size={11} />
+              {/* Icons removed in export mode via CSS to keep executive feel */}
+              <Icon size={11} className="v3-contact-icon" />
               <input
                 className="v3-doc-contact-input"
                 value={contact[key] || ''}
@@ -110,6 +149,7 @@ function ContactSection({ contact, onChange }) {
           </React.Fragment>
         ))}
       </div>
+      </div>
     </div>
   );
 }
@@ -119,7 +159,10 @@ function SummarySection({ summary, onChange }) {
   return (
     <div className="v3-doc-section v3-anim-fade-up" id="section-summary">
       <div className="v3-doc-section-header">
-        <div className="v3-doc-section-title">Professional Summary</div>
+        <div className="v3-doc-section-title">
+          <User size={13} className="v3-section-icon" />
+          <span>Professional Summary</span>
+        </div>
       </div>
       <AutoTextarea
         className="v3-doc-summary-textarea"
@@ -147,7 +190,10 @@ function ExperienceSection({ experience, targetRole, tone, onChange }) {
   return (
     <div className="v3-doc-section v3-anim-fade-up" id="section-experience">
       <div className="v3-doc-section-header">
-        <div className="v3-doc-section-title">Experience</div>
+        <div className="v3-doc-section-title">
+          <Briefcase size={13} className="v3-section-icon" />
+          <span>Experience</span>
+        </div>
         <button className="v3-doc-add-btn" onClick={addEntry}>
           <Plus size={10} /> Add Role
         </button>
@@ -204,7 +250,7 @@ function ExperienceSection({ experience, targetRole, tone, onChange }) {
 
             {/* Bullets */}
             <ul className="v3-doc-bullets">
-              {entry.bullets.map((b, idx) => (
+              {(entry.bullets || []).map((b, idx) => (
                 <BulletBlock
                   key={`${entry.id}-${idx}`}
                   bullet={b}
@@ -235,39 +281,132 @@ function ExperienceSection({ experience, targetRole, tone, onChange }) {
   );
 }
 
+// ─── Skill Pill Editor (Enhancv-tier) ───────────────────────
+function SkillPillEditor({ skillGroup, onUpdate }) {
+  const [inputValue, setInputValue] = useState('');
+  
+  // Parse legacy string into array
+  const items = (skillGroup.items || '').split(',').map(s => s.trim()).filter(Boolean);
+  const levels = skillGroup.levels || {}; // { "React": 4 }
+
+  const handleAdd = (val) => {
+    const clean = val.trim();
+    if (!clean || items.includes(clean)) return;
+    const next = [...items, clean].join(', ');
+    onUpdate('items', next);
+    setInputValue('');
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      handleAdd(inputValue);
+    } else if (e.key === 'Backspace' && inputValue === '' && items.length > 0) {
+      e.preventDefault();
+      const next = items.slice(0, -1).join(', ');
+      onUpdate('items', next);
+    }
+  };
+
+  const handleRemove = (skill) => {
+    const next = items.filter(s => s !== skill).join(', ');
+    onUpdate('items', next);
+    // Cleanup level
+    if (levels[skill]) {
+      const nextLevels = { ...levels };
+      delete nextLevels[skill];
+      onUpdate('levels', nextLevels);
+    }
+  };
+
+  const setLevel = (skill, level) => {
+    onUpdate('levels', { ...levels, [skill]: level });
+  };
+
+  return (
+    <div className="v3-skill-pill-editor">
+      {items.map((skill) => (
+        <div className="v3-skill-pill" key={skill}>
+          <span className="v3-skill-pill-name">{skill}</span>
+          
+          {/* Proficiency Dots */}
+          <div className="v3-skill-dots">
+            {[1, 2, 3, 4, 5].map(lvl => (
+              <button
+                key={lvl}
+                className={`v3-skill-dot ${((levels[skill] || 3) >= lvl) ? 'active' : ''}`}
+                onClick={() => setLevel(skill, lvl)}
+                title={`Level ${lvl}`}
+              />
+            ))}
+          </div>
+
+          <button className="v3-skill-pill-remove" onClick={() => handleRemove(skill)}>
+            <X size={10} />
+          </button>
+        </div>
+      ))}
+      <input
+        className="v3-skill-pill-input"
+        value={inputValue}
+        onChange={e => setInputValue(e.target.value)}
+        onKeyDown={handleKeyDown}
+        onBlur={() => handleAdd(inputValue)}
+        placeholder={items.length === 0 ? "e.g. Python, React..." : "Add..."}
+      />
+    </div>
+  );
+}
+
 // ─── Skills Section ───────────────────────────────────────
 function SkillsSection({ skills, onChange }) {
-  const addSkill  = () => onChange([...skills, '']);
-  const update    = (i, val) => { const s = [...skills]; s[i] = val; onChange(s); };
-  const remove    = i => onChange(skills.filter((_, idx) => idx !== i));
+  // Normalize legacy string array into categorized objects
+  const normalizedSkills = Array.isArray(skills) 
+    ? (typeof skills[0] === 'string' 
+        ? [{ id: genId(), category: 'Core Skills', items: skills.join(', ') }] 
+        : skills)
+    : [];
+
+  const addCategory = () => onChange([...normalizedSkills, { id: genId(), category: '', items: '' }]);
+  const updateCategory = (id, key, val) => 
+    onChange(normalizedSkills.map(s => s.id === id ? { ...s, [key]: val } : s));
+  const removeCategory = id => onChange(normalizedSkills.filter(s => s.id !== id));
 
   return (
     <div className="v3-doc-section v3-anim-fade-up" id="section-skills">
       <div className="v3-doc-section-header">
-        <div className="v3-doc-section-title">Skills</div>
-        <button className="v3-doc-add-btn" onClick={addSkill}>
-          <Plus size={10} /> Add
+        <div className="v3-doc-section-title">
+          <LayoutGrid size={13} className="v3-section-icon" />
+          <span>Skills</span>
+        </div>
+        <button className="v3-doc-add-btn" onClick={addCategory}>
+          <Plus size={10} /> Add Category
         </button>
       </div>
-      <div className="v3-doc-skills-grid">
-        {skills.map((skill, i) => (
-          <span key={i} className="v3-skill-chip">
-            <input
-              className="v3-skill-chip-input"
-              value={skill}
-              onChange={e => update(i, e.target.value)}
-              placeholder="Skill"
-              size={Math.max(skill.length, 4) + 1}
-            />
-            <button className="v3-skill-chip-remove" onClick={() => remove(i)} tabIndex={-1}>
-              <Trash2 size={9} />
+      <Reorder.Group axis="y" values={normalizedSkills} onReorder={onChange} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        {normalizedSkills.map((skillGroup) => (
+          <Reorder.Item key={skillGroup.id || genId()} value={skillGroup} className="v3-doc-skill-group">
+            <div className="v3-drag-handle" title="Drag to reorder" style={{ top: 2 }}>
+              <GripVertical size={14} />
+            </div>
+            <button className="v3-doc-entry-remove" onClick={() => removeCategory(skillGroup.id)}>
+              <Trash2 size={11} />
             </button>
-          </span>
+            <div className="v3-skill-group-row">
+              <input
+                className="v3-skill-category-input"
+                value={skillGroup.category}
+                onChange={e => updateCategory(skillGroup.id, 'category', e.target.value)}
+                placeholder="Languages:"
+              />
+              <SkillPillEditor
+                skillGroup={skillGroup}
+                onUpdate={(key, val) => updateCategory(skillGroup.id, key, val)}
+              />
+            </div>
+          </Reorder.Item>
         ))}
-        <button className="v3-skill-add" onClick={addSkill}>
-          <Plus size={10} /> Skill
-        </button>
-      </div>
+      </Reorder.Group>
     </div>
   );
 }
@@ -281,7 +420,10 @@ function EducationSection({ education, onChange }) {
   return (
     <div className="v3-doc-section v3-anim-fade-up" id="section-education">
       <div className="v3-doc-section-header">
-        <div className="v3-doc-section-title">Education</div>
+        <div className="v3-doc-section-title">
+          <GraduationCap size={13} className="v3-section-icon" />
+          <span>Education</span>
+        </div>
         <button className="v3-doc-add-btn" onClick={addEntry}>
           <Plus size={10} /> Add
         </button>
@@ -342,7 +484,10 @@ function ProjectsSection({ projects, targetRole, tone, onChange }) {
   return (
     <div className="v3-doc-section v3-anim-fade-up" id="section-projects">
       <div className="v3-doc-section-header">
-        <div className="v3-doc-section-title">Projects</div>
+        <div className="v3-doc-section-title">
+          <FolderGit size={13} className="v3-section-icon" />
+          <span>Projects</span>
+        </div>
         <button className="v3-doc-add-btn" onClick={add}>
           <Plus size={10} /> Add Project
         </button>
@@ -382,7 +527,7 @@ function ProjectsSection({ projects, targetRole, tone, onChange }) {
               </div>
             </div>
             <ul className="v3-doc-bullets">
-              {proj.bullets.map((b, idx) => (
+              {(proj.bullets || []).map((b, idx) => (
                 <BulletBlock
                   key={`${proj.id}-${idx}`}
                   bullet={b}
@@ -417,7 +562,10 @@ function CertificationsSection({ certifications, onChange }) {
   return (
     <div className="v3-doc-section v3-anim-fade-up" id="section-certifications">
       <div className="v3-doc-section-header">
-        <div className="v3-doc-section-title">Certifications</div>
+        <div className="v3-doc-section-title">
+          <Award size={13} className="v3-section-icon" />
+          <span>Certifications</span>
+        </div>
         <button className="v3-doc-add-btn" onClick={add}>
           <Plus size={10} /> Add
         </button>
@@ -457,43 +605,163 @@ function CertificationsSection({ certifications, onChange }) {
   );
 }
 
+// ─── Custom Section ──────────────────────────────────────────
+function CustomSection({ sectionData, onUpdate, onRemove }) {
+  const add = () => onUpdate({ ...sectionData, items: [...(sectionData.items || []), { id: genId(), title: '', subtitle: '', date: '', bullets: [''] }] });
+  const updateItem = (id, key, val) => onUpdate({ ...sectionData, items: sectionData.items.map(i => i.id === id ? { ...i, [key]: val } : i) });
+  const removeItem = id => onUpdate({ ...sectionData, items: sectionData.items.filter(i => i.id !== id) });
+
+  return (
+    <div className="v3-doc-section v3-anim-fade-up" id={`section-${sectionData.id}`}>
+      <div className="v3-doc-section-header">
+        <div className="v3-doc-section-title" style={{ display: 'flex', alignItems: 'center' }}>
+          <LayoutGrid size={13} className="v3-section-icon" />
+          <input 
+            value={sectionData.title} 
+            onChange={e => onUpdate({ ...sectionData, title: e.target.value })} 
+            placeholder="Custom Section Name" 
+            style={{ background: 'transparent', border: 'none', outline: 'none', color: 'inherit', font: 'inherit', letterSpacing: 'inherit', textTransform: 'inherit', flex: 1, padding: 0 }} 
+          />
+        </div>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button className="v3-doc-add-btn" onClick={add}><Plus size={10} /> Add</button>
+          <button className="v3-doc-add-btn" onClick={onRemove} style={{ color: 'hsl(0,80%,60%)' }}><Trash2 size={10} /></button>
+        </div>
+      </div>
+      <Reorder.Group axis="y" values={sectionData.items || []} onReorder={items => onUpdate({ ...sectionData, items })} style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        {(sectionData.items || []).map(item => (
+          <Reorder.Item key={item.id} value={item} className="v3-doc-entry">
+            <div className="v3-drag-handle" title="Drag to reorder"><GripVertical size={14} /></div>
+            <button className="v3-doc-entry-remove" onClick={() => removeItem(item.id)}><Trash2 size={11} /></button>
+            <div className="v3-doc-entry-meta">
+              <div className="v3-doc-entry-left">
+                <input className="v3-doc-entry-title" value={item.title} onChange={e => updateItem(item.id, 'title', e.target.value)} placeholder="Item Title" />
+                <input className="v3-doc-entry-company" value={item.subtitle} onChange={e => updateItem(item.id, 'subtitle', e.target.value)} placeholder="Subtitle / Description" />
+              </div>
+              <div className="v3-doc-entry-right">
+                <input className="v3-doc-entry-duration" value={item.date} onChange={e => updateItem(item.id, 'date', e.target.value)} placeholder="Date / Detail" />
+              </div>
+            </div>
+            <AutoTextarea className="v3-doc-summary-textarea" value={item.bullets?.[0] || ''} onChange={e => updateItem(item.id, 'bullets', [e.target.value])} placeholder="Additional details..." minRows={1} style={{ marginTop: 4 }} />
+          </Reorder.Item>
+        ))}
+      </Reorder.Group>
+    </div>
+  );
+}
+
+// ─── Draggable Section Wrapper ────────────────────────────
+function DraggableSection({ sectionId, inverted, onToggleInvert, children }) {
+  const controls = useDragControls();
+  return (
+    <Reorder.Item
+      key={sectionId}
+      value={sectionId}
+      dragControls={controls}
+      dragListener={false}
+      style={{ position: 'relative', listStyle: 'none' }}
+      className={`v3-reorderable-section ${inverted ? 'v3-section-inverted' : ''}`}
+      whileDrag={{ scale: 1.01, boxShadow: '0 8px 32px rgba(0,0,0,0.18)', zIndex: 10 }}
+    >
+      <div style={{ position: 'absolute', top: 0, left: -40, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div
+          className="v3-section-drag-handle"
+          onPointerDown={e => { e.preventDefault(); controls.start(e); }}
+          title="Drag to reorder section"
+          style={{ position: 'static' }}
+        >
+          <GripVertical size={14} />
+        </div>
+        <button 
+          className="v3-section-drag-handle" 
+          onClick={onToggleInvert}
+          title="Toggle Section Background"
+          style={{ position: 'static', background: inverted ? 'var(--canvas-accent, #333)' : 'transparent', color: inverted ? '#fff' : 'inherit' }}
+        >
+          <Paintbrush size={12} />
+        </button>
+      </div>
+      {children}
+    </Reorder.Item>
+  );
+}
+
 // ─── Main Canvas ──────────────────────────────────────────
 export default function ResumeCanvas({ resumeData, onUpdate, canvasRef, template = 'classic', design }) {
+  const { isRecruiterMode } = useResumeStudio();
   const set = (key, val) => onUpdate({ ...resumeData, [key]: val });
+  const [canvasHeight, setCanvasHeight] = useState(0);
+
+  // Track exact DOM height for page breaks
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    const observer = new ResizeObserver((entries) => {
+      for (let entry of entries) {
+        setCanvasHeight(entry.contentRect.height);
+      }
+    });
+    observer.observe(canvasRef.current);
+    return () => observer.disconnect();
+  }, [canvasRef]);
+
+  // Dynamically load Google Font if not Inter
+  useEffect(() => {
+    const font = design?.fontFamily;
+    if (!font || font === 'Inter') return;
+    const id = `gfont-${font.replace(/\s+/g, '-').toLowerCase()}`;
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(font)}:wght@300;400;500;600;700&display=swap`;
+    document.head.appendChild(link);
+  }, [design?.fontFamily]);
+
+  const isDoubleCol = design?.columnLayout === 'double';
 
   const canvasStyles = design ? {
-    '--canvas-font-size': `${design.fontSize}px`,
-    '--canvas-line-height': design.lineHeight,
-    '--canvas-margins': `${design.margins}px`,
-    '--canvas-accent': design.accentColor,
-    '--canvas-font-family': design.fontFamily,
-    fontSize: 'var(--canvas-font-size)',
+    '--canvas-font-size':   `${design.fontSize || 14}px`,
+    '--canvas-line-height': design.lineHeight || 1.6,
+    '--canvas-margins':     `${design.margins || 60}px`,
+    '--canvas-accent':      design.accentColor || '#6366f1',
+    '--canvas-font-family': design.fontFamily ? `'${design.fontFamily}', sans-serif` : 'Inter, sans-serif',
+    fontSize:   'var(--canvas-font-size)',
     lineHeight: 'var(--canvas-line-height)',
-    padding: 'var(--canvas-margins)',
-    fontFamily: 'var(--canvas-font-family)'
+    padding:    'var(--canvas-margins)',
+    fontFamily: 'var(--canvas-font-family)',
   } : {};
+
+  // Utility to handle reordering of main layout blocks
+  const handleLayoutReorder = (newLayout) => {
+    onUpdate({ ...resumeData, layout: newLayout });
+  };
+
+  // Safe fallback if layout is somehow missing
+  const layout = resumeData.layout || ['summary', 'experience', 'skills', 'education', 'projects', 'certifications'];
 
   return (
     <div
-      className="v3-document"
+      className={`v3-document ${isRecruiterMode ? 'recruiter-mode-active' : ''} ${isDoubleCol ? 'v3-document--two-col' : ''}`}
       ref={canvasRef}
       data-template={template}
       style={canvasStyles}
     >
+      {/* Contact block doesn't move */}
       <ContactSection
         contact={resumeData.contact}
         onChange={val => set('contact', val)}
+        template={template}
       />
       
-      <Reorder.Group 
-        axis="y" 
-        values={resumeData.layout || []} 
-        onReorder={val => set('layout', val)} 
+      <Reorder.Group
+        axis="y"
+        values={resumeData.layout || []}
+        onReorder={val => set('layout', val)}
         style={{ listStyle: 'none', margin: 0, padding: 0 }}
       >
         {(resumeData.layout || []).map(sectionId => {
           let Content = null;
-          
+
           if (sectionId === 'summary') {
             Content = <SummarySection summary={resumeData.summary} onChange={val => set('summary', val)} />;
           } else if (sectionId === 'experience') {
@@ -506,25 +774,50 @@ export default function ResumeCanvas({ resumeData, onUpdate, canvasRef, template
             Content = <ProjectsSection projects={resumeData.projects} targetRole={resumeData.targetRole} tone={resumeData.tone} onChange={val => set('projects', val)} />;
           } else if (sectionId === 'certifications' && resumeData.certifications?.length > 0) {
             Content = <CertificationsSection certifications={resumeData.certifications} onChange={val => set('certifications', val)} />;
+          } else if (sectionId.startsWith('custom_')) {
+            const customData = (resumeData.customSections || []).find(s => s.id === sectionId);
+            if (customData) {
+              const onUpdateSection = val => set('customSections', resumeData.customSections.map(s => s.id === sectionId ? val : s));
+              const onRemoveSection = () => {
+                set('customSections', resumeData.customSections.filter(s => s.id !== sectionId));
+                set('layout', resumeData.layout.filter(id => id !== sectionId));
+              };
+
+              if (customData.type === 'pie_chart') {
+                Content = <PieChartSection data={customData} onChange={onUpdateSection} onRemove={onRemoveSection} />;
+              } else if (customData.type === 'icon_grid') {
+                Content = <IconGridSection data={customData} onChange={onUpdateSection} onRemove={onRemoveSection} />;
+              } else {
+                Content = <CustomSection 
+                  sectionData={customData} 
+                  onUpdate={onUpdateSection}
+                  onRemove={onRemoveSection}
+                />;
+              }
+            }
           }
 
           if (!Content) return null;
 
+          const isInverted = (resumeData.invertedSections || []).includes(sectionId);
+          const toggleInvert = () => {
+            const current = resumeData.invertedSections || [];
+            if (current.includes(sectionId)) {
+              set('invertedSections', current.filter(id => id !== sectionId));
+            } else {
+              set('invertedSections', [...current, sectionId]);
+            }
+          };
+
           return (
-            <Reorder.Item 
+            <DraggableSection 
               key={sectionId} 
-              value={sectionId} 
-              style={{ position: 'relative' }}
-              className="v3-reorderable-section"
+              sectionId={sectionId} 
+              inverted={isInverted} 
+              onToggleInvert={toggleInvert}
             >
-              <div 
-                className="v3-section-drag-handle" 
-                title="Drag to move section"
-              >
-                <GripVertical size={16} />
-              </div>
               {Content}
-            </Reorder.Item>
+            </DraggableSection>
           );
         })}
       </Reorder.Group>
@@ -557,7 +850,71 @@ export default function ResumeCanvas({ resumeData, onUpdate, canvasRef, template
             <Plus size={10} /> Certifications
           </button>
         )}
+        <button
+          className="v3-doc-add-btn"
+          onClick={() => {
+            const newId = `custom_${genId()}`;
+            set('customSections', [...(resumeData.customSections || []), { id: newId, type: 'default', title: 'Custom Section', items: [{ id: genId(), title: '', subtitle: '', date: '', bullets: [''] }] }]);
+            set('layout', [...(resumeData.layout || []), newId]);
+          }}
+        >
+          <Plus size={10} /> Custom Section
+        </button>
+        <button
+          className="v3-doc-add-btn"
+          onClick={() => {
+            const newId = `custom_${genId()}`;
+            set('customSections', [...(resumeData.customSections || []), { id: newId, type: 'pie_chart', title: 'A Day of My Life', items: [{ id: genId(), label: 'Coding', value: 40 }, { id: genId(), label: 'Coffee', value: 10 }] }]);
+            set('layout', [...(resumeData.layout || []), newId]);
+          }}
+        >
+          <Plus size={10} /> Pie Chart
+        </button>
+        <button
+          className="v3-doc-add-btn"
+          onClick={() => {
+            const newId = `custom_${genId()}`;
+            set('customSections', [...(resumeData.customSections || []), { id: newId, type: 'icon_grid', title: 'Passions', items: [{ id: genId(), label: 'Photography' }, { id: genId(), label: 'Travel' }] }]);
+            set('layout', [...(resumeData.layout || []), newId]);
+          }}
+        >
+          <Plus size={10} /> Icon Grid
+        </button>
       </div>
+
+      {/* Page Breaks Overlay */}
+      {canvasHeight > 1122 && Array.from({ length: Math.floor(canvasHeight / 1122) }).map((_, i) => (
+        <div 
+          key={i} 
+          className="v3-page-break" 
+          style={{ 
+            position: 'absolute', 
+            top: (i + 1) * 1122, 
+            left: 0, 
+            right: 0, 
+            borderTop: '2px dashed hsl(340, 80%, 60%)', 
+            zIndex: 100,
+            pointerEvents: 'none',
+            opacity: 0.7
+          }}
+        >
+          <div style={{
+            position: 'absolute',
+            top: -10,
+            right: -80,
+            background: 'hsl(340, 80%, 60%)',
+            color: 'white',
+            fontSize: '10px',
+            fontWeight: 'bold',
+            padding: '2px 6px',
+            borderRadius: '4px',
+            textTransform: 'uppercase',
+            letterSpacing: '0.5px'
+          }}>
+            Page Break
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

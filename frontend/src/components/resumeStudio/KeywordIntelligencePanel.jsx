@@ -35,8 +35,8 @@ export default function KeywordIntelligencePanel() {
       <motion.button
         className="v3-keyword-toggle"
         onClick={() => setIsOpen(true)}
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: isOpen ? 0 : 1, x: isOpen ? 20 : 0, pointerEvents: isOpen ? 'none' : 'auto' }}
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: isOpen ? 0 : 1, x: isOpen ? -20 : 0, pointerEvents: isOpen ? 'none' : 'auto' }}
         transition={{ duration: 0.3 }}
       >
         <Target size={16} />
@@ -50,9 +50,9 @@ export default function KeywordIntelligencePanel() {
         {isOpen && (
           <motion.div
             className="v3-keyword-panel"
-            initial={{ x: '100%', opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: '100%', opacity: 0 }}
+            initial={{ x: -320 }}
+            animate={{ x: 0 }}
+            exit={{ x: -320 }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
           >
             <div className="v3-keyword-header">

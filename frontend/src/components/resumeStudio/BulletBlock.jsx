@@ -2,10 +2,11 @@
 // BulletBlock.jsx — V3 Inline Bullet with Floating AI Pill
 // =========================================
 import React, { useState, useRef, useEffect } from 'react';
-import { Sparkles, Scissors, TrendingUp, Briefcase, RotateCcw, Lightbulb } from 'lucide-react';
+import { Sparkles, Scissors, TrendingUp, Briefcase, RotateCcw, Lightbulb, Eye, EyeOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { rewriteBulletStream } from '../../utils/studioAPI';
 import { analyzeBullet } from '../../utils/WritingQualityEngine';
+import RichTextBulletEditor from './RichTextBulletEditor';
 
 const AI_ACTIONS = [
   { id: 'rewrite',   icon: Sparkles,    label: 'Rewrite',  className: 'ai' },
@@ -59,10 +60,11 @@ export default function BulletBlock({ bullet, index, role, tone, onUpdate, onRem
     return () => clearTimeout(timeoutId);
   }, [text, streaming]);
 
-  const handleChange = e => {
-    const val = e.target.value;
-    setText(val);
-    onUpdate(val);
+  const handleChangeText = val => {
+    // If the bullet is currently hidden, preserve the [HIDDEN] prefix.
+    const newVal = isHidden ? '[HIDDEN] ' + val : val;
+    setText(newVal);
+    onUpdate(newVal);
     
     // Trigger slash menu if user types a slash
     if (val.endsWith('/')) {
@@ -139,11 +141,29 @@ export default function BulletBlock({ bullet, index, role, tone, onUpdate, onRem
     setShowInsightPanel(false);
   };
 
-  const displayText = streaming ? streamedText : text;
+  const isHidden = text.startsWith('[HIDDEN] ');
+  const rawDisplayText = streaming ? streamedText : text;
+  const displayText = isHidden ? rawDisplayText.replace(/^\[HIDDEN\] /, '') : rawDisplayText;
+
+  const handleToggleVisibility = () => {
+    const newText = isHidden ? text.replace(/^\[HIDDEN\] /, '') : '[HIDDEN] ' + text;
+    setText(newText);
+    onUpdate(newText);
+  };
+
+  // When passing to editor, we always strip the hidden tag so the user doesn't see it inside the editor itself.
+  const cleanHtml = isHidden ? text.replace(/^\[HIDDEN\] /, '') : text;
+
+  // Phase 10: Interview Feedback Loop
+  const flaggedBullet = localStorage.getItem('neurahire_interview_flag');
+  const isFlagged = flaggedBullet && cleanHtml.includes(flaggedBullet);
+
+  // Phase 11: Impact Quantifier (STAR Engine)
+  const lacksMetrics = !/\d+/.test(cleanHtml) && cleanHtml.trim().length > 25;
 
   return (
     <li
-      className={`v3-bullet-block ${streaming ? 'streaming' : ''}`}
+      className={`v3-bullet-block ${streaming ? 'streaming' : ''} ${isHidden ? 'v3-bullet-hidden-block' : ''}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{ position: 'relative' }}
@@ -169,6 +189,18 @@ export default function BulletBlock({ bullet, index, role, tone, onUpdate, onRem
                 {label}
               </button>
             ))}
+            
+            <div className="v3-toolbar-sep" />
+            <button 
+              className="v3-bullet-toolbar-btn" 
+              onClick={handleToggleVisibility}
+              style={{ color: isHidden ? 'hsl(40, 90%, 60%)' : 'var(--v3-text-muted)' }}
+              title={isHidden ? "Unhide this bullet" : "Hide this bullet from exported PDF"}
+            >
+              {isHidden ? <Eye size={10} /> : <EyeOff size={10} />}
+              {isHidden ? 'Hidden' : 'Hide'}
+            </button>
+
             {originalText && (
               <>
                 <div className="v3-toolbar-sep" />
@@ -263,17 +295,44 @@ export default function BulletBlock({ bullet, index, role, tone, onUpdate, onRem
       {/* Bullet dot */}
       <span className="v3-bullet-dot" />
 
-      {/* Editable textarea */}
-      <textarea
-        ref={textareaRef}
-        className="v3-bullet-textarea"
-        value={displayText}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        placeholder="Describe an achievement or responsibility..."
-        rows={1}
-        readOnly={streaming}
-      />
+      {/* Editable RichText */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+        {isFlagged && !streaming && (
+          <div 
+            onClick={() => handleAIAction('rewrite', false)}
+            style={{ 
+              display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'hsla(0, 80%, 65%, 0.1)', 
+              border: '1px solid hsla(0, 80%, 65%, 0.4)', borderRadius: '6px', padding: '4px 8px', 
+              fontSize: '0.7rem', color: 'hsl(0, 80%, 75%)', fontWeight: 600, cursor: 'pointer',
+              alignSelf: 'flex-start', marginTop: '2px', marginBottom: '4px'
+            }}
+            title="Click to automatically rewrite with AI to be safer"
+          >
+            ⚠️ Interview Red Flag: You struggled to articulate this under pressure. Click to rewrite.
+          </div>
+        )}
+        {lacksMetrics && !streaming && !isFlagged && !isHidden && (
+          <div 
+            onClick={() => handleAIAction('quantify', false)}
+            style={{ 
+              display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'hsla(45, 100%, 50%, 0.1)', 
+              border: '1px solid hsla(45, 100%, 50%, 0.4)', borderRadius: '6px', padding: '4px 8px', 
+              fontSize: '0.7rem', color: 'hsl(45, 100%, 65%)', fontWeight: 600, cursor: 'pointer',
+              alignSelf: 'flex-start', marginTop: '2px', marginBottom: '4px'
+            }}
+            title="Click to automatically quantify with AI"
+          >
+            <TrendingUp size={12} /> Missing Impact: Add numbers or metrics to prove your result.
+          </div>
+        )}
+        <RichTextBulletEditor
+          html={cleanHtml}
+          onChange={handleChangeText}
+          onKeyDown={handleKeyDown}
+          placeholder="Describe an achievement or responsibility (use Cmd+B for bold)..."
+          readOnly={streaming}
+        />
+      </div>
 
       {/* Streaming cursor */}
       {streaming && <span className="v3-bullet-cursor" />}

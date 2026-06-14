@@ -71,6 +71,22 @@ def verify_refresh_token(token: str) -> Optional[Dict[str, Any]]:
     except JWTError:
         return None
 
+def create_reset_token(data: Dict[str, Any]) -> str:
+    to_encode = data.copy()
+    expire = datetime.utcnow() + timedelta(minutes=15) # 15 minutes validity
+    to_encode.update({"exp": expire, "type": "reset"})
+    token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return token
+
+def verify_reset_token(token: str) -> Optional[Dict[str, Any]]:
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if payload.get("type") != "reset":
+            return None
+        return payload
+    except JWTError:
+        return None
+
 # -------------------------
 # FastAPI dependency: unified get_current_user
 # -------------------------

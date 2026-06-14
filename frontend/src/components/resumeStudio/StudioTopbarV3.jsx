@@ -4,11 +4,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Download, RotateCcw, Command, ChevronDown, Check, Zap, FileText
+  Download, RotateCcw, Command, ChevronDown, Check, Zap, FileText, Eye, Paintbrush, Link, Wand2, Target, Briefcase
 } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { toast } from 'react-hot-toast';
-import html2pdf from 'html2pdf.js';
 import ATSInsightsModal from './ATSInsightsModal';
 
 const TONES = [
@@ -79,7 +78,7 @@ function DropdownMenu({ items, active, onSelect, onClose }) {
   );
 }
 
-export default function StudioTopbarV3() {
+export default function StudioTopbarV3({ canvasRef }) {
   const {
     resumeData,
     updateSection,
@@ -90,13 +89,25 @@ export default function StudioTopbarV3() {
     resetWorkspace,
     setShowCommandPalette,
     activeDocument,
-    setActiveDocument
+    setActiveDocument,
+    isRecruiterMode,
+    setIsRecruiterMode,
+    importData,
+    isDesignPanelOpen,
+    setIsDesignPanelOpen,
+    design,
+    setDesign,
+    isTailoringPanelOpen,
+    setIsTailoringPanelOpen,
+    isHeatmapActive,
+    setIsHeatmapActive,
   } = useResumeStudio();
 
   const [toneOpen, setToneOpen]         = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
   const [exportOpen, setExportOpen]     = useState(false);
   const [atsInsightsOpen, setAtsInsightsOpen] = useState(false);
+  const [isMagicFitting, setIsMagicFitting] = useState(false);
 
   // Close dropdowns on outside click
   const closeAll = () => { setToneOpen(false); setTemplateOpen(false); setExportOpen(false); };
@@ -107,36 +118,260 @@ export default function StudioTopbarV3() {
 
   const activeTone = resumeData.tone || 'professional';
 
+  const handleMagicFit = async () => {
+    if (!canvasRef?.current) return;
+    
+    // An A4 page is roughly 1122px high at 96dpi. We use 1120 for a slight safety margin.
+    const MAX_PAGE_HEIGHT = 1120;
+    
+    if (canvasRef.current.offsetHeight <= MAX_PAGE_HEIGHT) {
+      toast.success("Resume already fits on one page perfectly!", { icon: '✨' });
+      return;
+    }
+
+    setIsMagicFitting(true);
+    const tid = toast.loading("Magic Fit: Calculating optimal layout...");
+    
+    let currentDesign = { ...design };
+    
+    // Helper to step and wait for React/DOM flush
+    const step = (newDesign) => {
+      return new Promise(resolve => {
+        setDesign(newDesign);
+        // Wait for React to re-render and ResizeObserver to fire (using slightly longer timeout to be safe)
+        setTimeout(() => {
+          resolve(canvasRef.current.offsetHeight);
+        }, 150);
+      });
+    };
+
+    try {
+      while (true) {
+        // Decrease properties incrementally
+        let modified = false;
+        if (currentDesign.margins > 24) {
+          currentDesign = { ...currentDesign, margins: currentDesign.margins - 4 };
+          modified = true;
+        } else if (currentDesign.lineHeight > 1.25) {
+          currentDesign = { ...currentDesign, lineHeight: Math.max(1.25, currentDesign.lineHeight - 0.05) };
+          modified = true;
+        } else if (currentDesign.fontSize > 10.5) {
+          currentDesign = { ...currentDesign, fontSize: Math.max(10.5, currentDesign.fontSize - 0.5) };
+          modified = true;
+        } 
+
+        if (!modified) {
+          toast.error("Content is too large to safely fit on one page.", { id: tid });
+          break;
+        }
+
+        const currentHeight = await step(currentDesign);
+        
+        if (currentHeight <= MAX_PAGE_HEIGHT) {
+          toast.success("Perfectly fitted to 1 page!", { id: tid, icon: '✨' });
+          break;
+        }
+      }
+    } catch (err) {
+      toast.dismiss(tid);
+    } finally {
+      setIsMagicFitting(false);
+    }
+  };
+
   const handleExport = async () => {
+    const toastId = toast.loading('Preparing high-fidelity vector PDF...');
+    
+    // Find the document
     const element = document.querySelector('.v3-document');
     if (!element) {
       toast.error('Resume document not found!');
       return;
     }
 
-    const toastId = toast.loading('Generating PDF...');
+    // 1. Create a hidden iframe
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'absolute';
+    iframe.style.width = '0px';
+    iframe.style.height = '0px';
+    iframe.style.border = 'none';
+    document.body.appendChild(iframe);
 
-    element.classList.add('pdf-export-mode');
-
-    // Wait briefly for CSS to apply
-    await new Promise(r => setTimeout(r, 100));
-
-    const opt = {
-      margin:       [0, 0, 0, 0],
-      filename:     `${docName.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.pdf`,
-      image:        { type: 'jpeg', quality: 0.98 },
-      html2canvas:  { scale: 2, useCORS: true, logging: false },
-      jsPDF:        { unit: 'px', format: [element.offsetWidth, element.offsetHeight], orientation: 'portrait' }
-    };
-
-    html2pdf().set(opt).from(element).save().then(() => {
-      toast.success('PDF downloaded successfully!', { id: toastId });
-      element.classList.remove('pdf-export-mode');
-    }).catch(err => {
-      console.error(err);
-      toast.error('Failed to generate PDF', { id: toastId });
-      element.classList.remove('pdf-export-mode');
+    // 2. Write basic HTML to iframe
+    const iframeDoc = iframe.contentWindow.document;
+    iframeDoc.open();
+    iframeDoc.write(`<html class="light"><head><title>${docName.replace(/[^a-z0-9\s]/gi, '')}</title>`);
+    
+    // 3. Copy all style tags and links from parent document
+    const styleTags = document.querySelectorAll('style, link[rel="stylesheet"]');
+    styleTags.forEach(tag => {
+      iframeDoc.write(tag.outerHTML);
     });
+
+    // Add specific print override styles
+    iframeDoc.write(`
+      <style>
+        @page { size: letter portrait; margin: 0; }
+        html, body { 
+          margin: 0; 
+          padding: 0; 
+          background: white !important; 
+          color-scheme: light !important;
+          -webkit-print-color-adjust: exact; 
+          print-color-adjust: exact; 
+        }
+        .studio-v3-root {
+          position: relative !important;
+          overflow: visible !important;
+          display: block !important;
+          height: auto !important;
+          background: white !important;
+          top: 0 !important;
+        }
+        .v3-document { 
+          box-shadow: none !important; 
+          margin: 0 !important; 
+          width: 850px !important;
+          min-width: 850px !important;
+          max-width: 850px !important;
+          transform: none !important;
+          padding: 60px 72px 90px !important;
+          box-sizing: border-box !important;
+          background-color: white !important; /* Force pristine white */
+          color: black !important;            /* Force absolute black text */
+        }
+        /* Hide all UI buttons and hidden bullets */
+        .v3-doc-add-btn, .v3-drag-handle, .v3-doc-entry-remove, .v3-bullet-add-btn, .v3-contact-icon, .v3-bullet-hidden-block { 
+          display: none !important; 
+        }
+        
+        /* Flatten inputs */
+        input, textarea { 
+          border: none !important; 
+          background: transparent !important; 
+          resize: none !important; 
+          outline: none !important; 
+          color: black !important; 
+          width: 100% !important;
+          box-sizing: border-box !important;
+          white-space: pre-wrap !important;
+        }
+        ::placeholder { color: transparent !important; }
+        
+        /* Flatten skills to pure text */
+        .v3-skill-chip {
+          background: transparent !important;
+          border: none !important;
+          padding: 0 !important;
+          color: black !important;
+        }
+        .v3-skill-chip::after { content: " · "; color: black; }
+        .v3-skill-chip:last-child::after { content: ""; }
+        
+        /* Flex Stability */
+        .v3-doc-entry-meta, .v3-skill-group-row { flex-wrap: nowrap !important; }
+        .v3-doc-entry-left, .v3-skill-items-textarea { flex: 1 1 100% !important; min-width: 0 !important; }
+        .v3-doc-entry-right, .v3-skill-category-input { flex-shrink: 0 !important; }
+        .v3-skill-category-input { width: 140px !important; }
+
+        /* === RHYTHM & COMPOSITION HARDENING === */
+        
+        /* 1. Strip Interactive Buffers from Bullets */
+        .v3-bullet-block {
+          padding: 0 !important;
+          margin: 0 !important;
+          gap: 8px !important;
+          background: transparent !important;
+        }
+        .v3-bullet-dot {
+          margin-top: 7px !important;
+        }
+        
+        /* 2. Standardize Vertical Density */
+        .v3-doc-section {
+          margin-bottom: 18px !important;
+        }
+        .v3-doc-section-title {
+          padding-top: 0 !important;
+          margin-top: 8px !important;
+          margin-bottom: 0 !important;
+          padding-bottom: 4px !important;
+        }
+        .v3-doc-entry {
+          margin-bottom: 10px !important;
+          padding-bottom: 10px !important;
+        }
+        .v3-doc-entry-meta {
+          margin-bottom: 2px !important;
+        }
+        .v3-doc-bullets {
+          margin-top: 4px !important;
+          gap: 3px !important;
+        }
+        
+        /* 3. Typography Rhythm */
+        .v3-bullet-textarea,
+        .v3-doc-summary-textarea,
+        .v3-doc-entry-title,
+        .v3-doc-entry-company,
+        .v3-doc-entry-duration,
+        .v3-doc-entry-location,
+        .v3-skill-category-input,
+        .v3-skill-items-textarea {
+          line-height: 1.5 !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+        .v3-doc-summary-textarea {
+          border-left: none !important;
+        }
+
+        /* 4. Header Alignment Engine */
+        .v3-doc-header {
+          margin-bottom: 20px !important;
+          padding-bottom: 0 !important;
+        }
+        .v3-doc-contact-sep {
+          margin: 0 6px !important;
+        }
+      </style>
+    `);
+    iframeDoc.write('</head><body>');
+    
+    // 4. Clone the resume element to avoid modifying the active DOM
+    const clone = element.cloneNode(true);
+    // Remove the recruiter mode class if active so inputs are visible
+    clone.classList.remove('recruiter-mode-active');
+    
+    // IMPORTANT: Since inputs don't clone their values via cloneNode, we must sync them
+    const originalTextareas = element.querySelectorAll('textarea');
+    const clonedTextareas = clone.querySelectorAll('textarea');
+    originalTextareas.forEach((t, i) => clonedTextareas[i].value = t.value);
+    
+    const originalInputs = element.querySelectorAll('input');
+    const clonedInputs = clone.querySelectorAll('input');
+    originalInputs.forEach((t, i) => clonedInputs[i].value = t.value);
+
+    // Append to iframe wrapped in .studio-v3-root to reconnect CSS variables
+    const wrapperDiv = iframeDoc.createElement('div');
+    wrapperDiv.className = 'studio-v3-root';
+    wrapperDiv.appendChild(clone);
+    iframeDoc.body.appendChild(wrapperDiv);
+
+    iframeDoc.write('</body></html>');
+    iframeDoc.close();
+
+    // 5. Wait for iframe to render, then print
+    iframe.onload = () => {
+      toast.dismiss(toastId);
+      toast.success('Ready! Please select "Save as PDF"');
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        // Clean up
+        setTimeout(() => document.body.removeChild(iframe), 1000);
+      }, 500);
+    };
   };
 
   const handleExportDocx = () => {
@@ -170,6 +405,24 @@ export default function StudioTopbarV3() {
           <span className="v3-topbar-logo">NeuraHire</span>
           <span className="v3-topbar-sep">/</span>
           <span className="v3-topbar-breadcrumb">Resume Studio</span>
+          {/* Magic Fit Button */}
+          {activeDocument === 'resume' && (
+            <button 
+              className="v3-topbar-btn v3-topbar-btn-primary" 
+              onClick={handleMagicFit}
+              disabled={isMagicFitting}
+              style={{
+                background: 'linear-gradient(135deg, hsl(262,80%,60%), hsl(290,80%,60%))',
+                border: 'none',
+                opacity: isMagicFitting ? 0.7 : 1
+              }}
+              title="Mathematically adjust margins and font size to perfectly fit 1 page"
+            >
+              <Wand2 size={13} className={isMagicFitting ? 'spin-anim' : ''} />
+              <span className="v3-hide-mobile">{isMagicFitting ? 'Fitting...' : 'Magic Fit'}</span>
+            </button>
+          )}
+
           <div className="v3-topbar-divider" />
 
           {/* Autosave indicator */}
@@ -254,47 +507,109 @@ export default function StudioTopbarV3() {
 
         <div className="v3-topbar-right">
 
-          {/* Tone chip */}
-          <div style={{ position: 'relative' }}>
-            <button
-              className={`v3-topbar-chip ${toneOpen ? 'active' : ''}`}
-              onClick={() => { setToneOpen(p => !p); setTemplateOpen(false); }}
-            >
-              {TONES.find(t => t.id === activeTone)?.label || 'Tone'}
-              <ChevronDown size={11} style={{ transition: 'transform 150ms', transform: toneOpen ? 'rotate(180deg)' : 'none' }} />
-            </button>
-            <AnimatePresence>
-              {toneOpen && (
-                <DropdownMenu
-                  items={TONES}
-                  active={activeTone}
-                  onSelect={(val) => updateSection('tone', val)}
-                  onClose={() => setToneOpen(false)}
-                />
-              )}
-            </AnimatePresence>
-          </div>
+          {/* Target JD Panel Toggle */}
+          <button
+            className={`v3-topbar-btn ${isTailoringPanelOpen ? 'active' : ''}`}
+            onClick={() => setIsTailoringPanelOpen(p => !p)}
+            style={{
+              color: isTailoringPanelOpen ? '#fff' : 'var(--v3-text-chrome)',
+              background: isTailoringPanelOpen ? 'rgba(99,102,241,0.85)' : 'transparent',
+              border: '1px solid rgba(99,102,241,0.2)',
+              marginRight: '4px',
+              padding: '0.4rem 0.6rem'
+            }}
+            title="Target JD (ATS Keyword Matcher)"
+          >
+            <Target size={14} />
+          </button>
 
-          {/* Template chip */}
-          <div style={{ position: 'relative' }}>
-            <button
-              className={`v3-topbar-chip ${templateOpen ? 'active' : ''}`}
-              onClick={() => { setTemplateOpen(p => !p); setToneOpen(false); }}
-            >
-              {TEMPLATES.find(t => t.id === activeTemplate)?.label || 'Template'}
-              <ChevronDown size={11} style={{ transition: 'transform 150ms', transform: templateOpen ? 'rotate(180deg)' : 'none' }} />
-            </button>
-            <AnimatePresence>
-              {templateOpen && (
-                <DropdownMenu
-                  items={TEMPLATES}
-                  active={activeTemplate}
-                  onSelect={setActiveTemplate}
-                  onClose={() => setTemplateOpen(false)}
-                />
-              )}
-            </AnimatePresence>
-          </div>
+          {/* Design Panel Toggle */}
+          <button
+            className={`v3-topbar-btn ${isDesignPanelOpen ? 'active' : ''}`}
+            onClick={() => setIsDesignPanelOpen(p => !p)}
+            style={{
+              color: isDesignPanelOpen ? '#fff' : 'var(--v3-text-chrome)',
+              background: isDesignPanelOpen ? 'rgba(99,102,241,0.85)' : 'transparent',
+              border: '1px solid rgba(99,102,241,0.2)',
+              marginRight: '4px',
+              padding: '0.4rem 0.6rem'
+            }}
+            title="Design Settings"
+          >
+            <Paintbrush size={14} />
+          </button>
+
+          {/* Heatmap Toggle */}
+          <button
+            className={`v3-topbar-btn ${isHeatmapActive ? 'active' : ''}`}
+            onClick={() => setIsHeatmapActive(!isHeatmapActive)}
+            style={{ 
+              color: isHeatmapActive ? '#fff' : '#f43f5e', 
+              background: isHeatmapActive ? '#f43f5e' : 'rgba(244, 63, 94, 0.1)',
+              border: '1px solid rgba(244, 63, 94, 0.2)',
+              marginRight: '4px',
+              padding: '0.4rem 0.6rem'
+            }}
+            title="Recruiter Eye-Tracking Heatmap"
+          >
+            <Eye size={14} />
+          </button>
+
+          {/* Recruiter View Toggle */}
+          <button
+            className={`v3-topbar-btn ${isRecruiterMode ? 'active' : ''}`}
+            onClick={() => setIsRecruiterMode(!isRecruiterMode)}
+            style={{ 
+              color: isRecruiterMode ? '#fff' : '#818cf8', 
+              background: isRecruiterMode ? '#818cf8' : 'rgba(129, 140, 248, 0.1)',
+              border: '1px solid rgba(129, 140, 248, 0.2)',
+              marginLeft: '4px',
+              marginRight: '8px',
+              padding: '0.4rem 0.6rem'
+            }}
+            title="Recruiter Analysis Mode"
+          >
+            <Briefcase size={14} />
+          </button>
+
+          {/* Import Button */}
+          <button
+            className="v3-topbar-btn"
+            onClick={() => {
+              if (window.confirm('Importing a new PDF will overwrite your current workspace. Continue?')) {
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = 'application/pdf';
+                fileInput.onchange = async (e) => {
+                  const file = e.target.files[0];
+                  if (!file) return;
+                  const toastId = toast.loading("NeuraHire AI Extracting...");
+                  try {
+                    const { importResumeFromPDF } = await import('../../utils/studioAPI');
+                    const parsedData = await importResumeFromPDF(file);
+                    importData(parsedData); // Use from context
+                    toast.success("Resume imported successfully!");
+                  } catch (err) {
+                    toast.error("Failed to import resume.");
+                  } finally {
+                    toast.dismiss(toastId);
+                  }
+                };
+                fileInput.click();
+              }
+            }}
+            style={{ 
+              background: 'rgba(255, 255, 255, 0.05)', 
+              color: 'var(--v3-text-hi)', 
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              marginRight: '8px'
+            }}
+            title="Import PDF Resume"
+          >
+            <FileText size={13} />
+            Import
+          </button>
+
 
           {/* Export Dropdown */}
           <div style={{ position: 'relative' }}>

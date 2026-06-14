@@ -23,6 +23,7 @@ import {
 // === COMPONENTS ===
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
+import CompanyLogos from "./components/CompanyLogos";
 import HowItWorks from "./components/HowItWorks";
 import UploadForm from "./components/UploadForm";
 import ResultCard from "./components/ResultCard";
@@ -51,6 +52,8 @@ import SEO from "./components/SEO";
 // === PAGES (LAZY-LOADED FOR CODE-SPLITTING) ===
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const MyReports = lazy(() => import("./pages/MyReports"));
 const AIInterview = lazy(() => import("./pages/AIInterview"));
 const ResumeStudio = lazy(() => import("./pages/ResumeStudio"));
@@ -66,6 +69,7 @@ const About = lazy(() => import("./pages/About"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const Security = lazy(() => import("./pages/Security"));
 const AITransparency = lazy(() => import("./pages/AITransparency"));
+const PublicResumeView = lazy(() => import("./pages/PublicResumeView"));
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ResumeProvider } from "./context/ResumeContext";
 import { SubscriptionProvider } from "./context/SubscriptionContext";
@@ -151,6 +155,7 @@ function AnimatedRoutes({
                           {/* === ACT 1: HERO — The Vision Hook === */}
                           <section id="hero">
                             <HeroSection />
+                            <CompanyLogos />
                           </section>
 
                           {/* === ACT 2: TRUST — Immediate Credibility === */}
@@ -198,13 +203,15 @@ function AnimatedRoutes({
                                 </Motion.div>
                                 <Motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
                                   <TargetRoleOptimizer data={result} />
+                                </Motion.div>
+                                <Motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }}>
+                                  <ResultCard data={result} onReset={handleReset} onExportPDF={handleExportPDF} />
+                                </Motion.div>
+                                <Motion.div initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6 }}>
                                   <CoverLetterCard
                                     resumeText={JSON.stringify(result.data || result)}
                                     defaultRole={(result.data?.recommended_roles || result?.recommended_roles || [])[0] || ""}
                                   />
-                                </Motion.div>
-                                <Motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }}>
-                                  <ResultCard data={result} onReset={handleReset} onExportPDF={handleExportPDF} />
                                 </Motion.div>
                               </Motion.div>
                             )}
@@ -348,6 +355,14 @@ function AnimatedRoutes({
                 }
               />
               <Route
+                path="/p/:resumeId"
+                element={
+                  <PageTransition>
+                    <PublicResumeView />
+                  </PageTransition>
+                }
+              />
+              <Route
                 path="/ai-transparency"
                 element={
                   <PageTransition>
@@ -388,6 +403,22 @@ function AnimatedRoutes({
               element={
                 <PageTransition>
                   <Register />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/forgot-password"
+              element={
+                <PageTransition>
+                  <ForgotPassword />
+                </PageTransition>
+              }
+            />
+            <Route
+              path="/reset-password"
+              element={
+                <PageTransition>
+                  <ResetPassword />
                 </PageTransition>
               }
             />

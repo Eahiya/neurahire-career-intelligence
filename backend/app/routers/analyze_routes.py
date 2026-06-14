@@ -35,6 +35,27 @@ class AnalyzeTextRequest(BaseModel):
 
 # Centralized LLM Gateway active
 
+def check_monthly_analysis_limit(user, db: Session):
+    if not user:
+        return
+    # Admin bypass
+    if user.email and user.email.lower() == "eahiyaazad@gmail.com":
+        return
+        
+    now = datetime.now(timezone.utc)
+    current_month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    
+    count = db.query(AnalysisHistory).filter(
+        AnalysisHistory.user_id == user.id,
+        AnalysisHistory.created_at >= current_month_start
+    ).count()
+    
+    if count >= 3:
+        raise HTTPException(
+            status_code=403,
+            detail="MONTHLY_LIMIT_EXCEEDED"
+        )
+
 @router.post("/analyze_v2")
 @limiter.limit("5/minute")
 async def analyze_v2(
@@ -67,6 +88,7 @@ async def analyze_v2(
 
         # -------- Credit Gate (authenticated users) --------
         if user:
+            check_monthly_analysis_limit(user, db)
             GATE_RESUME_SCAN.check(user, db)
 
         # -------- Save temp resume --------
@@ -175,6 +197,9 @@ async def analyze_v2(
                 final_score=results["final_score"],
                 recommended_roles=recommended_roles,
                 confidence_scores=confidence_scores,
+                matched_skills=results.get("matched_skills", []),
+                missing_skills=results.get("missing_skills", []),
+                suggestions=results.get("suggestions", []),
                 created_at=datetime.now(timezone.utc),
             )
             db.add(history_entry)
@@ -286,7 +311,8 @@ async def recruiter_pov(resume: UploadFile = File(...)):
 async def analyze_raw_text(
     request: Request,
     payload: AnalyzeTextRequest,
-    current_user=Depends(get_current_user)
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
 ):
     """
     ✅ Accepts raw text (bypassing PDF parsing) for the Live Resume Studio features.
@@ -294,6 +320,9 @@ async def analyze_raw_text(
     Requires authentication.
     """
     try:
+        if current_user:
+            check_monthly_analysis_limit(current_user, db)
+            
         raw_text = payload.text.strip()
         job_desc = payload.job_description.strip()
 

@@ -254,5 +254,8 @@ def get_single_history(
         "final_score": record.final_score,
         "recommended_roles": _safe_json(record.recommended_roles, list_field=True),
         "confidence_scores": _safe_json(record.confidence_scores, list_field=True),
+        "matched_skills": _safe_json(record.matched_skills, list_field=True),
+        "missing_skills": _safe_json(record.missing_skills, list_field=True),
+        "suggestions": _safe_json(record.suggestions, list_field=True),
         "created_at": record.created_at.isoformat() if record.created_at else None,
     }

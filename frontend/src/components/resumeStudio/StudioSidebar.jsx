@@ -3,12 +3,14 @@
 // Left Sidebar — Sections, Templates, Versions, AI Tools
 // =========================================
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   User, Briefcase, BookOpen, Star, Code, Award,
   Layout, History, Cpu, ChevronRight, Clock, RotateCcw,
-  Sparkles, FileText, Layers
+  Sparkles, FileText, Layers, Loader2
 } from 'lucide-react';
+import { useResumeStudio } from '../../context/ResumeStudioContext';
+import { importResumeFromPDF } from '../../utils/studioAPI';
 
 const SECTIONS = [
   { id: 'contact',        label: 'Contact',        icon: User },
@@ -40,16 +42,51 @@ const TONES = [
 
 // ─── Section Navigator ────────────────────────────────
 function SectionNav({ activeSection, onNavigate }) {
+  const { importData } = useResumeStudio();
+  const [isImporting, setIsImporting] = useState(false);
+
   const scrollToSection = (id) => {
     onNavigate(id);
     const el = document.getElementById(`section-${id}`);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setIsImporting(true);
+    try {
+      const parsedData = await importResumeFromPDF(file);
+      importData(parsedData);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to import resume. Ensure it is a valid PDF.");
+    } finally {
+      setIsImporting(false);
+      e.target.value = ''; // Reset input
+    }
+  };
+
   return (
     <div className="sidebar-group">
-      <div className="sidebar-group-label">
-        <Layers size={12} /> Sections
+      <div className="sidebar-group-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span><Layers size={12} style={{marginRight: '4px'}}/> Sections</span>
+        <input 
+          type="file" 
+          id="sidebar-import-input" 
+          accept="application/pdf" 
+          style={{ display: 'none' }} 
+          onChange={handleFileChange} 
+        />
+        <button 
+          onClick={() => document.getElementById('sidebar-import-input').click()}
+          style={{ background: 'transparent', border: 'none', color: '#818cf8', cursor: 'pointer', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}
+          disabled={isImporting}
+        >
+          {isImporting ? <Loader2 size={10} className="spinner" /> : <FileText size={10} />}
+          {isImporting ? 'Parsing...' : 'Import'}
+        </button>
       </div>
       <nav className="section-nav">
         {SECTIONS.map(({ id, label, icon: Icon }) => (

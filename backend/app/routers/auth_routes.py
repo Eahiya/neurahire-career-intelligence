@@ -3,7 +3,7 @@ import logging
 from fastapi import APIRouter, HTTPException, Form, Depends, Request
 from sqlalchemy.orm import Session
 from app.database import User, get_db
-from app.auth import hash_password, verify_password, create_access_token, create_refresh_token, verify_refresh_token
+from app.auth import hash_password, verify_password, create_access_token, create_refresh_token, verify_refresh_token, create_reset_token, verify_reset_token
 from app.limiter_config import limiter
 from app.services.logger_service import log_event
 
@@ -99,3 +99,49 @@ def refresh_token(refresh_token: str = Form(...)):
         "token": new_access_token,
         "refresh_token": new_refresh_token
     }
+
+@router.post("/forgot-password")
+@limiter.limit("5/minute")
+def forgot_password(
+    request: Request,
+    email: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    email_norm = (email or "").strip().lower()
+    user = db.query(User).filter(User.email == email_norm).first()
+    
+    if user:
+        token = create_reset_token({"sub": str(user.id)})
+        reset_link = f"http://localhost:5173/reset-password?token={token}"
+        # For development, print the link to the console
+        print("\n" + "="*60)
+        print(f"🔒 SECURE PASSWORD RESET LINK FOR {user.email}:")
+        print(reset_link)
+        print("="*60 + "\n")
+        log_event("auth_event", f"Password reset requested for {email_norm}", route="/forgot-password")
+        
+    return {"message": "If the email is registered, a password reset link has been sent."}
+
+@router.post("/reset-password")
+@limiter.limit("5/minute")
+def reset_password(
+    request: Request,
+    token: str = Form(...),
+    password: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    payload = verify_reset_token(token)
+    if not payload:
+        raise HTTPException(status_code=400, detail="Invalid or expired password reset token.")
+        
+    user_id = payload.get("sub")
+    user = db.query(User).filter(User.id == int(user_id)).first()
+    if not user:
+        raise HTTPException(status_code=400, detail="User not found.")
+        
+    user.password = hash_password(password)
+    db.commit()
+    
+    log_event("auth_event", f"Password reset successful for {user.email}", route="/reset-password")
+    
+    return {"message": "Password has been updated successfully."}

@@ -158,3 +158,103 @@
     display: none !important;
   }
 }
+
+/* Expandable Accordion Rows */
+.db-table__row-wrapper {
+  background: transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s;
+}
+.db-table__row-wrapper.expanded {
+  background: rgba(255, 255, 255, 0.02);
+}
+.db-table__row.accordion-row {
+  border-bottom: none;
+  transition: background 0.2s;
+}
+.db-table__row.accordion-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.accordion-icon {
+  color: #a1a1aa;
+  transition: transform 0.3s ease;
+}
+
+/* Expanded Panel */
+.reports-expanded-panel {
+  background: rgba(15, 23, 42, 0.4);
+  border-top: 1px solid rgba(255,255,255,0.03);
+}
+.rep-exp-inner {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.rep-exp-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 2rem;
+}
+.rep-exp-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #f8fafc;
+  font-weight: 600;
+  margin: 0 0 1rem 0;
+}
+.rep-exp-metrics {
+  display: flex;
+  gap: 1.5rem;
+}
+.rep-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rm-lbl {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+.rm-val {
+  font-size: 1.4rem;
+  color: #f8fafc;
+  font-weight: 800;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.rep-exp-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gap-pill {
+  background: rgba(244, 63, 94, 0.1) !important;
+  color: #f43f5e !important;
+  border: 1px solid rgba(244, 63, 94, 0.2) !important;
+}
+.clean-pill {
+  background: rgba(16, 185, 129, 0.1) !important;
+  color: #10b981 !important;
+  border: 1px solid rgba(16, 185, 129, 0.2) !important;
+}
+.rep-exp-actions {
+  display: flex;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+@media (max-width: 768px) {
+  .rep-exp-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .rep-exp-actions {
+    flex-direction: column;
+  }
+}

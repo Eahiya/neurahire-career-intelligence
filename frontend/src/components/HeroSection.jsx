@@ -368,7 +368,7 @@ export default function HeroSection() {
               textTransform: "uppercase",
             }}>
               <Sparkles size={12} />
-              AI-Native Career Operating System
+              AI-Career Intelligence System
             </div>
           </motion.div>
 

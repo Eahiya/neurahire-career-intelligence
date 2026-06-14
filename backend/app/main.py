@@ -191,3 +191,4 @@ def get_db_session():
 app.include_router(api_router, prefix="/api")
 
 logger.info("✅ Version + Rejection + Role Mismatch + Risk ENABLED")
+

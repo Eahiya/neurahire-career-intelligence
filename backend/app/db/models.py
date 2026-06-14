@@ -57,6 +57,10 @@ class AnalysisHistory(Base):
 
     recommended_roles = Column(JSONBType, nullable=True)
     confidence_scores = Column(JSONBType, nullable=True)
+    
+    matched_skills = Column(JSONBType, nullable=True)
+    missing_skills = Column(JSONBType, nullable=True)
+    suggestions = Column(JSONBType, nullable=True)
 
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
 

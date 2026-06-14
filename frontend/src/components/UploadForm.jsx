@@ -8,7 +8,7 @@ import { toast } from "react-hot-toast";
 import { analyzeResume } from "../utils/apiClient";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { UploadCloud, X, FileText, ArrowRight, Sparkles } from "lucide-react";
+import { UploadCloud, X, FileText, ArrowRight, Sparkles, Lock } from "lucide-react";
 import UploadProgressBar from "./UploadProgressBar";
 
 export default function UploadForm({ onAnalyze, onStartLoading }) {
@@ -16,6 +16,7 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
   const [jobDesc, setJobDesc] = useState("");
   const [loading, setLoading] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [limitReached, setLimitReached] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
   const inputRef = useRef();
@@ -44,6 +45,10 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
     setLoading(true);
     try {
       const result = await analyzeResume(file, jobDesc);
+      if (result?.error === "MONTHLY_LIMIT_EXCEEDED" || (result?.detail && result.detail.includes("MONTHLY_LIMIT_EXCEEDED"))) {
+        setLimitReached(true);
+        return;
+      }
       if (result?.error) throw new Error(result.error);
       onAnalyze?.(result);
       toast.success(user?.name ? `Analysis complete, ${user.name.split(" ")[0]}!` : "AI Analysis Complete!");
@@ -81,6 +86,7 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
       </motion.div>
 
       <div className="uf-wrap">
+        {!limitReached && (
         <form className="uf-form" onSubmit={handleSubmit} noValidate>
         {/* Card Header */}
         <div className="uf-card-header">
@@ -176,6 +182,33 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
         </motion.button>
           <UploadProgressBar active={loading} />
         </form>
+        )}
+
+        {limitReached && (
+          <motion.div 
+            className="uf-limit-reached"
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.4, type: "spring", bounce: 0.4 }}
+          >
+            <div className="uf-limit-icon">
+              <Lock size={32} color="#f59e0b" />
+            </div>
+            <h3 className="uf-limit-title">Monthly Limit Reached</h3>
+            <p className="uf-limit-desc">
+              You've used all 3 of your free resume analyses for this month. 
+              Our AI servers require significant compute to provide deep intelligence.
+            </p>
+            <div className="uf-limit-date">
+              Limit resets on the 1st of next month.
+            </div>
+            <div className="uf-limit-actions">
+              <button className="ds-btn-secondary" onClick={() => navigate("/my-reports")}>
+                <FileText size={16} /> View Past Reports
+              </button>
+            </div>
+          </motion.div>
+        )}
       </div>
 
       <style>{`
@@ -250,6 +283,35 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
         }
         .uf-submit:hover:not(:disabled) { background:var(--primary-hover); box-shadow:0 8px 24px rgba(99,102,241,0.35); }
         .uf-submit:disabled { opacity:0.65; cursor:not-allowed; }
+        
+        /* Limit Reached UI */
+        .uf-limit-reached {
+          background: var(--bg-card); border: 1px solid rgba(245,158,11,0.3);
+          border-radius: var(--radius-xl); padding: 3rem 2rem;
+          text-align: center; display: flex; flex-direction: column; align-items: center;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        .uf-limit-icon {
+          width: 64px; height: 64px; background: rgba(245,158,11,0.1);
+          border-radius: 50%; display: flex; align-items: center; justify-content: center;
+          margin-bottom: 1.25rem; border: 1px solid rgba(245,158,11,0.2);
+        }
+        .uf-limit-title {
+          font-family: 'Inter', sans-serif; font-size: 1.5rem; font-weight: 600;
+          color: #f3f4f6; margin-bottom: 0.75rem;
+        }
+        .uf-limit-desc {
+          color: #9ca3af; font-size: 0.95rem; line-height: 1.6; max-width: 400px;
+          margin-bottom: 1.25rem;
+        }
+        .uf-limit-date {
+          display: inline-block; background: rgba(255,255,255,0.05);
+          padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem;
+          color: #d1d5db; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 2rem;
+        }
+        .uf-limit-actions {
+          display: flex; gap: 1rem; justify-content: center; width: 100%;
+        }
 
         /* Mobile Responsive */
         @media (max-width: 768px) {
@@ -318,6 +380,63 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
             padding: 1rem;
             font-size: 1rem;
           }
+        }
+
+        /* ─── Monthly Limit Graceful Fallback ─── */
+        .uf-limit-reached {
+          background: rgba(15, 23, 42, 0.4);
+          backdrop-filter: blur(24px);
+          -webkit-backdrop-filter: blur(24px);
+          border: 1px solid rgba(245, 158, 11, 0.2);
+          border-radius: var(--radius-xl);
+          padding: 3.5rem 2rem;
+          text-align: center;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 1.25rem;
+          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+          position: relative;
+          overflow: hidden;
+        }
+        .uf-limit-reached::before {
+          content: "";
+          position: absolute;
+          top: 0; left: 0; width: 100%; height: 4px;
+          background: linear-gradient(90deg, transparent, #f59e0b, transparent);
+        }
+        .uf-limit-icon {
+          width: 64px; height: 64px;
+          border-radius: 50%;
+          background: rgba(245, 158, 11, 0.1);
+          display: flex; align-items: center; justify-content: center;
+          box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+          margin-bottom: 0.5rem;
+        }
+        .uf-limit-title {
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: #f3f4f6;
+          margin: 0;
+          font-family: 'Inter', sans-serif;
+        }
+        .uf-limit-desc {
+          font-size: 0.95rem;
+          color: #9ca3af;
+          max-width: 480px;
+          line-height: 1.6;
+          margin: 0;
+        }
+        .uf-limit-date {
+          font-size: 0.85rem;
+          color: #f59e0b;
+          font-weight: 600;
+          background: rgba(245, 158, 11, 0.08);
+          padding: 6px 12px;
+          border-radius: 6px;
+        }
+        .uf-limit-actions {
+          margin-top: 1.5rem;
         }
 
         @media (max-width: 480px) {

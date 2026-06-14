@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Shield, Brain, Target, Compass, Lock, Eye, Zap, Sparkles, Scale, TrendingUp } from "lucide-react";
 import Footer from "../components/Footer";
 import SEO from "../components/SEO";
+import founderImage from "../assets/profile.png";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -159,7 +160,7 @@ export default function About() {
       <section style={{ padding: "10rem 1.5rem", background: "rgba(2, 6, 23, 0.5)", borderTop: "1px solid rgba(255,255,255,0.02)" }}>
         <div style={{ maxWidth: "1000px", margin: "0 auto" }}>
           <div className="nh-founder-flex">
-            {/* Image Placeholder */}
+            {/* Founder Image */}
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
@@ -167,18 +168,16 @@ export default function About() {
               transition={{ duration: 0.8, ease: EASE }}
               style={{
                 width: "100%", maxWidth: "400px", aspectRatio: "4/5",
-                background: "rgba(255,255,255,0.02)", borderRadius: "24px",
-                border: "1px dashed rgba(255,255,255,0.1)", display: "flex",
-                alignItems: "center", justifyContent: "center", flexShrink: 0,
-                position: "relative", overflow: "hidden"
+                borderRadius: "24px", flexShrink: 0,
+                position: "relative", overflow: "hidden",
+                boxShadow: "0 20px 40px rgba(0,0,0,0.4)"
               }}
             >
-              <div style={{ color: "#64748b", fontSize: "0.9rem", textAlign: "center", padding: "2rem" }}>
-                <div style={{ width: "64px", height: "64px", borderRadius: "50%", background: "rgba(99, 102, 241, 0.05)", margin: "0 auto 1rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <Eye size={24} style={{ color: "#818cf8", opacity: 0.5 }} />
-                </div>
-                Founder Profile Picture<br/>(Drop image here)
-              </div>
+              <img 
+                src={founderImage} 
+                alt="Eahiya - Founder of NeuraHire" 
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} 
+              />
             </motion.div>
 
             {/* Content */}

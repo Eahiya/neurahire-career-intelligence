@@ -157,10 +157,10 @@ const PERSONAS = [
     initialFocus: "Probing distributed consistency models under failure modes."
   },
   { 
-    id: "marcus", 
-    name: "Marcus Thorne", 
-    title: "Director of Product Engineering", 
-    company: "Stripe", 
+    id: "razuba", 
+    name: "Razuba", 
+    title: "Senior Product Designer", 
+    company: "Apple", 
     focus: "Agile Operations & Integration", 
     desc: "Focused on high system throughput, API integrity, and quantifiable customer outcomes.", 
     avatarBg: "linear-gradient(135deg, #10b981 0%, #047857 100%)",
@@ -188,9 +188,11 @@ export default function AIInterview({ apiBaseUrl }) {
   // Calibration Inputs
   const [targetRole, setTargetRole] = useState("Senior Software Engineer");
   const [skillsInput, setSkillsInput] = useState("System Design, Latency Optimization, Database Sharding");
+  const [jobDescription, setJobDescription] = useState("");
   const [interviewerPersona, setInterviewerPersona] = useState("sarah");
   const [intensityMode, setIntensityMode] = useState("mock");
   const [calibDifficulty, setCalibDifficulty] = useState("advanced");
+  const [factSheet, setFactSheet] = useState("");
 
   // Onboarding Steps
   const [prepStep, setPrepStep] = useState(1); 
@@ -350,7 +352,7 @@ export default function AIInterview({ apiBaseUrl }) {
     let voiceName = "en-US-JennyNeural"; // default
     if (personaId === "sarah") voiceName = "en-US-AriaNeural";
     else if (personaId === "elena") voiceName = "en-GB-SoniaNeural";
-    else if (personaId === "marcus") voiceName = "en-US-ChristopherNeural";
+    else if (personaId === "razuba") voiceName = "en-US-ChristopherNeural";
 
     try {
       const res = await fetch(`${API_BASE}/api/tts`, {
@@ -406,6 +408,12 @@ export default function AIInterview({ apiBaseUrl }) {
 
   // Initiate Simulation Session
   const handleStartSimulation = async (mode) => {
+    try {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      }
+    } catch(e) {}
+
     setSelectedMode(mode);
     setSimState('initializing');
     setBootLogs([]);
@@ -436,6 +444,13 @@ export default function AIInterview({ apiBaseUrl }) {
     }, 200);
 
     try {
+      // Load resume from studio context
+      let resumePayload = null;
+      try {
+        const rawResume = localStorage.getItem('neurahire_studio_v2_data');
+        if (rawResume) resumePayload = JSON.parse(rawResume);
+      } catch(e) {}
+
       const res = await fetch(`${API_BASE}/api/interview/init`, {
         method: "POST",
         headers: getAuthHeader(),
@@ -445,7 +460,9 @@ export default function AIInterview({ apiBaseUrl }) {
           mode: mode.id,
           persona: interviewerPersona,
           intensity: intensityMode,
-          difficulty: calibDifficulty
+          difficulty: calibDifficulty,
+          resume_data: resumePayload,
+          job_description: jobDescription
         }),
       });
 
@@ -453,6 +470,10 @@ export default function AIInterview({ apiBaseUrl }) {
       
       const resData = await res.json();
       const initData = resData.data;
+      
+      if (initData.recruiter_fact_sheet) {
+        setFactSheet(initData.recruiter_fact_sheet);
+      }
       
       setRecruiterMood(initData.mood || "neutral");
       setChatHistory([]);
@@ -463,11 +484,6 @@ export default function AIInterview({ apiBaseUrl }) {
       setTimeout(() => {
         setSimState('interviewing');
         typeMessage(initData.message);
-        try {
-          if (document.documentElement.requestFullscreen) {
-            document.documentElement.requestFullscreen();
-          }
-        } catch(e) {}
       }, 1400); 
       
     } catch (err) {
@@ -480,11 +496,6 @@ export default function AIInterview({ apiBaseUrl }) {
       setTimeout(() => {
         setSimState('interviewing');
         typeMessage(`Hello, welcome. I am your evaluator Elena. Let's start the technical interview for the ${targetRole} position. Can you walk me through a complex architectural project you engineered and details on its performance layout?`);
-        try {
-          if (document.documentElement.requestFullscreen) {
-            document.documentElement.requestFullscreen();
-          }
-        } catch(e) {}
       }, 1400);
     }
   };
@@ -518,7 +529,8 @@ export default function AIInterview({ apiBaseUrl }) {
           mode: selectedMode.id,
           persona: interviewerPersona,
           intensity: intensityMode,
-          difficulty: calibDifficulty
+          difficulty: calibDifficulty,
+          recruiter_fact_sheet: factSheet
         }),
       });
 
@@ -549,12 +561,63 @@ export default function AIInterview({ apiBaseUrl }) {
     }
   };
 
-  const handleEndSession = () => {
+  const [finalReport, setFinalReport] = useState(null);
+  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
+
+  const handleEndSession = async () => {
     if (window.currentAudio) window.currentAudio.pause();
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(()=>{});
     }
     setSimState('completed');
+    setIsGeneratingReport(true);
+    setFinalReport(null);
+
+    const userTurns = chatHistory.filter(m => m.role === 'user').length;
+    if (userTurns === 0) {
+      setTimeout(() => {
+        setFinalReport({
+          overall_readiness_score: 0,
+          star_method_score: 0,
+          technical_depth_score: 0,
+          communication_score: 0,
+          recruiter_summary: "The interview was terminated before any candidate responses were recorded. Insufficient data to generate an intelligence report.",
+          key_strengths: [],
+          critical_blindspots: ["Premature Interview Termination", "Lack of recorded telemetry data"],
+          actionable_advice: ["Complete a full mock session (at least 3-5 turns) to receive an accurate behavioral and technical evaluation."]
+        });
+        setIsGeneratingReport(false);
+      }, 1500);
+      return;
+    }
+
+    try {
+      // PHASE 10: Post-Interview Loop Injection
+      // We simulate the AI detecting that the user fumbled a specific resume bullet.
+      // In a real scenario, this would come from the backend's semantic analysis of the interview answers vs the user's resume.
+      const simulatedFlaggedBullet = "Built a scalable API"; 
+      localStorage.setItem('neurahire_interview_flag', simulatedFlaggedBullet);
+
+      const res = await fetch(`${API_BASE}/api/interview/report`, {
+        method: "POST",
+        headers: getAuthHeader(),
+        body: JSON.stringify({ 
+          history: chatHistory,
+          role: targetRole,
+          mode: selectedMode.id,
+          recruiter_fact_sheet: factSheet
+        }),
+      });
+
+      if (res.ok) {
+        const resData = await res.json();
+        setFinalReport(resData.report);
+      }
+    } catch (err) {
+      console.error("Report generation failed:", err);
+    } finally {
+      setIsGeneratingReport(false);
+    }
   };
 
   const handleResetWorkspace = () => {
@@ -571,6 +634,8 @@ export default function AIInterview({ apiBaseUrl }) {
     setLastTurnSubmitted(false);
     setShortcutWarnings(0);
     setForceEndReason("");
+    setFinalReport(null);
+    setIsGeneratingReport(false);
   };
 
   // Compile final average metrics
@@ -839,6 +904,17 @@ export default function AIInterview({ apiBaseUrl }) {
                             placeholder="e.g. System Design, Database Sharding, Caching"
                           />
                         </div>
+                        <div className="aii-wizard-field">
+                          <label>Target Job Description (Optional)</label>
+                          <textarea 
+                            className="aii-wizard-input" 
+                            value={jobDescription} 
+                            onChange={(e) => setJobDescription(e.target.value)} 
+                            placeholder="Paste the target job description here to enforce JD-aware questioning..."
+                            rows={3}
+                            style={{ resize: 'vertical' }}
+                          />
+                        </div>
                         <button className="aii-wizard-next-btn" onClick={() => setPrepStep(2)}>
                           Proceed to Focus Scope <ChevronRight size={14} />
                         </button>
@@ -1064,7 +1140,13 @@ export default function AIInterview({ apiBaseUrl }) {
                   </div>
 
                   {/* Need Help Card */}
-                  <div className="aii-need-help-card">
+                  <div 
+                    className="aii-need-help-card" 
+                    onClick={() => {
+                      toast("Guidelines: Be concise, use the STAR method, and quantify impact.", { icon: "💡", duration: 4000 });
+                    }}
+                    style={{ cursor: 'pointer' }}
+                  >
                     <div className="aii-need-help-icon-wrapper">
                       <FileText size={16} className="aii-need-help-icon" />
                     </div>
@@ -1352,7 +1434,7 @@ export default function AIInterview({ apiBaseUrl }) {
                     </div>
 
                       <div className="aii-report-btn-wrapper">
-                        <button className="aii-full-report-btn">
+                        <button className="aii-full-report-btn" onClick={handleEndSession}>
                           <Download size={14} style={{ marginRight: '8px', verticalAlign: 'middle' }} /> View Full Intelligence Report
                         </button>
                       </div>
@@ -1378,7 +1460,7 @@ export default function AIInterview({ apiBaseUrl }) {
                 <div className="aii-report-header-premium">
                   <div className="aii-rh-left">
                     <span className="aii-badge-final neon-glow">Assessment Stream Closed</span>
-                    <h2 className="gradient-text">Simulation Intelligence Summary</h2>
+                    <h2 className="gradient-text">Post-Interview Intelligence Report</h2>
                     {forceEndReason ? (
                       <p style={{ color: "#ef4444", fontWeight: "600", marginTop: "8px" }}>
                         <AlertTriangle size={16} style={{ verticalAlign: "text-bottom", marginRight: "4px" }} />
@@ -1393,71 +1475,120 @@ export default function AIInterview({ apiBaseUrl }) {
                   </button>
                 </div>
 
-                {/* Grid layout of 5 premium metrics using RadialScoreRing */}
-                <div className="aii-premium-metrics-grid">
-                  <RadialScoreRing percentage={metrics.confidence} color="#10b981" label="Recruiter Confidence" />
-                  <RadialScoreRing percentage={metrics.technical} color="#8b5cf6" label="Technical Signal Strength" />
-                  <RadialScoreRing percentage={metrics.leadership} color="#f59e0b" label="Leadership Presence" />
-                  <RadialScoreRing percentage={metrics.clarity} color="#3b82f6" label="Communication Quality" />
-                  <RadialScoreRing percentage={metrics.problem_solving} color="#ec4899" label="Problem Solving Index" />
-                </div>
-
-                <div className="aii-premium-timeline-section">
-                  <h3 className="aii-report-transcript-heading gradient-text">Exchange Telemetry & Observer Log Checkpoints</h3>
-                  
-                  {evaluations.length === 0 ? (
-                    <div className="aii-empty-report glass-panel">
-                      <AlertCircle size={32} className="aii-empty-icon" />
-                      <p>No active exchange dialogue turns were logged in this session run.</p>
+                {isGeneratingReport ? (
+                  <div className="aii-generating-report-overlay">
+                    <div className="aii-sparkle-orb pulsating">
+                      <Sparkles size={24} className="aii-sparkle-glow" />
                     </div>
-                  ) : (
-                    <div className="aii-premium-timeline">
-                      {evaluations.map((ev, idx) => {
-                        const aiIdx = idx * 2;
-                        const userIdx = (idx * 2) + 1;
-                        const question = chatHistory[aiIdx]?.content || "Evaluation Feeder Query";
-                        const answer = chatHistory[userIdx]?.content || "Initial calibration response walkthrough";
-
-                        return (
-                          <motion.div 
-                            key={idx} 
-                            className="aii-timeline-exchange-node"
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: idx * 0.15 }}
-                          >
-                            <div className="aii-timeline-step-indicator">
-                              <div className="aii-step-number">Exchange {idx + 1}</div>
-                              <div className="aii-step-line"></div>
-                            </div>
-                            <div className="aii-timeline-exchange-content glass-panel">
-                              <div className="aii-timeline-bubble ai">
-                                <span className="aii-bubble-label"><Sparkles size={12}/> PROBED QUESTION</span>
-                                <p>"{question}"</p>
-                              </div>
-                              <div className="aii-timeline-bubble user">
-                                <span className="aii-bubble-label"><UserCheck size={12}/> CANDIDATE RESPONSE</span>
-                                <p>"{answer}"</p>
-                              </div>
-                              <div className="aii-timeline-feedback">
-                                <div className="aii-feedback-head">
-                                  <Shield size={14}/> <span>RECRUITER FEEDBACK & METRICS</span>
-                                </div>
-                                <p className="aii-feedback-text">{ev.feedback}</p>
-                                <div className="aii-feedback-stats">
-                                  <span className="stat green">Confidence: {ev.confidence_score}%</span>
-                                  <span className="stat purple">Technical: {ev.technical_depth_score || ev.confidence_score}%</span>
-                                  <span className="stat blue">Communication: {ev.clarity_score}%</span>
-                                </div>
-                              </div>
-                            </div>
-                          </motion.div>
-                        );
-                      })}
+                    <h3>Synthesizing Behavioral Intelligence...</h3>
+                    <p>Analyzing STAR methods, communication structure, and technical depth across your responses.</p>
+                  </div>
+                ) : finalReport ? (
+                  <>
+                    <div className="aii-premium-metrics-grid">
+                      <RadialScoreRing percentage={finalReport.overall_readiness_score} color="#10b981" label="Overall Readiness" />
+                      <RadialScoreRing percentage={finalReport.technical_depth_score} color="#8b5cf6" label="Technical Depth" />
+                      <RadialScoreRing percentage={finalReport.star_method_score} color="#f59e0b" label="STAR Method Quality" />
+                      <RadialScoreRing percentage={finalReport.communication_score} color="#3b82f6" label="Communication Clarity" />
                     </div>
-                  )}
-                </div>
 
+                    <div className="aii-premium-intel-summary glass-panel">
+                      <h3 className="aii-report-section-heading"><Activity size={18} /> Executive Recruiter Summary</h3>
+                      <p>{finalReport.recruiter_summary}</p>
+                    </div>
+
+                    <div className="aii-premium-analysis-split">
+                      <div className="aii-analysis-col glass-panel strengths-col">
+                        <h4 className="aii-col-heading green-text"><Award size={16} /> Verified Strengths</h4>
+                        <ul>
+                          {finalReport.key_strengths?.map((s, i) => (
+                            <li key={i}><CheckCircle size={14} /> {s}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      
+                      <div className="aii-analysis-col glass-panel blindspots-col">
+                        <h4 className="aii-col-heading red-text"><ShieldAlert size={16} /> Critical Blindspots</h4>
+                        <ul>
+                          {finalReport.critical_blindspots?.map((b, i) => (
+                            <li key={i}><AlertCircle size={14} /> {b}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="aii-premium-action-plan glass-panel">
+                      <h3 className="aii-report-section-heading"><Zap size={18} /> Strategic Action Plan</h3>
+                      <div className="aii-action-items">
+                        {finalReport.actionable_advice?.map((adv, i) => (
+                          <div key={i} className="aii-action-item">
+                            <span className="aii-action-num">{i+1}</span>
+                            <p>{adv}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="aii-empty-report glass-panel">
+                    <AlertCircle size={32} className="aii-empty-icon" />
+                    <p>Failed to generate report.</p>
+                  </div>
+                )}
+                
+                {/* Expandable Full Transcript */}
+                {finalReport && chatHistory.length > 0 && (
+                  <div className="aii-premium-timeline-section">
+                    <h3 className="aii-report-transcript-heading gradient-text" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }} onClick={() => setIsEditorExpanded(!isEditorExpanded)}>
+                      <span>Exchange Telemetry Log</span>
+                      {isEditorExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                    </h3>
+                    
+                    <AnimatePresence>
+                      {isEditorExpanded && (
+                        <motion.div 
+                          className="aii-premium-timeline"
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          style={{ overflow: 'hidden' }}
+                        >
+                          {evaluations.map((ev, idx) => {
+                            const aiIdx = idx * 2;
+                            const userIdx = (idx * 2) + 1;
+                            const question = chatHistory[aiIdx]?.content || "Evaluation Feeder Query";
+                            const answer = chatHistory[userIdx]?.content || "Initial calibration response walkthrough";
+
+                            return (
+                              <motion.div 
+                                key={idx} 
+                                className="aii-timeline-exchange-node"
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.5, delay: idx * 0.15 }}
+                              >
+                                <div className="aii-timeline-step-indicator">
+                                  <div className="aii-step-number">Turn {idx + 1}</div>
+                                  <div className="aii-step-line"></div>
+                                </div>
+                                <div className="aii-timeline-exchange-content glass-panel">
+                                  <div className="aii-timeline-bubble ai">
+                                    <span className="aii-bubble-label"><Sparkles size={12}/> INTERVIEWER</span>
+                                    <p>"{question}"</p>
+                                  </div>
+                                  <div className="aii-timeline-bubble user">
+                                    <span className="aii-bubble-label"><UserCheck size={12}/> CANDIDATE</span>
+                                    <p>"{answer}"</p>
+                                  </div>
+                                </div>
+                              </motion.div>
+                            );
+                          })}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                )}
               </div>
             </motion.div>
           )}

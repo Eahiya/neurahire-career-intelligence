@@ -182,7 +182,7 @@ export default function PrivacyPolicy() {
             <h2 style={{ fontSize: "1.8rem", fontWeight: "700", color: "#f8fafc", marginBottom: "1.5rem" }}>Contact Us</h2>
             <div style={{ color: "#cbd5e1", lineHeight: 1.8, fontSize: "1.05rem", padding: "2rem", background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)", borderRadius: "12px" }}>
               <p>If you have any questions or concerns regarding this policy, our data practices, or your privacy rights, please reach out to our dedicated privacy team at:</p>
-              <p style={{ marginTop: "1rem", fontWeight: "600", color: "#818cf8" }}>privacy@neurahire.com</p>
+              <p style={{ marginTop: "1rem", fontWeight: "600", color: "#818cf8" }}>eahiyaazad@gmail.com</p>
             </div>
           </section>
 

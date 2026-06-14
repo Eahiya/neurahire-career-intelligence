@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { ArrowLeft } from "lucide-react";
 import ResultCard from "./ResultCard";
 import { fetchReport } from "../utils/apiClient";
 
@@ -61,6 +62,15 @@ export default function SharedReport() {
 
       {reportData && !loading && !error && (
         <>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', padding: '0 1rem', maxWidth: '1100px', margin: '0 auto 1.5rem' }}>
+            <button 
+              onClick={() => navigate('/my-reports')} 
+              className="ds-btn-ghost" 
+              style={{ padding: '0.5rem 1rem' }}
+            >
+              <ArrowLeft size={16} /> Back to Reports
+            </button>
+          </div>
           <h1 className="shared-title">
             📄 Your Resume Analysis Report
           </h1>

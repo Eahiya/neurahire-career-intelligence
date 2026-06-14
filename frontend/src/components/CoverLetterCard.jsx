@@ -334,8 +334,8 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
 
             <style>{`
                 .ws-wrapper {
-                    --ws-bg: #0f0f12;
-                    --ws-panel: #16161a;
+                    --ws-bg: rgba(15, 23, 42, 0.4);
+                    --ws-panel: rgba(255, 255, 255, 0.02);
                     --ws-border: rgba(255, 255, 255, 0.08);
                     --ws-accent: #6366f1;
                     --ws-text: #f4f4f5;
@@ -345,10 +345,12 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                 }
                 .ws-container {
                     background: var(--ws-bg);
+                    backdrop-filter: blur(24px);
+                    -webkit-backdrop-filter: blur(24px);
                     border: 1px solid var(--ws-border);
                     border-radius: 16px;
                     overflow: hidden;
-                    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+                    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
                     display: flex; flex-direction: column;
                 }
 
@@ -379,7 +381,7 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                 .ws-grid { display: grid; grid-template-columns: 1fr 320px; min-height: 550px; }
                 
                 /* Editor Column */
-                .ws-editor-col { border-right: 1px solid var(--ws-border); display: flex; flex-direction: column; position: relative; background: #0a0a0c; }
+                .ws-editor-col { border-right: 1px solid var(--ws-border); display: flex; flex-direction: column; position: relative; background: rgba(0, 0, 0, 0.15); }
                 
                 .ws-editor-toolbar {
                     position: absolute; top: 1rem; left: 50%; transform: translateX(-50%) translateY(-10px);

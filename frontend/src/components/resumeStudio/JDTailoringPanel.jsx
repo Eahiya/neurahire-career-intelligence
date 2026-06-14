@@ -1,21 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Target, Brain, ArrowRight, Zap, CheckCircle2 } from 'lucide-react';
+import { X, Target, Brain, CheckCircle2, AlertCircle, Plus, Wand2 } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
-import { analyzeJobDescription, generateTailoringProposals } from '../../utils/JDSemanticEngine';
-import JDTailoringReviewUI from './JDTailoringReviewUI';
+import { analyzeJobDescription } from '../../utils/JDSemanticEngine';
 import { toast } from 'react-hot-toast';
 
 export default function JDTailoringPanel() {
-  const { isTailoringPanelOpen, setIsTailoringPanelOpen, resumeData, updateResumeData, saveVersion } = useResumeStudio();
+  const { isTailoringPanelOpen, setIsTailoringPanelOpen, resumeData, updateResumeData } = useResumeStudio();
   
-  // 'input' | 'analyzing' | 'review' | 'persistent'
   const [step, setStep] = useState('input');
   const [jdText, setJdText] = useState('');
   const [analysis, setAnalysis] = useState(null);
-  const [proposals, setProposals] = useState(null);
-  const [gapAnalysis, setGapAnalysis] = useState(null);
-
+  const [isGeneratingBullet, setIsGeneratingBullet] = useState(false);
 
   const handleAnalyze = async () => {
     if (!jdText.trim()) {
@@ -28,36 +24,61 @@ export default function JDTailoringPanel() {
     try {
       const jdAnalysis = await analyzeJobDescription(jdText);
       setAnalysis(jdAnalysis);
-
-      const { proposals: newProps, gapAnalysis: newGaps } = await generateTailoringProposals(jdAnalysis, resumeData);
-      setProposals(newProps);
-      setGapAnalysis(newGaps);
-
-      setStep('review');
+      setStep('dashboard');
     } catch (err) {
       toast.error('Failed to analyze JD. Please try again.');
       setStep('input');
     }
   };
 
-  const handleApplyPartial = (acceptedProposals) => {
-    if (acceptedProposals.length > 0) {
-      saveVersion(); // Snapshot before applying
+  // ── LIVE KEYWORD MATCHING ENGINE ─────────────────────────────
+  const { foundKeywords, missingKeywords, matchScore } = useMemo(() => {
+    if (!analysis) return { foundKeywords: [], missingKeywords: [], matchScore: 0 };
+    
+    // Flatten resume data into a searchable blob
+    const resumeTextBlob = JSON.stringify(resumeData).toLowerCase();
+    
+    const found = [];
+    const missing = [];
+    
+    analysis.detectedKeywords.forEach(kw => {
+      // Basic match (in reality, we'd use NLP stemming)
+      if (resumeTextBlob.includes(kw.toLowerCase())) {
+        found.push(kw);
+      } else {
+        missing.push(kw);
+      }
+    });
+
+    const score = analysis.detectedKeywords.length > 0 
+      ? Math.round((found.length / analysis.detectedKeywords.length) * 100) 
+      : 100;
+
+    return { foundKeywords: found, missingKeywords: missing, matchScore: score };
+  }, [analysis, resumeData]);
+
+  // ── AI BULLET GENERATOR ──────────────────────────────────────
+  const handleGenerateBullet = (keyword) => {
+    setIsGeneratingBullet(keyword);
+    const toastId = toast.loading(`AI designing bullet for "${keyword}"...`);
+    
+    // Simulate AI Latency
+    setTimeout(() => {
+      const role = resumeData.targetRole || 'Professional';
+      // Mock generated bullet
+      const newBullet = `Successfully architected and deployed workflows leveraging ${keyword}, significantly accelerating team velocity and advancing strategic ${role} objectives.`;
       
       const newData = { ...resumeData };
-      acceptedProposals.forEach(p => {
-        if (p.applyTo === 'skills') {
-          newData.skills = p.after;
-        } else if (p.applyTo === 'summary') {
-          newData.summary = p.after;
-        }
-      });
-
-      updateResumeData(newData);
-      toast.success(`Applied ${acceptedProposals.length} strategic enhancements.`);
-    }
-
-    setStep('persistent');
+      if (newData.experience && newData.experience.length > 0) {
+        // Append to the first experience block
+        newData.experience[0].bullets.push(newBullet);
+        updateResumeData(newData);
+        toast.success(`Integrated "${keyword}" into your Experience!`, { id: toastId });
+      } else {
+        toast.error("Please add an Experience entry first.", { id: toastId });
+      }
+      setIsGeneratingBullet(false);
+    }, 1800);
   };
 
   return (
@@ -87,7 +108,7 @@ export default function JDTailoringPanel() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid var(--v3-border)', background: 'var(--v3-chrome)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Target size={18} color="var(--v3-accent)" />
-          <h2 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--v3-text-hi)', margin: 0 }}>Target Job Intelligence</h2>
+          <h2 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--v3-text-hi)', margin: 0 }}>Live ATS Matcher</h2>
         </div>
         <button onClick={() => setIsTailoringPanelOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--v3-text-muted)', cursor: 'pointer' }}>
           <X size={18} />
@@ -100,7 +121,7 @@ export default function JDTailoringPanel() {
           {step === 'input' && (
             <motion.div key="input" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <p style={{ fontSize: '0.85rem', color: 'var(--v3-text-main)', lineHeight: 1.5, marginBottom: '20px' }}>
-                Paste a job description below. We'll analyze recruiter intent, extract core requirements, and generate granular tailored suggestions to drastically improve your alignment score.
+                Paste your target Job Description. Our engine will actively monitor your resume as you type and identify missing keywords in real-time.
               </p>
               
               <textarea
@@ -146,7 +167,7 @@ export default function JDTailoringPanel() {
                 }}
               >
                 <Brain size={18} />
-                Analyze Target Role
+                Activate ATS Radar
               </button>
             </motion.div>
           )}
@@ -156,64 +177,120 @@ export default function JDTailoringPanel() {
               <div style={{ position: 'relative', width: '60px', height: '60px', marginBottom: '24px' }}>
                 <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 2, ease: "linear" }} style={{ position: 'absolute', inset: 0, border: '2px solid transparent', borderTopColor: 'var(--v3-accent)', borderRadius: '50%' }} />
                 <motion.div animate={{ rotate: -360 }} transition={{ repeat: Infinity, duration: 3, ease: "linear" }} style={{ position: 'absolute', inset: '8px', border: '2px solid transparent', borderBottomColor: 'var(--v3-ai-violet)', borderRadius: '50%' }} />
-                <Brain size={24} color="var(--v3-text-hi)" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }} />
+                <Target size={24} color="var(--v3-text-hi)" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }} />
               </div>
-              <h3 style={{ fontSize: '1.1rem', color: 'var(--v3-text-hi)', marginBottom: '8px' }}>Semantic Analysis Active</h3>
-              <p style={{ fontSize: '0.8rem', color: 'var(--v3-text-muted)', textAlign: 'center' }}>Extracting recruiter priorities and comparing to your active workspace...</p>
+              <h3 style={{ fontSize: '1.1rem', color: 'var(--v3-text-hi)', marginBottom: '8px' }}>Scanning ATS Matrix</h3>
+              <p style={{ fontSize: '0.8rem', color: 'var(--v3-text-muted)', textAlign: 'center' }}>Extracting hard skills and cross-referencing against your document...</p>
             </motion.div>
           )}
 
-          {step === 'review' && proposals && (
-            <motion.div key="review" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              <JDTailoringReviewUI 
-                proposals={proposals} 
-                gapAnalysis={gapAnalysis} 
-                onApplyPartial={handleApplyPartial} 
-                onCancel={() => setStep('input')}
-              />
-            </motion.div>
-          )}
-
-          {step === 'persistent' && analysis && (
-            <motion.div key="persistent" initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', background: 'hsla(145, 60%, 58%, 0.1)', border: '1px solid hsla(145, 60%, 58%, 0.2)', padding: '16px', borderRadius: '12px' }}>
-                <CheckCircle2 size={32} color="hsl(145, 60%, 58%)" />
+          {step === 'dashboard' && analysis && (
+            <motion.div key="dashboard" initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+              
+              {/* Score Header */}
+              <div style={{ 
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                background: 'rgba(0,0,0,0.2)', padding: '16px', borderRadius: '12px', border: '1px solid var(--v3-border)'
+              }}>
                 <div>
-                  <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--v3-text-hi)' }}>High Alignment Verified</div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--v3-text-muted)' }}>Resume is currently optimized for this JD.</div>
-                </div>
-              </div>
-
-              <div>
-                <h4 style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'var(--v3-text-subtle)', fontWeight: 600, marginBottom: '12px', letterSpacing: '0.05em' }}>Target Highlights</h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-                    <span style={{ color: 'var(--v3-text-muted)' }}>Primary Focus</span>
-                    <span style={{ color: 'var(--v3-text-hi)', fontWeight: 500, textTransform: 'capitalize' }}>{analysis.primaryFocus}</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-                    <span style={{ color: 'var(--v3-text-muted)' }}>Seniority</span>
-                    <span style={{ color: 'var(--v3-text-hi)', fontWeight: 500 }}>{analysis.seniority}</span>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--v3-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' }}>Live Match Score</div>
+                  <div style={{ fontSize: '2rem', fontWeight: 700, color: matchScore > 75 ? 'hsl(142, 70%, 55%)' : matchScore > 40 ? 'hsl(40, 90%, 60%)' : 'hsl(0, 80%, 65%)' }}>
+                    {matchScore}%
                   </div>
                 </div>
+                {matchScore === 100 ? (
+                  <CheckCircle2 size={40} color="hsl(142, 70%, 55%)" opacity={0.2} />
+                ) : (
+                  <AlertCircle size={40} color="hsl(40, 90%, 60%)" opacity={0.2} />
+                )}
               </div>
 
-              <div>
-                <h4 style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'var(--v3-text-subtle)', fontWeight: 600, marginBottom: '12px', letterSpacing: '0.05em' }}>Core JD Keywords</h4>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                  {analysis.detectedKeywords.map(kw => (
-                    <span key={kw} style={{ padding: '4px 8px', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--v3-border)', borderRadius: '16px', fontSize: '0.7rem', color: 'var(--v3-text-main)', textTransform: 'capitalize' }}>
-                      {kw}
-                    </span>
-                  ))}
+              {/* Missing Keywords (Actionable) */}
+              {missingKeywords.length > 0 && (
+                <div>
+                  <h4 style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'hsl(0, 80%, 70%)', fontWeight: 600, marginBottom: '12px', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <AlertCircle size={14} /> Missing Keywords
+                  </h4>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--v3-text-muted)', marginBottom: '12px' }}>
+                    Click a keyword to have AI auto-generate a bullet point for your experience section.
+                  </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    <AnimatePresence>
+                      {missingKeywords.map(kw => (
+                        <motion.button 
+                          key={kw}
+                          layout
+                          initial={{ scale: 0.8, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={{ scale: 0.8, opacity: 0 }}
+                          onClick={() => handleGenerateBullet(kw)}
+                          disabled={isGeneratingBullet}
+                          style={{ 
+                            padding: '6px 12px', 
+                            background: 'hsla(0, 80%, 65%, 0.1)', 
+                            border: '1px solid hsla(0, 80%, 65%, 0.3)', 
+                            borderRadius: '16px', 
+                            fontSize: '0.75rem', 
+                            color: 'hsl(0, 80%, 75%)', 
+                            textTransform: 'capitalize',
+                            cursor: isGeneratingBullet ? 'not-allowed' : 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            transition: 'all 0.2s',
+                            opacity: isGeneratingBullet && isGeneratingBullet !== kw ? 0.4 : 1
+                          }}
+                          onMouseEnter={e => !isGeneratingBullet && (e.currentTarget.style.background = 'hsla(0, 80%, 65%, 0.2)')}
+                          onMouseLeave={e => !isGeneratingBullet && (e.currentTarget.style.background = 'hsla(0, 80%, 65%, 0.1)')}
+                        >
+                          {isGeneratingBullet === kw ? <Wand2 size={12} className="spin-anim" /> : <Plus size={12} />}
+                          {kw}
+                        </motion.button>
+                      ))}
+                    </AnimatePresence>
+                  </div>
                 </div>
+              )}
+
+              {/* Found Keywords */}
+              <div>
+                <h4 style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'hsl(142, 70%, 55%)', fontWeight: 600, marginBottom: '12px', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <CheckCircle2 size={14} /> Found in Resume
+                </h4>
+                {foundKeywords.length === 0 ? (
+                  <p style={{ fontSize: '0.75rem', color: 'var(--v3-text-muted)' }}>None found yet. Add keywords to your resume.</p>
+                ) : (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    <AnimatePresence>
+                      {foundKeywords.map(kw => (
+                        <motion.span 
+                          key={kw}
+                          layout
+                          initial={{ scale: 0.8, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          style={{ 
+                            padding: '6px 12px', 
+                            background: 'hsla(142, 70%, 55%, 0.1)', 
+                            border: '1px solid hsla(142, 70%, 55%, 0.3)', 
+                            borderRadius: '16px', 
+                            fontSize: '0.75rem', 
+                            color: 'hsl(142, 70%, 65%)', 
+                            textTransform: 'capitalize' 
+                          }}
+                        >
+                          {kw}
+                        </motion.span>
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                )}
               </div>
 
               <button 
                 onClick={() => setStep('input')}
                 style={{ width: '100%', padding: '12px', background: 'transparent', border: '1px solid var(--v3-border)', borderRadius: '8px', color: 'var(--v3-text-main)', cursor: 'pointer', fontSize: '0.85rem', transition: 'all 0.2s', marginTop: 'auto' }}
               >
-                Start Over / New JD
+                Scan New JD
               </button>
             </motion.div>
           )}

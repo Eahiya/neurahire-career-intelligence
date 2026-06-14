@@ -92,48 +92,58 @@ export default function TrustSection() {
               key={i}
               initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
+              whileHover={{ 
+                y: -8, 
+                backgroundColor: "rgba(255,255,255,0.04)",
+                boxShadow: "0 20px 40px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.12)"
+              }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.6, delay: i * 0.1, ease: EASE_SMOOTH }}
+              transition={{ duration: 0.4, delay: i * 0.1, ease: EASE_SMOOTH }}
               style={{
-                background: "rgba(255,255,255,0.025)",
-                border: "1px solid rgba(255,255,255,0.07)",
-                borderRadius: "20px",
-                padding: "2rem",
+                background: "rgba(255,255,255,0.02)",
+                border: "1px solid rgba(255,255,255,0.06)",
+                borderRadius: "24px",
+                padding: "2.5rem 2rem",
                 position: "relative",
+                display: "flex",
+                flexDirection: "column",
+                textAlign: "left", // Fix the centering issue
+                height: "100%"
               }}
             >
               {/* Quote mark */}
               <div style={{
                 fontFamily: "Georgia, serif",
                 fontSize: "4rem", lineHeight: 0.8,
-                color: q.color, opacity: 0.25,
+                color: q.color, opacity: 0.3,
                 marginBottom: "1rem",
-              }}>"</div>
+              }}>“</div>
 
               <p style={{
-                fontSize: "0.95rem", lineHeight: 1.75,
-                color: "#d1d5db", margin: "0 0 1.5rem",
+                fontSize: "1rem", lineHeight: 1.7,
+                color: "#d1d5db", margin: "0 0 2rem",
                 fontStyle: "italic",
+                flex: 1, // Pushes author block to the bottom
               }}>
                 {q.text}
               </p>
 
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
                 <div style={{
-                  width: "36px", height: "36px", borderRadius: "50%",
+                  width: "42px", height: "42px", borderRadius: "50%",
                   background: `linear-gradient(135deg, ${q.color}33, ${q.color}55)`,
                   border: `1px solid ${q.color}44`,
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: "0.8rem", fontWeight: "800", color: q.color,
+                  fontSize: "0.9rem", fontWeight: "800", color: q.color,
                   flexShrink: 0,
                 }}>
                   {q.initial}
                 </div>
                 <div>
-                  <div style={{ fontSize: "0.82rem", fontWeight: "600", color: "#f4f4f5" }}>
+                  <div style={{ fontSize: "0.9rem", fontWeight: "600", color: "#f4f4f5" }}>
                     {q.author}
                   </div>
-                  <div style={{ fontSize: "0.72rem", color: "#6b7280" }}>{q.role}</div>
+                  <div style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "2px" }}>{q.role}</div>
                 </div>
               </div>
             </motion.div>

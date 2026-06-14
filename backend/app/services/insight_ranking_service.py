@@ -130,9 +130,8 @@ def deduplicate_and_rank_insights(raw_insights: list) -> list:
             if dedup_key == "skill_detected_agg" and title != existing["title"]:
                 existing["title"] = "Dynamic Skills Updates Detected"
                 
-            # If any of the duplicates is unread, the merged alert is unread
-            if not i.get("read", True):
-                existing["read"] = False
+            # Only the newest alert's read status matters for the merged alert.
+            # (Older unread duplicates should not make the merged alert unread again once the newest is read).
 
     # Hydrate ranked list with scores & coaches contextual help
     enriched = []

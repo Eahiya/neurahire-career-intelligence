@@ -1911,3 +1911,12 @@
     display: none;
   }
 }
+
+@media (max-width: 1300px) {
+  .v3-hide-mobile {
+    display: none !important;
+  }
+  .v3-topbar-btn {
+    padding: 0.4rem 0.5rem;
+  }
+}

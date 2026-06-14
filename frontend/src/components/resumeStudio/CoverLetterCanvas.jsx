@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
+import { ContactSection } from './ResumeCanvas';
 import { generateApplicationNarrative } from '../../utils/CoverLetterAIEngine';
 import { Sparkles, Loader2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import RichTextBulletEditor from './RichTextBulletEditor';
 
 export default function CoverLetterCanvas() {
-  const { resumeData, coverLetterData, setCoverLetterData, design, activeTemplate } = useResumeStudio();
+  const { resumeData, setResumeData, coverLetterData, setCoverLetterData, design, activeTemplate } = useResumeStudio();
   const [isGenerating, setIsGenerating] = useState(false);
 
   const handleGenerate = async () => {
@@ -21,6 +23,17 @@ export default function CoverLetterCanvas() {
     } finally {
       setIsGenerating(false);
     }
+  };
+
+  const handleRewriteSelection = async (text, replaceSelection) => {
+    const toastId = toast.loading("AI polishing paragraph...");
+    // Simulate API delay
+    setTimeout(() => {
+      // Mock rewrite: prepend professional phrasing
+      const improved = "I successfully orchestrated cross-functional efforts that enhanced outcomes. " + text.replace(/did|made|helped/gi, 'engineered');
+      replaceSelection(improved);
+      toast.success("Paragraph polished!", { id: toastId });
+    }, 1200);
   };
 
   // Convert contact object into array of details to mimic resume header
@@ -39,35 +52,30 @@ export default function CoverLetterCanvas() {
       '--canvas-line-height': design.lineHeight,
       '--canvas-margins': `${design.margins}px`,
       '--canvas-accent': design.accentColor,
-      '--canvas-font': design.fontFamily || 'Inter, sans-serif'
+      '--canvas-font': design.fontFamily || 'Inter, sans-serif',
+      fontSize: 'var(--canvas-font-size)',
+      lineHeight: 'var(--canvas-line-height)',
+      padding: 'var(--canvas-margins)',
+      fontFamily: 'var(--canvas-font)'
     };
   };
 
   return (
-    <div className={`v3-document template-${activeTemplate}`} style={getCanvasStyle()}>
+    <div className="v3-document" data-template={activeTemplate} style={getCanvasStyle()}>
       
       {/* Synchronized Header */}
-      <header className="resume-header" style={{ marginBottom: '40px', borderBottom: `2px solid var(--canvas-accent)`, paddingBottom: '16px' }}>
-        <h1 className="resume-name" style={{ color: 'var(--canvas-accent)' }}>
-          {resumeData.contact?.name || 'Applicant Name'}
-        </h1>
-        {resumeData.targetRole && (
-          <h2 className="resume-title">{resumeData.targetRole}</h2>
-        )}
-        {contactDetails.length > 0 && (
-          <div className="resume-contact" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '8px' }}>
-            {contactDetails.map((detail, i) => (
-              <span key={i} className="contact-item" style={{ display: 'flex', alignItems: 'center' }}>
-                {detail}
-                {i < contactDetails.length - 1 && <span style={{ marginLeft: '12px', color: 'var(--canvas-accent)' }}>•</span>}
-              </span>
-            ))}
-          </div>
-        )}
-      </header>
+      <ContactSection 
+        contact={resumeData.contact} 
+        onChange={val => {
+          if (setResumeData) {
+            setResumeData(prev => ({ ...prev, contact: val }));
+          }
+        }} 
+        template={activeTemplate} 
+      />
 
       {/* Main Body */}
-      <div className="cover-letter-body" style={{ minHeight: '400px' }}>
+      <div className="cover-letter-body" style={{ minHeight: '400px', marginTop: '48px', textAlign: 'left', padding: '0 12px' }}>
         
         {!coverLetterData.generated && !isGenerating && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '300px', background: 'rgba(0,0,0,0.02)', border: '1px dashed #ccc', borderRadius: '12px', padding: '40px', textAlign: 'center' }}>
@@ -111,24 +119,60 @@ export default function CoverLetterCanvas() {
         )}
 
         {coverLetterData.generated && !isGenerating && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <textarea
-              value={coverLetterData.content}
-              onChange={(e) => setCoverLetterData({ ...coverLetterData, content: e.target.value })}
-              style={{
-                width: '100%',
-                minHeight: '400px',
-                background: 'transparent',
-                border: 'none',
-                outline: 'none',
-                resize: 'none',
-                fontSize: 'var(--canvas-font-size)',
-                lineHeight: 'var(--canvas-line-height)',
-                fontFamily: 'var(--canvas-font)',
-                color: 'var(--doc-text, #111)',
-                whiteSpace: 'pre-wrap'
-              }}
-            />
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: 'flex', flexDirection: 'column' }}>
+            
+            {/* Recipient Header */}
+            <div className="v3-cl-recipient" style={{ marginBottom: '32px', marginTop: '24px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <input
+                value={coverLetterData.date || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                onChange={e => setCoverLetterData({ ...coverLetterData, date: e.target.value })}
+                style={{ display: 'block', background: 'transparent', border: 'none', outline: 'none', color: 'var(--doc-text)', fontSize: '0.9em', marginBottom: '12px' }}
+                placeholder="Date"
+              />
+              <input
+                placeholder="Hiring Manager Name"
+                value={coverLetterData.manager || ''}
+                onChange={e => setCoverLetterData({ ...coverLetterData, manager: e.target.value })}
+                style={{ display: 'block', background: 'transparent', border: 'none', outline: 'none', color: 'var(--doc-text)', fontWeight: 600, fontSize: '0.9em' }}
+              />
+              <input
+                placeholder="Company Name"
+                value={coverLetterData.company || ''}
+                onChange={e => setCoverLetterData({ ...coverLetterData, company: e.target.value })}
+                style={{ display: 'block', background: 'transparent', border: 'none', outline: 'none', color: 'var(--doc-text)', fontSize: '0.9em' }}
+              />
+              <input
+                placeholder="Address / Location"
+                value={coverLetterData.address || ''}
+                onChange={e => setCoverLetterData({ ...coverLetterData, address: e.target.value })}
+                style={{ display: 'block', background: 'transparent', border: 'none', outline: 'none', color: 'var(--doc-text)', fontSize: '0.9em' }}
+              />
+            </div>
+
+            {/* Rich Text Body */}
+            <div style={{ position: 'relative', minHeight: '300px' }}>
+              <RichTextBulletEditor
+                html={coverLetterData.content || ''}
+                onChange={(html) => setCoverLetterData({ ...coverLetterData, content: html })}
+                placeholder="Start writing your cover letter..."
+                onRewriteSelection={handleRewriteSelection}
+              />
+            </div>
+
+            {/* Signature Block */}
+            <div className="v3-cl-signature" style={{ marginTop: '40px' }}>
+              <p style={{ margin: '0 0 16px 0', fontSize: '0.9em', color: 'var(--doc-text)' }}>Sincerely,</p>
+              <div style={{ 
+                fontFamily: '"Dancing Script", "Caveat", "Brush Script MT", cursive', 
+                fontSize: '2.5em', 
+                color: 'var(--canvas-accent, var(--doc-text))', 
+                opacity: 0.9,
+                lineHeight: 1
+              }}>
+                {resumeData.contact?.name || 'Your Name'}
+              </div>
+            </div>
+
           </motion.div>
         )}
 

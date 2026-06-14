@@ -146,7 +146,7 @@ export default function Login() {
               <motion.div variants={fadeUp} className="nh-auth__field">
                 <div className="nh-auth__field-header">
                     <label className="ds-label" htmlFor="password">Password</label>
-                    <a href="#" className="nh-auth__forgot">Forgot password?</a>
+                    <Link to="/forgot-password" className="nh-auth__forgot">Forgot password?</Link>
                 </div>
                 <div className="nh-auth__pwd-container nh-input-wrapper">
                   <input

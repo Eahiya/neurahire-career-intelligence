@@ -20,10 +20,13 @@ const BLANK_RESUME = () => ({
   seniority: 'Mid-Level',
   tone: 'professional',
   layout: ['summary', 'experience', 'skills', 'education', 'projects', 'certifications'],
+  customSections: [],
 });
 
 const STORAGE_KEY = 'neurahire_studio_v2_data';
 const VERSIONS_KEY = 'neurahire_studio_versions';
+
+const ensureId = item => (item && item.id && item.id !== 'generated_unique_string') ? item.id : genId();
 
 export function ResumeStudioProvider({ children }) {
   const [resumeData, setResumeData] = useState(() => {
@@ -35,6 +38,29 @@ export function ResumeStudioProvider({ children }) {
         if (!parsed.layout) {
           parsed.layout = ['summary', 'experience', 'skills', 'education', 'projects', 'certifications'];
         }
+        
+        // --- SANITIZE MALFORMED DATA ---
+        if (!Array.isArray(parsed.skills)) parsed.skills = [];
+        if (!Array.isArray(parsed.experience)) parsed.experience = [];
+        parsed.experience = parsed.experience.map(e => ({
+          ...e,
+          id: ensureId(e),
+          bullets: Array.isArray(e.bullets) ? e.bullets : (e.bullets ? [e.bullets] : [])
+        }));
+        if (!Array.isArray(parsed.education)) parsed.education = [];
+        parsed.education = parsed.education.map(e => ({ ...e, id: ensureId(e) }));
+        
+        if (!Array.isArray(parsed.projects)) parsed.projects = [];
+        parsed.projects = parsed.projects.map(p => ({
+          ...p,
+          id: ensureId(p),
+          bullets: Array.isArray(p.bullets) ? p.bullets : (p.bullets ? [p.bullets] : [])
+        }));
+        if (!Array.isArray(parsed.certifications)) parsed.certifications = [];
+        parsed.certifications = parsed.certifications.map(c => ({ ...c, id: ensureId(c) }));
+        
+        if (!Array.isArray(parsed.customSections)) parsed.customSections = [];
+
         return parsed;
       }
       return BLANK_RESUME();
@@ -50,6 +76,8 @@ export function ResumeStudioProvider({ children }) {
 
   // V3 — new workspace state
   const [focusMode, setFocusMode] = useState(false);
+  const [isRecruiterMode, setIsRecruiterMode] = useState(false);
+  const [recruiterInsights, setRecruiterInsights] = useState(null);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [activeInlineSection, setActiveInlineSection] = useState(null);
   const [isTailoringPanelOpen, setIsTailoringPanelOpen] = useState(false);
@@ -59,11 +87,13 @@ export function ResumeStudioProvider({ children }) {
   const [design, setDesign] = useState(() => {
     try {
       const raw = localStorage.getItem('neurahire_studio_design');
-      return raw ? JSON.parse(raw) : { fontSize: 14, lineHeight: 1.6, margins: 40, accentColor: '#3b82f6', fontFamily: 'Inter' };
+      return raw ? JSON.parse(raw) : { fontSize: 14, lineHeight: 1.6, margins: 60, accentColor: '#6366f1', fontFamily: 'Inter', columnLayout: 'single' };
     } catch {
-      return { fontSize: 14, lineHeight: 1.6, margins: 40, accentColor: '#3b82f6', fontFamily: 'Inter' };
+      return { fontSize: 14, lineHeight: 1.6, margins: 60, accentColor: '#6366f1', fontFamily: 'Inter', columnLayout: 'single' };
     }
   });
+  const [isDesignPanelOpen, setIsDesignPanelOpen] = useState(false);
+  const [isHeatmapActive, setIsHeatmapActive] = useState(false);
   const [versions, setVersions] = useState(() => {
     try {
       const raw = localStorage.getItem(VERSIONS_KEY);
@@ -127,6 +157,89 @@ export function ResumeStudioProvider({ children }) {
     setResumeData(newData);
   }, []);
 
+  const setContactField = useCallback((field, value) => {
+    setResumeData(prev => ({ ...prev, contact: { ...prev.contact, [field]: value } }));
+  }, []);
+
+  const importData = useCallback((parsedJson) => {
+    setResumeData(prev => {
+      // ── Skills Normalization ──────────────────────────────────────────
+      // Backend may return categorized objects OR a legacy flat string array.
+      // The canvas always expects: [{id, category, items}]
+      let normalizedSkills = prev.skills;
+      if (Array.isArray(parsedJson.skills) && parsedJson.skills.length > 0) {
+        if (typeof parsedJson.skills[0] === 'string') {
+          // Legacy flat array → convert to single "Core Skills" category
+          normalizedSkills = [{ id: genId(), category: 'Core Skills', items: parsedJson.skills.join(', ') }];
+        } else {
+          // Already categorized — just ensure each has a valid id
+          normalizedSkills = parsedJson.skills.map(s => ({ ...s, id: s.id && s.id !== 'generated_unique_string' ? s.id : genId() }));
+        }
+      }
+
+      // ── Experience Normalization ──────────────────────────────────────
+      const normalizedExperience = Array.isArray(parsedJson.experience)
+        ? parsedJson.experience.map(exp => ({
+            ...exp,
+            id: ensureId(exp),
+            bullets: Array.isArray(exp.bullets) ? exp.bullets.filter(Boolean) : (exp.bullets ? [String(exp.bullets)] : ['']),
+          }))
+        : prev.experience;
+
+      // ── Education Normalization ───────────────────────────────────────
+      const normalizedEducation = Array.isArray(parsedJson.education)
+        ? parsedJson.education.map(e => ({ ...e, id: ensureId(e) }))
+        : prev.education;
+
+      // ── Projects Normalization ────────────────────────────────────────
+      // Backend may return tech/bullets OR legacy technologies/description fields
+      const normalizedProjects = Array.isArray(parsedJson.projects) && parsedJson.projects.length > 0
+        ? parsedJson.projects.map(p => ({
+            id: ensureId(p),
+            name: p.name || '',
+            tech: p.tech || p.technologies || '',
+            link: p.link || '',
+            bullets: Array.isArray(p.bullets) ? p.bullets.filter(Boolean)
+              : p.description ? [p.description]
+              : [''],
+          }))
+        : prev.projects;
+
+      // ── Certifications Normalization ──────────────────────────────────
+      const normalizedCertifications = Array.isArray(parsedJson.certifications) && parsedJson.certifications.length > 0
+        ? parsedJson.certifications.map(c => ({
+            id: ensureId(c),
+            name: c.name || '',
+            issuer: c.issuer || c.organization || '',
+            year: c.year || c.date || '',
+          }))
+        : prev.certifications;
+
+      // ── Layout Normalization ──────────────────────────────────────────
+      // Ensure projects and certifications appear in the layout if they were imported
+      const baseLayout = ['summary', 'experience', 'skills', 'education', 'projects', 'certifications'];
+      let newLayout = prev.layout ? [...prev.layout] : [...baseLayout];
+      if (normalizedProjects.length > 0 && !newLayout.includes('projects')) {
+        newLayout.push('projects');
+      }
+      if (normalizedCertifications.length > 0 && !newLayout.includes('certifications')) {
+        newLayout.push('certifications');
+      }
+
+      return {
+        ...prev,
+        contact: { ...prev.contact, ...(parsedJson.contact || {}) },
+        summary: typeof parsedJson.summary === 'string' ? parsedJson.summary : prev.summary,
+        skills: normalizedSkills,
+        experience: normalizedExperience,
+        education: normalizedEducation,
+        projects: normalizedProjects,
+        certifications: normalizedCertifications,
+        layout: newLayout,
+      };
+    });
+  }, []);
+
   const updateSection = useCallback((sectionKey, value) => {
     setResumeData(prev => ({
       ...prev,
@@ -148,6 +261,10 @@ export function ResumeStudioProvider({ children }) {
     initial.tone = form.tone;
     setResumeData(initial);
     toast.success('Workspace initialized!');
+  }, []);
+
+  const updateDesign = useCallback((patch) => {
+    setDesign(prev => ({ ...prev, ...patch }));
   }, []);
 
   const saveVersion = useCallback(() => {
@@ -173,6 +290,8 @@ export function ResumeStudioProvider({ children }) {
     <ResumeStudioContext.Provider
       value={{
         resumeData,
+        setResumeData,
+        importData,
         updateResumeData,
         updateSection,
         activeSection,
@@ -187,6 +306,10 @@ export function ResumeStudioProvider({ children }) {
         // V3 additions
         focusMode,
         setFocusMode,
+        isRecruiterMode,
+        setIsRecruiterMode,
+        recruiterInsights,
+        setRecruiterInsights,
         showCommandPalette,
         setShowCommandPalette,
         activeInlineSection,
@@ -204,6 +327,11 @@ export function ResumeStudioProvider({ children }) {
         restoreVersion,
         design,
         setDesign,
+        updateDesign,
+        isDesignPanelOpen,
+        setIsDesignPanelOpen,
+        isHeatmapActive,
+        setIsHeatmapActive,
       }}
     >
       {children}

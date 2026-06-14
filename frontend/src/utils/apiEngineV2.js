@@ -60,6 +60,43 @@ export async function login(email, password) {
 }
 
 // -----------------------------------------
+// 🔒 PASSWORD RECOVERY
+// -----------------------------------------
+export async function forgotPassword(email) {
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+      method: "POST",
+      body: buildFormData({ email }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      return { error: data.detail || "Failed to process request." };
+    }
+    return data;
+  } catch (err) {
+    console.error("Network error during forgot password:", err);
+    return { error: "Unable to connect to the server. Please try again." };
+  }
+}
+
+export async function resetPassword(token, password) {
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/reset-password`, {
+      method: "POST",
+      body: buildFormData({ token, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      return { error: data.detail || "Failed to reset password." };
+    }
+    return data;
+  } catch (err) {
+    console.error("Network error during reset password:", err);
+    return { error: "Unable to connect to the server. Please try again." };
+  }
+}
+
+// -----------------------------------------
 // 🧹 LOGOUT
 // -----------------------------------------
 export function logout() {

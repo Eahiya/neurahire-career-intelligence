@@ -91,18 +91,8 @@ def _cluster_and_sort_blocks(blocks) -> Tuple[List[Any], bool]:
         sorted_left = sorted(left_blocks, key=lambda b: (b[1], b[0]))
         sorted_right = sorted(right_blocks, key=lambda b: (b[1], b[0]))
         
-        # Rebuild blocks with column annotations in the text
-        annotated_left = [
-            (b[0], b[1], b[2], b[3], b[4] + " <!-- col: left -->", b[5], b[6])
-            for b in sorted_left
-        ]
-        annotated_right = [
-            (b[0], b[1], b[2], b[3], b[4] + " <!-- col: right -->", b[5], b[6])
-            for b in sorted_right
-        ]
-        
         # Concatenate columns
-        return annotated_left + annotated_right, True
+        return sorted_left + sorted_right, True
     else:
         # Default single column sorting
         return sorted(text_blocks, key=lambda b: (b[1], b[0])), False
@@ -115,12 +105,12 @@ def _extract_and_format_sections(blocks) -> str:
     """
     # Detectable sections (standalone headers)
     section_patterns = {
-        "SUMMARY": re.compile(r"^\s*(summary|profile|about me|objective|professional summary|career objective)\s*$", re.IGNORECASE),
-        "SKILLS": re.compile(r"^\s*(skills|technical skills|key skills|core competencies|expertise|technologies|proficiencies)\s*$", re.IGNORECASE),
-        "EXPERIENCE": re.compile(r"^\s*(experience|employment|work history|professional experience|professional background|career history|work experience)\s*$", re.IGNORECASE),
-        "PROJECTS": re.compile(r"^\s*(projects|academic projects|key projects|personal projects|professional projects)\s*$", re.IGNORECASE),
-        "EDUCATION": re.compile(r"^\s*(education|academic background|academic qualifications|studies|credentials)\s*$", re.IGNORECASE),
-        "CERTIFICATIONS": re.compile(r"^\s*(certifications|licenses|courses|awards|accomplishments)\s*$", re.IGNORECASE)
+        "SUMMARY": re.compile(r"^\s*(summary|profile|about me|objective|professional summary|career objective)[\s:.]*$", re.IGNORECASE),
+        "SKILLS": re.compile(r"^\s*(skills|technical skills|key skills|core competencies|expertise|technologies|proficiencies)[\s:.]*$", re.IGNORECASE),
+        "EXPERIENCE": re.compile(r"^\s*(experience|employment|work history|professional experience|professional background|career history|work experience)[\s:.]*$", re.IGNORECASE),
+        "PROJECTS": re.compile(r"^\s*(projects|academic projects|key projects|personal projects|professional projects)[\s:.]*$", re.IGNORECASE),
+        "EDUCATION": re.compile(r"^\s*(education|academic background|academic qualifications|studies|credentials)[\s:.]*$", re.IGNORECASE),
+        "CERTIFICATIONS": re.compile(r"^\s*(certifications|licenses|courses|awards|accomplishments)[\s:.]*$", re.IGNORECASE)
     }
     
     sections = {

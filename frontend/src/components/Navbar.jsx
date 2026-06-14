@@ -146,11 +146,18 @@ export default function Navbar() {
   }, []);
 
   const handleMarkRead = async (insightId) => {
+    // Optimistically update UI so it feels instant
+    setInsights(prev => prev.map(i => i.id === insightId ? { ...i, read: true } : i));
     try {
       await markCareerInsightRead(insightId);
-      loadInsights();
+      // Wait to ensure backend DB is updated before refetching to avoid race condition cache
+      setTimeout(() => {
+        loadInsights();
+      }, 1000);
     } catch (err) {
       console.error(err);
+      // Revert optimism if failed
+      loadInsights();
     }
   };
 

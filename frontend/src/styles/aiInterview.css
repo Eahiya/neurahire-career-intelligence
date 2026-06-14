@@ -3020,3 +3020,178 @@
   .aii-step-line { height: 2px; width: auto; flex: 1; }
   .aii-feedback-stats { flex-wrap: wrap; }
 }
+
+/* ============================================================
+   POST-INTERVIEW REPORT STYLES
+   ============================================================ */
+
+.aii-premium-intel-summary {
+  margin-top: 20px;
+}
+
+.aii-report-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 16px 0;
+  letter-spacing: -0.01em;
+}
+
+.aii-report-section-heading svg {
+  color: #a5b4fc;
+}
+
+.aii-premium-intel-summary p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #cbd5e1;
+  margin: 0;
+}
+
+.aii-premium-analysis-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.aii-analysis-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.aii-col-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.aii-col-heading.green-text {
+  color: #34d399;
+}
+
+.aii-col-heading.red-text {
+  color: #f87171;
+}
+
+.aii-analysis-col ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aii-analysis-col li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+.aii-analysis-col li svg {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.strengths-col li svg {
+  color: #10b981;
+}
+
+.blindspots-col li svg {
+  color: #ef4444;
+}
+
+.aii-premium-action-plan {
+  margin-bottom: 20px;
+}
+
+.aii-action-items {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.aii-action-item {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  background: rgba(255, 255, 255, 0.02);
+  padding: 16px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  transition: all 0.25s ease;
+}
+
+.aii-action-item:hover {
+  background: rgba(99, 102, 241, 0.05);
+  border-color: rgba(99, 102, 241, 0.2);
+  transform: translateX(4px);
+}
+
+.aii-action-num {
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #818cf8;
+  background: rgba(99, 102, 241, 0.1);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  flex-shrink: 0;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.aii-action-item p {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+  margin: 0;
+  align-self: center;
+}
+
+@media (max-width: 900px) {
+  .aii-premium-analysis-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.aii-generating-report-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  text-align: center;
+  background: rgba(13, 17, 28, 0.4);
+  border-radius: 24px;
+  border: 1px dashed rgba(99, 102, 241, 0.3);
+}
+
+.aii-generating-report-overlay h3 {
+  font-size: 1.4rem;
+  color: #ffffff;
+  margin: 20px 0 10px 0;
+  letter-spacing: -0.01em;
+}
+
+.aii-generating-report-overlay p {
+  font-size: 0.95rem;
+  color: #94a3b8;
+  max-width: 500px;
+  margin: 0;
+  line-height: 1.5;
+}
