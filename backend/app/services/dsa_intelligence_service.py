@@ -242,7 +242,7 @@ def _generate_fallback_report(
             "Add comments to explain your thought process during interviews",
         ],
         "optimization_hints": [
-            f"Current estimated complexity: {time_est}. {"Consider a hash map approach for O(n) time." if is_brute else "This is already an efficient approach."}"
+            f"Current estimated complexity: {time_est}. {'Consider a hash map approach for O(n) time.' if is_brute else 'This is already an efficient approach.'}"
         ],
         "next_problem_recommendation": None,
         "generated_by": "fallback",
