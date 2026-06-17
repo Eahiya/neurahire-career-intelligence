@@ -2,7 +2,7 @@
 // ✅ NeuraHire App.jsx — Intelligent ScrollSpy Edition (with Gemini Streaming Support)
 // ==========================================
 
-import React, { useState, useRef, lazy, Suspense } from "react";
+import React, { useState, useRef, lazy, Suspense, useEffect } from "react";
 import { HelmetProvider } from 'react-helmet-async';
 import {
   LazyMotion,
@@ -18,6 +18,7 @@ import {
   Navigate,
   useLocation,
   Outlet,
+  Link
 } from "react-router-dom";
 
 // === COMPONENTS ===
@@ -70,6 +71,8 @@ const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const Security = lazy(() => import("./pages/Security"));
 const AITransparency = lazy(() => import("./pages/AITransparency"));
 const PublicResumeView = lazy(() => import("./pages/PublicResumeView"));
+const DSADashboard = lazy(() => import("./pages/dsa/DSADashboard"));
+const DSAPlayground = lazy(() => import("./pages/dsa/DSAPlayground"));
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ResumeProvider } from "./context/ResumeContext";
 import { SubscriptionProvider } from "./context/SubscriptionContext";
@@ -91,12 +94,41 @@ import "./styles/design-system.css";
 // ==========================================
 const API_BASE_URL = API_BASE;
 
-// ==========================================
-// PROTECTED ROUTE WRAPPER
-// ==========================================
 const ProtectedRoute = ({ element }) => {
   const { user } = useAuth();
   return user ? element : <Navigate to="/login" replace />;
+};
+
+// ==========================================
+// DESKTOP ONLY ROUTE WRAPPER
+// ==========================================
+const DesktopOnlyRoute = ({ element }) => {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth <= 900);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  if (isMobile) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "80vh", padding: "2rem", textAlign: "center", color: "#f4f4f5", background: "radial-gradient(circle at center, #0f172a 0%, #020617 100%)" }}>
+        <div style={{ width: "80px", height: "80px", background: "rgba(99, 102, 241, 0.1)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.5rem", border: "1px solid rgba(99, 102, 241, 0.3)" }}>
+          <span style={{ fontSize: "2.5rem" }}>💻</span>
+        </div>
+        <h2 style={{ fontSize: "1.8rem", marginBottom: "1rem", fontFamily: "'DM Sans', sans-serif" }}>Desktop Experience Required</h2>
+        <p style={{ color: "#a1a1aa", maxWidth: "400px", lineHeight: "1.6", marginBottom: "2rem" }}>
+          This feature provides a complex, rich workspace that is optimized for larger screens. Please switch to a desktop or laptop device to access this tool.
+        </p>
+        <Link to="/" style={{ padding: "0.85rem 1.8rem", background: "linear-gradient(135deg, #6366f1, #8b5cf6)", borderRadius: "10px", textDecoration: "none", color: "white", fontWeight: "bold", boxShadow: "0 4px 15px rgba(99,102,241,0.3)" }}>
+          Return Home
+        </Link>
+      </div>
+    );
+  }
+
+  return element;
 };
 
 // ==========================================
@@ -261,7 +293,7 @@ function AnimatedRoutes({
                 path="/ai-interview"
                 element={
                   <PageTransition>
-                    <ProtectedRoute element={<AIInterview apiBaseUrl={API_BASE_URL} />} />
+                    <DesktopOnlyRoute element={<ProtectedRoute element={<AIInterview apiBaseUrl={API_BASE_URL} />} />} />
                   </PageTransition>
                 }
               />
@@ -269,7 +301,7 @@ function AnimatedRoutes({
                 path="/resume-studio"
                 element={
                   <PageTransition>
-                    <ProtectedRoute element={<ResumeStudio />} />
+                    <DesktopOnlyRoute element={<ProtectedRoute element={<ResumeStudio />} />} />
                   </PageTransition>
                 }
               />
@@ -314,6 +346,17 @@ function AnimatedRoutes({
                   </PageTransition>
                 }
               />
+
+              {/* === DSA DASHBOARD === */}
+              <Route
+                path="/dsa"
+                element={
+                  <PageTransition>
+                    <DesktopOnlyRoute element={<DSADashboard />} />
+                  </PageTransition>
+                }
+              />
+
               <Route
                 path="/my-reports"
                 element={
@@ -390,6 +433,13 @@ function AnimatedRoutes({
             </Route>
 
             {/* Isolated Routes: Completely drops away layout shell navigation features */}
+
+            {/* === DSA PLAYGROUND — Fullscreen, no Navbar === */}
+            <Route
+              path="/dsa/:slug"
+              element={<DesktopOnlyRoute element={<DSAPlayground />} />}
+            />
+
             <Route
               path="/login"
               element={

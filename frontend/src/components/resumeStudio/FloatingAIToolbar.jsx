@@ -3,10 +3,11 @@
 // =========================================
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  User, Briefcase, BookOpen, Star, Code, Award, Target,
-  Layout, History, Cpu, Clock, RotateCcw, Layers, Sparkles, Wand2, Sliders, Eye
-} from 'lucide-react';
+import { 
+  Wand2, Target, Type, Sparkles, AlertCircle, History,
+  Layers, Layout, Sliders, MessageSquare, Briefcase, Zap, FileText,
+  User, BookOpen, Star, Code, Award, Cpu, Clock, RotateCcw, Eye
+} from "lucide-react";
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import AutoWriteModal from './AutoWriteModal';
 
@@ -258,57 +259,69 @@ export default function FloatingAIToolbar() {
         <button
           className={`v3-pill-btn ${activePanel === 'sections' ? 'active' : ''}`}
           onClick={() => togglePanel('sections')}
-          title="Navigate sections"
         >
           <Layers size={16} />
-          <span className="v3-pill-tooltip">Sections</span>
+          <div className="v3-pill-btn-text">
+            <span className="v3-pill-btn-title">Sections</span>
+            <span className="v3-pill-btn-desc">Reorder resume sections</span>
+          </div>
         </button>
 
         <button
           className={`v3-pill-btn ${activePanel === 'templates' ? 'active' : ''}`}
           onClick={() => togglePanel('templates')}
-          title="Template"
         >
           <Layout size={16} />
-          <span className="v3-pill-tooltip">Template</span>
+          <div className="v3-pill-btn-text">
+            <span className="v3-pill-btn-title">Template</span>
+            <span className="v3-pill-btn-desc">Change resume layout</span>
+          </div>
         </button>
 
         <button
           className={`v3-pill-btn ${activePanel === 'design' ? 'active' : ''}`}
           onClick={() => togglePanel('design')}
-          title="Typography & Design"
         >
           <Sliders size={16} />
-          <span className="v3-pill-tooltip">Design</span>
+          <div className="v3-pill-btn-text">
+            <span className="v3-pill-btn-title">Design</span>
+            <span className="v3-pill-btn-desc">Typography & margins</span>
+          </div>
         </button>
 
         <button
           className={`v3-pill-btn ${activePanel === 'tone' ? 'active' : ''}`}
           onClick={() => togglePanel('tone')}
-          title="AI Tone"
         >
-          <Sparkles size={16} />
-          <span className="v3-pill-tooltip">AI Tone</span>
+          <MessageSquare size={16} />
+          <div className="v3-pill-btn-text">
+            <span className="v3-pill-btn-title">AI Tone</span>
+            <span className="v3-pill-btn-desc">Adjust wording style</span>
+          </div>
         </button>
 
         <button
           className={`v3-pill-btn ${isContentPanelOpen ? 'active' : ''}`}
           onClick={() => { setIsContentPanelOpen(!isContentPanelOpen); if (!isContentPanelOpen) setIsTailoringPanelOpen(false); }}
-          title="Content Intelligence"
           style={{ color: isContentPanelOpen ? 'var(--v3-primary)' : 'inherit' }}
         >
           <Sparkles size={16} />
-          <span className="v3-pill-tooltip">Content</span>
+          <div className="v3-pill-btn-text">
+            <span className="v3-pill-btn-title">AI Content</span>
+            <span className="v3-pill-btn-desc">Smart bullet rewriting</span>
+          </div>
         </button>
 
         <button
           className={`v3-pill-btn ${isTailoringPanelOpen ? 'active' : ''}`}
           onClick={() => { setIsTailoringPanelOpen(!isTailoringPanelOpen); if (!isTailoringPanelOpen) setIsContentPanelOpen(false); }}
-          title="Target JD Intelligence"
           style={{ color: isTailoringPanelOpen ? 'hsl(145, 60%, 58%)' : 'inherit' }}
         >
           <Target size={16} />
-          <span className="v3-pill-tooltip">Target JD</span>
+          <div className="v3-pill-btn-text">
+            <span className="v3-pill-btn-title">Target JD</span>
+            <span className="v3-pill-btn-desc">Match job description</span>
+          </div>
         </button>
 
         <div className="v3-pill-divider" />
@@ -316,10 +329,12 @@ export default function FloatingAIToolbar() {
         <button
           className={`v3-pill-btn ${activePanel === 'versions' ? 'active' : ''}`}
           onClick={() => togglePanel('versions')}
-          title="Versions"
         >
           <History size={16} />
-          <span className="v3-pill-tooltip">Versions</span>
+          <div className="v3-pill-btn-text">
+            <span className="v3-pill-btn-title">History</span>
+            <span className="v3-pill-btn-desc">Restore past versions</span>
+          </div>
         </button>
 
         <div className="v3-pill-divider" />
@@ -327,11 +342,13 @@ export default function FloatingAIToolbar() {
         <button
           className="v3-pill-btn auto-write"
           onClick={() => { setIsAutoWriteOpen(true); closePanel(); }}
-          title="Auto-Write AI"
           style={{ color: 'hsl(262, 70%, 65%)' }}
         >
           <Wand2 size={16} />
-          <span className="v3-pill-tooltip">Auto-Write AI</span>
+          <div className="v3-pill-btn-text">
+            <span className="v3-pill-btn-title">Auto-Write AI</span>
+            <span className="v3-pill-btn-desc">Draft entirely from scratch</span>
+          </div>
         </button>
       </div>
 

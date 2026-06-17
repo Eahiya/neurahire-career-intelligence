@@ -86,6 +86,24 @@ def run_auto_migrations():
 
 run_auto_migrations()
 
+# DSA Playground — ensure tables exist and seed canonical problems
+try:
+    from app.db.models import Base
+    from app.database import engine as _engine
+    Base.metadata.create_all(bind=_engine)
+    logger.info("✅ DSA tables created/verified.")
+
+    from app.database import SessionLocal as _SL
+    from app.services.dsa_seed_service import seed_problems
+    _db = _SL()
+    try:
+        seed_problems(_db)
+    finally:
+        _db.close()
+except Exception as e:
+    logger.warning(f"DSA startup setup warning: {e}")
+
+
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from app.limiter_config import limiter

@@ -18,7 +18,17 @@ function onRefreshed(newToken) {
 }
 
 async function authFetch(url, options = {}) {
-  let res = await fetch(url, options);
+  let res;
+  try {
+    res = await fetch(url, options);
+  } catch (err) {
+    console.warn(`[apiClient] Connection refused to ${url}. Is the backend running?`);
+    return { 
+      ok: false, 
+      status: 503, 
+      json: async () => ({ detail: "Backend connection failed. Please ensure the server is running." }) 
+    };
+  }
   if (res.status === 401) {
     try {
       const raw = localStorage.getItem("neura_user");

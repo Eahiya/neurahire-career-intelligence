@@ -146,12 +146,16 @@ async def evaluate_interview_answer(
         for attempt in range(max_retries):
             try:
                 text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
-                text = text.replace("```json", "").replace("```", "").strip()
-                
+                import re
                 try:
-                    evaluation = json.loads(text)
+                    match = re.search(r'\{.*\}', text, re.DOTALL)
+                    clean_json = match.group(0) if match else text
+                    evaluation = json.loads(clean_json)
+                    if "confidence_score" not in evaluation:
+                        evaluation = fallback_eval
                     return {"status": "success", "evaluation": evaluation}
-                except json.JSONDecodeError:
+                except json.JSONDecodeError as e:
+                    logger.error(f"JSON Parsing Error: {e}\nRaw Text: {text}")
                     continue
 
             except Exception as e:
@@ -171,6 +175,7 @@ class LiveInitRequest(BaseModel):
     role: str
     skills: List[str]
     mode: str
+    persona: str
     resume_data: Optional[Dict[str, Any]] = None
     job_description: Optional[str] = None
 
@@ -241,9 +246,42 @@ async def init_live_interview(
         text = text.replace("```json", "").replace("```", "").strip()
         try:
             data = json.loads(text)
-            return {"status": "success", "data": data}
+            if "message" not in data:
+                data = fallback
         except:
-            return {"status": "success", "data": fallback}
+            data = fallback
+            
+        import base64
+        from app.services.voice.provider_factory import get_voice_provider
+        
+        provider = get_voice_provider()
+        clean_msg = data.get("message", "")
+        
+        audio_b64 = None
+        if clean_msg:
+            try:
+                audio_data = b""
+                async for chunk in provider.synthesize_stream(clean_msg, payload.persona):
+                    audio_data += chunk
+                    
+                if audio_data:
+                    audio_b64 = base64.b64encode(audio_data).decode("utf-8")
+            except Exception as e:
+                logger.error(f"Init Voice Synthesis Error: {e}. Falling back to MockProvider.")
+                try:
+                    from app.services.voice.mock_provider import MockProvider
+                    mock_prov = MockProvider()
+                    audio_data = b""
+                    async for chunk in mock_prov.synthesize_stream(clean_msg, payload.persona):
+                        audio_data += chunk
+                    if audio_data:
+                        audio_b64 = base64.b64encode(audio_data).decode("utf-8")
+                except Exception as mock_e:
+                    logger.error(f"MockProvider also failed: {mock_e}")
+                
+        data["audio_full"] = audio_b64
+        return {"status": "success", "data": data}
+
     except Exception as e:
         logger.error(f"❌ Init live interview error: {e}")
         return {"status": "success", "data": fallback}
@@ -258,6 +296,7 @@ class LiveTurnRequest(BaseModel):
     role: str
     skills: List[str]
     mode: str
+    persona: str
     recruiter_fact_sheet: Optional[str] = None
 
 @router.post("/interview/turn")
@@ -279,20 +318,20 @@ async def live_interview_turn(
     Mode/Personality: {payload.mode}
     {fact_sheet_context}
     
-    Recent Conversation History:
+    Recent Conversation History (Memory):
     {history_text}
     
     Candidate's Latest Answer:
     USER: {payload.user_answer}
 
     Your task:
-    1. Perform a deep psychological and sentiment analysis of the candidate's latest answer.
-    2. Evaluate relevance STRICTLY: Did they actually answer the specific question asked? Cross-reference their answer with the Recruiter Memory to see if they are making things up or aligning with their resume.
+    1. Perform deep psychological and sentiment analysis.
+    2. Maintain "Interview Intelligence Memory". Cross-reference their answer with history and the Fact Sheet. Detect inconsistencies, unresolved technical claims, or rambling.
     3. Formulate your next response. Act exactly like a real human interviewer.
-       - If evasive/fluff: Interrupt the flow, express skepticism, and redirect.
-       - If weak/shallow: Probe deeper into technical abstraction or ask for quantifiable impact.
-       - If strong: Validate briefly and escalate the difficulty or pivot to a new topic.
-    4. Evaluate communication using behavioral intelligence (STAR method usage, clarity, conciseness).
+       - If rambling/filler heavy: Interject and redirect sharply.
+       - If vague: Probe deeper into the exact mechanism or business impact.
+       - If strong: Validate and escalate.
+    4. Evaluate communication using behavioral intelligence.
 
     Return strictly a JSON object:
     {{
@@ -301,11 +340,12 @@ async def live_interview_turn(
         "clarity_score": integer 0-100,
         "technical_depth_score": integer 0-100,
         "star_method_quality": integer 0-100,
+        "pacing_score": integer 0-100,
         "sentiment": "e.g., confident, anxious, defensive, evasive, confused",
-        "feedback": "Internal psychological observation and strategic note on how the candidate did (1 sentence)."
+        "feedback": "Internal psychological observation (1 sentence)."
       }},
-      "next_message": "Your spoken response to the candidate. Keep it highly conversational, natural, and perfectly aligned with your personality. If they evaded the question, strictly redirect them.",
-      "mood": "neutral" // Options: neutral, impressed, skeptical, pushing, analytical, frustrated
+      "next_message": "Your spoken response. Keep it conversational, interrupt if necessary, and perfectly aligned with your personality.",
+      "mood": "neutral"
     }}
     """
 
@@ -324,14 +364,56 @@ async def live_interview_turn(
 
     try:
         text = await llm_gateway.generate(prompt=prompt, temperature=0.75)
-        text = text.replace("```json", "").replace("```", "").strip()
+        import re
         try:
-            data = json.loads(text)
-            return {"status": "success", "data": data}
-        except:
-            return {"status": "success", "data": fallback}
+            # Find the first { and last } to extract pure JSON
+            match = re.search(r'\{.*\}', text, re.DOTALL)
+            if match:
+                clean_json = match.group(0)
+            else:
+                clean_json = text
+                
+            data = json.loads(clean_json)
+            if "next_message" not in data:
+                data = fallback
+        except Exception as e:
+            logger.error(f"JSON Parsing Error: {e}\nRaw Text: {text}")
+            data = fallback
+            
+        async def event_generator():
+            # 1. Yield the text payload immediately
+            yield f"data: {json.dumps({'type': 'text', 'payload': data})}\n\n"
+            
+            # 2. Yield audio chunks using Voice Infrastructure
+            import base64
+            from app.services.voice.provider_factory import get_voice_provider
+            
+            provider = get_voice_provider()
+            
+            next_msg = data.get("next_message", "")
+            if next_msg:
+                try:
+                    async for chunk in provider.synthesize_stream(next_msg, payload.persona):
+                        b64_chunk = base64.b64encode(chunk).decode("utf-8")
+                        yield f"data: {json.dumps({'type': 'audio_chunk', 'data': b64_chunk})}\n\n"
+                except Exception as e:
+                    logger.error(f"Turn Voice Synthesis Error: {e}. Falling back to MockProvider.")
+                    try:
+                        from app.services.voice.mock_provider import MockProvider
+                        mock_prov = MockProvider()
+                        async for chunk in mock_prov.synthesize_stream(next_msg, payload.persona):
+                            b64_chunk = base64.b64encode(chunk).decode("utf-8")
+                            yield f"data: {json.dumps({'type': 'audio_chunk', 'data': b64_chunk})}\n\n"
+                    except Exception as mock_e:
+                        logger.error(f"MockProvider also failed: {mock_e}")
+            
+            yield f"data: {json.dumps({'type': 'done'})}\n\n"
+
+        return StreamingResponse(event_generator(), media_type="text/event-stream")
+        
     except Exception as e:
         logger.error(f"❌ Live interview turn error: {e}")
+        # Return fallback as standard JSON if full failure before streaming starts
         return {"status": "success", "data": fallback}
 
 class TTSRequest(BaseModel):
@@ -356,6 +438,7 @@ class ReportRequest(BaseModel):
     role: str
     mode: str
     recruiter_fact_sheet: Optional[str] = None
+    total_filler_words: Optional[int] = 0
 
 @router.post("/interview/report")
 @limiter.limit("5/minute")
@@ -373,11 +456,13 @@ async def generate_interview_report(
     Role: {payload.role}
     Mode: {payload.mode}
     Recruiter Fact Sheet (Context): {payload.recruiter_fact_sheet or 'None'}
+    Frontend Telemetry: Detected {payload.total_filler_words} filler words during the session.
     
     Full Interview Transcript:
     {history_text}
     
-    Analyze the entire transcript and generate a "Post-Interview Intelligence Report".
+    Analyze the entire transcript and generate a premium "Post-Interview Intelligence Report".
+    Evaluate the candidate's conversational behavior, STAR method storytelling, technical depth, and filler word usage.
     
     Return STRICTLY a JSON object with this exact schema:
     {{
@@ -385,10 +470,15 @@ async def generate_interview_report(
       "star_method_score": integer (0-100),
       "technical_depth_score": integer (0-100),
       "communication_score": integer (0-100),
+      "ownership_language_score": integer (0-100),
+      "storytelling_quality": integer (0-100),
+      "filler_words_detected": integer (count),
       "recruiter_summary": "A 2-3 sentence strategic summary of their performance.",
       "key_strengths": ["Strength 1", "Strength 2", "Strength 3"],
       "critical_blindspots": ["Blindspot 1", "Blindspot 2"],
-      "actionable_advice": ["Action 1", "Action 2"]
+      "actionable_advice": ["Action 1", "Action 2"],
+      "strongest_response_highlight": "Quote or summary of their best moment",
+      "weakest_response_highlight": "Quote or summary of their weakest moment"
     }}
     """
     
@@ -397,19 +487,37 @@ async def generate_interview_report(
       "star_method_score": 70,
       "technical_depth_score": 75,
       "communication_score": 80,
+      "ownership_language_score": 75,
+      "storytelling_quality": 70,
+      "filler_words_detected": 0,
       "recruiter_summary": "Solid overall performance, but there is room to articulate business impact more clearly.",
       "key_strengths": ["Clear communication", "Good foundational knowledge"],
       "critical_blindspots": ["Rambling on technical edge-cases", "Vague on specific project ownership"],
-      "actionable_advice": ["Use the STAR method more strictly", "Highlight measurable outcomes"]
+      "actionable_advice": ["Use the STAR method more strictly", "Highlight measurable outcomes"],
+      "strongest_response_highlight": "Your initial architectural overview was highly structured.",
+      "weakest_response_highlight": "The behavioral question lacked a clear measurable outcome."
     }
 
     try:
         text = await llm_gateway.generate(prompt=prompt, temperature=0.5)
-        text = text.replace("```json", "").replace("```", "").strip()
+        import re
         try:
-            data = json.loads(text)
+            match = re.search(r'\{.*\}', text, re.DOTALL)
+            clean_json = match.group(0) if match else text
+            data = json.loads(clean_json)
+            
+            # Handle potential nested 'report' wrapper from LLM
+            if "report" in data and "overall_readiness_score" not in data:
+                if "overall_readiness_score" in data["report"]:
+                    data = data["report"]
+                    
+            # Ensure the required schema keys exist (protects against MockProvider generic response)
+            if "overall_readiness_score" not in data:
+                data = fallback
+                
             return {"status": "success", "report": data}
-        except:
+        except Exception as e:
+            logger.error(f"JSON Parsing Error in Report: {e}\nRaw Text: {text}")
             return {"status": "success", "report": fallback}
     except Exception as e:
         logger.error(f"❌ Interview report generation error: {e}")

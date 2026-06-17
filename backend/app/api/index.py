@@ -16,6 +16,7 @@ from app.routers import (
     feedback_routes,
     career_intelligence_routes,
     billing_routes,
+    dsa_routes,
 )
 
 api_router = APIRouter()
@@ -96,4 +97,9 @@ api_router.include_router(career_progression_routes.router)
 # BILLING & MONETIZATION (Track 4)
 # =========================
 api_router.include_router(billing_routes.router)
+
+# =========================
+# DSA PLAYGROUND
+# =========================
+api_router.include_router(dsa_routes.router)
 

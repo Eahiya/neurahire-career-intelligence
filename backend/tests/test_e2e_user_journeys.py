@@ -134,12 +134,13 @@ def test_journey_b_resume_pipeline(unique_user):
     # Mock pipeline stages to ensure deterministic E2E telemetry run
     with (
         patch("app.routers.analyze_routes.extract_text_from_pdf") as mock_extract,
-        patch("app.routers.analyze_routes.resume_scoring_pipeline") as mock_pipeline,
+        patch("app.routers.analyze_routes.async_resume_scoring_pipeline") as mock_pipeline,
         patch("app.routers.analyze_routes.recommend_roles") as mock_roles,
         patch("app.routers.analyze_routes.recruiter_rejection_analysis") as mock_rejection,
         patch("app.routers.analyze_routes.role_mismatch_analysis") as mock_role_mismatch,
         patch("app.routers.analyze_routes.resume_risk_score") as mock_risk,
         patch("app.routers.analyze_routes.gemini_model", None),
+        patch("app.services.intelligence_bridge.calculate_experimental_semantic_score") as mock_calc_semantic,
     ):
         # Must be > 100 characters to pass validation
         mock_extract.return_value = "Experienced Software Developer with Python, FastAPI, Docker, PostgreSQL. " * 5
@@ -159,6 +160,10 @@ def test_journey_b_resume_pipeline(unique_user):
         mock_rejection.return_value = {"risk_level": "low", "reasons": []}
         mock_role_mismatch.return_value = {"status": "aligned"}
         mock_risk.return_value = {"risk": "low"}
+        
+        async def dummy_semantic(*args, **kwargs):
+            return {"semantic_match_score": 85.0}
+        mock_calc_semantic.side_effect = dummy_semantic
 
         # 1. Upload & Analyze
         files = {"resume": ("resume_e2e.pdf", b"%PDF-1.4 mock resume content", "application/pdf")}
@@ -483,12 +488,12 @@ def test_stress_semantic_timeout_fallback(unique_user):
     # Simulate semantic service throwing high timeout exception
     with (
         patch("app.routers.analyze_routes.extract_text_from_pdf") as mock_extract,
-        patch("app.routers.analyze_routes.resume_scoring_pipeline") as mock_pipeline,
+        patch("app.routers.analyze_routes.async_resume_scoring_pipeline") as mock_pipeline,
         patch("app.routers.analyze_routes.recommend_roles") as mock_roles,
         patch("app.routers.analyze_routes.recruiter_rejection_analysis") as mock_rejection,
         patch("app.routers.analyze_routes.role_mismatch_analysis") as mock_role_mismatch,
         patch("app.routers.analyze_routes.resume_risk_score") as mock_risk,
-        patch("app.routers.analyze_routes.get_experimental_semantic_score_safe") as mock_intelligence,
+        patch("app.services.intelligence_bridge.calculate_experimental_semantic_score") as mock_calc_semantic,
         patch("app.routers.analyze_routes.gemini_model", None),
     ):
         mock_extract.return_value = "Experienced Software Developer with Python, FastAPI, Docker, PostgreSQL. " * 5
@@ -509,8 +514,13 @@ def test_stress_semantic_timeout_fallback(unique_user):
         mock_role_mismatch.return_value = {"status": "aligned"}
         mock_risk.return_value = {"risk": "low"}
         
-        # Simulate timeout returning None
-        mock_intelligence.return_value = None
+        # Simulate timeout
+        async def dummy_timeout(*args, **kwargs):
+            import asyncio
+            await asyncio.sleep(6.0) # > 5.0 timeout
+            return None
+            
+        mock_calc_semantic.side_effect = dummy_timeout
 
         # Upload and verify fallback does not crash the server and successfully completes base score output
         files = {"resume": ("resume_stress.pdf", b"%PDF-1.mock", "application/pdf")}

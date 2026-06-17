@@ -1564,12 +1564,13 @@
   z-index: 30;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1px;
+  align-items: stretch;
+  gap: 4px;
+  width: 190px;
   background: var(--v3-chrome);
   border: 1px solid var(--v3-border);
-  border-radius: 18px;
-  padding: 6px 5px;
+  border-radius: 16px;
+  padding: 10px 8px;
   box-shadow: var(--v3-shadow);
   transition: opacity 350ms var(--v3-ease), transform 350ms var(--v3-ease);
 }
@@ -1587,18 +1588,42 @@
 }
 
 .v3-pill-btn {
-  width: 34px;
-  height: 34px;
+  width: 100%;
+  height: auto;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
   background: transparent;
   border: none;
-  border-radius: 11px;
+  border-radius: 12px;
   color: var(--v3-text-muted);
   cursor: pointer;
   transition: all 140ms var(--v3-ease);
   position: relative;
+}
+
+.v3-pill-btn-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.v3-pill-btn-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--v3-text-hi);
+  letter-spacing: -0.01em;
+}
+
+.v3-pill-btn-desc {
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: var(--v3-text-subtle);
+  line-height: 1.25;
+  text-align: left;
 }
 
 .v3-pill-btn:hover {
@@ -1611,8 +1636,18 @@
   color: var(--v3-accent);
 }
 
-/* Tooltip */
+.v3-pill-btn.active .v3-pill-btn-title {
+  color: var(--v3-accent);
+}
+
+.v3-pill-btn.active .v3-pill-btn-desc {
+  color: var(--v3-accent);
+  opacity: 0.8;
+}
+
+/* Tooltip (Hidden because labels are now explicit) */
 .v3-pill-tooltip {
+  display: none !important;
   position: absolute;
   right: calc(100% + 10px);
   top: 50%;
@@ -1638,16 +1673,16 @@
 }
 
 .v3-pill-divider {
-  width: 20px;
+  width: calc(100% - 16px);
   height: 1px;
   background: var(--v3-border);
-  margin: 2px 0;
+  margin: 6px auto;
 }
 
 /* Pill panel */
 .v3-pill-panel {
   position: fixed;
-  right: 68px;
+  right: 220px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 29;

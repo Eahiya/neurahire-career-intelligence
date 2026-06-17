@@ -412,8 +412,10 @@ export default function StudioTopbarV3({ canvasRef }) {
               onClick={handleMagicFit}
               disabled={isMagicFitting}
               style={{
-                background: 'linear-gradient(135deg, hsl(262,80%,60%), hsl(290,80%,60%))',
-                border: 'none',
+                background: 'rgba(99, 102, 241, 0.15)',
+                border: '1px solid rgba(99, 102, 241, 0.4)',
+                color: '#e0e7ff',
+                boxShadow: '0 0 15px rgba(99, 102, 241, 0.15)',
                 opacity: isMagicFitting ? 0.7 : 1
               }}
               title="Mathematically adjust margins and font size to perfectly fit 1 page"

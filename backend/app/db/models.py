@@ -359,3 +359,86 @@ class BillingEvent(Base):
         Index("idx_billing_event_user", "user_id", "event_type"),
     )
 
+
+# ==========================================================
+# DSA PLAYGROUND — Interview-Grade Coding Intelligence
+# ==========================================================
+
+class DSAProblem(Base):
+    """Curated DSA/Interview problem with full metadata and test cases."""
+    __tablename__ = "dsa_problems"
+
+    id = Column(Integer, primary_key=True, index=True)
+    slug = Column(String, unique=True, nullable=False, index=True)
+    title = Column(String, nullable=False)
+    difficulty = Column(String, nullable=False, index=True)
+    category = Column(String, nullable=False, index=True)
+    description = Column(String, nullable=False)
+    constraints = Column(JSONBType, nullable=True)
+    examples = Column(JSONBType, nullable=True)
+    hints = Column(JSONBType, nullable=True)
+    tags = Column(JSONBType, nullable=True)
+    company_tags = Column(JSONBType, nullable=True)
+    starter_code = Column(JSONBType, nullable=True)
+    public_tests = Column(JSONBType, nullable=True)
+    hidden_tests = Column(JSONBType, nullable=True)
+    editorial = Column(String, nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    submissions = relationship("DSASubmission", back_populates="problem", cascade="all, delete-orphan")
+
+    __table_args__ = (
+        Index("idx_dsa_problems_difficulty_category", "difficulty", "category"),
+    )
+
+
+class DSASubmission(Base):
+    """Records every code submission for analytics and AI Coding Intelligence Reports."""
+    __tablename__ = "dsa_submissions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    problem_id = Column(Integer, ForeignKey("dsa_problems.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    language = Column(String, nullable=False)
+    code = Column(String, nullable=False)
+    status = Column(String, nullable=False, index=True)
+    passed_tests = Column(Integer, default=0)
+    total_tests = Column(Integer, default=0)
+    runtime_ms = Column(Float, nullable=True)
+    memory_kb = Column(Float, nullable=True)
+    intelligence_report = Column(JSONBType, nullable=True)
+    interview_mode = Column(Boolean, default=False)
+    session_duration_seconds = Column(Integer, nullable=True)
+    violations = Column(Integer, default=0)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+
+    problem = relationship("DSAProblem", back_populates="submissions")
+
+    __table_args__ = (
+        Index("idx_dsa_submissions_user_problem", "user_id", "problem_id"),
+        Index("idx_dsa_submissions_user_created", "user_id", "created_at"),
+    )
+
+
+class DSAProfile(Base):
+    """Aggregated coding progression profile, integrated with Career Intelligence."""
+    __tablename__ = "dsa_profiles"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    total_solved = Column(Integer, default=0)
+    easy_solved = Column(Integer, default=0)
+    medium_solved = Column(Integer, default=0)
+    hard_solved = Column(Integer, default=0)
+    current_streak = Column(Integer, default=0)
+    longest_streak = Column(Integer, default=0)
+    last_active_date = Column(String, nullable=True)
+    language_stats = Column(JSONBType, nullable=True)
+    category_mastery = Column(JSONBType, nullable=True)
+    strongest_categories = Column(JSONBType, nullable=True)
+    weakest_categories = Column(JSONBType, nullable=True)
+    total_interview_sessions = Column(Integer, default=0)
+    avg_interview_score = Column(Float, nullable=True)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)

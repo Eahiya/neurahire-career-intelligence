@@ -328,17 +328,8 @@ export default function HeroSection() {
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      id="hero"
-      style={{
-        position: "relative",
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        overflow: "hidden",
-        background: "transparent", // Enabled background aurora by making this transparent
-        padding: "8rem 2rem 4rem",
-      }}
+      id="hero-content"
+      className="nh-hero-section"
     >
       <div className="nh-hero-container" style={{
         width: "100%", maxWidth: "1400px", margin: "-6rem auto 0", // Shifted upwards
@@ -385,13 +376,13 @@ export default function HeroSection() {
               margin: "0 0 1.2rem 0",
             }}
           >
-            Optimize your<br/>
-            resume for <span style={{
+            Master your<br/>
+            career with <span style={{
               background: "linear-gradient(135deg, #a5b4fc 0%, #6366f1 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
-            }}>every<br/>opportunity.</span>
+            }}>unified<br/>intelligence.</span>
           </motion.h1>
 
           {/* Subtext */}
@@ -409,44 +400,48 @@ export default function HeroSection() {
           </motion.p>
 
           {/* CTAs */}
-          <motion.div className="nh-hero-ctas" {...fadeUp(0.4, 30)} style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "2.5rem" }}>
-            <Link
-              to={user ? "/resume-studio" : "/register"}
-              style={{
-                display: "inline-flex", alignItems: "center", gap: "0.6rem",
-                padding: "0.9rem 1.8rem",
-                background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
-                color: "#ffffff",
-                fontWeight: "600", fontSize: "0.95rem",
-                borderRadius: "12px",
-                textDecoration: "none",
-                boxShadow: "0 8px 24px rgba(99,102,241,0.3)",
-                transition: "all 0.2s ease",
-              }}
-              className="nh7-cta-primary"
-            >
-              {user ? "Enter Resume Studio" : "Get Started Free"}
-              <ArrowRight size={18} />
-            </Link>
+          <motion.div className="nh-hero-ctas" {...fadeUp(0.4, 30)}>
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Link
+                to={user ? "/resume-studio" : "/register"}
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: "0.6rem",
+                  padding: "0.9rem 1.8rem",
+                  background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+                  color: "#ffffff",
+                  fontWeight: "600", fontSize: "0.95rem",
+                  borderRadius: "12px",
+                  textDecoration: "none",
+                  boxShadow: "0 8px 24px rgba(99,102,241,0.3)",
+                  transition: "all 0.2s ease",
+                }}
+                className="nh7-cta-primary"
+              >
+                {user ? "Enter Resume Studio" : "Get Started Free"}
+                <ArrowRight size={18} />
+              </Link>
+            </motion.div>
 
-            <Link
-              to={user ? "/ai-interview" : "/register"}
-              style={{
-                display: "inline-flex", alignItems: "center", gap: "0.8rem",
-                padding: "1rem 1.5rem",
-                background: "rgba(255,255,255,0.03)",
-                border: "1px solid rgba(255,255,255,0.1)",
-                color: "#e2e8f0",
-                fontWeight: "600", fontSize: "0.95rem",
-                borderRadius: "12px",
-                textDecoration: "none",
-                transition: "all 0.2s ease",
-              }}
-              className="nh7-cta-ghost"
-            >
-              <Play size={16} color="#94a3b8" />
-              {user ? "Take Interview" : "See How it Works"}
-            </Link>
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Link
+                to={user ? "/ai-interview" : "/register"}
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: "0.8rem",
+                  padding: "1rem 1.5rem",
+                  background: "rgba(255,255,255,0.03)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  color: "#e2e8f0",
+                  fontWeight: "600", fontSize: "0.95rem",
+                  borderRadius: "12px",
+                  textDecoration: "none",
+                  transition: "all 0.2s ease",
+                }}
+                className="nh7-cta-ghost"
+              >
+                <Play size={16} color="#94a3b8" />
+                {user ? "Take Interview" : "See How it Works"}
+              </Link>
+            </motion.div>
           </motion.div>
 
           {/* Social Proof */}
@@ -497,36 +492,65 @@ export default function HeroSection() {
       </div>
 
       <style>{`
+        /* ── Base Styles ── */
+        .nh-hero-section {
+          position: relative;
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          background: transparent;
+          padding: 8rem 2rem 4rem;
+        }
+
+        .nh-hero-ctas {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          margin-bottom: 2.5rem;
+          width: 100%;
+        }
+
         /* ── Hero Mobile Optimizations ── */
         @media (max-width: 900px) {
+          .nh-hero-section {
+            min-height: auto;
+            padding: 19rem 1rem 2rem; /* Final top padding adjustment */
+          }
           .nh-hero-container {
             flex-direction: column;
-            margin-top: -2rem !important;
-            text-align: center !important;
-            align-items: center !important;
+            margin-top: 0 !important; /* Removed negative margin to restore top space */
+            text-align: left !important;
+            align-items: flex-start !important;
           }
           .nh-hero-left {
-            align-items: center !important;
-            text-align: center !important;
+            align-items: flex-start !important;
+            text-align: left !important;
             flex: 1 1 auto !important;
+          }
+          .nh-hero-3d {
+            display: none !important;
           }
           .nh-hero-ctas {
             flex-direction: column;
-            width: 100%;
+            gap: 0.8rem;
           }
+          .nh-hero-ctas > div,
           .nh-hero-ctas a {
             width: 100%;
             justify-content: center;
           }
-          /* Center the social proof block and stack it */
+          /* Align the social proof block and stack it */
           .nh-hero-social {
-            flex-direction: column !important;
-            gap: 0.5rem !important;
-            justify-content: center;
+            flex-direction: row !important;
+            gap: 0.8rem !important;
+            justify-content: flex-start !important;
+            align-items: center !important;
           }
           .nh-hero-social-text {
-            align-items: center;
-            text-align: center;
+            align-items: flex-start !important;
+            text-align: left !important;
           }
           
           /* Hide the floating elements that overlap text */

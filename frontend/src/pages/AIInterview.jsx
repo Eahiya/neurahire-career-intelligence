@@ -10,6 +10,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { API_BASE } from "../config/api";
 import HeroAurora from "../components/HeroAurora";
+import logo from "../assets/neurahire-logo.png";
 import "../styles/aiInterview.css";
 
 // ============================================================
@@ -212,10 +213,12 @@ export default function AIInterview({ apiBaseUrl }) {
   const [lastTurnSubmitted, setLastTurnSubmitted] = useState(false);
   const [shortcutWarnings, setShortcutWarnings] = useState(0);
   const [forceEndReason, setForceEndReason] = useState("");
+  const [totalFillerWords, setTotalFillerWords] = useState(0);
   
   const chatScrollRef = useRef(null);
   const responseInputRef = useRef(null);
   const bootIntervalRef = useRef(null);
+  const latestAiAudioRef = useRef(null);
 
   // Cleanup boot logs interval on unmount
   useEffect(() => {
@@ -381,8 +384,7 @@ export default function AIInterview({ apiBaseUrl }) {
     setIsTyping(true);
     setTypedMessage("");
     
-    // Play voice simultaneously with typing
-    playVoice(text, interviewerPersona);
+    // Audio is handled by the SSE listener or caller explicitly
     
     let i = 0;
     const interval = setInterval(() => {
@@ -397,9 +399,11 @@ export default function AIInterview({ apiBaseUrl }) {
           { 
             role: "ai", 
             content: text, 
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            audio_full: latestAiAudioRef.current
           }
         ]);
+        latestAiAudioRef.current = null; // Reset
         setTypedMessage("");
         if (onComplete) onComplete();
       }
@@ -483,6 +487,13 @@ export default function AIInterview({ apiBaseUrl }) {
       
       setTimeout(() => {
         setSimState('interviewing');
+        if (initData.audio_full) {
+          latestAiAudioRef.current = initData.audio_full;
+          if (window.currentAudio) window.currentAudio.pause();
+          const audio = new Audio("data:audio/mpeg;base64," + initData.audio_full);
+          window.currentAudio = audio;
+          audio.play().catch(e => console.warn("Autoplay blocked", e));
+        }
         typeMessage(initData.message);
       }, 1400); 
       
@@ -506,6 +517,18 @@ export default function AIInterview({ apiBaseUrl }) {
     
     const submittedAnswer = userAnswer;
     setUserAnswer("");
+    
+    // Filler Word Analysis (Frontend V1)
+    const fillerWords = ["um", "uh", "like", "basically", "literally", "actually"];
+    let detectedFillers = 0;
+    const lowerAnswer = submittedAnswer.toLowerCase();
+    fillerWords.forEach(word => {
+      const regex = new RegExp(`\\b${word}\\b`, 'g');
+      const matches = lowerAnswer.match(regex);
+      if (matches) detectedFillers += matches.length;
+    });
+    setTotalFillerWords(prev => prev + detectedFillers);
+
     setChatHistory(prev => [
       ...prev, 
       { 
@@ -536,12 +559,90 @@ export default function AIInterview({ apiBaseUrl }) {
 
       if (!res.ok) throw new Error("Connection timed out.");
       
-      const resData = await res.json();
-      const turnData = resData.data;
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
       
-      setEvaluations(prev => [...prev, turnData.evaluation]);
-      setRecruiterMood(turnData.mood || "neutral");
-      typeMessage(turnData.next_message);
+      const mediaSource = new MediaSource();
+      const audio = new Audio();
+      audio.src = URL.createObjectURL(mediaSource);
+      if (window.currentAudio) window.currentAudio.pause();
+      window.currentAudio = audio;
+      
+      let sourceBuffer = null;
+      const audioQueue = [];
+      let isAppending = false;
+      let accumulatedBase64 = "";
+
+      mediaSource.addEventListener('sourceopen', () => {
+        try {
+          sourceBuffer = mediaSource.addSourceBuffer('audio/mpeg');
+          sourceBuffer.addEventListener('updateend', () => {
+            isAppending = false;
+            if (audioQueue.length > 0) {
+              isAppending = true;
+              try {
+                sourceBuffer.appendBuffer(audioQueue.shift());
+              } catch(e) { console.error("MSE Append Error", e); }
+            }
+          });
+        } catch (e) {
+          console.error("MSE initialization failed (browser may not support Ogg Opus):", e);
+        }
+      });
+      
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        const events = chunk.split("\n\n");
+        for (const event of events) {
+          if (event.startsWith("data: ")) {
+            const dataStr = event.slice(6);
+            if (!dataStr.trim()) continue;
+            try {
+              const parsed = JSON.parse(dataStr);
+              if (parsed.type === "text") {
+                const turnData = parsed.payload;
+                setEvaluations(prev => [...prev, turnData.evaluation]);
+                setRecruiterMood(turnData.mood || "neutral");
+                typeMessage(turnData.next_message);
+              } else if (parsed.type === "audio_chunk") {
+                accumulatedBase64 += parsed.data;
+                const binaryString = window.atob(parsed.data);
+                const len = binaryString.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) {
+                  bytes[i] = binaryString.charCodeAt(i);
+                }
+                
+                if (sourceBuffer && !sourceBuffer.updating && !isAppending) {
+                  isAppending = true;
+                  try {
+                    sourceBuffer.appendBuffer(bytes);
+                  } catch(e) { console.error("MSE Append Error", e); }
+                } else {
+                  audioQueue.push(bytes);
+                }
+                
+                // Add a small delay to align playback with the typing animation
+                if (audio.paused) {
+                  setTimeout(() => {
+                    audio.play().catch(e => console.warn("Autoplay blocked or audio failed", e));
+                  }, 300);
+                }
+              } else if (parsed.type === "done") {
+                 latestAiAudioRef.current = accumulatedBase64;
+                 // Delay endOfStream slightly to allow queue to clear
+                 setTimeout(() => {
+                   if (mediaSource.readyState === 'open') {
+                     try { mediaSource.endOfStream(); } catch(e){}
+                   }
+                 }, 1000);
+              }
+            } catch(e) { console.error("SSE Parse Error", e); }
+          }
+        }
+      }
       
     } catch(err) {
       toast.error("Offline signal: Core parser synthesizing localized metrics.");
@@ -581,10 +682,15 @@ export default function AIInterview({ apiBaseUrl }) {
           star_method_score: 0,
           technical_depth_score: 0,
           communication_score: 0,
+          ownership_language_score: 0,
+          storytelling_quality: 0,
+          filler_words_detected: 0,
           recruiter_summary: "The interview was terminated before any candidate responses were recorded. Insufficient data to generate an intelligence report.",
           key_strengths: [],
           critical_blindspots: ["Premature Interview Termination", "Lack of recorded telemetry data"],
-          actionable_advice: ["Complete a full mock session (at least 3-5 turns) to receive an accurate behavioral and technical evaluation."]
+          actionable_advice: ["Complete a full mock session (at least 3-5 turns) to receive an accurate behavioral and technical evaluation."],
+          strongest_response_highlight: "N/A",
+          weakest_response_highlight: "N/A"
         });
         setIsGeneratingReport(false);
       }, 1500);
@@ -593,8 +699,6 @@ export default function AIInterview({ apiBaseUrl }) {
 
     try {
       // PHASE 10: Post-Interview Loop Injection
-      // We simulate the AI detecting that the user fumbled a specific resume bullet.
-      // In a real scenario, this would come from the backend's semantic analysis of the interview answers vs the user's resume.
       const simulatedFlaggedBullet = "Built a scalable API"; 
       localStorage.setItem('neurahire_interview_flag', simulatedFlaggedBullet);
 
@@ -605,7 +709,8 @@ export default function AIInterview({ apiBaseUrl }) {
           history: chatHistory,
           role: targetRole,
           mode: selectedMode.id,
-          recruiter_fact_sheet: factSheet
+          recruiter_fact_sheet: factSheet,
+          total_filler_words: totalFillerWords
         }),
       });
 
@@ -704,11 +809,70 @@ export default function AIInterview({ apiBaseUrl }) {
 
   const handleVoiceToggle = () => {
     if (isRecording) {
+      if (window.recognition) {
+        window.recognition.stop();
+      }
       setIsRecording(false);
-      toast.success("Voice streaming paused");
+      toast.success("Voice recording stopped");
     } else {
-      setIsRecording(true);
-      toast("Voice capturing active", { icon: '🎙' });
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        toast.error("Your browser does not support Speech Recognition. Please use Chrome/Edge.");
+        return;
+      }
+      
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+      
+      // Stop recruiter audio if they interrupt by hitting mic
+      if (window.currentAudio) {
+        window.currentAudio.pause();
+      }
+      
+      // Capture the initial state of the textbox
+      let baseText = userAnswer ? userAnswer + " " : "";
+      
+      recognition.onresult = (event) => {
+        let interimText = "";
+        let finalText = "";
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalText += event.results[i][0].transcript;
+          } else {
+            interimText += event.results[i][0].transcript;
+          }
+        }
+        
+        if (finalText) {
+          baseText += finalText + " ";
+        }
+        
+        setUserAnswer(baseText + interimText);
+      };
+      
+      recognition.onerror = (event) => {
+        console.error("Speech recognition error", event.error);
+        if (event.error !== 'no-speech') {
+          setIsRecording(false);
+          toast.error("Microphone error. Check permissions.");
+        }
+      };
+      
+      recognition.onend = () => {
+        setIsRecording(false);
+      };
+      
+      try {
+        recognition.start();
+        window.recognition = recognition;
+        setIsRecording(true);
+        toast("Voice capturing active. Speak now.", { icon: '🎙' });
+      } catch (err) {
+        setIsRecording(false);
+        toast.error("Failed to start microphone.");
+      }
     }
   };
 
@@ -858,8 +1022,9 @@ export default function AIInterview({ apiBaseUrl }) {
             >
               <div className="aii-lobby-card">
                 <div className="aii-lobby-header">
-                  <div className="aii-sparkle-orb">
-                    <Sparkles size={20} className="aii-sparkle-glow" />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                    <img src={logo} alt="NeuraHire Logo" style={{ width: '32px', height: '32px', filter: 'drop-shadow(0 0 10px rgba(99,102,241,0.5))' }} />
+                    <span style={{ fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#fff' }}>NeuraHire</span>
                   </div>
                   <h2>Intelligence Simulation Chamber</h2>
                   <p>Calibrate your target simulation space and recruiter assessment nodes.</p>
@@ -1490,6 +1655,8 @@ export default function AIInterview({ apiBaseUrl }) {
                       <RadialScoreRing percentage={finalReport.technical_depth_score} color="#8b5cf6" label="Technical Depth" />
                       <RadialScoreRing percentage={finalReport.star_method_score} color="#f59e0b" label="STAR Method Quality" />
                       <RadialScoreRing percentage={finalReport.communication_score} color="#3b82f6" label="Communication Clarity" />
+                      <RadialScoreRing percentage={finalReport.ownership_language_score || 0} color="#ec4899" label="Ownership Signalling" />
+                      <RadialScoreRing percentage={finalReport.storytelling_quality || 0} color="#14b8a6" label="Storytelling Quality" />
                     </div>
 
                     <div className="aii-premium-intel-summary glass-panel">
@@ -1505,6 +1672,10 @@ export default function AIInterview({ apiBaseUrl }) {
                             <li key={i}><CheckCircle size={14} /> {s}</li>
                           ))}
                         </ul>
+                        <div className="aii-highlight-box green-highlight" style={{ marginTop: '16px', padding: '12px', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '8px', borderLeft: '3px solid #10b981' }}>
+                          <strong style={{ fontSize: '13px', color: '#10b981', display: 'flex', alignItems: 'center', gap: '6px' }}><Sparkles size={12}/> Strongest Moment</strong>
+                          <p style={{ fontSize: '13px', fontStyle: 'italic', marginTop: '6px', color: 'rgba(255,255,255,0.8)' }}>"{finalReport.strongest_response_highlight || 'N/A'}"</p>
+                        </div>
                       </div>
                       
                       <div className="aii-analysis-col glass-panel blindspots-col">
@@ -1514,6 +1685,22 @@ export default function AIInterview({ apiBaseUrl }) {
                             <li key={i}><AlertCircle size={14} /> {b}</li>
                           ))}
                         </ul>
+                        <div className="aii-highlight-box red-highlight" style={{ marginTop: '16px', padding: '12px', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '8px', borderLeft: '3px solid #ef4444' }}>
+                          <strong style={{ fontSize: '13px', color: '#ef4444', display: 'flex', alignItems: 'center', gap: '6px' }}><AlertTriangle size={12}/> Weakest Moment</strong>
+                          <p style={{ fontSize: '13px', fontStyle: 'italic', marginTop: '6px', color: 'rgba(255,255,255,0.8)' }}>"{finalReport.weakest_response_highlight || 'N/A'}"</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="aii-premium-filler-intel glass-panel" style={{ marginTop: '24px' }}>
+                      <h3 className="aii-report-section-heading"><Activity size={18} /> Telemetry Analysis</h3>
+                      <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
+                        <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#f59e0b' }}>
+                          {finalReport.filler_words_detected || 0} <span style={{ fontSize: '14px', fontWeight: 'normal', color: 'rgba(255,255,255,0.7)' }}>Filler Words Detected</span>
+                        </div>
+                        <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)', lineHeight: '1.5' }}>
+                          {(finalReport.filler_words_detected || 0) > 5 ? "Your filler word frequency indicates hesitation. Practice pausing silently instead of using fillers to project more confidence." : "Excellent conversational pacing with minimal hesitation markers."}
+                        </p>
                       </div>
                     </div>
 
@@ -1573,7 +1760,22 @@ export default function AIInterview({ apiBaseUrl }) {
                                 </div>
                                 <div className="aii-timeline-exchange-content glass-panel">
                                   <div className="aii-timeline-bubble ai">
-                                    <span className="aii-bubble-label"><Sparkles size={12}/> INTERVIEWER</span>
+                                    <span className="aii-bubble-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                      <span><Sparkles size={12}/> INTERVIEWER</span>
+                                      {chatHistory[aiIdx]?.audio_full && (
+                                        <button 
+                                          style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: '#fff', fontSize: '11px', padding: '4px 8px', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                          onClick={() => {
+                                            if (window.currentAudio) window.currentAudio.pause();
+                                            const audio = new Audio("data:audio/ogg;base64," + chatHistory[aiIdx].audio_full);
+                                            window.currentAudio = audio;
+                                            audio.play().catch(e => console.warn(e));
+                                          }}
+                                        >
+                                          ▶ Replay Audio
+                                        </button>
+                                      )}
+                                    </span>
                                     <p>"{question}"</p>
                                   </div>
                                   <div className="aii-timeline-bubble user">

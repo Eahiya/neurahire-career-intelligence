@@ -109,7 +109,7 @@ export function SubscriptionProvider({ children }) {
       });
     } catch (err) {
       // Network error — fall back to free plan gracefully
-      console.warn("[SubscriptionContext] Failed to fetch subscription:", err);
+      console.warn("[SubscriptionContext] Backend unavailable or connection refused. Falling back to free plan.");
       setState({ ...DEFAULT_FREE_STATE, isLoading: false });
     }
   }, []);
