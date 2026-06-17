@@ -1,7 +1,7 @@
 from PIL import Image
 
 logo_path = r"e:\AI-Resume-Analyzer\frontend\public\neurahire-logo.png"
-out_path = r"e:\AI-Resume-Analyzer\frontend\public\og-image.png"
+out_path = r"e:\AI-Resume-Analyzer\frontend\public\og-image-v3.png"
 
 # Create a 1200 x 630 navy background
 bg_color = (10, 20, 50) # Dark navy
@@ -10,8 +10,11 @@ bg = Image.new("RGBA", (1200, 630), bg_color)
 # Open logo
 logo = Image.open(logo_path).convert("RGBA")
 
-# Resize logo to fit nicely
-target_height = 350
+# Crop to bounding box to maximize resolution
+logo = logo.crop(logo.getbbox())
+
+# Resize logo to be much larger (fill the center square)
+target_height = 450
 aspect_ratio = logo.width / logo.height
 target_width = int(target_height * aspect_ratio)
 logo = logo.resize((target_width, target_height), Image.Resampling.LANCZOS)
@@ -23,4 +26,4 @@ bg.paste(logo, (x, y), logo)
 
 # Save
 bg.convert("RGB").save(out_path, "PNG")
-print("Saved og-image.png")
+print("Saved og-image-v3.png")
