@@ -518,11 +518,18 @@ export default function HeroSection() {
           }
           .nh-hero-ctas {
             flex-direction: column;
-            gap: 0.8rem;
-          }
-          .nh-hero-ctas > div,
-          .nh-hero-ctas a {
+            align-items: flex-start;
+            gap: 0.85rem;
             width: 100%;
+          }
+          /* Content-sized pills aligned to the left text, not full-width bars */
+          .nh-hero-ctas > div {
+            width: auto;
+            align-self: flex-start;
+          }
+          .nh-hero-ctas a {
+            width: auto;
+            min-width: 215px;
             justify-content: center;
           }
           /* Align the social proof block and stack it */
