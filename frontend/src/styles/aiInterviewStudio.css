@@ -188,3 +188,186 @@
   text-transform: uppercase;
   color: var(--aii-accent-light);
 }
+
+/* ── STEP 2: Configuration ──────────────────────────────────── */
+.aii-app-container .aii-config-card {
+  background: var(--aii-surface);
+  border: 1px solid var(--aii-border);
+  border-radius: 20px;
+  box-shadow: var(--aii-shadow-card);
+}
+.aii-app-container .aii-config-title { font-weight: 800; letter-spacing: -0.02em; color: var(--aii-text); }
+.aii-app-container .aii-config-label { color: var(--aii-text); font-weight: 700; letter-spacing: -0.01em; }
+.aii-app-container .aii-config-help { color: var(--aii-text-dim); }
+.aii-app-container .aii-config-readonly {
+  background: var(--aii-surface-2);
+  border: 1px solid var(--aii-border);
+  border-radius: var(--aii-radius-sm);
+  color: var(--aii-text);
+  font-weight: 600;
+}
+
+/* Segmented choice pills (round / duration / intensity) */
+.aii-app-container .aii-pill {
+  background: var(--aii-surface);
+  border: 1px solid var(--aii-border);
+  color: var(--aii-text-muted);
+  transition: all 0.2s ease;
+}
+.aii-app-container .aii-pill:hover {
+  border-color: var(--aii-border-hover);
+  color: var(--aii-text);
+}
+.aii-app-container .aii-pill.active {
+  background: rgba(99, 102, 241, 0.12);
+  border-color: var(--aii-accent);
+  color: var(--aii-text);
+  box-shadow: inset 0 0 0 1px var(--aii-accent);
+}
+.aii-app-container .aii-pill .aii-pill-label { font-weight: 700; }
+.aii-app-container .aii-pill.stress-mode.active {
+  background: rgba(248, 113, 113, 0.12);
+  border-color: #f87171;
+  box-shadow: inset 0 0 0 1px #f87171;
+}
+
+/* Interviewer persona cards */
+.aii-app-container .aii-interviewer-btn {
+  background: var(--aii-surface);
+  border: 1px solid var(--aii-border);
+  border-radius: var(--aii-radius-card);
+  transition: all 0.2s ease;
+  align-items: flex-start;
+}
+.aii-app-container .aii-interviewer-btn:hover {
+  border-color: var(--aii-border-hover);
+  transform: translateY(-2px);
+}
+.aii-app-container .aii-interviewer-btn.active {
+  border-color: var(--aii-accent);
+  box-shadow: var(--aii-shadow-glow), inset 0 0 0 1px var(--aii-accent);
+}
+.aii-app-container .aii-interviewer-btn .aii-avatar {
+  border: 2px solid var(--aii-border);
+  transition: border-color 0.2s ease;
+}
+.aii-app-container .aii-interviewer-btn.active .aii-avatar { border-color: var(--aii-accent-light); }
+.aii-app-container .aii-name { color: var(--aii-text); font-weight: 700; }
+.aii-app-container .aii-accent { color: var(--aii-text-muted); }
+.aii-persona-trait {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--aii-accent-light);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* Primary Start CTA */
+.aii-app-container .aii-start-btn {
+  background: var(--aii-grad-btn);
+  border: none;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: var(--aii-shadow-glow);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.aii-app-container .aii-start-btn:hover { transform: translateY(-2px); }
+.aii-app-container .aii-back-btn { color: var(--aii-text-muted); }
+.aii-app-container .aii-back-btn:hover { color: var(--aii-text); }
+
+/* ── STEP 3: Device check ───────────────────────────────────── */
+.aii-app-container .aii-prereq-card {
+  background: var(--aii-surface);
+  border: 1px solid var(--aii-border);
+  border-radius: 20px;
+  box-shadow: var(--aii-shadow-card);
+}
+.aii-app-container .aii-prereq-header h2 { font-weight: 800; letter-spacing: -0.02em; }
+.aii-app-container .aii-accent-bar {
+  display: inline-block;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--aii-grad-btn);
+  margin-right: 8px;
+  vertical-align: -2px;
+}
+.aii-app-container .aii-prereq-img-placeholder {
+  border: 1px solid var(--aii-border) !important;
+  border-radius: var(--aii-radius-card);
+  overflow: hidden;
+}
+.aii-app-container .aii-step-num {
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--aii-accent-light);
+  border: 1px solid var(--aii-border);
+  font-weight: 700;
+}
+.aii-app-container .aii-check-item {
+  background: var(--aii-surface);
+  border: 1px solid var(--aii-border);
+  border-radius: var(--aii-radius-sm);
+  color: var(--aii-text-muted);
+  transition: all 0.25s ease;
+}
+.aii-app-container .aii-check-item.done {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: var(--aii-text);
+}
+.aii-app-container .aii-check-item .icon-done { color: #34d399; }
+.aii-app-container .aii-checklist-count {
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--aii-accent-light);
+  border: 1px solid var(--aii-border);
+  border-radius: 9999px;
+  font-weight: 700;
+}
+
+/* ── STEP 5: Report ─────────────────────────────────────────── */
+.aii-app-container .aii-report-title { font-weight: 800; letter-spacing: -0.02em; }
+.aii-app-container .aii-transcript-card {
+  background: var(--aii-surface);
+  border: 1px solid var(--aii-border);
+  border-radius: 20px;
+  box-shadow: var(--aii-shadow-card);
+}
+.aii-app-container .aii-transcript-tab {
+  color: var(--aii-text-muted);
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+.aii-app-container .aii-transcript-tab.active { color: var(--aii-text); }
+.aii-app-container .aii-qa-item {
+  background: var(--aii-surface);
+  border: 1px solid var(--aii-border);
+  border-radius: var(--aii-radius-card);
+}
+.aii-app-container .aii-q-label,
+.aii-app-container .aii-a-label {
+  color: var(--aii-accent-light);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.aii-app-container .aii-feedback-box {
+  background: var(--aii-surface-2);
+  border: 1px solid var(--aii-border);
+  border-radius: var(--aii-radius-sm);
+}
+
+/* ── STEP 4: Live session (safe token touches on shared elements) ── */
+.aii-app-container .aii-send-btn {
+  background: var(--aii-grad-btn);
+  border: none;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: var(--aii-shadow-glow);
+}
+.aii-app-container .aii-progress-fill {
+  background: linear-gradient(90deg, var(--aii-accent), var(--aii-accent-light));
+}
+.aii-app-container .aii-timer-pill {
+  background: var(--aii-surface-2);
+  border: 1px solid var(--aii-border);
+  color: var(--aii-text);
+}

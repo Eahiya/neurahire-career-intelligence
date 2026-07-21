@@ -3,8 +3,7 @@ import { motion } from 'framer-motion'; // eslint-disable-line no-unused-vars
 import { FileUp, Mic, Video, Settings, Play, ArrowLeft, ShieldAlert, Loader } from 'lucide-react';
 import { useResume } from '../../context/ResumeContext';
 import { toast } from 'react-hot-toast';
-
-const API_BASE = 'http://localhost:8000';
+import { API_BASE } from '../../config/api';
 
 const ROUNDS = [
   { id: 'warmup', label: 'Warm Up', sub: 'NON TECHNICAL' },
@@ -26,10 +25,10 @@ const DURATIONS = [
 ];
 
 const INTERVIEWERS = [
-  { id: 'payal', name: 'Payal', accent: 'IN English', avatar: 'https://i.pravatar.cc/150?u=payal' },
-  { id: 'emma', name: 'Emma', accent: 'UK English', avatar: 'https://i.pravatar.cc/150?u=emma' },
-  { id: 'john', name: 'John', accent: 'US English', avatar: 'https://i.pravatar.cc/150?u=john' },
-  { id: 'kapil', name: 'Kapil', accent: 'IN English', avatar: 'https://i.pravatar.cc/150?u=kapil' }
+  { id: 'payal', name: 'Payal', accent: 'IN English', personality: 'Warm & encouraging', avatar: 'https://i.pravatar.cc/150?u=payal' },
+  { id: 'emma', name: 'Emma', accent: 'UK English', personality: 'Precise & formal', avatar: 'https://i.pravatar.cc/150?u=emma' },
+  { id: 'john', name: 'John', accent: 'US English', personality: 'Direct & fast-paced', avatar: 'https://i.pravatar.cc/150?u=john' },
+  { id: 'kapil', name: 'Kapil', accent: 'IN English', personality: 'Analytical & probing', avatar: 'https://i.pravatar.cc/150?u=kapil' }
 ];
 
 export default function ConfigurationStep({ selectedRole, onBack, onStart }) {
@@ -198,6 +197,7 @@ export default function ConfigurationStep({ selectedRole, onBack, onStart }) {
                 <div className="aii-interviewer-info">
                   <span className="aii-name">{i.name}</span>
                   <span className="aii-accent">{i.accent}</span>
+                  <span className="aii-persona-trait">{i.personality}</span>
                 </div>
               </button>
             ))}

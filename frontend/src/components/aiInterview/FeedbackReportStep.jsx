@@ -54,9 +54,9 @@ export default function FeedbackReportStep({ report, chatHistory, evaluations = 
       animate={{ opacity: 1, scale: 1 }}
     >
       <div className="aii-report-header">
-        <h1 className="aii-report-title">Get Instant Feedback</h1>
+        <h1 className="aii-report-title">Your Interview Report</h1>
         <p className="aii-report-subtitle">
-          Receive a detailed report immediately after your session. The report evaluates your confidence, structure, and relevance.
+          A full debrief of your session — confidence, structure, technical depth, and communication, with actionable advice to level up.
         </p>
       </div>
 
