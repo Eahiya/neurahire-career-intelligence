@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Briefcase, MapPin, DollarSign, ChevronDown, CheckCircle2, AlertTriangle, Lightbulb, BookmarkPlus, Check, Loader2, MessageSquare, ArrowRight } from 'lucide-react';
+import { Briefcase, MapPin, DollarSign, ChevronDown, CheckCircle2, AlertTriangle, Lightbulb, BookmarkPlus, Check, Loader2, MessageSquare, ArrowRight, ExternalLink } from 'lucide-react';
 import { fetchOpportunityIntelligenceStream, safeExtractArray, askCareerIntelligenceStream } from '../../services/careerIntelligenceAiService';
 
 export default function OpportunityCard({ opportunity, intelligence, isSaved, onSave }) {
@@ -84,9 +84,12 @@ export default function OpportunityCard({ opportunity, intelligence, isSaved, on
     }
   };
 
-  // Fallbacks for data missing from backend during Phase 1
-  const salary = opportunity.salary || "$110k - $140k";
+  // Format the real salary from the backend (a number). No fake fallback:
+  // if the listing didn't disclose pay, we say so rather than inventing a range.
+  const rawSalary = Number(opportunity.salary) || 0;
+  const salary = rawSalary > 0 ? `$${Math.round(rawSalary / 1000)}k` : null;
   const location = opportunity.location || "Remote";
+  const applyUrl = opportunity.apply_url || opportunity.job_url || "";
   const scoreColor = intelligence.composedMatchScore > 80 ? "#34d399" : intelligence.composedMatchScore > 65 ? "#fbbf24" : "#f87171";
 
   return (
@@ -145,9 +148,15 @@ export default function OpportunityCard({ opportunity, intelligence, isSaved, on
               <div style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
                 <MapPin size={12} /> {location}
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", color: "#fff" }}>
-                <DollarSign size={12} /> {salary}
-              </div>
+              {salary ? (
+                <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", color: "#fff" }}>
+                  <DollarSign size={12} /> {salary}
+                </div>
+              ) : (
+                <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", color: "#64748b", fontStyle: "italic" }}>
+                  <DollarSign size={12} /> Undisclosed
+                </div>
+              )}
             </div>
           </div>
           
@@ -189,8 +198,28 @@ export default function OpportunityCard({ opportunity, intelligence, isSaved, on
               Recruiter Interest: {intelligence.recruiterInterest}
             </span>
           </div>
-          <div style={{ color: "#71717a", display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.8rem", transition: "transform 0.3s", transform: expanded ? "rotate(180deg)" : "rotate(0deg)" }}>
-            <ChevronDown size={16} />
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+            {applyUrl && (
+              <a
+                href={applyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  display: "flex", alignItems: "center", gap: "0.35rem",
+                  background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
+                  color: "#fff", fontSize: "0.78rem", fontWeight: "700",
+                  padding: "0.4rem 0.9rem", borderRadius: "9999px",
+                  textDecoration: "none", whiteSpace: "nowrap",
+                  boxShadow: "0 4px 14px -4px rgba(99,102,241,0.5)"
+                }}
+              >
+                Apply <ExternalLink size={13} />
+              </a>
+            )}
+            <div style={{ color: "#71717a", display: "flex", alignItems: "center", gap: "0.25rem", fontSize: "0.8rem", transition: "transform 0.3s", transform: expanded ? "rotate(180deg)" : "rotate(0deg)" }}>
+              <ChevronDown size={16} />
+            </div>
           </div>
         </div>
       </div>

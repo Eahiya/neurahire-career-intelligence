@@ -373,10 +373,18 @@ def fetch_daily_brief(
 # ==================================
 # OPPORTUNITY INTELLIGENCE (Day 31)
 # ==================================
-from app.services.opportunity_service import get_opportunities
+from fastapi import Query
+from app.services.opportunity_service import (
+    get_opportunities,
+    JobSearchNotConfigured,
+    JobSearchError,
+)
 
 @router.get("/opportunities")
 def fetch_opportunities(
+    query: str = Query(None, description="Explicit search term (role/keywords). Overrides profile targets."),
+    location: str = Query(None, description="Optional location filter, e.g. 'London' or 'New York'."),
+    remote: bool = Query(False, description="Only remote jobs."),
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -384,7 +392,24 @@ def fetch_opportunities(
         user_id = current_user.id
         if not user_id:
             raise HTTPException(status_code=401, detail="Invalid token")
-        return {"status": "success", "opportunities": get_opportunities(user_id, db)}
+        opportunities = get_opportunities(
+            user_id, db, query=query, location=location, remote_only=remote
+        )
+        message = None
+        if not opportunities and not query:
+            message = "Set a target role in your profile or search above to see live openings."
+        return {"status": "success", "opportunities": opportunities, "configured": True, "message": message}
+    except JobSearchNotConfigured as e:
+        return {
+            "status": "success",
+            "opportunities": [],
+            "configured": False,
+            "message": str(e),
+        }
+    except JobSearchError as e:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(e))
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -415,6 +440,8 @@ class SaveOpportunityRequest(BaseModel):
     missing_skills: List[str] = []
     reason: Optional[str] = ""
     notes: Optional[str] = ""
+    job_url: Optional[str] = None
+    apply_url: Optional[str] = None
 
 class ChangeOpportunityStatusRequest(BaseModel):
     opportunity_id: str
@@ -456,6 +483,7 @@ def track_opportunity(
             missing_skills=req.missing_skills,
             reason=resolved_reason,
             notes=resolved_notes,
+            job_url=req.job_url or req.apply_url,
             db=db
         )
         from app.services.logger_service import log_event

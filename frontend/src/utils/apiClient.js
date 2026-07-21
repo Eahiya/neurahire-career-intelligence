@@ -443,7 +443,8 @@ export async function saveOpportunity(payload) {
     difficulty: payload.difficulty || "Medium",
     missing_skills: Array.isArray(payload.missing_skills) ? payload.missing_skills : [],
     reason: payload.reason || "Matched standard pathway requirements.",
-    notes: payload.notes || "Direct match recommendation."
+    notes: payload.notes || "Direct match recommendation.",
+    job_url: payload.apply_url || payload.job_url || ""
   };
 
   console.log("MAPPED PAYLOAD SENT TO BACKEND", mappedPayload);
@@ -508,8 +509,17 @@ export async function fetchOpportunitiesFollowups() {
   return cachedFetch(`${API_BASE}/api/opportunities/followups`, 'opportunities_followups');
 }
 
-export async function fetchOpportunities() {
-  return cachedFetch(`${API_BASE}/api/opportunities`, 'opportunities');
+export async function fetchOpportunities(opts = {}) {
+  const { query, location, remote } = opts;
+  const params = new URLSearchParams();
+  if (query) params.set('query', query);
+  if (location) params.set('location', location);
+  if (remote) params.set('remote', 'true');
+  const qs = params.toString();
+  const url = `${API_BASE}/api/opportunities${qs ? `?${qs}` : ''}`;
+  // Param-aware cache key so live searches don't collide with the default feed.
+  const cacheKey = qs ? `opportunities_${qs}` : 'opportunities';
+  return cachedFetch(url, cacheKey);
 }
 
 // -----------------------------------------

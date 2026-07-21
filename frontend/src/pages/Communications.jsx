@@ -316,10 +316,10 @@ export default function Communications() {
           {/* 1. OUTREACH STATISTICS GRID */}
           <div className="comms-stats" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1rem" }}>
             {[
-              { label: "Total Campaigns", val: drafts.length, change: "Active", color: "#6366f1" },
-              { label: "Response Forecast", val: "76%", change: "+4% vs. avg", color: "#10b981" },
-              { label: "Active Timelines", val: "4", change: "Continuous", color: "#38bdf8" },
-              { label: "Pending Replies", val: "1", change: "Required", color: "#fbbf24" }
+              { label: "Total Drafts", val: drafts.length, change: "All outreach", color: "#6366f1" },
+              { label: "Follow-ups", val: drafts.filter(d => d.type === "follow-up").length, change: "In pipeline", color: "#10b981" },
+              { label: "Thank-you Notes", val: drafts.filter(d => d.type === "thank-you").length, change: "Post-interview", color: "#38bdf8" },
+              { label: "Refined", val: drafts.filter(d => d.edited || (d.edit_history && d.edit_history.length > 0)).length, change: "Edited drafts", color: "#fbbf24" }
             ].map((stat) => (
               <div key={stat.label} style={{ background: "rgba(255,255,255,0.01)", border: "1px solid rgba(255,255,255,0.04)", borderRadius: "16px", padding: "1.25rem", display: "flex", flexDirection: "column", gap: "0.4rem" }}>
                 <span style={{ fontSize: "0.68rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "#71717a", fontWeight: "600" }}>{stat.label}</span>

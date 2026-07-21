@@ -35,8 +35,12 @@ class Settings(BaseModel):
     
     NVIDIA_API_KEY: Optional[str] = os.getenv("NVIDIA_API_KEY")
     NVIDIA_MODEL: str = os.getenv("NVIDIA_MODEL", "stepfun-ai/step-3.7-flash")
-    
+
     LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "openrouter")
+
+    # Live job search (JSearch via RapidAPI) — powers real Opportunities listings
+    RAPIDAPI_KEY: Optional[str] = os.getenv("RAPIDAPI_KEY")
+    JSEARCH_HOST: str = os.getenv("JSEARCH_HOST", "jsearch.p.rapidapi.com")
     
     # Database
     DATABASE_URL: str = os.getenv("DATABASE_URL")

@@ -31,7 +31,12 @@ export const trackOpportunity = async (opportunity) => {
 
     missing_skills:
       opportunity.missing_skills
-      || []
+      || [],
+
+    apply_url:
+      opportunity.apply_url
+      || opportunity.job_url
+      || ""
   };
 
   console.log("TRACK PAYLOAD:", payload);

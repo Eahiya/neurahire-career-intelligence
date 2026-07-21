@@ -69,6 +69,9 @@ export default function Opportunities() {
   const [updatingId, setUpdatingId] = useState(null);
   const [notesText, setNotesText] = useState({});
   const [emailTemplate, setEmailTemplate] = useState({ id: null, text: "" });
+  const [configNotice, setConfigNotice] = useState(null); // set when live job search isn't configured
+  const [searching, setSearching] = useState(false);       // live-search in flight
+  const [liveSearchActive, setLiveSearchActive] = useState(false);
 
   const loadData = async () => {
     try {
@@ -78,6 +81,8 @@ export default function Opportunities() {
       const oppRes = await fetchOpportunities();
       if (oppRes && oppRes.status === "success") {
         setOpportunities(oppRes.opportunities || []);
+        // Surface the "live search not configured" / guidance message from the API.
+        setConfigNotice(oppRes.configured === false ? oppRes.message : null);
       }
       
       const trackRes = await fetchTrackedOpportunities();
@@ -117,8 +122,40 @@ export default function Opportunities() {
     invalidateApiCache("tracked_opportunities");
     invalidateApiCache("opportunities_feedback");
     invalidateApiCache("opportunities_followups");
+    setLiveSearchActive(false);
     await loadData();
     toast.success("Synchronized career coordinates and pipeline assistants!");
+  };
+
+  // Live server-side job search (JSearch). Triggered from the matches search box.
+  const handleLiveSearch = async (term) => {
+    const q = (term ?? searchQuery).trim();
+    if (!q) {
+      // Empty query → revert to the profile-driven feed.
+      setLiveSearchActive(false);
+      await loadData();
+      return;
+    }
+    try {
+      setSearching(true);
+      const res = await fetchOpportunities({ query: q });
+      if (res && res.status === "success") {
+        setOpportunities(res.opportunities || []);
+        setConfigNotice(res.configured === false ? res.message : null);
+        setLiveSearchActive(true);
+        if (res.configured === false) {
+          toast.error("Live job search isn't configured yet.");
+        } else if ((res.opportunities || []).length === 0) {
+          toast("No live jobs found for that search.", { icon: "🔍" });
+        } else {
+          toast.success(`Found ${res.opportunities.length} live openings.`);
+        }
+      }
+    } catch (err) {
+      toast.error(err.message || "Live search failed.");
+    } finally {
+      setSearching(false);
+    }
   };
 
   // 1. Track/Save Opportunity
@@ -154,9 +191,10 @@ export default function Opportunities() {
         company: opp.company,
         match_score: opp.match_score,
         source: opp.source || opp.type || "Internal",
-        missing_skills: opp.missing_skills || []
+        missing_skills: opp.missing_skills || [],
+        apply_url: opp.apply_url || opp.job_url || ""
       };
-      
+
       await trackOpportunity(opportunityToTrack);
       toast.success("Opportunity added to your tracker");
       
@@ -1061,17 +1099,45 @@ ${user?.name || "NeuraHire Candidate"}`;
 
                   {/* Center Feed */}
                   <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-                    {/* Search Bar Inline for Feed */}
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "12px", padding: "0.75rem 1.25rem", marginBottom: "1rem" }}>
+                    {/* Config notice: live job search not set up */}
+                    {configNotice && (
+                      <div style={{ display: "flex", alignItems: "flex-start", gap: "0.6rem", background: "rgba(251, 191, 36, 0.08)", border: "1px solid rgba(251, 191, 36, 0.25)", borderRadius: "12px", padding: "0.85rem 1.1rem", marginBottom: "1rem" }}>
+                        <AlertTriangle size={16} style={{ color: "#fbbf24", flexShrink: 0, marginTop: "2px" }} />
+                        <span style={{ color: "#fde68a", fontSize: "0.85rem", lineHeight: "1.5" }}>{configNotice}</span>
+                      </div>
+                    )}
+
+                    {/* Search Bar Inline for Feed — type to filter, Enter to search live jobs */}
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: "12px", padding: "0.75rem 1.25rem", marginBottom: liveSearchActive ? "0.5rem" : "1rem" }}>
                       <Search size={16} style={{ color: "#71717a" }} />
-                      <input 
-                        type="text" 
-                        placeholder="Search roles or companies..." 
+                      <input
+                        type="text"
+                        placeholder="Search live jobs by role or keyword, then press Enter…"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") handleLiveSearch(); }}
                         style={{ background: "none", border: "none", color: "#fff", outline: "none", fontSize: "0.95rem", width: "100%" }}
                       />
+                      <button
+                        onClick={() => handleLiveSearch()}
+                        disabled={searching}
+                        style={{ display: "flex", alignItems: "center", gap: "0.35rem", background: "linear-gradient(135deg, #6366f1, #a855f7)", border: "none", color: "#fff", padding: "0.4rem 0.9rem", borderRadius: "9999px", fontSize: "0.8rem", fontWeight: "700", cursor: searching ? "default" : "pointer", opacity: searching ? 0.6 : 1, whiteSpace: "nowrap" }}
+                      >
+                        {searching ? "Searching…" : "Search"}
+                      </button>
                     </div>
+
+                    {liveSearchActive && (
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1rem", fontSize: "0.8rem", color: "#94a3b8" }}>
+                        <span>Showing live results for “{searchQuery}”.</span>
+                        <button
+                          onClick={handleRefresh}
+                          style={{ background: "none", border: "none", color: "#818cf8", fontWeight: "600", cursor: "pointer", fontSize: "0.8rem" }}
+                        >
+                          ← Back to my matches
+                        </button>
+                      </div>
+                    )}
 
                     {filteredItems.length === 0 ? (
                       <div style={{ textAlign: "center", padding: "5rem 2rem", border: "1px dashed rgba(255,255,255,0.08)", borderRadius: "20px", background: "linear-gradient(135deg, rgba(255,255,255,0.01), transparent)" }}>
