@@ -136,27 +136,41 @@ const ProtectedRoute = ({ element }) => {
 // ==========================================
 // DESKTOP ONLY ROUTE WRAPPER
 // ==========================================
+// A device is treated as mobile if the viewport is narrow OR the user-agent is
+// a phone/tablet (covers large phones that report >900px in landscape).
+const detectMobileDevice = () => {
+  if (typeof window === "undefined") return false;
+  const narrow = window.innerWidth <= 900;
+  const ua = navigator.userAgent || navigator.vendor || "";
+  const mobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua);
+  return narrow || mobileUA;
+};
+
 const DesktopOnlyRoute = ({ element }) => {
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(detectMobileDevice);
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth <= 900);
+    const checkMobile = () => setIsMobile(detectMobileDevice());
     checkMobile();
     window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
+    window.addEventListener("orientationchange", checkMobile);
+    return () => {
+      window.removeEventListener("resize", checkMobile);
+      window.removeEventListener("orientationchange", checkMobile);
+    };
   }, []);
 
   if (isMobile) {
     return (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "80vh", padding: "2rem", textAlign: "center", color: "#f4f4f5", background: "radial-gradient(circle at center, #0f172a 0%, #020617 100%)" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "80vh", padding: "2rem", textAlign: "center", color: "#f4f4f5", background: "radial-gradient(circle at center, #0f172a 0%, #020617 100%)", boxSizing: "border-box" }}>
         <div style={{ width: "80px", height: "80px", background: "rgba(99, 102, 241, 0.1)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.5rem", border: "1px solid rgba(99, 102, 241, 0.3)" }}>
           <span style={{ fontSize: "2.5rem" }}>💻</span>
         </div>
-        <h2 style={{ fontSize: "1.8rem", marginBottom: "1rem", fontFamily: "'DM Sans', sans-serif" }}>Desktop Experience Required</h2>
-        <p style={{ color: "#a1a1aa", maxWidth: "400px", lineHeight: "1.6", marginBottom: "2rem" }}>
-          This feature provides a complex, rich workspace that is optimized for larger screens. Please switch to a desktop or laptop device to access this tool.
+        <h2 style={{ fontSize: "clamp(1.4rem, 6vw, 1.8rem)", marginBottom: "1rem", fontFamily: "'DM Sans', sans-serif", maxWidth: "100%", overflowWrap: "break-word" }}>Please switch to a desktop or laptop</h2>
+        <p style={{ color: "#a1a1aa", maxWidth: "420px", lineHeight: "1.6", marginBottom: "2rem" }}>
+          AI interview sessions need your camera, microphone, and a larger screen, so they run on a desktop or laptop — they aren't supported on mobile devices. Please open NeuraHire on a computer to attend your interview.
         </p>
-        <Link to="/" style={{ padding: "0.85rem 1.8rem", background: "linear-gradient(135deg, #6366f1, #8b5cf6)", borderRadius: "10px", textDecoration: "none", color: "white", fontWeight: "bold", boxShadow: "0 4px 15px rgba(99,102,241,0.3)" }}>
-          Return Home
+        <Link to="/" style={{ padding: "0.85rem 1.8rem", background: "linear-gradient(135deg, #6366f1, #8b5cf6)", borderRadius: "9999px", textDecoration: "none", color: "white", fontWeight: "bold", boxShadow: "0 4px 15px rgba(99,102,241,0.3)" }}>
+          Return to home
         </Link>
       </div>
     );
