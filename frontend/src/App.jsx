@@ -52,30 +52,57 @@ import ConversionSection from "./components/ConversionSection";
 import SEO from "./components/SEO";
 
 // === PAGES (LAZY-LOADED FOR CODE-SPLITTING) ===
-const Login = lazy(() => import("./pages/Login"));
-const Register = lazy(() => import("./pages/Register"));
-const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
-const ResetPassword = lazy(() => import("./pages/ResetPassword"));
-const MyReports = lazy(() => import("./pages/MyReports"));
-const AIInterview = lazy(() => import("./pages/AIInterview"));
-const ResumeStudio = lazy(() => import("./pages/ResumeStudio"));
-const ResumeSection = lazy(() => import("./pages/ResumeSection"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
-const CareerProfile = lazy(() => import("./pages/CareerProfile"));
-const Opportunities = lazy(() => import("./pages/Opportunities"));
-const Communications = lazy(() => import("./pages/Communications"));
-const TermsAndConditions = lazy(() => import("./pages/TermsAndConditions"));
-const Pricing = lazy(() => import("./pages/Pricing"));
-const Billing = lazy(() => import("./pages/Billing"));
-const About = lazy(() => import("./pages/About"));
-const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
-const Security = lazy(() => import("./pages/Security"));
-const AITransparency = lazy(() => import("./pages/AITransparency"));
-const PublicResumeView = lazy(() => import("./pages/PublicResumeView"));
-const DSADashboard = lazy(() => import("./pages/dsa/DSADashboard"));
-const DSAPlayground = lazy(() => import("./pages/dsa/DSAPlayground"));
-const SkillGap = lazy(() => import("./pages/SkillGap"));
-const Pipeline = lazy(() => import("./pages/Pipeline"));
+// Robust lazy loader. A dynamic import can fail with "Failed to fetch
+// dynamically imported module" when the chunk URL goes stale — typically
+// right after a new deploy (old tab requests an old hashed chunk that no
+// longer exists) or during a transient network / Vite re-optimize hiccup.
+// On the first such failure we force a one-time full reload so the browser
+// fetches fresh chunk URLs; if it still fails after reloading, we let the
+// error reach the boundary instead of looping.
+function lazyWithRetry(importer) {
+  return lazy(async () => {
+    const RELOAD_KEY = "nh:chunk-reloaded";
+    try {
+      const module = await importer();
+      try { sessionStorage.removeItem(RELOAD_KEY); } catch {}
+      return module;
+    } catch (err) {
+      let alreadyReloaded = false;
+      try { alreadyReloaded = sessionStorage.getItem(RELOAD_KEY) === "1"; } catch {}
+      if (!alreadyReloaded && typeof window !== "undefined") {
+        try { sessionStorage.setItem(RELOAD_KEY, "1"); } catch {}
+        window.location.reload();
+        return new Promise(() => {}); // hold render until the reload happens
+      }
+      throw err;
+    }
+  });
+}
+
+const Login = lazyWithRetry(() => import("./pages/Login"));
+const Register = lazyWithRetry(() => import("./pages/Register"));
+const ForgotPassword = lazyWithRetry(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazyWithRetry(() => import("./pages/ResetPassword"));
+const MyReports = lazyWithRetry(() => import("./pages/MyReports"));
+const AIInterview = lazyWithRetry(() => import("./pages/AIInterview"));
+const ResumeStudio = lazyWithRetry(() => import("./pages/ResumeStudio"));
+const ResumeSection = lazyWithRetry(() => import("./pages/ResumeSection"));
+const Dashboard = lazyWithRetry(() => import("./pages/Dashboard"));
+const CareerProfile = lazyWithRetry(() => import("./pages/CareerProfile"));
+const Opportunities = lazyWithRetry(() => import("./pages/Opportunities"));
+const Communications = lazyWithRetry(() => import("./pages/Communications"));
+const TermsAndConditions = lazyWithRetry(() => import("./pages/TermsAndConditions"));
+const Pricing = lazyWithRetry(() => import("./pages/Pricing"));
+const Billing = lazyWithRetry(() => import("./pages/Billing"));
+const About = lazyWithRetry(() => import("./pages/About"));
+const PrivacyPolicy = lazyWithRetry(() => import("./pages/PrivacyPolicy"));
+const Security = lazyWithRetry(() => import("./pages/Security"));
+const AITransparency = lazyWithRetry(() => import("./pages/AITransparency"));
+const PublicResumeView = lazyWithRetry(() => import("./pages/PublicResumeView"));
+const DSADashboard = lazyWithRetry(() => import("./pages/dsa/DSADashboard"));
+const DSAPlayground = lazyWithRetry(() => import("./pages/dsa/DSAPlayground"));
+const SkillGap = lazyWithRetry(() => import("./pages/SkillGap"));
+const Pipeline = lazyWithRetry(() => import("./pages/Pipeline"));
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ResumeProvider } from "./context/ResumeContext";
 import { SubscriptionProvider } from "./context/SubscriptionContext";
