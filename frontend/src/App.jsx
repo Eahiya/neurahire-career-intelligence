@@ -43,6 +43,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import SkeletonLoader from "./components/SkeletonLoader";
 import SmartMatchCard from "./components/SmartMatchCard";
 import HeroAurora from "./components/HeroAurora";
+import UnderDevelopmentModal, { triggerDevelopmentModal } from "./components/UnderDevelopmentModal";
 // === TRACK 5: Brand Identity Sections ===
 import TrustSection from "./components/TrustSection";
 import ProblemNarrative from "./components/ProblemNarrative";
@@ -73,21 +74,26 @@ const AITransparency = lazy(() => import("./pages/AITransparency"));
 const PublicResumeView = lazy(() => import("./pages/PublicResumeView"));
 const DSADashboard = lazy(() => import("./pages/dsa/DSADashboard"));
 const DSAPlayground = lazy(() => import("./pages/dsa/DSAPlayground"));
+const SkillGap = lazy(() => import("./pages/SkillGap"));
+const Pipeline = lazy(() => import("./pages/Pipeline"));
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ResumeProvider } from "./context/ResumeContext";
 import { SubscriptionProvider } from "./context/SubscriptionContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import * as Sentry from "@sentry/react";
 
-// === UTILS & STYLES ===
 import { exportElementToPDF } from "./utils/exportPDF";
 import { API_BASE } from "./config/api";
+import { playHoverSound, playClickSound } from "./utils/audio";
 import "./global.css";
 
 import "./styles/resumeStudio.css";
 import "./styles/studioTemplates.css";
 import "./styles/layout.css";
 import "./styles/design-system.css";
+import "./styles/enhancements.css";
+import GlobalCommandPalette from "./components/GlobalCommandPalette";
+import { scanReveal } from "./utils/scrollReveal";
 
 // ==========================================
 // 🌍 Global API Configuration (sourced from config/api.js)
@@ -132,6 +138,34 @@ const DesktopOnlyRoute = ({ element }) => {
 };
 
 // ==========================================
+// UNDER-DEVELOPMENT GATE (Resume Studio)
+// Blocks the route entirely — covers direct URL, command palette,
+// dashboard links, etc. Pops the development modal and shows a
+// placeholder instead of the Studio.
+// ==========================================
+const StudioUnderConstruction = () => {
+  useEffect(() => {
+    const t = setTimeout(() => triggerDevelopmentModal(), 120);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "80vh", padding: "2rem", textAlign: "center", color: "#f4f4f5", background: "radial-gradient(circle at center, #0f172a 0%, #020617 100%)" }}>
+      <div style={{ width: "80px", height: "80px", background: "rgba(99, 102, 241, 0.1)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.5rem", border: "1px solid rgba(99, 102, 241, 0.3)" }}>
+        <span style={{ fontSize: "2.5rem" }}>🛠️</span>
+      </div>
+      <h2 style={{ fontSize: "1.8rem", marginBottom: "1rem", fontFamily: "'DM Sans', sans-serif" }}>Resume Studio is under development</h2>
+      <p style={{ color: "#a1a1aa", maxWidth: "440px", lineHeight: "1.6", marginBottom: "2rem" }}>
+        We're rebuilding Resume Studio into something much better. It's temporarily unavailable — check back soon.
+      </p>
+      <Link to="/" style={{ padding: "0.85rem 1.8rem", background: "linear-gradient(135deg, #6366f1, #8b5cf6)", borderRadius: "10px", textDecoration: "none", color: "white", fontWeight: "bold", boxShadow: "0 4px 15px rgba(99,102,241,0.3)" }}>
+        Return Home
+      </Link>
+    </div>
+  );
+};
+
+// ==========================================
 // NAVIGATION INTERCEPT LAYOUT
 // Drops out structural header navigation for target authentication contexts
 // ==========================================
@@ -157,6 +191,12 @@ function AnimatedRoutes({
   resultRef,
 }) {
   const location = useLocation();
+
+  // Re-scan for [data-reveal] elements after each route settles.
+  useEffect(() => {
+    const t = setTimeout(() => scanReveal(), 140);
+    return () => clearTimeout(t);
+  }, [location.pathname]);
 
   return (
     <>
@@ -297,11 +337,14 @@ function AnimatedRoutes({
                   </PageTransition>
                 }
               />
+              {/* Resume Studio is gated as "under development" — route blocked so it
+                  is unreachable via direct URL, command palette, dashboard links, etc.
+                  To re-enable, restore: <DesktopOnlyRoute element={<ProtectedRoute element={<ResumeStudio />} />} /> */}
               <Route
                 path="/resume-studio"
                 element={
                   <PageTransition>
-                    <DesktopOnlyRoute element={<ProtectedRoute element={<ResumeStudio />} />} />
+                    <StudioUnderConstruction />
                   </PageTransition>
                 }
               />
@@ -347,12 +390,30 @@ function AnimatedRoutes({
                 }
               />
 
-              {/* === DSA DASHBOARD === */}
+              <Route
+                path="/skill-gap"
+                element={
+                  <PageTransition>
+                    <ProtectedRoute element={<SkillGap />} />
+                  </PageTransition>
+                }
+              />
+
+              <Route
+                path="/pipeline"
+                element={
+                  <PageTransition>
+                    <ProtectedRoute element={<Pipeline />} />
+                  </PageTransition>
+                }
+              />
+
+              {/* === DSA DASHBOARD (mobile-friendly list; playground stays desktop-only) === */}
               <Route
                 path="/dsa"
                 element={
                   <PageTransition>
-                    <DesktopOnlyRoute element={<DSADashboard />} />
+                    <DSADashboard />
                   </PageTransition>
                 }
               />
@@ -430,14 +491,22 @@ function AnimatedRoutes({
                   </PageTransition>
                 }
               />
+              <Route
+                path="/terms"
+                element={
+                  <PageTransition>
+                    <TermsAndConditions />
+                  </PageTransition>
+                }
+              />
             </Route>
 
             {/* Isolated Routes: Completely drops away layout shell navigation features */}
 
-            {/* === DSA PLAYGROUND — Fullscreen, no Navbar === */}
+            {/* === DSA PLAYGROUND — Fullscreen, no Navbar (mobile: stacked layout) === */}
             <Route
               path="/dsa/:slug"
-              element={<DesktopOnlyRoute element={<DSAPlayground />} />}
+              element={<DSAPlayground />}
             />
 
             <Route
@@ -472,14 +541,7 @@ function AnimatedRoutes({
                 </PageTransition>
               }
             />
-            <Route
-              path="/terms"
-              element={
-                <PageTransition>
-                  <TermsAndConditions />
-                </PageTransition>
-              }
-            />
+
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
@@ -496,6 +558,26 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const resultRef = useRef(null);
+
+  // === GLOBAL TACTILE SOUNDS ===
+  useEffect(() => {
+    const handleMouseOver = (e) => {
+      if (e.target.closest('button, a, .dsa-tab, .dsa-testcase-pill, .dsa-problem-row')) {
+        playHoverSound();
+      }
+    };
+    const handleMouseDown = (e) => {
+      if (e.target.closest('button, a, .dsa-tab, .dsa-testcase-pill, .dsa-problem-row')) {
+        playClickSound();
+      }
+    };
+    document.addEventListener('mouseover', handleMouseOver);
+    document.addEventListener('mousedown', handleMouseDown);
+    return () => {
+      document.removeEventListener('mouseover', handleMouseOver);
+      document.removeEventListener('mousedown', handleMouseDown);
+    };
+  }, []);
 
   // === HANDLERS ===
   const handleAnalysis = (data) => {
@@ -565,6 +647,8 @@ export default function App() {
                     },
                   }}
                 />
+                <UnderDevelopmentModal />
+                <GlobalCommandPalette />
                 <AnimatedRoutes
                   handleAnalysis={handleAnalysis}
                   handleStartLoading={handleStartLoading}

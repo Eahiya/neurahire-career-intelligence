@@ -1,7 +1,7 @@
 // =========================================
 // StudioTopbarV3.jsx — Minimal 50px Floating Chrome
 // =========================================
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Download, RotateCcw, Command, ChevronDown, Check, Zap, FileText, Eye, Paintbrush, Link, Wand2, Target, Briefcase
@@ -24,8 +24,83 @@ const TEMPLATES = [
   { id: 'minimal',   label: 'Minimal ATS' },
   { id: 'technical', label: 'Technical' },
   { id: 'executive', label: 'Executive' },
-  { id: 'startup',   label: 'Startup' },
+  { id: 'modern',    label: 'Modern' },
 ];
+
+const escHtml = (s) => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Build a clean, Word-openable HTML document from the structured resume model.
+function buildResumeDocHtml(data, design, title) {
+  const accent = design?.accentColor || '#1f2937';
+  const layout = Array.isArray(data.layout) && data.layout.length
+    ? data.layout
+    : ['summary', 'experience', 'skills', 'education', 'projects', 'certifications'];
+  const c = data.contact || {};
+  const contactLine = [c.email, c.phone, c.location, c.linkedin, c.website]
+    .filter(Boolean).map(escHtml).join('&nbsp;&nbsp;•&nbsp;&nbsp;');
+
+  const sectionTitle = (t) =>
+    `<h2 style="font-size:12pt;color:${accent};border-bottom:1px solid #999;text-transform:uppercase;letter-spacing:1px;margin:16pt 0 6pt;">${escHtml(t)}</h2>`;
+
+  const parts = [];
+  parts.push(`<h1 style="font-size:20pt;margin:0 0 2pt;">${escHtml(c.name || 'Your Name')}</h1>`);
+  if (c.title || c.tagline) parts.push(`<div style="font-size:12pt;color:${accent};margin-bottom:4pt;">${escHtml(c.title || c.tagline)}</div>`);
+  if (contactLine) parts.push(`<div style="font-size:9.5pt;color:#444;margin-bottom:8pt;">${contactLine}</div>`);
+
+  const bulletText = (b) => (typeof b === 'string' ? b : (b?.text || ''));
+  const renderers = {
+    summary: () => data.summary ? sectionTitle('Summary') + `<p style="font-size:10.5pt;line-height:1.5;margin:0;">${escHtml(data.summary)}</p>` : '',
+    experience: () => {
+      if (!data.experience?.length) return '';
+      let h = sectionTitle('Experience');
+      data.experience.forEach((e) => {
+        h += `<div style="margin-bottom:8pt;"><div style="font-weight:bold;font-size:10.5pt;">${escHtml(e.title || '')}${e.company ? ` — ${escHtml(e.company)}` : ''}</div>`;
+        if (e.duration) h += `<div style="font-size:9pt;color:#666;">${escHtml(e.duration)}</div>`;
+        const bl = (e.bullets || []).map(bulletText).filter((t) => t && !t.startsWith('[HIDDEN]'));
+        if (bl.length) { h += '<ul style="margin:2pt 0 0;padding-left:16pt;">'; bl.forEach((t) => { h += `<li style="font-size:10pt;line-height:1.4;">${escHtml(t)}</li>`; }); h += '</ul>'; }
+        h += '</div>';
+      });
+      return h;
+    },
+    skills: () => {
+      if (!data.skills?.length) return '';
+      let h = sectionTitle('Skills');
+      data.skills.forEach((s) => {
+        if (typeof s === 'string') { h += `<div style="font-size:10pt;">${escHtml(s)}</div>`; return; }
+        h += `<div style="font-size:10pt;margin-bottom:2pt;">${s.category ? `<b>${escHtml(s.category)}:</b> ` : ''}${escHtml(s.items || '')}</div>`;
+      });
+      return h;
+    },
+    education: () => {
+      if (!data.education?.length) return '';
+      let h = sectionTitle('Education');
+      data.education.forEach((e) => { h += `<div style="margin-bottom:4pt;font-size:10.5pt;"><b>${escHtml(e.degree || '')}</b>${e.institution ? ` — ${escHtml(e.institution)}` : ''}${e.year ? ` <span style="color:#666;">(${escHtml(e.year)})</span>` : ''}</div>`; });
+      return h;
+    },
+    projects: () => {
+      if (!data.projects?.length) return '';
+      let h = sectionTitle('Projects');
+      data.projects.forEach((p) => {
+        h += `<div style="margin-bottom:6pt;font-size:10.5pt;"><b>${escHtml(p.name || '')}</b>${p.tech ? ` — <span style="color:#666;">${escHtml(p.tech)}</span>` : ''}`;
+        const bl = (p.bullets || []).filter(Boolean);
+        if (bl.length) { h += '<ul style="margin:2pt 0 0;padding-left:16pt;">'; bl.forEach((b) => { h += `<li style="font-size:10pt;">${escHtml(b)}</li>`; }); h += '</ul>'; }
+        h += '</div>';
+      });
+      return h;
+    },
+    certifications: () => {
+      if (!data.certifications?.length) return '';
+      let h = sectionTitle('Certifications');
+      data.certifications.forEach((cc) => { h += `<div style="font-size:10pt;margin-bottom:2pt;">${escHtml(cc.name || '')}${cc.issuer ? ` — ${escHtml(cc.issuer)}` : ''}${cc.year ? ` (${escHtml(cc.year)})` : ''}</div>`; });
+      return h;
+    },
+  };
+  layout.forEach((key) => { if (renderers[key]) parts.push(renderers[key]()); });
+
+  const fontFamily = design?.fontFamily || 'Calibri';
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escHtml(title)}</title></head><body style="font-family:'${fontFamily}',Calibri,Arial,sans-serif;color:#111;">${parts.join('')}</body></html>`;
+}
 
 function DropdownMenu({ items, active, onSelect, onClose }) {
   return (
@@ -78,11 +153,13 @@ function DropdownMenu({ items, active, onSelect, onClose }) {
   );
 }
 
-export default function StudioTopbarV3({ canvasRef }) {
+export default function StudioTopbarV3({ canvasRef, activeLeftTab, setActiveLeftTab }) {
   const {
     resumeData,
     updateSection,
     autoSaved,
+    liveScore,
+    isScoring,
     focusMode,
     activeTemplate,
     setActiveTemplate,
@@ -240,9 +317,9 @@ export default function StudioTopbarV3({ canvasRef }) {
           background-color: white !important; /* Force pristine white */
           color: black !important;            /* Force absolute black text */
         }
-        /* Hide all UI buttons and hidden bullets */
-        .v3-doc-add-btn, .v3-drag-handle, .v3-doc-entry-remove, .v3-bullet-add-btn, .v3-contact-icon, .v3-bullet-hidden-block { 
-          display: none !important; 
+        /* Hide all UI buttons, hidden bullets, and screen-only page guides */
+        .v3-doc-add-btn, .v3-drag-handle, .v3-doc-entry-remove, .v3-bullet-add-btn, .v3-contact-icon, .v3-bullet-hidden-block, .v3-page-break, .v3-page-count {
+          display: none !important;
         }
         
         /* Flatten inputs */
@@ -375,19 +452,33 @@ export default function StudioTopbarV3({ canvasRef }) {
   };
 
   const handleExportDocx = () => {
-    toast.success('DOCX export is queued and will be ready shortly!');
+    try {
+      const html = buildResumeDocHtml(resumeData, design, docName);
+      const blob = new Blob(['﻿', html], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${docName.replace(/[^a-z0-9\s-]/gi, '').trim() || 'resume'}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success('Word document downloaded (.doc)');
+    } catch (e) {
+      toast.error('Word export failed.');
+    }
   };
 
-  const calculateScore = () => {
-    // Mock simple ATS score calculation based on data completeness
-    let score = 54;
-    if (resumeData?.summary?.length > 100) score += 15;
-    if (resumeData?.experience?.length > 0) score += 20;
-    if (resumeData?.skills?.length > 5) score += 10;
-    return Math.min(score, 99);
-  };
-  const currentScore = calculateScore();
-  const scoreColor = currentScore > 80 ? '#10b981' : currentScore > 60 ? '#f59e0b' : '#ef4444';
+  // Let the command palette (⌘K → Export PDF) trigger the real export
+  useEffect(() => {
+    const onExport = () => handleExport();
+    window.addEventListener('nh:studio-export-pdf', onExport);
+    return () => window.removeEventListener('nh:studio-export-pdf', onExport);
+  }, []);
+
+  // Real, debounced ATS score from context (null until first computed)
+  const currentScore = liveScore ? Math.round(liveScore.ats_score ?? liveScore.final_score ?? 0) : null;
+  const scoreColor = currentScore == null ? '#94a3b8' : currentScore > 80 ? '#10b981' : currentScore > 60 ? '#f59e0b' : '#ef4444';
 
   return (
     <>
@@ -464,13 +555,13 @@ export default function StudioTopbarV3({ canvasRef }) {
             onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
           >
             <Zap size={12} color={scoreColor} fill={scoreColor} />
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--v3-text-hi)' }}>ATS {currentScore}</span>
+            <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--v3-text-hi)' }}>ATS {currentScore == null ? (isScoring ? '…' : '—') : currentScore}</span>
           </div>
         </div>
 
 
         {/* RIGHT — Controls */}
-        <div className="v3-topbar-center v3-doc-switcher" style={{ pointerEvents: 'auto', position: 'absolute', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '4px', background: 'var(--v3-bg)', padding: '4px', borderRadius: '8px', border: '1px solid var(--v3-border)' }}>
+        <div className="v3-topbar-center v3-doc-switcher" style={{ pointerEvents: 'auto', display: 'flex', gap: '4px', background: 'var(--v3-bg)', padding: '4px', borderRadius: '8px', border: '1px solid var(--v3-border)', marginRight: 'auto', marginLeft: '16px' }}>
           <button 
             onClick={() => setActiveDocument('resume')}
             style={{ 
@@ -511,27 +602,27 @@ export default function StudioTopbarV3({ canvasRef }) {
 
           {/* Target JD Panel Toggle */}
           <button
-            className={`v3-topbar-btn ${isTailoringPanelOpen ? 'active' : ''}`}
-            onClick={() => setIsTailoringPanelOpen(p => !p)}
+            className={`v3-topbar-btn ${activeLeftTab === 'ai' ? 'active' : ''}`}
+            onClick={() => setActiveLeftTab('ai')}
             style={{
-              color: isTailoringPanelOpen ? '#fff' : 'var(--v3-text-chrome)',
-              background: isTailoringPanelOpen ? 'rgba(99,102,241,0.85)' : 'transparent',
+              color: activeLeftTab === 'ai' ? '#fff' : 'var(--v3-text-chrome)',
+              background: activeLeftTab === 'ai' ? 'rgba(99,102,241,0.85)' : 'transparent',
               border: '1px solid rgba(99,102,241,0.2)',
               marginRight: '4px',
               padding: '0.4rem 0.6rem'
             }}
-            title="Target JD (ATS Keyword Matcher)"
+            title="AI Tools & Target JD"
           >
             <Target size={14} />
           </button>
 
           {/* Design Panel Toggle */}
           <button
-            className={`v3-topbar-btn ${isDesignPanelOpen ? 'active' : ''}`}
-            onClick={() => setIsDesignPanelOpen(p => !p)}
+            className={`v3-topbar-btn ${activeLeftTab === 'design' ? 'active' : ''}`}
+            onClick={() => setActiveLeftTab('design')}
             style={{
-              color: isDesignPanelOpen ? '#fff' : 'var(--v3-text-chrome)',
-              background: isDesignPanelOpen ? 'rgba(99,102,241,0.85)' : 'transparent',
+              color: activeLeftTab === 'design' ? '#fff' : 'var(--v3-text-chrome)',
+              background: activeLeftTab === 'design' ? 'rgba(99,102,241,0.85)' : 'transparent',
               border: '1px solid rgba(99,102,241,0.2)',
               marginRight: '4px',
               padding: '0.4rem 0.6rem'
@@ -629,7 +720,7 @@ export default function StudioTopbarV3({ canvasRef }) {
                 <DropdownMenu
                   items={[
                     { id: 'pdf', label: 'Export as PDF' },
-                    { id: 'docx', label: 'Export as DOCX' }
+                    { id: 'docx', label: 'Export as Word (.doc)' }
                   ]}
                   active={null}
                   onSelect={(val) => {

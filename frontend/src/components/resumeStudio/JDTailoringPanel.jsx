@@ -2,11 +2,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Target, Brain, CheckCircle2, AlertCircle, Plus, Wand2 } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
-import { analyzeJobDescription } from '../../utils/JDSemanticEngine';
+import { analyzeResumeText, serializeResume, enhanceAchievement, genId } from '../../utils/studioAPI';
 import { toast } from 'react-hot-toast';
 
 export default function JDTailoringPanel() {
-  const { isTailoringPanelOpen, setIsTailoringPanelOpen, resumeData, updateResumeData } = useResumeStudio();
+  const { resumeData, updateResumeData } = useResumeStudio();
   
   const [step, setStep] = useState('input');
   const [jdText, setJdText] = useState('');
@@ -20,13 +20,34 @@ export default function JDTailoringPanel() {
     }
 
     setStep('analyzing');
-    
+
     try {
-      const jdAnalysis = await analyzeJobDescription(jdText);
-      setAnalysis(jdAnalysis);
-      setStep('dashboard');
+      // Serialize the structured resume into text the backend can score
+      const rawResumeText = serializeResume(resumeData);
+
+      // Hit the real FastAPI scoring endpoint (resume vs. this JD)
+      const response = await analyzeResumeText(rawResumeText, jdText);
+      const data = response && response.data;
+
+      if (data) {
+        // The backend extracts JD keywords and splits them by presence in the
+        // resume. We take the full JD keyword set and let the live matcher
+        // below re-evaluate it as the user edits their resume.
+        const matched = data.matched_skills || [];
+        const missing = data.missing_skills || data.missing_keywords || [];
+        const detected = Array.from(new Set([...matched, ...missing].map(k => String(k).trim()).filter(Boolean)));
+
+        setAnalysis({
+          detectedKeywords: detected,
+          atsScore: Math.round(data.ats_score ?? data.final_score ?? 0),
+        });
+        setStep('dashboard');
+        toast.success('ATS analysis complete');
+      } else {
+        throw new Error('No data returned');
+      }
     } catch (err) {
-      toast.error('Failed to analyze JD. Please try again.');
+      toast.error('AI analysis failed. Please try again.');
       setStep('input');
     }
   };
@@ -57,62 +78,53 @@ export default function JDTailoringPanel() {
     return { foundKeywords: found, missingKeywords: missing, matchScore: score };
   }, [analysis, resumeData]);
 
-  // ── AI BULLET GENERATOR ──────────────────────────────────────
-  const handleGenerateBullet = (keyword) => {
+  // ── AI BULLET GENERATOR (real backend) ───────────────────────
+  const handleGenerateBullet = async (keyword) => {
+    if (!resumeData.experience || resumeData.experience.length === 0) {
+      toast.error('Please add an Experience entry first.');
+      return;
+    }
     setIsGeneratingBullet(keyword);
-    const toastId = toast.loading(`AI designing bullet for "${keyword}"...`);
-    
-    // Simulate AI Latency
-    setTimeout(() => {
-      const role = resumeData.targetRole || 'Professional';
-      // Mock generated bullet
-      const newBullet = `Successfully architected and deployed workflows leveraging ${keyword}, significantly accelerating team velocity and advancing strategic ${role} objectives.`;
-      
-      const newData = { ...resumeData };
-      if (newData.experience && newData.experience.length > 0) {
-        // Append to the first experience block
-        newData.experience[0].bullets.push(newBullet);
-        updateResumeData(newData);
-        toast.success(`Integrated "${keyword}" into your Experience!`, { id: toastId });
-      } else {
-        toast.error("Please add an Experience entry first.", { id: toastId });
-      }
-      setIsGeneratingBullet(false);
-    }, 1800);
+    const toastId = toast.loading(`AI designing a bullet for "${keyword}"...`);
+    const role = resumeData.targetRole || resumeData.experience[0]?.title || 'Professional';
+
+    // Seed a draft grounded in the keyword, then have the backend enhance it.
+    const seed = `Delivered measurable impact using ${keyword}`;
+    let bullet = '';
+    try {
+      const res = await enhanceAchievement(seed, role);
+      bullet = (res && res.enhanced) ? res.enhanced.trim() : '';
+    } catch (e) {
+      bullet = '';
+    }
+    if (!bullet) {
+      // Deterministic fallback if the AI call fails
+      bullet = `Leveraged ${keyword} to deliver measurable results and advance ${role} objectives.`;
+    }
+
+    const newData = { ...resumeData, experience: resumeData.experience.map((e, i) =>
+      i === 0 ? { ...e, bullets: [...(e.bullets || []), bullet] } : e
+    ) };
+    updateResumeData(newData);
+    toast.success(`Added a "${keyword}" bullet to your Experience.`, { id: toastId });
+    setIsGeneratingBullet(false);
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 300 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 300 }}
-      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+    <div
       style={{
-        position: 'absolute',
-        top: '60px',
-        right: '24px',
-        bottom: '24px',
-        width: '400px',
-        background: 'hsla(222, 14%, 11%, 0.95)',
-        backdropFilter: 'blur(16px)',
-        border: '1px solid var(--v3-border)',
-        borderRadius: '16px',
-        boxShadow: 'var(--v3-shadow-lg)',
+        width: '100%',
+        height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        zIndex: 40,
-        overflow: 'hidden'
       }}
     >
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid var(--v3-border)', background: 'var(--v3-chrome)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid var(--v3-border)', background: 'var(--v3-bg)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Target size={18} color="var(--v3-accent)" />
-          <h2 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--v3-text-hi)', margin: 0 }}>Live ATS Matcher</h2>
+          <h2 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--v3-text-hi)', margin: 0 }}>JD · ATS Matcher</h2>
         </div>
-        <button onClick={() => setIsTailoringPanelOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--v3-text-muted)', cursor: 'pointer' }}>
-          <X size={18} />
-        </button>
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', padding: '20px' }}>
@@ -297,6 +309,6 @@ export default function JDTailoringPanel() {
 
         </AnimatePresence>
       </div>
-    </motion.div>
+    </div>
   );
 }

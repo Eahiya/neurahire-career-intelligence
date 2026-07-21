@@ -8,6 +8,7 @@ from sqlalchemy import (
     Column,
     Integer,
     String,
+    Text,
     Float,
     JSON,
     DateTime,
@@ -253,11 +254,31 @@ class OpportunityTracker(Base):
     missing_skills = Column(JSONBType, nullable=True)
     reason = Column(String, nullable=True)
 
+    # Application-pipeline fields (Kanban + per-role auto-tailoring)
+    job_url = Column(String, nullable=True)
+    job_description = Column(Text, nullable=True)
+    tailored = Column(JSONBType, nullable=True)  # cached auto-tailoring result
+
     status_history = Column(JSONBType, nullable=True)
 
     __table_args__ = (
         Index("idx_opportunity_trackers_user_status", "user_id", "status"),
     )
+
+
+class UserResume(Base):
+    """
+    Stores the latest resume text per user so features like per-role
+    auto-tailoring and cover letters can reuse it without a re-upload.
+    One row per user (upserted on each authenticated analysis).
+    """
+    __tablename__ = "user_resumes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    resume_name = Column(String, nullable=True)
+    resume_text = Column(Text, nullable=False)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
 
 
 class CommunicationDraft(Base):

@@ -273,3 +273,73 @@ def _count_nested_loops(code: str, language: str) -> int:
             current_depth = max(0, current_depth - 1)
 
     return max_depth
+
+
+async def analyze_code_complexity(code: str, language: str) -> dict:
+    """
+    Fast estimation of Time and Space complexity for real-time editor feedback.
+    """
+    prompt = f"""You are an elite coding intelligence system.
+Analyze the following {language} code and provide ONLY a JSON object estimating the Time (O) and Space (O) complexity.
+Do not wrap it in markdown block quotes. Provide valid JSON.
+
+Code:
+```
+{code[:2000]}
+```
+
+Format:
+{{
+  "time_complexity": "O(N)",
+  "space_complexity": "O(1)"
+}}
+"""
+
+    try:
+        import httpx
+        headers = {
+            "Authorization": f"Bearer {settings.OPENROUTER_API_KEY}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://neurahire.com",
+            "X-Title": "NeuraHire Real-Time Complexity",
+        }
+        payload = {
+            "model": settings.OPENROUTER_MODEL,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": 100,
+            "temperature": 0.1,
+        }
+
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                json=payload,
+                headers=headers,
+            )
+            resp.raise_for_status()
+            raw = resp.json()["choices"][0]["message"]["content"].strip()
+            
+            if "```json" in raw:
+                raw = raw.split("```json")[1].split("```")[0].strip()
+            elif "```" in raw:
+                raw = raw.split("```")[1].split("```")[0].strip()
+                
+            data = json.loads(raw)
+            return {
+                "time_complexity": data.get("time_complexity", "O(?)"),
+                "space_complexity": data.get("space_complexity", "O(?)")
+            }
+            
+    except Exception as e:
+        logger.warning(f"Fast complexity analysis failed: {e}")
+        # Fallback to heuristic
+        loops = _count_nested_loops(code, language)
+        uses_hashmap = any(kw in code for kw in ["dict(", "{}", "HashMap", "Map(", "unordered_map"])
+        
+        time_est = "O(N²)" if loops >= 2 else ("O(N)" if loops == 1 else "O(1)")
+        space_est = "O(N)" if uses_hashmap else "O(1)"
+        
+        return {
+            "time_complexity": time_est,
+            "space_complexity": space_est
+        }

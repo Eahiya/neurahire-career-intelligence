@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { ContactSection } from './ResumeCanvas';
-import { generateApplicationNarrative } from '../../utils/CoverLetterAIEngine';
+import { serializeResume, generateCoverLetter, rewriteCoverLetterSelection } from '../../utils/studioAPI';
 import { Sparkles, Loader2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import RichTextBulletEditor from './RichTextBulletEditor';
@@ -14,10 +14,20 @@ export default function CoverLetterCanvas() {
   const handleGenerate = async () => {
     setIsGenerating(true);
     try {
-      // In a real app, we would pull the JD text from the Target JD Panel state if available.
-      const draft = await generateApplicationNarrative(resumeData, "Mock JD data");
-      setCoverLetterData({ content: draft, generated: true });
-      toast.success("Application narrative generated successfully!");
+      const resumeText = serializeResume(resumeData);
+      const role = resumeData.targetRole || resumeData.experience?.[0]?.title || '';
+      const company = coverLetterData.company || '';
+      const tone = resumeData.tone ? resumeData.tone.charAt(0).toUpperCase() + resumeData.tone.slice(1) : 'Professional';
+
+      const letter = await generateCoverLetter(resumeText, role, company, tone);
+      // Convert plain text (blank-line-separated) into paragraphs for the rich editor
+      const html = String(letter || '')
+        .split(/\n{2,}/)
+        .map(p => `<p>${p.replace(/\n/g, '<br/>').trim()}</p>`)
+        .join('') || `<p>${letter || ''}</p>`;
+
+      setCoverLetterData({ ...coverLetterData, content: html, generated: true });
+      toast.success("Cover letter generated.");
     } catch (err) {
       toast.error("Failed to generate cover letter.");
     } finally {
@@ -27,13 +37,28 @@ export default function CoverLetterCanvas() {
 
   const handleRewriteSelection = async (text, replaceSelection) => {
     const toastId = toast.loading("AI polishing paragraph...");
-    // Simulate API delay
-    setTimeout(() => {
-      // Mock rewrite: prepend professional phrasing
-      const improved = "I successfully orchestrated cross-functional efforts that enhanced outcomes. " + text.replace(/did|made|helped/gi, 'engineered');
-      replaceSelection(improved);
-      toast.success("Paragraph polished!", { id: toastId });
-    }, 1200);
+    const role = resumeData.targetRole || '';
+    const company = coverLetterData.company || '';
+    let acc = '';
+    try {
+      await rewriteCoverLetterSelection(
+        text,
+        'Polish and strengthen this paragraph. Keep it truthful, concise, and professional.',
+        role,
+        company,
+        (chunk) => { acc += chunk; },
+        () => {}
+      );
+      const improved = acc.trim();
+      if (improved) {
+        replaceSelection(improved);
+        toast.success("Paragraph polished!", { id: toastId });
+      } else {
+        toast.error("No changes returned.", { id: toastId });
+      }
+    } catch (err) {
+      toast.error("Rewrite failed. Please try again.", { id: toastId });
+    }
   };
 
   // Convert contact object into array of details to mimic resume header
@@ -78,32 +103,64 @@ export default function CoverLetterCanvas() {
       <div className="cover-letter-body" style={{ minHeight: '400px', marginTop: '48px', textAlign: 'left', padding: '0 12px' }}>
         
         {!coverLetterData.generated && !isGenerating && (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '300px', background: 'rgba(0,0,0,0.02)', border: '1px dashed #ccc', borderRadius: '12px', padding: '40px', textAlign: 'center' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'hsla(262, 70%, 65%, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-              <Sparkles size={24} color="hsl(262, 70%, 65%)" />
+          <div style={{ 
+            display: 'flex', 
+            flexDirection: 'column', 
+            alignItems: 'center', 
+            justifyContent: 'center', 
+            minHeight: '380px', 
+            background: 'linear-gradient(145deg, #ffffff, #f8f9fa)', 
+            border: '1px solid rgba(0,0,0,0.06)', 
+            borderRadius: '24px', 
+            padding: '48px', 
+            textAlign: 'center',
+            boxShadow: '0 10px 40px rgba(0,0,0,0.03), inset 0 2px 4px rgba(255,255,255,1)',
+            margin: '20px 0'
+          }}>
+            <div style={{ 
+              width: '64px', 
+              height: '64px', 
+              borderRadius: '50%', 
+              background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(99, 102, 241, 0.15))', 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center', 
+              marginBottom: '24px',
+              boxShadow: '0 0 0 8px rgba(139, 92, 246, 0.05)'
+            }}>
+              <Sparkles size={28} color="#6366f1" />
             </div>
-            <h3 style={{ fontSize: '1.2rem', marginBottom: '8px', color: 'var(--doc-text, #111)' }}>Application Intelligence Engine</h3>
-            <p style={{ fontSize: '0.9rem', color: 'var(--doc-text-muted, #666)', maxWidth: '400px', lineHeight: 1.5, marginBottom: '24px' }}>
-              We will cross-reference your resume experience and target job priorities to craft a highly personalized, recruiter-realistic application narrative.
+            <h3 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '12px', color: '#1e293b', letterSpacing: '-0.02em' }}>Application Intelligence Engine</h3>
+            <p style={{ fontSize: '0.95rem', color: '#64748b', maxWidth: '440px', lineHeight: 1.6, marginBottom: '32px' }}>
+              We will cross-reference your resume's experience with target job priorities to craft a highly personalized, compelling application narrative.
             </p>
             <button 
               onClick={handleGenerate}
               style={{
-                padding: '12px 24px',
-                background: '#111',
+                padding: '14px 28px',
+                background: 'linear-gradient(135deg, #0f172a, #1e293b)',
                 color: '#fff',
                 border: 'none',
-                borderRadius: '8px',
+                borderRadius: '12px',
                 fontSize: '0.95rem',
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '8px',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                gap: '10px',
+                boxShadow: '0 10px 25px rgba(15, 23, 42, 0.2), inset 0 1px 1px rgba(255,255,255,0.1)',
+                transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 15px 35px rgba(15, 23, 42, 0.3), inset 0 1px 1px rgba(255,255,255,0.1)';
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.transform = 'none';
+                e.currentTarget.style.boxShadow = '0 10px 25px rgba(15, 23, 42, 0.2), inset 0 1px 1px rgba(255,255,255,0.1)';
               }}
             >
-              <Sparkles size={16} />
+              <Sparkles size={18} />
               Generate Application Narrative
             </button>
           </div>
@@ -122,30 +179,42 @@ export default function CoverLetterCanvas() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ display: 'flex', flexDirection: 'column' }}>
             
             {/* Recipient Header */}
-            <div className="v3-cl-recipient" style={{ marginBottom: '32px', marginTop: '24px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div className="v3-cl-recipient" style={{ marginBottom: '40px', marginTop: '32px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <input
                 value={coverLetterData.date || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                 onChange={e => setCoverLetterData({ ...coverLetterData, date: e.target.value })}
-                style={{ display: 'block', background: 'transparent', border: 'none', outline: 'none', color: 'var(--doc-text)', fontSize: '0.9em', marginBottom: '12px' }}
+                className="v3-cl-input"
+                style={{ display: 'block', background: 'transparent', border: '1px solid transparent', outline: 'none', color: 'var(--doc-text)', fontSize: '0.95em', padding: '4px 8px', marginLeft: '-8px', borderRadius: '4px', transition: 'all 0.2s' }}
                 placeholder="Date"
+                onFocus={e => e.target.style.background = 'rgba(0,0,0,0.03)'}
+                onBlur={e => e.target.style.background = 'transparent'}
               />
               <input
                 placeholder="Hiring Manager Name"
                 value={coverLetterData.manager || ''}
                 onChange={e => setCoverLetterData({ ...coverLetterData, manager: e.target.value })}
-                style={{ display: 'block', background: 'transparent', border: 'none', outline: 'none', color: 'var(--doc-text)', fontWeight: 600, fontSize: '0.9em' }}
+                className="v3-cl-input"
+                style={{ display: 'block', background: 'transparent', border: '1px solid transparent', outline: 'none', color: 'var(--doc-text)', fontWeight: 600, fontSize: '0.95em', padding: '4px 8px', marginLeft: '-8px', borderRadius: '4px', transition: 'all 0.2s' }}
+                onFocus={e => e.target.style.background = 'rgba(0,0,0,0.03)'}
+                onBlur={e => e.target.style.background = 'transparent'}
               />
               <input
                 placeholder="Company Name"
                 value={coverLetterData.company || ''}
                 onChange={e => setCoverLetterData({ ...coverLetterData, company: e.target.value })}
-                style={{ display: 'block', background: 'transparent', border: 'none', outline: 'none', color: 'var(--doc-text)', fontSize: '0.9em' }}
+                className="v3-cl-input"
+                style={{ display: 'block', background: 'transparent', border: '1px solid transparent', outline: 'none', color: 'var(--doc-text)', fontSize: '0.95em', padding: '4px 8px', marginLeft: '-8px', borderRadius: '4px', transition: 'all 0.2s' }}
+                onFocus={e => e.target.style.background = 'rgba(0,0,0,0.03)'}
+                onBlur={e => e.target.style.background = 'transparent'}
               />
               <input
                 placeholder="Address / Location"
                 value={coverLetterData.address || ''}
                 onChange={e => setCoverLetterData({ ...coverLetterData, address: e.target.value })}
-                style={{ display: 'block', background: 'transparent', border: 'none', outline: 'none', color: 'var(--doc-text)', fontSize: '0.9em' }}
+                className="v3-cl-input"
+                style={{ display: 'block', background: 'transparent', border: '1px solid transparent', outline: 'none', color: 'var(--doc-text)', fontSize: '0.95em', padding: '4px 8px', marginLeft: '-8px', borderRadius: '4px', transition: 'all 0.2s' }}
+                onFocus={e => e.target.style.background = 'rgba(0,0,0,0.03)'}
+                onBlur={e => e.target.style.background = 'transparent'}
               />
             </div>
 

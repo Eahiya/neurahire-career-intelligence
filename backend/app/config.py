@@ -32,6 +32,10 @@ class Settings(BaseModel):
     
     OPENROUTER_API_KEY: Optional[str] = os.getenv("OPENROUTER_API_KEY")
     OPENROUTER_MODEL: str = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash")
+    
+    NVIDIA_API_KEY: Optional[str] = os.getenv("NVIDIA_API_KEY")
+    NVIDIA_MODEL: str = os.getenv("NVIDIA_MODEL", "stepfun-ai/step-3.7-flash")
+    
     LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "openrouter")
     
     # Database
@@ -56,6 +60,7 @@ class Settings(BaseModel):
             return [o.strip() for o in origins.split(",")]
         return [
             "http://localhost:5173",
+            "http://127.0.0.1:5173",
             "https://neurahire-resume-analyzer.netlify.app",
             "https://ai-resume-analyzer.vercel.app",
         ]

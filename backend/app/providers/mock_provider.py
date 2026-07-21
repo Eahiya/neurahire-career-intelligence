@@ -57,6 +57,36 @@ class MockProvider(BaseLLMProvider):
                 "fastest_improvement": "Retry analysis once external AI providers are responsive"
             })
             
+        if "initiating a live interview session" in prompt:
+            return json.dumps({
+                "recruiter_fact_sheet": "[Fallback Mode] Offline context active.",
+                "message": "Welcome to the interview. (Generated in offline mode) Let's get started.",
+                "mood": "neutral"
+            })
+            
+        if "conducting a live interview" in prompt:
+            return json.dumps({
+                "evaluation": {
+                    "confidence_score": 75,
+                    "clarity_score": 75,
+                    "technical_depth_score": 75,
+                    "star_method_quality": 50,
+                    "sentiment": "neutral",
+                    "feedback": "General feedback generated in offline fallback mode."
+                },
+                "next_message": "Interesting point. Can you elaborate further? (Generated in offline mode)",
+                "mood": "analytical"
+            })
+            
+        if "expert technical interviewer" in prompt:
+            return json.dumps([
+                "Can you walk me through a challenging problem you solved in your last role?",
+                "How do you prioritize tasks when you have multiple tight deadlines?",
+                "Describe a time when you disagreed with a team member. How did you handle it?",
+                "What is your approach to learning a new technology or framework?",
+                "Can you explain a complex concept to someone without a technical background?"
+            ])
+            
         return "This is a safe, structurally constrained text response generated locally in air-gapped fallback mode."
 
     async def generate_stream(

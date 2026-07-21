@@ -6,6 +6,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { triggerDevelopmentModal } from "./UnderDevelopmentModal";
 import { Sparkles, Wand2, Eye, Brain, ArrowRight } from "lucide-react";
 
 const EASE_SMOOTH = [0.22, 1, 0.36, 1];
@@ -305,6 +306,12 @@ export default function StudioShowcase() {
 
             <Link
               to={user ? "/resume-studio" : "/register"}
+              onClick={(e) => {
+                if (user) {
+                  e.preventDefault();
+                  triggerDevelopmentModal();
+                }
+              }}
               style={{
                 display: "inline-flex", alignItems: "center", gap: "0.5rem",
                 padding: "0.75rem 1.5rem", borderRadius: "12px",

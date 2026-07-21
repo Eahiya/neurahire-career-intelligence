@@ -203,8 +203,12 @@ function MetricPill({ label, value, accent = "#6366f1" }) {
   );
 }
 
-export default function ResultCard({ data, onReset }) {
-  if (!data) return null;
+export default function ResultCard(props) {
+  if (!props.data) return null;
+  return <ResultCardInner {...props} />;
+}
+
+function ResultCardInner({ data, onReset }) {
   const result = data.data || data;
 
   const ats_score = result.ats_score ?? 0;

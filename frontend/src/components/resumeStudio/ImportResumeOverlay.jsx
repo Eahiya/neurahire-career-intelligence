@@ -15,13 +15,13 @@ export default function ImportResumeOverlay() {
   // Check if resume is mostly blank
   const isResumeEmpty = !resumeData.contact?.name && !resumeData.summary && resumeData.experience?.length <= 1 && !resumeData.experience[0]?.company;
 
+  const [dismissed, setDismissed] = useState(false);
+
   // We only show it if the resume is blank
   if (!isResumeEmpty && !isParsing && !isSuccess) {
     return null; // For existing users, we'll trigger this from the sidebar instead (or hide this)
   }
 
-  // However, we want to allow dismissing it if they want to start from scratch.
-  const [dismissed, setDismissed] = useState(false);
   if (dismissed && !isParsing && !isSuccess) return null;
 
   const handleFileChange = async (e) => {

@@ -50,7 +50,7 @@
       overflow-x: hidden;
     }
 
-    /* ── Premium Preloader ── */
+        /* ── Ultra-Premium Preloader ── */
     #preloader {
       position: fixed;
       inset: 0;
@@ -59,265 +59,151 @@
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      z-index: 9999;
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-        visibility 0.6s;
-      overflow: hidden;
+      z-index: 99999;
+      transition: opacity 0.8s cubic-bezier(0.8, 0, 0.2, 1), visibility 0.8s;
     }
-
     #preloader.fade-out {
       opacity: 0;
-      transform: scale(1.04);
       visibility: hidden;
     }
-
-    /* Background glow */
     #preloader::before {
       content: "";
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 65%);
-      animation: preGlow 3s ease-in-out infinite alternate;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 60%),
+                  radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.05) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: 0;
     }
-
-    @keyframes preGlow {
-      0% {
-        opacity: 0.4;
-        transform: translate(-50%, -50%) scale(0.9);
-      }
-
-      100% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1.1);
-      }
-    }
-
-    /* Logo mark */
-    .pre-logo {
+    .pre-container {
       position: relative;
       z-index: 1;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 16px;
-      margin-bottom: 2.5rem;
+      gap: 2rem;
     }
-
-    .pre-logo__img {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      object-fit: contain;
-      animation: preIconPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
-      box-shadow: 0 0 40px rgba(99, 102, 241, 0.45);
-    }
-
-    .pre-logo__text {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      color: #f4f4f5;
-      opacity: 0;
-      animation: preTextIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
-    }
-
-    @keyframes preIconPop {
-      0% {
-        opacity: 0;
-        transform: scale(0.4) rotate(-15deg);
-      }
-
-      100% {
-        opacity: 1;
-        transform: scale(1) rotate(0deg);
-      }
-    }
-
-    @keyframes preTextIn {
-      0% {
-        opacity: 0;
-        transform: translateX(-16px);
-        letter-spacing: 0.12em;
-      }
-
-      100% {
-        opacity: 1;
-        transform: translateX(0);
-        letter-spacing: -0.04em;
-      }
-    }
-
-    /* Progress bar */
-    .pre-progress {
+    .pre-orbit-wrapper {
       position: relative;
-      z-index: 1;
-      width: 220px;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 4px;
-      overflow: hidden;
-      margin-bottom: 1.5rem;
-      opacity: 0;
-      animation: preFadeIn 0.4s ease 0.7s both;
+      width: 100px;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-
-    .pre-progress__fill {
-      height: 100%;
-      background: linear-gradient(90deg, #6366f1, #8b5cf6, #6366f1);
-      background-size: 200% 100%;
-      border-radius: 4px;
-      animation: preBarGrow 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.8s both,
-        preBarShimmer 1.2s ease infinite;
-    }
-
-    @keyframes preBarGrow {
-      0% {
-        width: 0;
-      }
-
-      40% {
-        width: 45%;
-      }
-
-      70% {
-        width: 72%;
-      }
-
-      100% {
-        width: 100%;
-      }
-    }
-
-    @keyframes preBarShimmer {
-      0% {
-        background-position: 200% 0;
-      }
-
-      100% {
-        background-position: -200% 0;
-      }
-    }
-
-    @keyframes preFadeIn {
-      0% {
-        opacity: 0;
-      }
-
-      100% {
-        opacity: 1;
-      }
-    }
-
-    /* Status text */
-    .pre-status {
-      position: relative;
-      z-index: 1;
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: rgba(161, 161, 170, 0.6);
-      letter-spacing: 0.05em;
-      opacity: 0;
-      animation: preFadeIn 0.4s ease 0.9s both;
-    }
-
-    /* Sweep line */
-    .pre-sweep {
+    .pre-orbit {
       position: absolute;
-      top: 50%;
-      left: -100%;
       width: 100%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.45), transparent);
-      z-index: 0;
-      animation: preSweep 2.2s ease-in-out 0.15s both;
-    }
-
-    @keyframes preSweep {
-      0% {
-        left: -100%;
-        opacity: 0;
-      }
-
-      25% {
-        opacity: 1;
-      }
-
-      100% {
-        left: 100%;
-        opacity: 0;
-      }
-    }
-
-    /* Floating particles */
-    .pre-particle {
-      position: absolute;
-      width: 3px;
-      height: 3px;
+      height: 100%;
       border-radius: 50%;
-      background: rgba(99, 102, 241, 0.5);
-      z-index: 0;
+      border: 1.5px solid transparent;
+      transform: translateZ(0);
+      will-change: transform;
     }
-
-    .pre-particle:nth-child(2) {
-      top: 30%;
-      left: 20%;
-      animation: preFloat 3s ease-in-out infinite alternate;
+    .pre-orbit-1 {
+      border-top-color: rgba(99, 102, 241, 0.9);
+      border-right-color: rgba(99, 102, 241, 0.2);
+      animation: orbitSpin 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
     }
-
-    .pre-particle:nth-child(3) {
-      top: 65%;
-      right: 25%;
-      animation: preFloat 4s ease-in-out 0.5s infinite alternate-reverse;
-      background: rgba(139, 92, 246, 0.4);
+    .pre-orbit-2 {
+      width: 75%;
+      height: 75%;
+      border-bottom-color: rgba(139, 92, 246, 0.9);
+      border-left-color: rgba(139, 92, 246, 0.2);
+      animation: orbitSpinReverse 2s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
     }
-
-    .pre-particle:nth-child(4) {
-      top: 40%;
-      right: 15%;
-      animation: preFloat 3.5s ease-in-out 1s infinite alternate;
-      background: rgba(6, 182, 212, 0.3);
-      width: 2px;
-      height: 2px;
+    .pre-orbit-3 {
+      width: 50%;
+      height: 50%;
+      border-top-color: rgba(255, 255, 255, 0.8);
+      animation: orbitSpin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
     }
-
-    @keyframes preFloat {
-      0% {
-        transform: translateY(0) scale(1);
-        opacity: 0.3;
-      }
-
-      50% {
-        transform: translateY(-20px) scale(1.5);
-        opacity: 0.8;
-      }
-
-      100% {
-        transform: translateY(10px) scale(0.8);
-        opacity: 0.2;
-      }
+    .pre-logo-core {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      animation: corePulse 2s ease-in-out infinite alternate;
+      transform: translateZ(0);
+      will-change: transform, opacity;
+    }
+    @keyframes orbitSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes orbitSpinReverse {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+    @keyframes corePulse {
+      0% { transform: scale(0.95) translateZ(0); opacity: 0.8; }
+      100% { transform: scale(1.05) translateZ(0); opacity: 1; }
+    }
+    .pre-text-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .pre-title {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .pre-subtitle {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pre-subtitle span {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.5);
+      animation: dotFade 1.5s infinite ease-in-out both;
+      transform: translateZ(0);
+      will-change: opacity, transform;
+    }
+    .pre-subtitle span:nth-child(1) { animation-delay: -0.32s; }
+    .pre-subtitle span:nth-child(2) { animation-delay: -0.16s; }
+    .pre-subtitle span:nth-child(3) { animation-delay: 0s; }
+    @keyframes dotFade {
+      0%, 80%, 100% { transform: scale(0) translateZ(0); opacity: 0.3; }
+      40% { transform: scale(1) translateZ(0); opacity: 1; }
     }
   </style>
 </head>
 
 <body>
-  <div id="preloader">
-    <div class="pre-sweep"></div>
-    <div class="pre-particle"></div>
-    <div class="pre-particle"></div>
-    <div class="pre-particle"></div>
-    <div class="pre-logo">
-      <img src="./src/assets/neurahire-logo.png" class="pre-logo__img" alt="NeuraHire Logo" />
-      <span class="pre-logo__text">NeuraHire</span>
+    <div id="preloader">
+    <div class="pre-container">
+      <div class="pre-orbit-wrapper">
+        <div class="pre-orbit pre-orbit-1"></div>
+        <div class="pre-orbit pre-orbit-2"></div>
+        <div class="pre-orbit pre-orbit-3"></div>
+        <img src="./src/assets/neurahire-logo.png" class="pre-logo-core" alt="NeuraHire Logo" />
+      </div>
+      <div class="pre-text-container">
+        <div class="pre-title">NeuraHire</div>
+        <div class="pre-subtitle">
+          Initializing
+          <span></span><span></span><span></span>
+        </div>
+      </div>
     </div>
-    <div class="pre-progress">
-      <div class="pre-progress__fill"></div>
-    </div>
-    <div class="pre-status">Loading AI engine…</div>
   </div>
 
   <div id="root"></div>

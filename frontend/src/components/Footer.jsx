@@ -5,6 +5,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Zap } from "lucide-react";
 import logo from "../assets/neurahire-logo.png";
+import { triggerDevelopmentModal } from "./UnderDevelopmentModal";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -35,7 +36,7 @@ export default function Footer() {
           {/* COL 2: PLATFORM */}
           <div className="nh-footer-links-col">
             <h4>Platform</h4>
-            <Link to="/resume-studio">Resume Studio</Link>
+            <Link to="/resume-studio" onClick={(e) => { e.preventDefault(); triggerDevelopmentModal(); }}>Resume Studio</Link>
             <Link to="/career-profile">Career Intelligence</Link>
             <Link to="/ai-interview">AI Interviews</Link>
             <Link to="/opportunities">Opportunities</Link>

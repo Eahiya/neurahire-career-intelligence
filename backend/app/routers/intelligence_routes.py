@@ -131,16 +131,14 @@ Rules:
             use_cache=False
         )
         
-        # Clean potential markdown
+        # More robust extraction finding the JSON object bounds
         text = response.strip()
-        if text.startswith("```json"):
-            text = text[7:]
-        if text.startswith("```"):
-            text = text[3:]
-        if text.endswith("```"):
-            text = text[:-3]
-        text = text.strip()
+        start_idx = text.find('{')
+        end_idx = text.rfind('}')
         
+        if start_idx != -1 and end_idx != -1:
+            text = text[start_idx:end_idx + 1]
+            
         return json.loads(text)
     except Exception as e:
         logger.error(f"Error in recruiter critique LLM call: {e}")
@@ -280,18 +278,23 @@ RAW RESUME TEXT:
         )
 
         text = response.strip()
-        # Strip any accidental markdown fences
-        if text.startswith("```json"):
-            text = text[7:]
-        if text.startswith("```"):
-            text = text[3:]
-        if text.endswith("```"):
-            text = text[:-3]
-        text = text.strip()
-
+        # More robust extraction finding the JSON object bounds
+        start_idx = text.find('{')
+        end_idx = text.rfind('}')
+        
+        if start_idx != -1 and end_idx != -1:
+            text = text[start_idx:end_idx + 1]
+            
         parsed_json = json.loads(text)
         return parsed_json
 
     except Exception as e:
+        import traceback
         logger.error(f"Error importing resume: {e}")
+        try:
+            with open("error_log.txt", "w", encoding="utf-8") as f:
+                f.write(traceback.format_exc())
+                f.write("\n\n" + (text if 'text' in locals() else "text variable not created"))
+        except Exception:
+            pass
         raise HTTPException(status_code=500, detail="Failed to parse resume.")

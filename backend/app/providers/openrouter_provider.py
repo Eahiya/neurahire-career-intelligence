@@ -126,6 +126,12 @@ class OpenRouterProvider(BaseLLMProvider):
                                     continue
                                     
                                 delta = choices[0].get("delta", {})
+                                
+                                # Some reasoning models send thoughts in the 'reasoning' field
+                                # which shouldn't be yielded as normal content to the frontend
+                                if "reasoning" in delta and delta["reasoning"]:
+                                    continue
+                                
                                 if "content" in delta and delta["content"]:
                                     chunk_count += 1
                                     yield delta["content"]

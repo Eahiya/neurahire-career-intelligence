@@ -130,8 +130,7 @@ export function ContactSection({ contact, onChange, template }) {
           { key: 'email',    icon: Mail,     placeholder: 'email@example.com' },
           { key: 'phone',    icon: Phone,    placeholder: '+1 (555) 000-0000' },
           { key: 'location', icon: MapPin,   placeholder: 'City, Country' },
-          { key: 'linkedin', icon: Linkedin, placeholder: 'linkedin.com/in/...' },
-          { key: 'website',  icon: Globe,    placeholder: 'yourwebsite.com' },
+          { key: 'linkedin', icon: Linkedin, placeholder: 'linkedin.com/in/...' }
         ].map(({ key, icon: Icon, placeholder }, idx) => (
           <React.Fragment key={key}>
             {idx > 0 && <span className="v3-doc-contact-sep">|</span>}
@@ -739,6 +738,10 @@ export default function ResumeCanvas({ resumeData, onUpdate, canvasRef, template
   // Safe fallback if layout is somehow missing
   const layout = resumeData.layout || ['summary', 'experience', 'skills', 'education', 'projects', 'certifications'];
 
+  // Pagination — one Letter page ≈ 1122px of the 850px-wide document (matches the PDF export)
+  const PAGE_HEIGHT = 1122;
+  const totalPages = Math.max(1, Math.ceil((canvasHeight || 0) / PAGE_HEIGHT));
+
   return (
     <div
       className={`v3-document ${isRecruiterMode ? 'recruiter-mode-active' : ''} ${isDoubleCol ? 'v3-document--two-col' : ''}`}
@@ -828,23 +831,33 @@ export default function ResumeCanvas({ resumeData, onUpdate, canvasRef, template
         borderTop: '1px dashed hsl(220,10%,88%)',
         flexWrap: 'wrap',
       }}>
-        {!resumeData.projects?.length && !(resumeData.layout || []).includes('projects') && (
+        {!resumeData.projects?.length && (
           <button
             className="v3-doc-add-btn"
             onClick={() => {
-              set('projects', [{ id: genId(), name: '', tech: '', link: '', bullets: [''] }]);
-              set('layout', [...(resumeData.layout || []), 'projects']);
+              const layout = resumeData.layout || [];
+              onUpdate({
+                ...resumeData,
+                projects: [{ id: genId(), name: '', tech: '', link: '', bullets: [''] }],
+                layout: layout.includes('projects') ? layout : [...layout, 'projects']
+              });
+              setTimeout(() => document.getElementById('section-projects')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
             }}
           >
             <Plus size={10} /> Projects
           </button>
         )}
-        {!resumeData.certifications?.length && !(resumeData.layout || []).includes('certifications') && (
+        {!resumeData.certifications?.length && (
           <button
             className="v3-doc-add-btn"
             onClick={() => {
-              set('certifications', [{ id: genId(), name: '', issuer: '', year: '' }]);
-              set('layout', [...(resumeData.layout || []), 'certifications']);
+              const layout = resumeData.layout || [];
+              onUpdate({
+                ...resumeData,
+                certifications: [{ id: genId(), name: '', issuer: '', year: '' }],
+                layout: layout.includes('certifications') ? layout : [...layout, 'certifications']
+              });
+              setTimeout(() => document.getElementById('section-certifications')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
             }}
           >
             <Plus size={10} /> Certifications
@@ -854,8 +867,11 @@ export default function ResumeCanvas({ resumeData, onUpdate, canvasRef, template
           className="v3-doc-add-btn"
           onClick={() => {
             const newId = `custom_${genId()}`;
-            set('customSections', [...(resumeData.customSections || []), { id: newId, type: 'default', title: 'Custom Section', items: [{ id: genId(), title: '', subtitle: '', date: '', bullets: [''] }] }]);
-            set('layout', [...(resumeData.layout || []), newId]);
+            onUpdate({
+              ...resumeData,
+              customSections: [...(resumeData.customSections || []), { id: newId, type: 'default', title: 'Custom Section', items: [{ id: genId(), title: '', subtitle: '', date: '', bullets: [''] }] }],
+              layout: [...(resumeData.layout || []), newId]
+            });
           }}
         >
           <Plus size={10} /> Custom Section
@@ -864,8 +880,11 @@ export default function ResumeCanvas({ resumeData, onUpdate, canvasRef, template
           className="v3-doc-add-btn"
           onClick={() => {
             const newId = `custom_${genId()}`;
-            set('customSections', [...(resumeData.customSections || []), { id: newId, type: 'pie_chart', title: 'A Day of My Life', items: [{ id: genId(), label: 'Coding', value: 40 }, { id: genId(), label: 'Coffee', value: 10 }] }]);
-            set('layout', [...(resumeData.layout || []), newId]);
+            onUpdate({
+              ...resumeData,
+              customSections: [...(resumeData.customSections || []), { id: newId, type: 'pie_chart', title: 'A Day of My Life', items: [{ id: genId(), label: 'Coding', value: 40 }, { id: genId(), label: 'Coffee', value: 10 }] }],
+              layout: [...(resumeData.layout || []), newId]
+            });
           }}
         >
           <Plus size={10} /> Pie Chart
@@ -874,47 +893,65 @@ export default function ResumeCanvas({ resumeData, onUpdate, canvasRef, template
           className="v3-doc-add-btn"
           onClick={() => {
             const newId = `custom_${genId()}`;
-            set('customSections', [...(resumeData.customSections || []), { id: newId, type: 'icon_grid', title: 'Passions', items: [{ id: genId(), label: 'Photography' }, { id: genId(), label: 'Travel' }] }]);
-            set('layout', [...(resumeData.layout || []), newId]);
+            onUpdate({
+              ...resumeData,
+              customSections: [...(resumeData.customSections || []), { id: newId, type: 'icon_grid', title: 'Passions', items: [{ id: genId(), label: 'Photography' }, { id: genId(), label: 'Travel' }] }],
+              layout: [...(resumeData.layout || []), newId]
+            });
           }}
         >
           <Plus size={10} /> Icon Grid
         </button>
       </div>
 
-      {/* Page Breaks Overlay */}
-      {canvasHeight > 1122 && Array.from({ length: Math.floor(canvasHeight / 1122) }).map((_, i) => (
-        <div 
-          key={i} 
-          className="v3-page-break" 
-          style={{ 
-            position: 'absolute', 
-            top: (i + 1) * 1122, 
-            left: 0, 
-            right: 0, 
-            borderTop: '2px dashed hsl(340, 80%, 60%)', 
+      {/* Page boundaries — numbered, aligned with the multi-page Letter PDF export */}
+      {Array.from({ length: totalPages - 1 }).map((_, i) => (
+        <div
+          key={i}
+          className="v3-page-break"
+          style={{
+            position: 'absolute',
+            top: (i + 1) * PAGE_HEIGHT,
+            left: 0,
+            right: 0,
+            height: 0,
             zIndex: 100,
             pointerEvents: 'none',
-            opacity: 0.7
           }}
         >
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 0, borderTop: '1px dashed hsl(340, 70%, 62%)', opacity: 0.75 }} />
           <div style={{
             position: 'absolute',
-            top: -10,
-            right: -80,
-            background: 'hsl(340, 80%, 60%)',
+            top: -9,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: 'hsl(340, 70%, 62%)',
             color: 'white',
-            fontSize: '10px',
-            fontWeight: 'bold',
-            padding: '2px 6px',
-            borderRadius: '4px',
+            fontSize: '9px',
+            fontWeight: 700,
+            padding: '2px 9px',
+            borderRadius: '10px',
             textTransform: 'uppercase',
-            letterSpacing: '0.5px'
+            letterSpacing: '0.5px',
+            whiteSpace: 'nowrap',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
           }}>
-            Page Break
+            Page {i + 2}
           </div>
         </div>
       ))}
+
+      {/* Page-count indicator (hidden in the PDF/DOCX export via .v3-doc-add-btn-like class) */}
+      {totalPages > 1 && (
+        <div className="v3-page-count" style={{
+          position: 'absolute', bottom: 8, right: 12, fontSize: '10px', fontWeight: 600,
+          color: 'hsl(340, 40%, 55%)', background: 'hsla(340,70%,62%,0.08)',
+          border: '1px solid hsla(340,70%,62%,0.25)', borderRadius: '10px', padding: '2px 8px',
+          pointerEvents: 'none',
+        }}>
+          {totalPages} pages
+        </div>
+      )}
     </div>
   );
 }

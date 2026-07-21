@@ -36,7 +36,7 @@ function buildCommands({ setActiveTemplate, updateSection, resetWorkspace, setFo
         { id: 'tpl-minimal',   label: 'Template: Minimal ATS',icon: Layout,   action: () => setActiveTemplate('minimal') },
         { id: 'tpl-technical', label: 'Template: Technical',  icon: Layout,   action: () => setActiveTemplate('technical') },
         { id: 'tpl-executive', label: 'Template: Executive',  icon: Layout,   action: () => setActiveTemplate('executive') },
-        { id: 'tpl-startup',   label: 'Template: Startup',    icon: Layout,   action: () => setActiveTemplate('startup') },
+        { id: 'tpl-modern',    label: 'Template: Modern',     icon: Layout,   action: () => setActiveTemplate('modern') },
       ],
     },
     {
@@ -58,7 +58,7 @@ function buildCommands({ setActiveTemplate, updateSection, resetWorkspace, setFo
           action: () => setFocusMode(f => !f),
         },
         { id: 'snapshot', label: 'Save Version Snapshot', icon: Clock,     action: saveVersion },
-        { id: 'export',   label: 'Export PDF',            icon: Download,  action: () => toast('PDF export coming in Phase 2 ✨') },
+        { id: 'export',   label: 'Export PDF',            icon: Download,  action: () => window.dispatchEvent(new CustomEvent('nh:studio-export-pdf')) },
         { id: 'reset',    label: 'Reset Workspace',       icon: RotateCcw, action: () => { if(window.confirm('Reset workspace?')) resetWorkspace(); } },
       ],
     },

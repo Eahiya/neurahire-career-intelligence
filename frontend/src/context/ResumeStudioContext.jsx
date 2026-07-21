@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'react-hot-toast';
-import { genId } from '../utils/studioAPI';
+import { genId, scoreResume, serializeResume } from '../utils/studioAPI';
 
 export const ResumeStudioContext = createContext();
 
 const BLANK_RESUME = () => ({
-  contact: { name: '', email: '', phone: '', location: '', linkedin: '', website: '' },
+  contact: { name: '', email: '', phone: '', location: '', linkedin: '', website: '', photo: '' },
   summary: '',
   skills: [],
   experience: [
@@ -16,12 +16,17 @@ const BLANK_RESUME = () => ({
   ],
   projects: [],
   certifications: [],
+  languages: [],
+  awards: [],
+  references: [],
   targetRole: '',
   seniority: 'Mid-Level',
   tone: 'professional',
   layout: ['summary', 'experience', 'skills', 'education', 'projects', 'certifications'],
   customSections: [],
 });
+
+const ONBOARDING_PHASE_KEY = 'neurahire_studio_onboarding_phase';
 
 const STORAGE_KEY = 'neurahire_studio_v2_data';
 const VERSIONS_KEY = 'neurahire_studio_versions';
@@ -74,6 +79,43 @@ export function ResumeStudioProvider({ children }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [autoSaved, setAutoSaved] = useState(false);
 
+  // ── Live ATS score (real backend, debounced) ────────────────────────────
+  const [liveScore, setLiveScore] = useState(null); // { ats_score, final_score, matched_skills, missing_skills, ... }
+  const [isScoring, setIsScoring] = useState(false);
+  const scoreTimer = useRef(null);
+  const scoreReqId = useRef(0);
+  const lastScoredText = useRef('');
+
+  // ── Onboarding Phase State Machine ───────────────────────────────────────
+  // Persisted so refreshing in the editor doesn't restart the wizard.
+  // 'entry' → 'personal' → 'template' → 'guided' → 'studio'
+  const [onboardingPhase, setOnboardingPhase] = useState(() => {
+    try {
+      const saved = localStorage.getItem(ONBOARDING_PHASE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.targetRole) {
+          return 'studio';
+        }
+      }
+      // Always bypass to studio in this layout
+      return 'studio';
+    } catch {
+      return 'studio';
+    }
+  });
+
+  const advancePhase = useCallback((phase) => {
+    setOnboardingPhase(phase);
+    try { localStorage.setItem(ONBOARDING_PHASE_KEY, phase); } catch {}
+  }, []);
+
+  const resetOnboarding = useCallback(() => {
+    try { localStorage.removeItem(ONBOARDING_PHASE_KEY); } catch {}
+    setOnboardingPhase('entry');
+  }, []);
+
   // V3 — new workspace state
   const [focusMode, setFocusMode] = useState(false);
   const [isRecruiterMode, setIsRecruiterMode] = useState(false);
@@ -118,6 +160,26 @@ export function ResumeStudioProvider({ children }) {
       }
     }, 1500);
     return () => clearTimeout(autoSaveTimer.current);
+  }, [resumeData]);
+
+  // Live ATS scoring — debounced + single-flight; recomputes via the real backend.
+  // Passing the target role gives a role-relevant score; scoreResume hard-timeouts
+  // so a slow model never leaves the chip stuck on "…".
+  useEffect(() => {
+    if (scoreTimer.current) clearTimeout(scoreTimer.current);
+    scoreTimer.current = setTimeout(async () => {
+      // Skip when the resume CONTENT hasn't changed (e.g. section reorder, design tweaks)
+      const text = serializeResume(resumeData);
+      if (!text || text.length < 40 || text === lastScoredText.current) return;
+      const myId = ++scoreReqId.current;
+      setIsScoring(true);
+      const result = await scoreResume(resumeData, resumeData.targetRole || '');
+      if (myId === scoreReqId.current) {
+        if (result) { setLiveScore(result); lastScoredText.current = text; }
+        setIsScoring(false);
+      }
+    }, 4000);
+    return () => clearTimeout(scoreTimer.current);
   }, [resumeData]);
 
   // Template persistence
@@ -249,17 +311,36 @@ export function ResumeStudioProvider({ children }) {
 
   const resetWorkspace = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(ONBOARDING_PHASE_KEY);
     setResumeData(BLANK_RESUME());
+    setOnboardingPhase('entry');
     toast.success("Workspace reset to blank.");
   }, []);
 
-  const initWorkspace = useCallback((form) => {
-    const initial = BLANK_RESUME();
-    initial.contact.name = form.name;
-    initial.targetRole = form.role;
-    initial.seniority = form.seniority;
-    initial.tone = form.tone;
-    setResumeData(initial);
+  const initWorkspace = useCallback((form, fullResumeData = null) => {
+    if (fullResumeData) {
+      // Full resume data provided (from guided builder) — merge into BLANK_RESUME
+      const base = BLANK_RESUME();
+      setResumeData({
+        ...base,
+        ...fullResumeData,
+        contact: { ...base.contact, ...(fullResumeData.contact || {}) },
+        targetRole: fullResumeData.targetRole || form?.role || '',
+        seniority: form?.seniority || 'Mid-Level',
+        tone: form?.tone || 'professional',
+      });
+    } else {
+      const initial = BLANK_RESUME();
+      initial.contact.name = form.name || '';
+      initial.contact.email = form.email || '';
+      initial.contact.phone = form.phone || '';
+      initial.contact.location = form.location || '';
+      initial.contact.photo = form.photo || '';
+      initial.targetRole = form.role || '';
+      initial.seniority = form.seniority || 'Mid-Level';
+      initial.tone = form.tone || 'professional';
+      setResumeData(initial);
+    }
     toast.success('Workspace initialized!');
   }, []);
 
@@ -301,8 +382,14 @@ export function ResumeStudioProvider({ children }) {
         isGenerating,
         setIsGenerating,
         autoSaved,
+        liveScore,
+        isScoring,
         resetWorkspace,
         initWorkspace,
+        // Onboarding phase
+        onboardingPhase,
+        advancePhase,
+        resetOnboarding,
         // V3 additions
         focusMode,
         setFocusMode,

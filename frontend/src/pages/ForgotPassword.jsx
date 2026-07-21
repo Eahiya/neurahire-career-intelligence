@@ -1,11 +1,11 @@
 // ============================================
-// ForgotPassword.jsx — Premium Professional Edition
-// Split-panel layout: brand left, form right
+// ForgotPassword.jsx — Premium v3.0 — Animated Edition
+// Split-panel: vibrant brand left, glass form right
 // ============================================
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link, useNavigate } from "react-router-dom";
-import { CheckCircle2, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { CheckCircle2, ArrowRight, Mail, Sparkles, Lock } from "lucide-react";
 import logo from "../assets/neurahire-logo.png";
 import SEO from "../components/SEO";
 import { forgotPassword } from "../utils/apiEngineV2.js";
@@ -17,17 +17,24 @@ const BRAND_FEATURES = [
   "Smart critical action plan generation",
 ];
 
+// Floating particles for right panel
+const PARTICLES = Array.from({ length: 16 }, (_, i) => ({
+  id: i,
+  size: Math.random() * 4 + 2,
+  x: Math.random() * 100,
+  y: Math.random() * 100,
+  duration: Math.random() * 12 + 8,
+  delay: Math.random() * 5,
+}));
+
 const staggerContainer = {
   hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.08 }
-  }
+  show: { opacity: 1, transition: { staggerChildren: 0.09, delayChildren: 0.1 } },
 };
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 15 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", bounce: 0, duration: 0.6 } }
+  hidden: { opacity: 0, y: 22 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", bounce: 0.1, duration: 0.65 } },
 };
 
 export default function ForgotPassword() {
@@ -35,8 +42,10 @@ export default function ForgotPassword() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
-  const navigate = useNavigate();
-  
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => { setMounted(true); }, []);
+
   const onSubmit = async (e) => {
     e.preventDefault();
     if (!email) {
@@ -45,10 +54,10 @@ export default function ForgotPassword() {
     }
     setError("");
     setLoading(true);
-    
+
     const data = await forgotPassword(email);
     setLoading(false);
-    
+
     if (data.error) {
       setError(data.error);
     } else {
@@ -58,309 +67,623 @@ export default function ForgotPassword() {
 
   return (
     <div className="nh-auth">
-      <SEO 
-        title="Forgot Password" 
-        description="Reset your NeuraHire password."
-      />
-      {/* Left brand panel */}
+      <SEO title="Forgot Password" description="Reset your NeuraHire password." />
+
+      {/* ─── LEFT BRAND PANEL ─── */}
       <div className="nh-auth__brand">
-        <div className="nh-auth__brand-orb" />
-        <div className="nh-auth__brand-orb nh-auth__brand-orb--2" />
-        <div className="nh-auth__brand-orb nh-auth__brand-orb--3" />
+        <div className="nh-orb nh-orb--1" />
+        <div className="nh-orb nh-orb--2" />
+        <div className="nh-orb nh-orb--3" />
+        <div className="nh-orb nh-orb--4" />
+
         <div className="nh-auth__brand-inner">
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }} 
-            animate={{ opacity: 1, x: 0 }} 
-            transition={{ duration: 0.6 }}
+          {/* Logo */}
+          <motion.div
+            initial={{ opacity: 0, x: -24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="nh-auth__brand-logo"
           >
-            <img src={logo} alt="NeuraHire Logo" width="18" height="18" style={{ objectFit: 'contain' }} />
-            <span>NeuraHire</span>
+            <img src={logo} alt="NeuraHire" width="40" height="40" style={{ objectFit: "contain", display: "block", filter: "drop-shadow(0 0 10px rgba(99,102,241,0.5))" }} />
+            <span className="nh-logo-text">NeuraHire</span>
           </motion.div>
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            transition={{ duration: 0.6, delay: 0.1 }}
+
+          <motion.h2
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
             className="nh-auth__brand-headline"
           >
             Your resume,<br />optimized for<br />
             <span className="nh-auth__brand-accent">every opportunity</span>
           </motion.h2>
-          <motion.p 
-            initial={{ opacity: 0 }} 
-            animate={{ opacity: 1 }} 
-            transition={{ duration: 0.6, delay: 0.2 }}
+
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.25 }}
             className="nh-auth__brand-sub"
           >
             Join thousands of job seekers who have accelerated their interview pipeline with AI-driven Career Intelligence.
           </motion.p>
-          <motion.ul 
-            initial={{ opacity: 0 }} 
-            animate={{ opacity: 1 }} 
-            transition={{ duration: 0.6, delay: 0.3 }}
+
+          <motion.ul
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.35 }}
             className="nh-auth__brand-features"
           >
             {BRAND_FEATURES.map((f, i) => (
-              <motion.li key={f} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 + (i * 0.1) }}>
-                <CheckCircle2 size={14} className="text-success" />
+              <motion.li
+                key={f}
+                initial={{ opacity: 0, x: -16 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.45 + i * 0.1, type: "spring", bounce: 0.2 }}
+              >
+                <CheckCircle2 size={15} className="nh-feat-icon" />
                 <span>{f}</span>
               </motion.li>
             ))}
           </motion.ul>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9 }}
+            className="nh-brand-badge"
+          >
+            <Sparkles size={13} />
+            <span>Powered by Advanced AI</span>
+          </motion.div>
         </div>
-        <div className="nh-auth__brand-orb" />
       </div>
 
-      {/* Right form panel */}
+      {/* ─── RIGHT FORM PANEL ─── */}
       <div className="nh-auth__form-panel">
+        {/* Animated background */}
+        <div className="nh-form-bg">
+          <div className="nh-form-bg__gradient" />
+          <div className="nh-form-bg__grid" />
+          {mounted && PARTICLES.map((p) => (
+            <motion.div
+              key={p.id}
+              className="nh-particle"
+              style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.size, height: p.size }}
+              animate={{ y: [0, -28, 0], opacity: [0.12, 0.45, 0.12] }}
+              transition={{ duration: p.duration, delay: p.delay, repeat: Infinity, ease: "easeInOut" }}
+            />
+          ))}
+          <div className="nh-form-bg__glow nh-form-bg__glow--1" />
+          <div className="nh-form-bg__glow nh-form-bg__glow--2" />
+        </div>
+
         <div className="nh-auth__form-box">
           <motion.div variants={staggerContainer} initial="hidden" animate="show" className="nh-auth__form-content">
-            
-            <motion.div variants={fadeUp} className="nh-auth__form-header">
-              <h1 className="nh-auth__form-title">Reset Password</h1>
-              <p className="nh-auth__form-sub">Enter your email and we'll send you a link to reset your password.</p>
-            </motion.div>
 
-            {success ? (
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.9 }} 
-                animate={{ opacity: 1, scale: 1 }} 
-                className="nh-auth__success-box"
-                style={{
-                  background: 'rgba(16, 185, 129, 0.1)',
-                  border: '1px solid rgba(16, 185, 129, 0.2)',
-                  padding: '24px',
-                  borderRadius: '12px',
-                  textAlign: 'center',
-                  marginBottom: '24px'
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px', color: '#10b981' }}>
-                  <CheckCircle2 size={48} />
-                </div>
-                <h3 style={{ fontSize: '1.2rem', color: '#fff', marginBottom: '8px', fontWeight: 600 }}>Check your inbox</h3>
-                <p style={{ color: 'var(--text-3)', fontSize: '0.9rem', lineHeight: 1.5, marginBottom: '0' }}>
-                  We've sent a password reset link to <strong>{email}</strong>.
-                </p>
-              </motion.div>
-            ) : (
-              <motion.form variants={staggerContainer} className="nh-auth__form" onSubmit={onSubmit} noValidate>
-                <motion.div variants={fadeUp} className="nh-auth__field">
-                  <label className="ds-label" htmlFor="email">Email address</label>
-                  <div className="nh-input-wrapper">
-                      <input
-                          id="email"
+            <AnimatePresence mode="wait">
+              {success ? (
+                /* ── Success State ── */
+                <motion.div
+                  key="success"
+                  initial={{ opacity: 0, scale: 0.92, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  className="nh-success-panel"
+                >
+                  <motion.div
+                    className="nh-success-icon"
+                    initial={{ scale: 0, rotate: -30 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ type: "spring", bounce: 0.4, delay: 0.15 }}
+                  >
+                    <Mail size={32} />
+                  </motion.div>
+                  <motion.h2
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                    className="nh-success-title"
+                  >
+                    Check your inbox
+                  </motion.h2>
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.45 }}
+                    className="nh-success-body"
+                  >
+                    We've sent a password reset link to<br />
+                    <strong style={{ color: "#a5b4fc" }}>{email}</strong>
+                  </motion.p>
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.6 }}
+                    style={{ marginTop: "1.75rem", textAlign: "center" }}
+                  >
+                    <Link to="/login" className="nh-auth__switch-link">
+                      ← Back to Sign In
+                    </Link>
+                  </motion.div>
+                </motion.div>
+              ) : (
+                /* ── Form State ── */
+                <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <motion.div variants={fadeUp} className="nh-auth__form-header">
+                    <h1 className="nh-auth__form-title">Reset Password</h1>
+                    <p className="nh-auth__form-sub">
+                      Enter your email and we'll send you a link to reset your password.
+                    </p>
+                  </motion.div>
+
+                  <motion.form
+                    variants={staggerContainer}
+                    initial="hidden"
+                    animate="show"
+                    className="nh-auth__form"
+                    onSubmit={onSubmit}
+                    noValidate
+                  >
+                    <motion.div variants={fadeUp} className="nh-auth__field">
+                      <label className="ds-label" htmlFor="forgot-email">Email address</label>
+                      <div className="nh-input-wrapper">
+                        <input
+                          id="forgot-email"
                           type="email"
                           className="ds-input"
                           placeholder="name@domain.com"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           required
-                      />
-                      <div className="nh-input-glow" />
-                  </div>
-                </motion.div>
-
-                <AnimatePresence>
-                  {error && (
-                    <motion.div 
-                      initial={{ opacity: 0, height: 0 }} 
-                      animate={{ opacity: 1, height: 'auto' }} 
-                      exit={{ opacity: 0, height: 0 }}
-                      className="nh-auth__error-wrapper"
-                    >
-                        <div className="nh-auth__error">{error}</div>
+                        />
+                        <div className="nh-input-glow" />
+                      </div>
                     </motion.div>
-                  )}
-                </AnimatePresence>
 
-                <motion.div variants={fadeUp}>
-                    <button type="submit" className="nh-auth__submit" disabled={loading}>
-                      {loading ? (
-                          <div className="ds-btn-shimmer"><span className="ds-spinner" /></div>
-                      ) : (
-                          <>Send Reset Link <ArrowRight size={16} /></>
+                    <AnimatePresence>
+                      {error && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, height: "auto", scale: 1 }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="nh-auth__error-wrapper"
+                        >
+                          <div className="nh-auth__error">{error}</div>
+                        </motion.div>
                       )}
-                    </button>
-                </motion.div>
-              </motion.form>
-            )}
+                    </AnimatePresence>
 
-            <div style={{ marginTop: '1.75rem', textAlign: 'center', fontSize: '0.85rem', color: 'var(--nh-text-muted)' }}>
-              Remember your password? <Link to="/login" className="nh-auth__switch-link" style={{ color: 'var(--nh-primary)', textDecoration: 'none', fontWeight: 500 }}>Log in</Link>
-            </div>
+                    <motion.div variants={fadeUp}>
+                      <motion.button
+                        type="submit"
+                        className="nh-auth__submit"
+                        disabled={loading}
+                        whileHover={!loading ? { scale: 1.02, y: -2 } : {}}
+                        whileTap={!loading ? { scale: 0.98 } : {}}
+                      >
+                        {loading ? (
+                          <div className="ds-btn-shimmer"><span className="ds-spinner" /></div>
+                        ) : (
+                          <>Send Reset Link <ArrowRight size={16} /></>
+                        )}
+                      </motion.button>
+                    </motion.div>
+                  </motion.form>
+
+                  <motion.div
+                    variants={fadeUp}
+                    style={{ marginTop: "1.75rem", textAlign: "center", fontSize: "0.85rem", color: "var(--nh-text-muted)" }}
+                  >
+                    Remember your password?{" "}
+                    <Link to="/login" className="nh-auth__switch-link">Log in</Link>
+                  </motion.div>
+
+                  <motion.div variants={fadeUp} className="nh-auth__trust">
+                    <Lock size={12} />
+                    <span>Your data is safe and encrypted</span>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
           </motion.div>
         </div>
       </div>
+
       <style>{`
-                .nh-auth {
-                    --nh-primary: var(--primary, #6366f1);
-                    --nh-primary-hover: var(--primary-hover, #4f46e5);
-                    --nh-bg: var(--bg-base, #0b0b0d);
-                    --nh-surface: var(--bg-card, #111115);
-                    --nh-border: var(--border, rgba(255, 255, 255, 0.08));
-                    --nh-text-main: var(--text-1, #f4f4f5);
-                    --nh-text-muted: var(--text-3, #8f8f9e);
-                    
-                    display: flex; 
-                    min-height: 100vh;
-                    width: 100vw;
-                    background: var(--nh-bg);
-                    font-family: 'Inter', system-ui, sans-serif;
-                }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-                /* Left Brand Sidebar Panel */
-                .nh-auth__brand {
-                    position: relative; 
-                    flex: 1.1; 
-                    overflow: hidden;
-                    background: linear-gradient(145deg, #09090f 0%, #121222 100%);
-                    border-right: 1px solid var(--nh-border);
-                    padding: 4rem; 
-                    display: flex; 
-                    align-items: center;
-                }
-                .nh-auth__brand-inner { position: relative; z-index: 2; max-width: 440px; }
-                .nh-auth__brand-orb {
-                    position: absolute; width: 600px; height: 600px; border-radius: 50%;
-                    background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 60%);
-                    top: -10%; left: -10%; filter: blur(80px);
-                    animation: pulse-orb 15s ease-in-out infinite alternate;
-                }
-                .nh-auth__brand-orb--2 {
-                    background: radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 60%);
-                    top: 40%; right: -20%; left: auto;
-                    animation-delay: -5s;
-                }
-                .nh-auth__brand-orb--3 {
-                    background: radial-gradient(circle, rgba(16,185,129,0.1) 0%, transparent 60%);
-                    bottom: -20%; left: 20%; top: auto;
-                    animation-delay: -10s;
-                }
-                @keyframes pulse-orb {
-                    0% { transform: scale(1) translate(0, 0); opacity: 0.8; }
-                    50% { transform: scale(1.2) translate(5%, 5%); opacity: 1; }
-                    100% { transform: scale(0.9) translate(-5%, -5%); opacity: 0.8; }
-                }
+        .nh-auth {
+          --nh-primary: #6366f1;
+          --nh-primary-hover: #4f46e5;
+          --nh-bg: #0b0b0f;
+          --nh-surface: rgba(255,255,255,0.04);
+          --nh-border: rgba(255,255,255,0.1);
+          --nh-text-main: #f1f1f5;
+          --nh-text-muted: #9494a8;
 
-                .nh-auth__brand-logo {
-                    display: flex; align-items: center; gap: 0.5rem;
-                    font-weight: 700; font-size: 1.15rem; color: var(--nh-text-main); 
-                    margin-bottom: 4rem; letter-spacing: -0.02em;
-                }
-                .nh-logo-icon { color: var(--nh-primary); }
-                .nh-auth__brand-headline {
-                    font-size: clamp(2rem, 3.5vw, 2.75rem);
-                    font-weight: 800; line-height: 1.15; color: var(--nh-text-main);
-                    margin: 0 0 1.5rem 0; letter-spacing: -0.02em;
-                }
-                .nh-auth__brand-accent {
-                    background: linear-gradient(135deg, #6366f1, #a855f7);
-                    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-                }
-                .nh-auth__brand-sub { color: var(--nh-text-muted); line-height: 1.6; margin: 0 0 2.5rem 0; font-size: 0.95rem; }
-                .nh-auth__brand-features { list-style: none; display: flex; flex-direction: column; gap: 0.85rem; padding: 0; margin: 0; }
-                .nh-auth__brand-features li { display: flex; align-items: center; gap: 0.65rem; font-size: 0.9rem; color: var(--nh-text-muted); }
-                .text-success { color: #10b981; flex-shrink: 0; }
+          display: flex;
+          min-height: 100vh;
+          width: 100vw;
+          font-family: 'Inter', system-ui, sans-serif;
+          overflow: hidden;
+        }
 
-                /* Right Workspace Panel */
-                .nh-auth__form-panel {
-                    flex: 1; display: flex; align-items: center; justify-content: center; padding: 2.5rem;
-                }
-                .nh-auth__form-box { width: 100%; max-width: 380px; }
-                .nh-auth__form-header { margin-bottom: 2rem; }
-                .nh-auth__form-title { font-size: 1.75rem; font-weight: 700; color: var(--nh-text-main); margin: 0 0 0.35rem 0; letter-spacing: -0.01em; }
-                .nh-auth__form-sub { color: var(--nh-text-muted); font-size: 0.88rem; margin: 0; }
-                
-                .nh-auth__form { display: flex; flex-direction: column; gap: 1.25rem; }
-                .nh-auth__field { display: flex; flex-direction: column; gap: 0.5rem; }
-                .nh-auth__field-header { display: flex; justify-content: space-between; align-items: baseline; }
-                
-                .ds-label { font-size: 0.75rem; font-weight: 600; color: var(--nh-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-                .nh-auth__forgot { font-size: 0.75rem; color: var(--nh-primary); text-decoration: none; font-weight: 500; transition: color 0.2s; }
-                .nh-auth__forgot:hover { color: #818cf8; text-decoration: underline; }
+        /* ── LEFT BRAND PANEL ── */
+        .nh-auth__brand {
+          position: relative;
+          flex: 1.15;
+          overflow: hidden;
+          background: linear-gradient(145deg, #0e0e1a 0%, #141430 45%, #1a1640 100%);
+          border-right: 1px solid rgba(99,102,241,0.15);
+          padding: 4rem;
+          display: flex;
+          align-items: center;
+        }
 
-                /* Input Interactions */
-                .nh-input-wrapper { position: relative; border-radius: 8px; z-index: 1; }
-                .ds-input {
-                    width: 100%; padding: 0.8rem 1rem; background: var(--nh-surface); border: 1px solid var(--nh-border);
-                    border-radius: 8px; color: var(--nh-text-main); font-size: 0.9rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box;
-                    position: relative; z-index: 2;
-                }
-                .nh-input-glow {
-                    position: absolute; inset: -1px; border-radius: 9px; background: linear-gradient(135deg, #6366f1, #a855f7);
-                    opacity: 0; z-index: 0; transition: opacity 0.3s; filter: blur(3px);
-                }
-                .ds-input:focus { border-color: rgba(99, 102, 241, 0.6); background: #0a0a0c; }
-                .ds-input:focus + .nh-input-glow { opacity: 0.4; }
-                .ds-input::placeholder { color: rgba(255, 255, 255, 0.15); transition: opacity 0.2s; }
-                .ds-input:focus::placeholder { opacity: 0; }
+        .nh-orb {
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(70px);
+          animation: pulse-orb 18s ease-in-out infinite alternate;
+          pointer-events: none;
+        }
+        .nh-orb--1 {
+          width: 550px; height: 550px;
+          background: radial-gradient(circle, rgba(99,102,241,0.28) 0%, transparent 65%);
+          top: -12%; left: -10%;
+        }
+        .nh-orb--2 {
+          width: 500px; height: 500px;
+          background: radial-gradient(circle, rgba(139,92,246,0.22) 0%, transparent 65%);
+          top: 35%; right: -15%; left: auto;
+          animation-delay: -6s;
+        }
+        .nh-orb--3 {
+          width: 400px; height: 400px;
+          background: radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 65%);
+          bottom: -15%; left: 15%; top: auto;
+          animation-delay: -12s;
+        }
+        .nh-orb--4 {
+          width: 300px; height: 300px;
+          background: radial-gradient(circle, rgba(236,72,153,0.12) 0%, transparent 65%);
+          top: 60%; left: 40%;
+          animation-delay: -9s;
+        }
+        @keyframes pulse-orb {
+          0%   { transform: scale(1) translate(0, 0); opacity: 0.75; }
+          50%  { transform: scale(1.18) translate(5%, 4%); opacity: 1; }
+          100% { transform: scale(0.9) translate(-4%, -5%); opacity: 0.7; }
+        }
 
-                .nh-auth__pwd-container { position: relative; }
-                .ds-input--password { padding-right: 2.75rem; }
-                .nh-auth__eye {
-                    position: absolute; right: 0.85rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--nh-text-muted);
-                    padding: 0.25rem; display: flex; align-items: center; justify-content: center; transition: color 0.15s; z-index: 3;
-                }
-                .nh-auth__eye:hover { color: var(--nh-text-main); }
+        .nh-auth__brand-inner {
+          position: relative;
+          z-index: 2;
+          max-width: 460px;
+        }
 
-                /* Checkbox Options */
-                .nh-auth__options { margin-top: 0.25rem; }
-                .nh-auth__checkbox { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }
-                .nh-auth__checkbox input { display: none; }
-                .nh-checkbox-box { 
-                    width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--nh-border); background: var(--nh-surface);
-                    display: flex; align-items: center; justify-content: center; transition: all 0.2s; color: #fff;
-                }
-                .nh-auth__checkbox input:checked + .nh-checkbox-box { background: var(--nh-primary); border-color: var(--nh-primary); }
-                .nh-checkbox-box .is-hidden { opacity: 0; transform: scale(0.5); transition: all 0.2s; }
-                .nh-checkbox-box .is-checked { opacity: 1; transform: scale(1); transition: all 0.2s; }
-                .nh-checkbox-label { font-size: 0.8rem; color: var(--nh-text-muted); }
+        /* Logo */
+        .nh-auth__brand-logo {
+          display: flex;
+          align-items: center;
+          gap: 0.85rem;
+          margin-bottom: 3.5rem;
+        }
+        .nh-logo-text {
+          font-size: 1.85rem;
+          font-weight: 800;
+          color: var(--nh-text-main);
+          letter-spacing: -0.03em;
+        }
 
-                .nh-auth__error-wrapper { overflow: hidden; }
-                .nh-auth__error {
-                    font-size: 0.825rem; color: #fca5a5; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2);
-                    border-radius: 6px; padding: 0.6rem 0.85rem; line-height: 1.4;
-                }
+        .nh-auth__brand-headline {
+          font-size: clamp(2.2rem, 3.8vw, 3.1rem);
+          font-weight: 800;
+          line-height: 1.12;
+          color: var(--nh-text-main);
+          margin: 0 0 1.5rem 0;
+          letter-spacing: -0.03em;
+        }
+        .nh-auth__brand-accent {
+          background: linear-gradient(135deg, #818cf8 0%, #a78bfa 50%, #ec4899 100%);
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        .nh-auth__brand-sub {
+          color: #b0b0c8;
+          line-height: 1.65;
+          margin: 0 0 2.5rem 0;
+          font-size: 0.97rem;
+        }
+        .nh-auth__brand-features {
+          list-style: none;
+          display: flex;
+          flex-direction: column;
+          gap: 0.9rem;
+          padding: 0;
+          margin: 0 0 2.5rem 0;
+        }
+        .nh-auth__brand-features li {
+          display: flex;
+          align-items: center;
+          gap: 0.7rem;
+          font-size: 0.92rem;
+          color: #c0c0d8;
+        }
+        .nh-feat-icon { color: #34d399; flex-shrink: 0; }
 
-                /* Submit Button Microinteractions */
-                .nh-auth__submit {
-                    width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-                    background: var(--nh-primary); color: #ffffff; font-weight: 600; font-size: 0.9rem;
-                    padding: 0.8rem; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s ease;
-                    margin-top: 0.5rem; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.25); position: relative; overflow: hidden;
-                }
-                .nh-auth__submit:hover:not(:disabled) { background: var(--nh-primary-hover); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35); }
-                .nh-auth__submit.is-success { background: #10b981; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
-                .nh-auth__submit:disabled:not(.is-success) { opacity: 0.7; cursor: not-allowed; }
-                
-                .ds-btn-shimmer {
-                    position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-                    animation: shimmer 1.5s infinite linear; display: flex; align-items: center; justify-content: center;
-                }
-                @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        .nh-brand-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          background: rgba(99,102,241,0.12);
+          border: 1px solid rgba(99,102,241,0.25);
+          border-radius: 100px;
+          padding: 0.4rem 0.9rem;
+          font-size: 0.78rem;
+          font-weight: 600;
+          color: #a5b4fc;
+          backdrop-filter: blur(4px);
+        }
 
-                .ds-spinner { width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, 0.3); border-top-color: #ffffff; border-radius: 50%; animation: auth-spin 0.6s linear infinite; }
-                @keyframes auth-spin { to { transform: rotate(360deg); } }
+        /* ── RIGHT FORM PANEL ── */
+        .nh-auth__form-panel {
+          flex: 1;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 2.5rem;
+          position: relative;
+          background: #0b0b0f;
+          overflow: hidden;
+        }
 
-                .nh-auth__switch { margin-top: 1.75rem; font-size: 0.85rem; color: var(--nh-text-muted); text-align: center; margin-bottom: 0; }
-                .nh-auth__switch-link { color: var(--nh-primary); text-decoration: none; font-weight: 500; transition: color 0.2s; }
-                .nh-auth__switch-link:hover { text-decoration: underline; color: #818cf8; }
+        .nh-form-bg {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          overflow: hidden;
+        }
+        .nh-form-bg__gradient {
+          position: absolute;
+          inset: 0;
+          background:
+            radial-gradient(ellipse 80% 60% at 50% 0%, rgba(99,102,241,0.09) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 80% 100%, rgba(139,92,246,0.07) 0%, transparent 60%),
+            linear-gradient(180deg, #0d0d14 0%, #0b0b0f 50%, #0d0a16 100%);
+        }
+        .nh-form-bg__grid {
+          position: absolute;
+          inset: 0;
+          background-image:
+            linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+          background-size: 48px 48px;
+          mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 20%, transparent 100%);
+        }
+        .nh-form-bg__glow {
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(90px);
+          animation: glow-drift 20s ease-in-out infinite alternate;
+        }
+        .nh-form-bg__glow--1 {
+          width: 400px; height: 400px;
+          background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+          top: -10%; right: -10%;
+        }
+        .nh-form-bg__glow--2 {
+          width: 350px; height: 350px;
+          background: radial-gradient(circle, rgba(139,92,246,0.1) 0%, transparent 70%);
+          bottom: -10%; left: -5%;
+          animation-delay: -8s;
+        }
+        @keyframes glow-drift {
+          0%   { transform: translate(0, 0) scale(1); }
+          50%  { transform: translate(5%, 8%) scale(1.1); }
+          100% { transform: translate(-5%, -5%) scale(0.95); }
+        }
 
-                .nh-auth__trust { margin-top: 2rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem; color: var(--nh-text-muted); font-size: 0.75rem; opacity: 0.6; }
+        .nh-particle {
+          position: absolute;
+          border-radius: 50%;
+          background: radial-gradient(circle, rgba(99,102,241,0.6), rgba(139,92,246,0.3));
+          pointer-events: none;
+        }
 
-                /* Responsive Device Architecture */
-                @media (max-width: 768px) {
-                    .nh-auth__brand { display: none; }
-                    .nh-auth__form-panel { 
-                        padding: 1.5rem; 
-                        align-items: flex-start; /* Prevents center-cut off when keyboard opens */
-                        padding-top: 3rem;
-                    }
-                    .nh-auth__form-box { max-width: 100%; }
-                }
-            `}</style>
+        /* ── FORM CONTENT ── */
+        .nh-auth__form-box {
+          width: 100%;
+          max-width: 390px;
+          position: relative;
+          z-index: 2;
+        }
+        .nh-auth__form-header { margin-bottom: 2rem; }
+        .nh-auth__form-title {
+          font-size: 1.9rem;
+          font-weight: 700;
+          color: var(--nh-text-main);
+          margin: 0 0 0.4rem 0;
+          letter-spacing: -0.02em;
+        }
+        .nh-auth__form-sub { color: var(--nh-text-muted); font-size: 0.9rem; margin: 0; line-height: 1.5; }
+
+        .nh-auth__form { display: flex; flex-direction: column; gap: 1.25rem; }
+        .nh-auth__field { display: flex; flex-direction: column; gap: 0.5rem; }
+
+        .ds-label {
+          font-size: 0.72rem;
+          font-weight: 700;
+          color: var(--nh-text-muted);
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+        }
+
+        .nh-input-wrapper { position: relative; border-radius: 10px; z-index: 1; }
+        .ds-input {
+          width: 100%;
+          padding: 0.85rem 1rem;
+          background: rgba(255,255,255,0.04);
+          border: 1px solid rgba(255,255,255,0.09);
+          border-radius: 10px;
+          color: var(--nh-text-main);
+          font-size: 0.9rem;
+          outline: none;
+          transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+          box-sizing: border-box;
+          position: relative;
+          z-index: 2;
+          font-family: 'Inter', system-ui, sans-serif;
+        }
+        .nh-input-glow {
+          position: absolute;
+          inset: -1px;
+          border-radius: 11px;
+          background: linear-gradient(135deg, #6366f1, #a855f7);
+          opacity: 0;
+          z-index: 0;
+          transition: opacity 0.3s;
+          filter: blur(4px);
+        }
+        .ds-input:focus {
+          border-color: rgba(99,102,241,0.65);
+          background: rgba(99,102,241,0.05);
+          box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+        .ds-input:focus + .nh-input-glow { opacity: 0.35; }
+        .ds-input::placeholder { color: rgba(255,255,255,0.18); }
+        .ds-input:focus::placeholder { opacity: 0.4; }
+
+        .nh-auth__error-wrapper { overflow: hidden; }
+        .nh-auth__error {
+          font-size: 0.825rem;
+          color: #fca5a5;
+          background: rgba(239,68,68,0.08);
+          border: 1px solid rgba(239,68,68,0.25);
+          border-radius: 8px;
+          padding: 0.65rem 0.9rem;
+          line-height: 1.45;
+        }
+
+        .nh-auth__submit {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.5rem;
+          background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
+          color: #ffffff;
+          font-weight: 700;
+          font-size: 0.92rem;
+          padding: 0.88rem;
+          border-radius: 10px;
+          border: none;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          box-shadow: 0 4px 20px rgba(99,102,241,0.35);
+          position: relative;
+          overflow: hidden;
+          font-family: 'Inter', system-ui, sans-serif;
+        }
+        .nh-auth__submit::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+          opacity: 0;
+          transition: opacity 0.3s;
+        }
+        .nh-auth__submit:hover:not(:disabled)::before { opacity: 1; }
+        .nh-auth__submit:hover:not(:disabled) {
+          box-shadow: 0 8px 28px rgba(99,102,241,0.45);
+        }
+        .nh-auth__submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .ds-btn-shimmer {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+          animation: shimmer 1.4s infinite linear;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        @keyframes shimmer {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
+        }
+
+        .ds-spinner {
+          width: 17px; height: 17px;
+          border: 2px solid rgba(255,255,255,0.25);
+          border-top-color: #fff;
+          border-radius: 50%;
+          animation: auth-spin 0.65s linear infinite;
+        }
+        @keyframes auth-spin { to { transform: rotate(360deg); } }
+
+        .nh-auth__switch-link {
+          color: var(--nh-primary);
+          text-decoration: none;
+          font-weight: 600;
+          transition: color 0.2s;
+        }
+        .nh-auth__switch-link:hover { color: #818cf8; }
+
+        .nh-auth__trust {
+          margin-top: 2rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.4rem;
+          color: var(--nh-text-muted);
+          font-size: 0.73rem;
+          opacity: 0.5;
+        }
+
+        /* Success panel */
+        .nh-success-panel {
+          text-align: center;
+          padding: 1rem;
+        }
+        .nh-success-icon {
+          width: 72px; height: 72px;
+          background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15));
+          border: 1px solid rgba(99,102,241,0.35);
+          border-radius: 20px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin: 0 auto 1.5rem;
+          color: #818cf8;
+          box-shadow: 0 0 30px rgba(99,102,241,0.2);
+        }
+        .nh-success-title {
+          font-size: 1.7rem;
+          font-weight: 700;
+          color: var(--nh-text-main);
+          margin: 0 0 0.85rem 0;
+          letter-spacing: -0.02em;
+        }
+        .nh-success-body {
+          font-size: 0.93rem;
+          color: var(--nh-text-muted);
+          line-height: 1.65;
+          margin: 0;
+        }
+
+        @media (max-width: 768px) {
+          .nh-auth__brand { display: none; }
+          .nh-auth__form-panel {
+            padding: 1.5rem;
+            padding-top: 3rem;
+            align-items: flex-start;
+          }
+          .nh-auth__form-box { max-width: 100%; }
+        }
+      `}</style>
     </div>
   );
 }

@@ -1,20 +1,14 @@
-// src/pages/dsa/DSADashboard.jsx
-// =====================================================
-// DSA Playground Dashboard — Problem List + User Stats
-// Entry point for the DSA Playground feature
-// =====================================================
-
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
-  Code2, Zap, Target, TrendingUp, Flame, CheckCircle2,
-  ChevronRight, Filter, Search, BarChart2, Clock, Award
+  Code2, Zap, Target, Flame, CheckCircle2,
+  ExternalLink, Search, BarChart2, Award, Hexagon, Circle, Brain, Calendar
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { DSA_PROBLEMS } from "../../data/dsaProblems";
+import HeroAurora from "../../components/HeroAurora";
 import "../../styles/dsa.css";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
 const DIFFICULTY_ORDER = { Easy: 1, Medium: 2, Hard: 3 };
 
@@ -22,252 +16,492 @@ export default function DSADashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const [problems, setProblems] = useState([]);
-  const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [filterDifficulty, setFilterDifficulty] = useState("All");
   const [filterCategory, setFilterCategory] = useState("All");
+  const [filterSet, setFilterSet] = useState("All"); // All, Blind 75, NeetCode 150
   const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    // Load problems
-    fetch(`${API_BASE}/api/dsa/problems`)
-      .then(r => r.json())
-      .then(data => {
-        if (data.status === "success") setProblems(data.problems);
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-
-    // Load user profile
-    if (user?.token) {
-      fetch(`${API_BASE}/api/dsa/profile`, {
-        headers: { Authorization: `Bearer ${user.token}` },
-      })
-        .then(r => r.json())
-        .then(data => { if (data.status === "success") setProfile(data.profile); })
-        .catch(console.error);
+  // Local storage for tracking solved status: { id: { date: timestamp } }
+  const [solvedProblems, setSolvedProblems] = useState(() => {
+    try {
+      const stored = localStorage.getItem("neurahire_dsa_solved");
+      if (!stored) return {};
+      
+      const parsed = JSON.parse(stored);
+      // Migration: if it's an array of IDs, convert to object with current date
+      if (Array.isArray(parsed)) {
+        const migrated = {};
+        const now = Date.now();
+        parsed.forEach(id => { migrated[id] = { date: now }; });
+        return migrated;
+      }
+      return parsed;
+    } catch (e) {
+      return {};
     }
-  }, [user]);
+  });
 
-  const categories = ["All", ...new Set(problems.map(p => p.category))];
+  useEffect(() => {
+    localStorage.setItem("neurahire_dsa_solved", JSON.stringify(solvedProblems));
+  }, [solvedProblems]);
+
+  const toggleSolved = (e, id) => {
+    e.stopPropagation(); // prevent row click
+    setSolvedProblems(prev => {
+      const next = { ...prev };
+      if (next[id]) {
+        delete next[id];
+      } else {
+        next[id] = { date: Date.now() };
+      }
+      return next;
+    });
+  };
+
+  const categories = ["All", ...new Set(DSA_PROBLEMS.map(p => p.category))];
   const difficulties = ["All", "Easy", "Medium", "Hard"];
+  const problemSets = ["All", "Blind 75", "NeetCode 150"];
 
-  const filtered = problems
+  const filtered = DSA_PROBLEMS
     .filter(p => filterDifficulty === "All" || p.difficulty === filterDifficulty)
     .filter(p => filterCategory === "All" || p.category === filterCategory)
-    .filter(p => !search || p.title.toLowerCase().includes(search.toLowerCase()))
+    .filter(p => {
+      if (filterSet === "Blind 75") return p.isBlind75;
+      if (filterSet === "NeetCode 150") return p.isNeetCode150;
+      return true;
+    })
+    .filter(p => !search || p.title.toLowerCase().includes(search.toLowerCase()) || p.tags.some(t => t.toLowerCase().includes(search.toLowerCase())))
     .sort((a, b) => DIFFICULTY_ORDER[a.difficulty] - DIFFICULTY_ORDER[b.difficulty]);
 
-  const easyCount = problems.filter(p => p.difficulty === "Easy").length;
-  const mediumCount = problems.filter(p => p.difficulty === "Medium").length;
-  const hardCount = problems.filter(p => p.difficulty === "Hard").length;
+  const easyCount = DSA_PROBLEMS.filter(p => p.difficulty === "Easy").length;
+  const mediumCount = DSA_PROBLEMS.filter(p => p.difficulty === "Medium").length;
+  const hardCount = DSA_PROBLEMS.filter(p => p.difficulty === "Hard").length;
+
+  const easySolved = DSA_PROBLEMS.filter(p => p.difficulty === "Easy" && solvedProblems[p.id]).length;
+  const mediumSolved = DSA_PROBLEMS.filter(p => p.difficulty === "Medium" && solvedProblems[p.id]).length;
+  const hardSolved = DSA_PROBLEMS.filter(p => p.difficulty === "Hard" && solvedProblems[p.id]).length;
+  const totalSolved = Object.keys(solvedProblems).length;
+
+  // Daily Challenge Logic
+  const dailyChallenge = useMemo(() => {
+    const unsolved = DSA_PROBLEMS.filter(p => !solvedProblems[p.id]);
+    if (unsolved.length === 0) return null;
+    
+    // Simple deterministic seed based on current day
+    const today = new Date();
+    const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
+    return unsolved[seed % unsolved.length];
+  }, [solvedProblems]);
+
+  // Spaced Repetition (Needs Review)
+  const needsReview = useMemo(() => {
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    return DSA_PROBLEMS.filter(p => {
+      const solvedData = solvedProblems[p.id];
+      // Only review hard problems for now, solved > 3 days ago
+      return solvedData && p.difficulty === "Hard" && (now - solvedData.date > THREE_DAYS_MS);
+    });
+  }, [solvedProblems]);
 
   return (
-    <div className="dsa-dashboard">
-      {/* Header */}
-      <div className="dsa-list-header">
+    <div className="dsa-dashboard" style={{ paddingBottom: '80px', paddingTop: '0px' }}>
+      <HeroAurora />
+      {/* Premium Header */}
+      <div className="dsa-list-header" style={{
+        background: "linear-gradient(180deg, rgba(15,23,42,0.4) 0%, rgba(8,9,10,0) 100%)",
+        borderBottom: "1px solid rgba(255,255,255,0.05)",
+        padding: "clamp(96px, 16vw, 120px) clamp(16px, 4vw, 40px) 40px",
+        marginBottom: "32px",
+        position: "relative",
+        overflow: "hidden"
+      }}>
+        {/* Background Accents */}
+        <div style={{ position: "absolute", top: "-50%", right: "-10%", width: "600px", height: "600px", background: "radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 70%)", zIndex: 0 }} />
+        <div style={{ position: "absolute", bottom: "-30%", left: "-10%", width: "400px", height: "400px", background: "radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%)", zIndex: 0 }} />
+        
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          style={{ position: "relative", zIndex: 1 }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-            <div style={{ padding: "8px", background: "rgba(99,102,241,0.15)", borderRadius: 10, display: "flex" }}>
-              <Code2 size={22} style={{ color: "#6366f1" }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 16 }}>
+            <div style={{ padding: "12px", background: "linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.15))", borderRadius: 12, border: "1px solid rgba(99,102,241,0.3)", boxShadow: "0 8px 24px rgba(99,102,241,0.15)" }}>
+              <Code2 size={26} style={{ color: "#818cf8" }} />
             </div>
-            <h1 className="dsa-list-title">DSA Playground</h1>
+            <h1 className="dsa-list-title" style={{ fontSize: "2.2rem", fontWeight: 800, margin: 0, background: "linear-gradient(to right, #ffffff, #a5b4fc)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>DSA Masterclass</h1>
           </div>
-          <p className="dsa-list-subtitle">
-            Interview-grade coding challenges with AI complexity analysis and real-time execution.
+          <p className="dsa-list-subtitle" style={{ fontSize: "1.05rem", color: "#94a3b8", maxWidth: "600px", lineHeight: 1.6 }}>
+            The top highly-curated data structures & algorithms questions frequently asked by FAANG and top MNCs. Click a problem to practice it directly on LeetCode.
           </p>
         </motion.div>
       </div>
 
-      {/* Stats Row */}
-      {user && (
-        <div className="dsa-stats-row">
-          {[
-            {
-              icon: <CheckCircle2 size={16} style={{ color: "#10b981" }} />,
-              value: profile?.total_solved ?? 0,
-              label: "Total Solved",
-              color: "#10b981",
-            },
-            {
-              icon: <Flame size={16} style={{ color: "#f59e0b" }} />,
-              value: profile?.current_streak ?? 0,
-              label: "Day Streak",
-              color: "#f59e0b",
-            },
-            {
-              icon: <Award size={16} style={{ color: "#6366f1" }} />,
-              value: profile?.total_interview_sessions ?? 0,
-              label: "Interview Sessions",
-              color: "#6366f1",
-            },
-            {
-              icon: <BarChart2 size={16} style={{ color: "#8b5cf6" }} />,
-              value: problems.length,
-              label: "Problems Available",
-              color: "#8b5cf6",
-            },
-          ].map((stat, i) => (
-            <motion.div
-              key={i}
-              className="dsa-stat-card"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.06 }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-                {stat.icon}
-              </div>
-              <div className="dsa-stat-value" style={{ color: stat.color }}>{stat.value}</div>
-              <div className="dsa-stat-label">{stat.label}</div>
-            </motion.div>
-          ))}
-        </div>
-      )}
+      {/* Advanced Feature Row: Daily Challenge & Review */}
+      <div style={{ padding: "0 clamp(16px, 4vw, 40px)", marginBottom: "32px", display: "flex", gap: "24px", flexWrap: "wrap" }}>
+        {/* Daily Challenge Card */}
+        {dailyChallenge && (
+          <motion.div 
+            initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+            style={{ flex: "1 1 300px", background: "linear-gradient(145deg, rgba(99,102,241,0.1), rgba(139,92,246,0.05))", border: "1px solid rgba(99,102,241,0.3)", borderRadius: 16, padding: "20px 24px", backdropFilter: "blur(12px)", boxShadow: "0 10px 30px rgba(99,102,241,0.1)", display: "flex", flexDirection: "column", justifyContent: "center", cursor: "pointer" }}
+            onClick={() => window.open(dailyChallenge.leetcode_url, '_blank', 'noopener,noreferrer')}
+            whileHover={{ scale: 1.02 }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12, color: "#818cf8" }}>
+              <Calendar size={18} />
+              <span style={{ fontSize: "0.85rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>Daily Challenge</span>
+            </div>
+            <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "white", margin: "0 0 8px 0" }}>{dailyChallenge.title}</h3>
+            <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+              <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "4px 10px", borderRadius: "100px", background: dailyChallenge.difficulty === "Easy" ? "rgba(16,185,129,0.15)" : dailyChallenge.difficulty === "Medium" ? "rgba(245,158,11,0.15)" : "rgba(239,68,68,0.15)", color: dailyChallenge.difficulty === "Easy" ? "#34d399" : dailyChallenge.difficulty === "Medium" ? "#fbbf24" : "#f87171", border: `1px solid ${dailyChallenge.difficulty === "Easy" ? "rgba(16,185,129,0.3)" : dailyChallenge.difficulty === "Medium" ? "rgba(245,158,11,0.3)" : "rgba(239,68,68,0.3)"}` }}>
+                {dailyChallenge.difficulty}
+              </span>
+              <span style={{ fontSize: "0.85rem", color: "#94a3b8" }}>{dailyChallenge.category}</span>
+            </div>
+          </motion.div>
+        )}
 
-      {/* Progress Bar */}
-      {profile && profile.total_solved > 0 && (
-        <div style={{ padding: "0 40px 24px" }}>
-          <div style={{ background: "var(--dsa-surface)", border: "1px solid var(--dsa-border)", borderRadius: 12, padding: "16px 20px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-              <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em" }}>Progress</span>
-              <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>{profile.total_solved}/{problems.length} solved</span>
+        {/* Needs Review Card */}
+        {needsReview.length > 0 && (
+          <motion.div 
+            initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+            style={{ flex: "1 1 300px", background: "linear-gradient(145deg, rgba(239,68,68,0.1), rgba(245,158,11,0.05))", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 16, padding: "20px 24px", backdropFilter: "blur(12px)", boxShadow: "0 10px 30px rgba(239,68,68,0.1)", display: "flex", flexDirection: "column", justifyContent: "center" }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12, color: "#f87171" }}>
+              <Brain size={18} />
+              <span style={{ fontSize: "0.85rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>Needs Review</span>
             </div>
-            <div style={{ display: "flex", gap: 4, height: 8 }}>
-              {[
-                { count: profile.easy_solved, total: easyCount, color: "#10b981" },
-                { count: profile.medium_solved, total: mediumCount, color: "#f59e0b" },
-                { count: profile.hard_solved, total: hardCount, color: "#ef4444" },
-              ].map((seg, i) => (
-                <div key={i} style={{ flex: seg.total, background: "var(--dsa-surface-3)", borderRadius: 4, overflow: "hidden" }}>
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${seg.total > 0 ? (seg.count / seg.total) * 100 : 0}%` }}
-                    transition={{ duration: 0.8, ease: "easeOut", delay: 0.2 + i * 0.1 }}
-                    style={{ height: "100%", background: seg.color, borderRadius: 4 }}
-                  />
-                </div>
-              ))}
-            </div>
-            <div style={{ display: "flex", gap: 20, marginTop: 8 }}>
-              {[
-                { label: `Easy ${profile.easy_solved}/${easyCount}`, color: "#10b981" },
-                { label: `Medium ${profile.medium_solved}/${mediumCount}`, color: "#f59e0b" },
-                { label: `Hard ${profile.hard_solved}/${hardCount}`, color: "#ef4444" },
-              ].map((seg, i) => (
-                <span key={i} style={{ fontSize: "0.72rem", fontWeight: 700, color: seg.color }}>
-                  {seg.label}
+            <p style={{ fontSize: "0.95rem", color: "#cbd5e1", margin: "0 0 12px 0", lineHeight: 1.5 }}>
+              You have <strong>{needsReview.length}</strong> hard problem{needsReview.length > 1 ? 's' : ''} solved over 3 days ago. Spaced repetition is key!
+            </p>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {needsReview.slice(0, 2).map(p => (
+                <span key={p.id} onClick={() => window.open(p.leetcode_url, '_blank')} style={{ fontSize: "0.75rem", fontWeight: 600, padding: "4px 10px", borderRadius: "100px", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "#cbd5e1", cursor: "pointer" }} onMouseOver={e => e.currentTarget.style.background="rgba(255,255,255,0.1)"} onMouseOut={e => e.currentTarget.style.background="rgba(255,255,255,0.05)"}>
+                  {p.title}
                 </span>
               ))}
+              {needsReview.length > 2 && <span style={{ fontSize: "0.75rem", color: "#94a3b8", padding: "4px" }}>+{needsReview.length - 2} more</span>}
             </div>
+          </motion.div>
+        )}
+      </div>
+
+      {/* Stats Row */}
+      <div className="dsa-stats-row" style={{ padding: "0 clamp(16px, 4vw, 40px)" }}>
+        {[
+          {
+            icon: <CheckCircle2 size={18} style={{ color: "#10b981" }} />,
+            value: totalSolved,
+            label: "Total Solved",
+            color: "#10b981",
+          },
+          {
+            icon: <Zap size={18} style={{ color: "#f59e0b" }} />,
+            value: Math.round((totalSolved / DSA_PROBLEMS.length) * 100) + "%",
+            label: "Completion",
+            color: "#f59e0b",
+          },
+          {
+            icon: <BarChart2 size={18} style={{ color: "#8b5cf6" }} />,
+            value: DSA_PROBLEMS.length,
+            label: "Total Questions",
+            color: "#8b5cf6",
+          },
+        ].map((stat, i) => (
+          <motion.div
+            key={i}
+            className="dsa-stat-card"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 + i * 0.1, duration: 0.5 }}
+            style={{
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(255,255,255,0.08)",
+              backdropFilter: "blur(12px)",
+              padding: "20px 24px",
+              borderRadius: "16px",
+              boxShadow: "0 10px 30px rgba(0,0,0,0.2)"
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+              {stat.icon}
+            </div>
+            <div className="dsa-stat-value" style={{ color: stat.color, fontSize: "2rem", fontWeight: 800 }}>{stat.value}</div>
+            <div className="dsa-stat-label" style={{ fontSize: "0.85rem", color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: 4 }}>{stat.label}</div>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Progress Bar */}
+      <div style={{ padding: "32px clamp(16px, 4vw, 40px)" }}>
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.3 }}
+          style={{ background: "linear-gradient(145deg, rgba(30,41,59,0.5), rgba(15,23,42,0.5))", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 16, padding: "24px", backdropFilter: "blur(12px)" }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
+            <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#cbd5e1", textTransform: "uppercase", letterSpacing: "0.05em" }}>Preparation Progress</span>
+            <span style={{ fontSize: "0.9rem", color: "#94a3b8", fontWeight: 600 }}><span style={{ color: 'white' }}>{totalSolved}</span> / {DSA_PROBLEMS.length}</span>
           </div>
-        </div>
-      )}
+          <div style={{ display: "flex", gap: 6, height: 10 }}>
+            {[
+              { count: easySolved, total: easyCount, color: "linear-gradient(90deg, #10b981, #34d399)" },
+              { count: mediumSolved, total: mediumCount, color: "linear-gradient(90deg, #f59e0b, #fbbf24)" },
+              { count: hardSolved, total: hardCount, color: "linear-gradient(90deg, #ef4444, #f87171)" },
+            ].map((seg, i) => (
+              <div key={i} style={{ flex: seg.total, background: "rgba(255,255,255,0.05)", borderRadius: 6, overflow: "hidden", position: "relative" }}>
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${seg.total > 0 ? (seg.count / seg.total) * 100 : 0}%` }}
+                  transition={{ duration: 1, ease: "easeOut", delay: 0.4 + i * 0.15 }}
+                  style={{ height: "100%", background: seg.color, borderRadius: 6, boxShadow: "0 0 10px rgba(0,0,0,0.3)" }}
+                />
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 24, marginTop: 16 }}>
+            {[
+              { label: `Easy`, count: easySolved, total: easyCount, color: "#34d399" },
+              { label: `Medium`, count: mediumSolved, total: mediumCount, color: "#fbbf24" },
+              { label: `Hard`, count: hardSolved, total: hardCount, color: "#f87171" },
+            ].map((seg, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: seg.color }} />
+                <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "#94a3b8" }}>
+                  <span style={{ color: 'white' }}>{seg.count}</span> / {seg.total} {seg.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
 
       {/* Filters */}
-      <div style={{ padding: "0 40px 16px", display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
-        <div style={{ position: "relative", flex: "1", maxWidth: 280 }}>
-          <Search size={14} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "#475569" }} />
-          <input
-            placeholder="Search problems..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            style={{
-              width: "100%",
-              background: "var(--dsa-surface)",
-              border: "1px solid var(--dsa-border)",
-              borderRadius: 8,
-              padding: "8px 12px 8px 32px",
-              color: "var(--dsa-text)",
-              fontSize: "0.85rem",
+      <div style={{ padding: "0 clamp(16px, 4vw, 40px) 24px", display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
+        
+        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
+          <div style={{ position: "relative", flex: "1", minWidth: 260, maxWidth: 320 }}>
+            <Search size={16} style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "#64748b" }} />
+            <input
+              placeholder="Search problems, tags..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              style={{
+                width: "100%",
+                background: "rgba(255,255,255,0.03)",
+                border: "1px solid rgba(255,255,255,0.1)",
+                borderRadius: 10,
+                padding: "10px 14px 10px 38px",
+                color: "white",
+                fontSize: "0.9rem",
+                outline: "none",
+                transition: "all 0.2s"
+              }}
+              onFocus={e => e.target.style.borderColor = "#6366f1"}
+              onBlur={e => e.target.style.borderColor = "rgba(255,255,255,0.1)"}
+            />
+          </div>
+
+          <div style={{ display: "flex", gap: 8, background: "rgba(255,255,255,0.02)", padding: 4, borderRadius: 12, border: "1px solid rgba(255,255,255,0.05)" }}>
+            {difficulties.map(d => (
+              <button
+                key={d}
+                onClick={() => setFilterDifficulty(d)}
+                style={{
+                  padding: "8px 16px",
+                  fontSize: "0.85rem",
+                  fontWeight: 600,
+                  borderRadius: 8,
+                  border: "none",
+                  cursor: "pointer",
+                  transition: "all 0.2s",
+                  background: filterDifficulty === d ? "rgba(99,102,241,0.2)" : "transparent",
+                  color: filterDifficulty === d ? "#a5b4fc" : "#94a3b8",
+                  boxShadow: filterDifficulty === d ? "0 4px 12px rgba(0,0,0,0.1)" : "none"
+                }}
+                onMouseOver={e => { if(filterDifficulty !== d) e.currentTarget.style.color = "white"; }}
+                onMouseOut={e => { if(filterDifficulty !== d) e.currentTarget.style.color = "#94a3b8"; }}
+              >
+                {d}
+              </button>
+            ))}
+          </div>
+
+          <select
+            value={filterCategory}
+            onChange={e => setFilterCategory(e.target.value)}
+            style={{ 
+              padding: "10px 16px", 
+              background: "rgba(255,255,255,0.03)", 
+              border: "1px solid rgba(255,255,255,0.1)", 
+              borderRadius: 10, 
+              color: "white", 
+              fontSize: "0.9rem", 
               outline: "none",
+              cursor: "pointer",
+              appearance: "none",
+              minWidth: 180
             }}
-          />
+          >
+            {categories.map(c => <option key={c} value={c} style={{ background: "#0f172a" }}>{c}</option>)}
+          </select>
         </div>
 
-        <div style={{ display: "flex", gap: 6 }}>
-          {difficulties.map(d => (
+        {/* Problem Set Toggles */}
+        <div style={{ display: "flex", gap: 8, background: "rgba(255,255,255,0.02)", padding: 4, borderRadius: 12, border: "1px solid rgba(255,255,255,0.05)" }}>
+          {problemSets.map(set => (
             <button
-              key={d}
-              onClick={() => setFilterDifficulty(d)}
-              className="dsa-btn dsa-btn-ghost"
+              key={set}
+              onClick={() => setFilterSet(set)}
               style={{
-                padding: "6px 12px",
-                fontSize: "0.78rem",
-                background: filterDifficulty === d ? "rgba(99,102,241,0.15)" : "transparent",
-                borderColor: filterDifficulty === d ? "rgba(99,102,241,0.4)" : "var(--dsa-border)",
-                color: filterDifficulty === d ? "#a5b4fc" : "var(--dsa-text-muted)",
+                padding: "8px 16px",
+                fontSize: "0.85rem",
+                fontWeight: 600,
+                borderRadius: 8,
+                border: "none",
+                cursor: "pointer",
+                transition: "all 0.2s",
+                background: filterSet === set ? "rgba(16,185,129,0.15)" : "transparent",
+                color: filterSet === set ? "#34d399" : "#94a3b8",
+                boxShadow: filterSet === set ? "0 4px 12px rgba(0,0,0,0.1)" : "none"
               }}
+              onMouseOver={e => { if(filterSet !== set) e.currentTarget.style.color = "white"; }}
+              onMouseOut={e => { if(filterSet !== set) e.currentTarget.style.color = "#94a3b8"; }}
             >
-              {d}
+              {set}
             </button>
           ))}
         </div>
-
-        <select
-          value={filterCategory}
-          onChange={e => setFilterCategory(e.target.value)}
-          className="dsa-lang-select"
-          style={{ padding: "7px 12px" }}
-        >
-          {categories.map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
+        
       </div>
 
-      {/* Problem Table */}
-      <div className="dsa-problem-table">
-        <div className="dsa-table-header">
-          <div>#</div>
-          <div>Problem</div>
-          <div>Difficulty</div>
-          <div>Category</div>
-          <div>Topics</div>
-          <div>Status</div>
+      {/* Premium Problem Table */}
+      <div style={{ padding: "0 clamp(16px, 4vw, 40px)" }}>
+        <div style={{
+          background: "rgba(15,23,42,0.4)",
+          border: "1px solid rgba(255,255,255,0.06)",
+          borderRadius: 16,
+          overflow: "hidden",
+          backdropFilter: "blur(20px)"
+        }}>
+          <div className="dsa-tbl-head" style={{
+            padding: "16px 24px",
+            borderBottom: "1px solid rgba(255,255,255,0.08)",
+            fontSize: "0.8rem",
+            fontWeight: 700,
+            color: "#64748b",
+            textTransform: "uppercase",
+            letterSpacing: "0.05em"
+          }}>
+            <div style={{ textAlign: "center" }}>Status</div>
+            <div>#</div>
+            <div>Problem</div>
+            <div>Difficulty</div>
+            <div>Category</div>
+            <div>Topics</div>
+          </div>
+
+          {filtered.length === 0 && (
+            <div style={{ textAlign: "center", padding: "80px 0", color: "#475569" }}>
+              <Code2 size={48} style={{ opacity: 0.3, marginBottom: 16 }} />
+              <p style={{ fontSize: "1.1rem" }}>No problems match your filters.</p>
+              <button 
+                onClick={() => {setFilterDifficulty("All"); setFilterCategory("All"); setSearch(""); setFilterSet("All");}}
+                style={{ marginTop: 12, background: "transparent", border: "1px solid rgba(99,102,241,0.5)", color: "#818cf8", padding: "8px 16px", borderRadius: 8, cursor: "pointer" }}
+              >
+                Clear Filters
+              </button>
+            </div>
+          )}
+
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <AnimatePresence>
+              {filtered.map((p, i) => {
+                const isSolved = !!solvedProblems[p.id];
+                return (
+                  <motion.div
+                    key={p.id}
+                    className="dsa-tbl-row"
+                    layout
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.3, delay: i < 15 ? i * 0.03 : 0 }}
+                    onClick={() => window.open(p.leetcode_url, '_blank', 'noopener,noreferrer')}
+                    style={{
+                      padding: "18px 24px",
+                      borderBottom: "1px solid rgba(255,255,255,0.04)",
+                      alignItems: "center",
+                      cursor: "pointer",
+                      transition: "all 0.2s ease",
+                      background: isSolved ? "rgba(16,185,129,0.03)" : "transparent"
+                    }}
+                    onMouseOver={e => { e.currentTarget.style.background = isSolved ? "rgba(16,185,129,0.06)" : "rgba(255,255,255,0.03)"; }}
+                    onMouseOut={e => { e.currentTarget.style.background = isSolved ? "rgba(16,185,129,0.03)" : "transparent"; }}
+                  >
+                    {/* Status Toggle */}
+                    <div style={{ display: "flex", justifyContent: "center" }} onClick={(e) => toggleSolved(e, p.id)}>
+                      {isSolved ? (
+                        <CheckCircle2 size={22} style={{ color: "#10b981", transition: "all 0.2s" }} />
+                      ) : (
+                        <Circle size={22} style={{ color: "#475569", opacity: 0.5, transition: "all 0.2s" }} 
+                          onMouseOver={e => e.currentTarget.style.color = "#8b5cf6"}
+                          onMouseOut={e => e.currentTarget.style.color = "#475569"}
+                        />
+                      )}
+                    </div>
+                    
+                    {/* ID */}
+                    <div style={{ color: "#64748b", fontSize: "0.9rem", fontWeight: 600 }}>{p.id}</div>
+                    
+                    {/* Title */}
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ fontSize: "1rem", fontWeight: 600, color: isSolved ? "#cbd5e1" : "white", transition: "color 0.2s" }}>{p.title}</span>
+                      <ExternalLink size={14} style={{ color: "#64748b", opacity: 0.5 }} />
+                    </div>
+                    
+                    {/* Difficulty */}
+                    <div>
+                      <span style={{
+                        fontSize: "0.75rem", fontWeight: 700, padding: "4px 10px", borderRadius: "100px",
+                        background: p.difficulty === "Easy" ? "rgba(16,185,129,0.15)" : p.difficulty === "Medium" ? "rgba(245,158,11,0.15)" : "rgba(239,68,68,0.15)",
+                        color: p.difficulty === "Easy" ? "#34d399" : p.difficulty === "Medium" ? "#fbbf24" : "#f87171",
+                        border: `1px solid ${p.difficulty === "Easy" ? "rgba(16,185,129,0.3)" : p.difficulty === "Medium" ? "rgba(245,158,11,0.3)" : "rgba(239,68,68,0.3)"}`
+                      }}>
+                        {p.difficulty}
+                      </span>
+                    </div>
+
+                    {/* Category */}
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.85rem", color: "#94a3b8", fontWeight: 500 }}>
+                      <Hexagon size={14} style={{ color: "#6366f1" }} />
+                      {p.category}
+                    </div>
+                    
+                    {/* Tags */}
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                      {p.tags?.slice(0, 3).map(t => (
+                        <span key={t} style={{ 
+                          fontSize: "0.7rem", fontWeight: 600, padding: "2px 8px", borderRadius: 4, 
+                          background: "rgba(255,255,255,0.05)", color: "#cbd5e1", border: "1px solid rgba(255,255,255,0.08)"
+                        }}>
+                          {t}
+                        </span>
+                      ))}
+                      {p.tags?.length > 3 && (
+                        <span style={{ fontSize: "0.7rem", fontWeight: 600, padding: "2px 8px", borderRadius: 4, background: "transparent", color: "#64748b" }}>
+                          +{p.tags.length - 3}
+                        </span>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
         </div>
-
-        {loading && (
-          <div style={{ textAlign: "center", padding: "60px 0", color: "#475569" }}>
-            <div style={{ width: 32, height: 32, border: "3px solid var(--dsa-surface-3)", borderTopColor: "#6366f1", borderRadius: "50%", animation: "spin 0.8s linear infinite", margin: "0 auto 12px" }} />
-            Loading problems...
-          </div>
-        )}
-
-        {!loading && filtered.length === 0 && (
-          <div style={{ textAlign: "center", padding: "60px 0", color: "#475569" }}>
-            <Code2 size={40} style={{ opacity: 0.3, marginBottom: 12 }} />
-            <p>No problems match your filters.</p>
-          </div>
-        )}
-
-        {filtered.map((p, i) => (
-          <motion.div
-            key={p.id}
-            className="dsa-problem-row"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.04 }}
-            onClick={() => navigate(`/dsa/${p.slug}`)}
-          >
-            <div style={{ color: "#475569", fontSize: "0.85rem" }}>{i + 1}</div>
-            <div className="dsa-problem-name">{p.title}</div>
-            <div><span className={`dsa-badge ${p.difficulty}`}>{p.difficulty}</span></div>
-            <div style={{ fontSize: "0.82rem", color: "#94a3b8" }}>{p.category}</div>
-            <div className="dsa-problem-tags">
-              {p.tags?.slice(0, 2).map(t => (
-                <span key={t} className="dsa-problem-tag-chip">{t}</span>
-              ))}
-            </div>
-            <div>
-              {/* In a real app, check against solved problems list */}
-              <ChevronRight size={16} style={{ color: "#475569" }} />
-            </div>
-          </motion.div>
-        ))}
       </div>
     </div>
   );

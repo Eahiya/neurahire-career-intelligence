@@ -1,0 +1,230 @@
+/* ================================================================
+   NeuraHire — App-Wide Enhancements Layer
+   Motion utilities · Responsive helpers · A11y · Perf guards
+   Loaded last in App.jsx so it can safely tune earlier layers.
+
+   PRINCIPLES (to avoid jank / hangs):
+   - Animate ONLY transform & opacity (GPU-composited).
+   - Never animate `blur`, `box-shadow`, `width`, `height` in loops.
+   - Respect prefers-reduced-motion globally.
+   - Soften heavy backdrop-filter on touch / low-power devices.
+   ================================================================ */
+
+/* ── Fluid type + spacing tokens (layer onto design-system) ── */
+:root {
+  --fluid-1: clamp(0.78rem, 0.72rem + 0.3vw, 0.9rem);
+  --fluid-2: clamp(0.9rem, 0.82rem + 0.4vw, 1.05rem);
+  --fluid-3: clamp(1.1rem, 0.95rem + 0.8vw, 1.4rem);
+  --fluid-4: clamp(1.5rem, 1.2rem + 1.6vw, 2.4rem);
+  --fluid-5: clamp(2rem, 1.4rem + 3vw, 3.6rem);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --tap-min: 44px; /* WCAG touch target */
+}
+
+/* ── Global smooth-but-safe defaults ── */
+html {
+  scroll-behavior: smooth;
+}
+* {
+  /* Prevent long text from forcing horizontal scroll on mobile */
+  min-width: 0;
+}
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+body {
+  overflow-x: hidden;
+}
+
+/* ================================================================
+   MOTION UTILITIES  (opt-in classes — zero cost when unused)
+   ================================================================ */
+
+@keyframes nh-fade-up {
+  from { opacity: 0; transform: translate3d(0, 20px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes nh-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes nh-scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes nh-slide-right {
+  from { opacity: 0; transform: translate3d(-16px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes nh-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes nh-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes nh-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.nh-anim-fade-up   { animation: nh-fade-up 0.55s var(--ease-out-expo) both; }
+.nh-anim-fade-in   { animation: nh-fade-in 0.5s ease both; }
+.nh-anim-scale-in  { animation: nh-scale-in 0.4s var(--ease-out-expo) both; }
+.nh-anim-slide     { animation: nh-slide-right 0.45s var(--ease-out-expo) both; }
+.nh-anim-float     { animation: nh-float 4s ease-in-out infinite; }
+
+/* Stagger helper — apply to a parent, children reveal in sequence */
+.nh-stagger > *          { animation: nh-fade-up 0.5s var(--ease-out-expo) both; }
+.nh-stagger > *:nth-child(1) { animation-delay: 0.04s; }
+.nh-stagger > *:nth-child(2) { animation-delay: 0.10s; }
+.nh-stagger > *:nth-child(3) { animation-delay: 0.16s; }
+.nh-stagger > *:nth-child(4) { animation-delay: 0.22s; }
+.nh-stagger > *:nth-child(5) { animation-delay: 0.28s; }
+.nh-stagger > *:nth-child(6) { animation-delay: 0.34s; }
+.nh-stagger > *:nth-child(7) { animation-delay: 0.40s; }
+.nh-stagger > *:nth-child(8) { animation-delay: 0.46s; }
+.nh-stagger > *:nth-child(n+9) { animation-delay: 0.5s; }
+
+/* ── Scroll-reveal (driven by useScrollReveal / global observer) ── */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition: opacity 0.6s var(--ease-out-expo),
+              transform 0.6s var(--ease-out-expo);
+  will-change: opacity, transform;
+}
+[data-reveal].nh-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+[data-reveal="left"]  { transform: translate3d(-24px, 0, 0); }
+[data-reveal="right"] { transform: translate3d(24px, 0, 0); }
+[data-reveal="scale"] { transform: scale(0.94); }
+[data-reveal="left"].nh-revealed,
+[data-reveal="right"].nh-revealed { transform: translate3d(0, 0, 0); }
+[data-reveal="scale"].nh-revealed { transform: scale(1); }
+
+/* ── Interactive micro-states (reusable) ── */
+.nh-hover-lift {
+  transition: transform 0.22s var(--ease-out-expo),
+              box-shadow 0.22s var(--ease-out-expo);
+}
+.nh-hover-lift:hover {
+  transform: translateY(-3px);
+}
+.nh-press:active {
+  transform: scale(0.97);
+}
+.nh-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bg-base, #08090a),
+              0 0 0 4px var(--primary, #6366f1);
+  border-radius: inherit;
+}
+
+/* Shimmer skeleton (for loading states) */
+.nh-shimmer {
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0.03) 30%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.03) 70%
+  );
+  background-size: 200% 100%;
+  animation: nh-shimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+/* Gradient text helper */
+.nh-gradient-text {
+  background: linear-gradient(120deg, #a5b4fc, #818cf8 40%, #c4b5fd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ================================================================
+   RESPONSIVE / TOUCH HELPERS
+   ================================================================ */
+
+/* Anything marked interactive stays tappable on touch screens */
+@media (hover: none) and (pointer: coarse) {
+  button,
+  a[role="button"],
+  .nh-tap,
+  .ds-btn-primary,
+  .ds-btn-ghost {
+    min-height: var(--tap-min);
+  }
+  /* Kill hover-lift jitter on touch (no real hover) */
+  .nh-hover-lift:hover { transform: none; }
+}
+
+/* Utility: hide/show by breakpoint */
+.nh-mobile-only  { display: none; }
+@media (max-width: 768px) {
+  .nh-desktop-only { display: none !important; }
+  .nh-mobile-only  { display: revert; }
+}
+
+/* Horizontal-scroll container for wide content (tables, tab rows) */
+.nh-scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* Safe-area padding helpers (notched phones) */
+.nh-safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.nh-safe-top    { padding-top: env(safe-area-inset-top, 0px); }
+
+/* ================================================================
+   PERFORMANCE GUARDS
+   ================================================================ */
+
+/* On coarse-pointer / small screens, reduce expensive blur to keep
+   scroll smooth on mid/low-end phones. Keeps the glass look, cheaper. */
+@media (max-width: 640px) {
+  .ds-card,
+  .nh-mobile-drawer {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+}
+
+/* ================================================================
+   ACCESSIBILITY — REDUCED MOTION (global kill-switch)
+   ================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .nh-anim-float { animation: none !important; }
+}
+
+/* Better keyboard focus visibility app-wide (only for keyboard users) */
+:focus-visible {
+  outline: 2px solid var(--primary, #6366f1);
+  outline-offset: 2px;
+}

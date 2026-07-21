@@ -12,6 +12,9 @@ import { BarChart2, FileText, TrendingUp, Clock, ChevronRight, Plus } from "luci
 import ScoreHistoryChart from "../components/ScoreHistoryChart";
 import CareerProgressionPanel from "../components/progression/CareerProgressionPanel";
 import FindMyTwinPanel from "../components/progression/FindMyTwinPanel";
+import CareerConstellation from "../components/CareerConstellation";
+import GamificationPanel from "../components/GamificationPanel";
+import ActivityFeed from "../components/ActivityFeed";
 import "../DashboardShared.css";
 
 const fade = (delay = 0) => ({
@@ -94,6 +97,9 @@ export default function Dashboard() {
           </Link>
         </motion.div>
 
+        {/* Gamification — XP, streaks, achievements, activity */}
+        <GamificationPanel stats={stats} recent={recent} />
+
         {/* Career Progression AI Panel (Phase 3) */}
         <motion.div {...fade(0.04)}>
           <CareerProgressionPanel />
@@ -102,6 +108,14 @@ export default function Dashboard() {
         {/* Predictive Career Pathing (Phase 9) */}
         <motion.div {...fade(0.06)}>
           <FindMyTwinPanel />
+        </motion.div>
+
+        {/* Career Constellation (Moonshot) */}
+        <motion.div className="db-card" {...fade(0.07)}>
+          <div className="db-card__header">
+            <h2 className="db-card__title">Career Constellation</h2>
+          </div>
+          <CareerConstellation />
         </motion.div>
 
         {/* KPI row */}
@@ -121,6 +135,11 @@ export default function Dashboard() {
             <ScoreHistoryChart records={[...recent].reverse()} />
           </motion.div>
         )}
+
+        {/* Activity timeline */}
+        <motion.div {...fade(0.14)} style={{ marginBottom: "1.5rem" }}>
+          <ActivityFeed recent={recent} />
+        </motion.div>
 
         {/* Recent analyses */}
         <motion.div className="db-card" {...fade(0.16)}>

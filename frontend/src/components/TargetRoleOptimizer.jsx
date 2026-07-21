@@ -11,6 +11,7 @@ import { optimizeForRole } from "../utils/apiClient";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Check } from "lucide-react";
+import { triggerDevelopmentModal } from "./UnderDevelopmentModal";
 
 // ─── Constants ──────────────────────────────────────────────
 const PLACEHOLDERS = [
@@ -463,12 +464,13 @@ export default function TargetRoleOptimizer({ data }) {
                     <div className="ars-action-grid">
                       <div
                         className="ars-action-card"
-                        onClick={() => {
+                        onClick={(e) => {
                           if (!user) {
                             toast("Please sign in or create an account to unlock Resume Studio 🚀", { icon: "🔒" });
                             navigate("/register");
                           } else {
-                            navigate("/resume-studio");
+                            e.preventDefault();
+                            triggerDevelopmentModal();
                           }
                         }}
                       >

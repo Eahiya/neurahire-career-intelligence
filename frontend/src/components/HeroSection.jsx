@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform, useMotionValue, useSpring, useMotionTe
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ArrowRight, Play, CheckCircle2, Target, Brain, ShieldCheck, Sparkles, Home, FileText, Layers, Link as LinkIcon, Settings } from "lucide-react";
+import { triggerDevelopmentModal } from "./UnderDevelopmentModal";
 
 const EASE_SMOOTH = [0.22, 1, 0.36, 1];
 
@@ -404,6 +405,12 @@ export default function HeroSection() {
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Link
                 to={user ? "/resume-studio" : "/register"}
+                onClick={(e) => {
+                  if (user) {
+                    e.preventDefault();
+                    triggerDevelopmentModal();
+                  }
+                }}
                 style={{
                   display: "inline-flex", alignItems: "center", gap: "0.6rem",
                   padding: "0.9rem 1.8rem",
@@ -516,7 +523,7 @@ export default function HeroSection() {
         @media (max-width: 900px) {
           .nh-hero-section {
             min-height: auto;
-            padding: 19rem 1rem 2rem; /* Final top padding adjustment */
+            padding: 7rem 1rem 2rem; /* Lifted header content up below the taller navbar */
           }
           .nh-hero-container {
             flex-direction: column;

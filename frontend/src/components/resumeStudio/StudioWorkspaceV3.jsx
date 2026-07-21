@@ -1,22 +1,19 @@
 // =========================================
-// StudioWorkspaceV3.jsx — Fullscreen Creative Shell
+// StudioWorkspaceV3.jsx — Split Screen Layout
 // =========================================
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import StudioTopbarV3 from './StudioTopbarV3';
 import ResumeCanvas from './ResumeCanvas';
-import FloatingAIToolbar from './FloatingAIToolbar';
-import CommandPalette from './CommandPalette';
-import AmbientAILayer from './AmbientAILayer';
-import KeywordIntelligencePanel from './KeywordIntelligencePanel';
-import JDTailoringPanel from './JDTailoringPanel';
-import ContentIntelligencePanel from './ContentIntelligencePanel';
 import CoverLetterCanvas from './CoverLetterCanvas';
-import RecruiterIntelligencePanel from './RecruiterIntelligencePanel';
-import ImportResumeOverlay from './ImportResumeOverlay';
+import ResumeEditorPanel from './ResumeEditorPanel';
 import DesignSidebar from './DesignSidebar';
+import JDTailoringPanel from './JDTailoringPanel';
+import AmbientAILayer from './AmbientAILayer';
 import RecruiterHeatmapOverlay from './RecruiterHeatmapOverlay';
+import ImportResumeOverlay from './ImportResumeOverlay';
+import CommandPalette from './CommandPalette';
 
 export default function StudioWorkspaceV3() {
   const {
@@ -26,27 +23,22 @@ export default function StudioWorkspaceV3() {
     focusMode,
     design,
     activeDocument,
-    isTailoringPanelOpen,
-    isContentPanelOpen,
-    isRecruiterMode,
-    isDesignPanelOpen,
     isHeatmapActive,
   } = useResumeStudio();
 
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
   const [docScale, setDocScale] = useState(1);
+  const [activeLeftTab, setActiveLeftTab] = useState('edit'); // 'edit', 'design', 'ai'
 
   // ─── True WYSIWYG Scale Observer ───────────────────────
-  // Automatically scales the fixed 850px document down to fit laptops/mobile
-  // without EVER changing its internal text wrapping.
   useEffect(() => {
     if (!containerRef.current) return;
     const observer = new ResizeObserver((entries) => {
       for (let entry of entries) {
         const availableWidth = entry.contentRect.width;
-        // 850 is document width, 80 is visual buffer padding
-        const targetScale = (availableWidth - 80) / 850;
+        // 850 is document width, 60 is visual buffer padding
+        const targetScale = (availableWidth - 60) / 850;
         setDocScale(targetScale > 1 ? 1 : targetScale);
       }
     });
@@ -55,24 +47,74 @@ export default function StudioWorkspaceV3() {
   }, []);
 
   return (
-    <div className={`v3-workspace ${focusMode ? 'focus-mode' : ''}`}>
-      {/* Minimal top chrome */}
-      <StudioTopbarV3 canvasRef={canvasRef} />
+    <div className={`v3-workspace-split ${focusMode ? 'focus-mode' : ''}`}>
+      
+      {/* LEFT PANE */}
+      <div className="v3-split-left">
+        <div className="v3-left-topbar">
+          <div className="v3-topbar-brand">
+            <div className="v3-topbar-logo-r">R</div>
+            <div className="v3-doc-info">
+              <span className="v3-doc-icon">📄</span>
+              <span className="v3-doc-name">{resumeData.contact?.name || 'Untitled'}</span>
+              <span className="v3-doc-edit-icon">✏️</span>
+            </div>
+          </div>
+          
+          <div className="v3-left-tabs">
+            <button 
+              className={`v3-tab-btn ${activeLeftTab === 'edit' ? 'active' : ''}`}
+              onClick={() => setActiveLeftTab('edit')}
+            >
+              T Edit
+            </button>
+            <button 
+              className={`v3-tab-btn ${activeLeftTab === 'design' ? 'active' : ''}`}
+              onClick={() => setActiveLeftTab('design')}
+            >
+              🎨 Design
+            </button>
+            <button 
+              className={`v3-tab-btn ai-tab ${activeLeftTab === 'ai' ? 'active' : ''}`}
+              onClick={() => setActiveLeftTab('ai')}
+            >
+              ✨ AI <span className="new-badge">NEW</span>
+            </button>
+          </div>
+        </div>
 
-      {/* Canvas scroll area */}
-      <div className="v3-canvas-area" ref={containerRef}>
-        <div 
-          className="v3-document-wrapper"
-          style={{ transform: `scale(${docScale})` }}
-        >
-          <motion.div
-            key={activeDocument}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+        <div className="v3-left-content scrollable">
+          {activeLeftTab === 'edit' && <ResumeEditorPanel />}
+          {activeLeftTab === 'design' && <DesignSidebar inline />}
+          {activeLeftTab === 'ai' && (
+            <div className="v3-ai-panels-container" style={{ height: '100%' }}>
+               <JDTailoringPanel />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* RIGHT PANE */}
+      <div className="v3-split-right">
+        {/* We use the modified StudioTopbarV3 for the right pane tools (Template, Fit, Zoom, etc.) */}
+        <StudioTopbarV3 
+          canvasRef={canvasRef} 
+          activeLeftTab={activeLeftTab} 
+          setActiveLeftTab={setActiveLeftTab} 
+        />
+
+        <div className="v3-canvas-area" ref={containerRef}>
+          <div 
+            className="v3-document-wrapper"
+            style={{ transform: `scale(${docScale})` }}
           >
-            {activeDocument === 'resume' ? (
-              <>
+            <motion.div
+              key={activeDocument}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {activeDocument === 'resume' ? (
                 <ResumeCanvas
                   resumeData={resumeData}
                   onUpdate={updateResumeData}
@@ -80,80 +122,18 @@ export default function StudioWorkspaceV3() {
                   template={activeTemplate}
                   design={design}
                 />
-                <RecruiterHeatmapOverlay active={isHeatmapActive} />
-              </>
-            ) : (
-              <CoverLetterCanvas />
-            )}
-          </motion.div>
+              ) : (
+                <CoverLetterCanvas />
+              )}
+              <RecruiterHeatmapOverlay active={isHeatmapActive} />
+            </motion.div>
+          </div>
         </div>
       </div>
-      
-      {/* PDF Import Overlay */}
+
+      {/* Overlays */}
       <ImportResumeOverlay />
-
-      {/* Design Sidebar — slides in from left */}
-      <AnimatePresence>
-        {isDesignPanelOpen && (
-          <div style={{ position: 'absolute', left: 0, top: 50, bottom: 0, zIndex: 110 }}>
-            <DesignSidebar />
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Persistent Side Panels */}
-      <AnimatePresence>
-        {isTailoringPanelOpen && !isRecruiterMode && (
-          <motion.div
-            initial={{ x: 340, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: 340, opacity: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            style={{ zIndex: 100, position: 'absolute', right: 0, top: 50, bottom: 0 }}
-          >
-            <JDTailoringPanel />
-          </motion.div>
-        )}
-      </AnimatePresence>
-      
-      <AnimatePresence>
-        {isContentPanelOpen && !isRecruiterMode && (
-          <motion.div
-            initial={{ x: 340, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: 340, opacity: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            style={{ zIndex: 100, position: 'absolute', right: 0, top: 50, bottom: 0 }}
-          >
-            <ContentIntelligencePanel />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {isRecruiterMode && (
-          <motion.div
-            initial={{ x: 380, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: 380, opacity: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            style={{ zIndex: 100, position: 'absolute', right: 0, top: 50, bottom: 0 }}
-          >
-            <RecruiterIntelligencePanel />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Floating vertical pill (replaces sidebar) */}
-      <FloatingAIToolbar />
-
-      {/* Ambient AI score + focus toggle */}
       <AmbientAILayer />
-
-      {/* Target Role Keyword Intelligence Panel */}
-      <KeywordIntelligencePanel />
-
-      {/* Command palette (⌘K) */}
       <CommandPalette />
     </div>
   );

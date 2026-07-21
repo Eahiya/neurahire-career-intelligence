@@ -206,12 +206,19 @@ async def analyze_v2(
             db.commit()
             db.refresh(history_entry)
             analysis_id = history_entry.id
-            
+
             try:
                 from app.services.career_streak_service import record_activity
                 record_activity(user.id, "resume_upload", db)
             except Exception as e:
                 logger.error(f"Failed to record streak activity for resume upload: {e}")
+
+            # Persist latest resume text so per-role auto-tailoring can reuse it
+            try:
+                from app.services.user_resume_service import save_user_resume
+                save_user_resume(user.id, resume_text, resume.filename, db)
+            except Exception as e:
+                logger.error(f"Failed to store user resume text: {e}")
 
         # -------- Shadow Mode Intelligence (Telemetry Only) --------
         background_tasks.add_task(

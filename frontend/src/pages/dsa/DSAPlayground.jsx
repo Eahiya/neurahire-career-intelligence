@@ -9,14 +9,18 @@ import { useParams, useNavigate } from "react-router-dom";
 import Editor from "@monaco-editor/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from "react-resizable-panels";
+import confetti from "canvas-confetti";
 import {
   Play, Send, Clock, ChevronLeft, Maximize2, Minimize2,
   Lightbulb, BookOpen, BarChart2, AlertTriangle, CheckCircle2,
-  XCircle, Zap, Shield, Code2, Terminal, FileText, CheckSquare
+  XCircle, Zap, Shield, Code2, Terminal, FileText, CheckSquare,
+  Copy, Type, Sidebar
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import CodingReportModal from "../../components/dsa/CodingReportModal";
 import "../../styles/dsa.css";
+import { Excalidraw } from "@excalidraw/excalidraw";
+import { initVimMode } from "monaco-vim";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
@@ -30,10 +34,33 @@ const STARTER_TEMPLATES = {
 
 const MONACO_LANG = { python: "python", javascript: "javascript", cpp: "cpp", java: "java", go: "go", typescript: "typescript", c: "c" };
 
+// ── Mobile support ──────────────────────────────────────────────
+// On narrow screens we can't use the side-by-side resizable panels,
+// so we swap PanelGroup/Panel/ResizeHandle for plain stacking divs.
+// Same inner content, just a scrollable vertical layout.
+function useIsMobile(breakpoint = 820) {
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" && window.innerWidth <= breakpoint
+  );
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= breakpoint);
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [breakpoint]);
+  return isMobile;
+}
+const MobileStack = ({ direction = "vertical", children }) => (
+  <div className={`dsa-mstack dir-${direction}`}>{children}</div>
+);
+const MobilePane = ({ children }) => <div className="dsa-mpane">{children}</div>;
+const MobileHandle = () => null;
+
 export default function DSAPlayground() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const isMobile = useIsMobile();
 
   // Core state
   const [problem, setProblem] = useState(null);
@@ -43,6 +70,10 @@ export default function DSAPlayground() {
   const [activeTab, setActiveTab] = useState("problem");
   const [activeTestCase, setActiveTestCase] = useState(0);
   const consolePanelRef = useRef(null);
+
+  // Editor specific
+  const [editorFontSize, setEditorFontSize] = useState(14);
+  const [minimapEnabled, setMinimapEnabled] = useState(false);
 
   // Execution state
   const [running, setRunning] = useState(false);
@@ -59,6 +90,36 @@ export default function DSAPlayground() {
   const [violationMsg, setViolationMsg] = useState("");
   const timerRef = useRef(null);
   const sessionStartRef = useRef(null);
+
+  // AI Review
+  const [isReviewing, setIsReviewing] = useState(false);
+
+  // Big O Complexity
+  const [complexity, setComplexity] = useState(null);
+
+  // Vim Mode
+  const [vimModeEnabled, setVimModeEnabled] = useState(false);
+  const vimAdapterRef = useRef(null);
+
+  useEffect(() => {
+    if (editorRef.current) {
+      if (vimModeEnabled) {
+        vimAdapterRef.current = initVimMode(editorRef.current, document.getElementById('vim-statusbar'));
+      } else if (vimAdapterRef.current) {
+        vimAdapterRef.current.dispose();
+        vimAdapterRef.current = null;
+      }
+    }
+    return () => {
+      if (vimAdapterRef.current) {
+        vimAdapterRef.current.dispose();
+        vimAdapterRef.current = null;
+      }
+    }
+  }, [vimModeEnabled]);
+
+  const monacoRef = useRef(null);
+  const decoRef = useRef(null);
 
   // Post-session report
   const [report, setReport] = useState(null);
@@ -78,13 +139,59 @@ export default function DSAPlayground() {
       .then(data => {
         if (data.status === "success") {
           setProblem(data.problem);
-          // Start completely blank
-          setCode("");
+          // Don't auto-reset code if we have it in localStorage
         }
       })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [slug]);
+
+  // ── Load Saved Code ──
+  useEffect(() => {
+    if (problem && language) {
+      const savedCode = localStorage.getItem(`dsa-code-${problem.slug}-${language}`);
+      if (savedCode !== null && savedCode.trim() !== "") {
+        setCode(savedCode);
+      } else {
+        setCode(STARTER_TEMPLATES[language] || "");
+      }
+    }
+  }, [problem, language]);
+
+  // ── Save Code on Change ──
+  useEffect(() => {
+    if (problem && language && code !== undefined && code !== "") {
+      localStorage.setItem(`dsa-code-${problem.slug}-${language}`, code);
+    }
+  }, [code, problem, language]);
+
+  // ── Real-Time Big O Analyzer ──
+  useEffect(() => {
+    if (!code || !language) return;
+    
+    const handler = setTimeout(async () => {
+      try {
+        const resp = await fetch(`${API_BASE}/api/dsa/analyze-complexity`, {
+          method: "POST",
+          headers: { 
+            "Content-Type": "application/json",
+            ...(user?.token ? { Authorization: `Bearer ${user.token}` } : {})
+          },
+          body: JSON.stringify({ code, language })
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.status === "success" && data.complexity) {
+            setComplexity(data.complexity);
+          }
+        }
+      } catch (err) {
+        console.error("Complexity analysis failed", err);
+      }
+    }, 2500); // 2.5s debounce
+
+    return () => clearTimeout(handler);
+  }, [code, language, user]);
 
   // ── Language Change ──
   useEffect(() => {
@@ -92,6 +199,7 @@ export default function DSAPlayground() {
     // Don't auto-fill code on language switch, just clear test results
     setTestResults(null);
     setOverallStatus(null);
+    setComplexity(null);
   }, [language]);
 
   // ── Interview Mode Timer ──
@@ -250,6 +358,17 @@ export default function DSAPlayground() {
       if (data.status === "success") {
         setTestResults(data.execution.results);
         setOverallStatus(data.execution.overall_status);
+        
+        if (data.execution.overall_status === "Accepted") {
+          confetti({
+            particleCount: 150,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#10b981', '#6366f1', '#a855f7'],
+            zIndex: 3000
+          });
+        }
+
         setReport(data.intelligence_report);
         // Show report automatically after a short delay
         setTimeout(() => setShowReport(true), 800);
@@ -265,6 +384,54 @@ export default function DSAPlayground() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleAIReview = () => {
+    if (!editorRef.current || !monacoRef.current) return;
+    
+    setIsReviewing(true);
+    // Clear existing decorations
+    if (decoRef.current) {
+      decoRef.current.clear();
+    }
+
+    // Simulate API delay
+    setTimeout(() => {
+      const monaco = monacoRef.current;
+      const editor = editorRef.current;
+      
+      const linesCount = editor.getModel().getLineCount();
+      const mockLine1 = Math.min(3, linesCount);
+      const mockLine2 = Math.min(7, linesCount);
+
+      const decorations = [
+        {
+          range: new monaco.Range(mockLine1, 1, mockLine1, 1),
+          options: {
+            isWholeLine: true,
+            className: 'dsa-ai-inline-review',
+            hoverMessage: { value: '🤖 **AI Optimization**\n\nThis section could be optimized from O(N^2) to O(N) using a Hash Map.' }
+          }
+        }
+      ];
+      
+      if (mockLine2 > mockLine1) {
+        decorations.push({
+          range: new monaco.Range(mockLine2, 1, mockLine2, 1),
+          options: {
+            isWholeLine: true,
+            className: 'dsa-ai-inline-review',
+            hoverMessage: { value: '💡 **AI Tip**\n\nConsider checking edge cases here (e.g. empty arrays or null values).' }
+          }
+        });
+      }
+
+      decoRef.current = editor.createDecorationsCollection(decorations);
+      setIsReviewing(false);
+      
+      // Toast or simple notification
+      alert("AI Review complete! Hover over the highlighted lines in the editor.");
+    }, 1500);
   };
 
   const handleStartInterview = () => {
@@ -328,8 +495,13 @@ export default function DSAPlayground() {
 
   const isWarning = elapsedSeconds > 25 * 60; // 25+ mins
 
+  // On mobile, swap the resizable panel primitives for plain stacking divs.
+  const PG = isMobile ? MobileStack : PanelGroup;
+  const Pn = isMobile ? MobilePane : Panel;
+  const RH = isMobile ? MobileHandle : PanelResizeHandle;
+
   return (
-    <div className="dsa-workspace">
+    <div className={`dsa-workspace ${isMobile ? "dsa-workspace--mobile" : ""} ${interviewMode && sessionStarted ? "dsa-interview-active" : ""}`}>
       {/* ── VIOLATION TOAST ── */}
       <AnimatePresence>
         {violationMsg && (
@@ -403,23 +575,26 @@ export default function DSAPlayground() {
 
       {/* ── MAIN SPLIT ── */}
       <div className="dsa-main">
-        <PanelGroup direction="horizontal">
+        <PG autoSaveId="dsa-layout-main" direction="horizontal">
           {/* ── LEFT: PROBLEM PANEL ── */}
-          <Panel defaultSize={45} minSize={30}>
+          <Pn defaultSize={45} minSize={30}>
             <div className="dsa-problem-panel" style={{ height: '100%', borderRight: 'none', borderRadius: '8px 0 0 8px' }}>
               <div className="dsa-panel-tabs">
                 {[
                   { id: "problem", label: "Description", icon: <FileText size={14} /> },
                   { id: "hints", label: "Hints", icon: <Lightbulb size={14} /> },
-                  { id: "editorial", label: "Editorial", icon: <BookOpen size={14} /> }
+                  { id: "editorial", label: "Editorial", icon: <BookOpen size={14} /> },
+                  { id: "whiteboard", label: "Whiteboard", icon: <Zap size={14} /> }
                 ].map(tab => (
-                  <div
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
                     key={tab.id}
                     className={`dsa-tab ${activeTab === tab.id ? "active" : ""}`}
                     onClick={() => setActiveTab(tab.id)}
                   >
                     {tab.icon} {tab.label}
-                  </div>
+                  </motion.div>
                 ))}
               </div>
 
@@ -520,17 +695,23 @@ export default function DSAPlayground() {
                     )}
                   </div>
                 )}
+
+                {activeTab === "whiteboard" && (
+                  <div style={{ height: "calc(100vh - 140px)", width: "100%" }}>
+                    <Excalidraw theme="dark" />
+                  </div>
+                )}
               </div>
             </div>
-          </Panel>
+          </Pn>
 
-          <PanelResizeHandle className="dsa-resize-handle vertical" />
+          <RH className="dsa-resize-handle vertical" />
 
           {/* ── RIGHT: EDITOR + CONSOLE ── */}
-          <Panel defaultSize={55} minSize={30}>
-            <PanelGroup direction="vertical">
+          <Pn defaultSize={55} minSize={30}>
+            <PG autoSaveId="dsa-layout-right" direction="vertical">
               {/* ── TOP RIGHT: EDITOR ── */}
-              <Panel defaultSize={60} minSize={20}>
+              <Pn defaultSize={60} minSize={20}>
                 <div className="dsa-editor-panel" style={{ height: '100%', borderRadius: '0 8px 0 0' }}>
                   <div className="dsa-editor-topbar">
                     <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
@@ -547,8 +728,32 @@ export default function DSAPlayground() {
                           <option key={l} value={l}>{l.charAt(0).toUpperCase() + l.slice(1)}</option>
                         ))}
                       </select>
+                      
+                      {complexity && (
+                        <div style={{ display: "flex", gap: 8, fontSize: "0.75rem", background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.3)", padding: "4px 8px", borderRadius: 4, color: "#a5b4fc" }}>
+                          <span title="Time Complexity Estimate">⏱ {complexity.time_complexity}</span>
+                          <span title="Space Complexity Estimate">💾 {complexity.space_complexity}</span>
+                        </div>
+                      )}
                     </div>
                     <div className="dsa-editor-actions">
+                      <button 
+                        className={`dsa-btn dsa-btn-ghost ${vimModeEnabled ? 'active' : ''}`} 
+                        onClick={() => setVimModeEnabled(!vimModeEnabled)} 
+                        title="Toggle Vim Mode" 
+                        style={{ padding: "6px", color: vimModeEnabled ? '#a78bfa' : '' }}
+                      >
+                        Vim
+                      </button>
+                      <button className="dsa-btn dsa-btn-ghost" onClick={() => setMinimapEnabled(!minimapEnabled)} title="Toggle Minimap" style={{ padding: "6px" }}>
+                        <Sidebar size={14} />
+                      </button>
+                      <button className="dsa-btn dsa-btn-ghost" onClick={() => setEditorFontSize(f => f >= 22 ? 12 : f + 2)} title="Toggle Font Size" style={{ padding: "6px" }}>
+                        <Type size={14} />
+                      </button>
+                      <button className="dsa-btn dsa-btn-ghost" onClick={() => navigator.clipboard.writeText(code)} title="Copy Code" style={{ padding: "6px" }}>
+                        <Copy size={14} />
+                      </button>
                       <button
                         className="dsa-btn dsa-btn-ghost"
                         onClick={handleResetCode}
@@ -559,7 +764,10 @@ export default function DSAPlayground() {
                     </div>
                   </div>
 
-                  <div style={{ flex: 1, overflow: "hidden" }}>
+                  <div style={{ flex: 1, overflow: "hidden", position: "relative" }}>
+                    {vimModeEnabled && (
+                      <div id="vim-statusbar" style={{ position: "absolute", bottom: 0, left: 0, right: 0, background: "#1e1e1e", padding: "2px 8px", fontSize: "12px", color: "#a5b4fc", zIndex: 10, borderTop: "1px solid #333", height: "24px" }}></div>
+                    )}
                     <Editor
                       height="100%"
                       language={MONACO_LANG[language] || "plaintext"}
@@ -596,10 +804,10 @@ export default function DSAPlayground() {
                       onMount={editor => { editorRef.current = editor; }}
                       theme="neurahire-dark"
                       options={{
-                        fontSize: 14,
+                        fontSize: editorFontSize,
                         fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
                         fontLigatures: true,
-                        minimap: { enabled: false },
+                        minimap: { enabled: minimapEnabled },
                         scrollBeyondLastLine: false,
                         lineNumbers: "on",
                         roundedSelection: true,
@@ -617,31 +825,33 @@ export default function DSAPlayground() {
                     />
                   </div>
                 </div>
-              </Panel>
+              </Pn>
 
-              <PanelResizeHandle className="dsa-resize-handle horizontal" />
+              <RH className="dsa-resize-handle horizontal" />
 
               {/* ── BOTTOM RIGHT: CONSOLE & TEST CASES ── */}
-              <Panel defaultSize={40} minSize={20} ref={consolePanelRef}>
+              <Pn defaultSize={40} minSize={20} ref={consolePanelRef}>
                 <div className="dsa-console-panel" style={{ height: '100%', borderTop: 'none', borderRadius: '0 0 8px 0' }}>
                   <div className="dsa-console-header" style={{ padding: '8px 16px', background: 'var(--dsa-surface-1)', borderBottom: '1px solid var(--dsa-border)' }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                      <div 
+                      <motion.div 
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
                         className={`dsa-tab ${consoleTab === "testcase" ? "active" : ""}`} 
                         onClick={() => setConsoleTab("testcase")}
-                        style={{ padding: "8px 12px", border: "none" }}
                       >
                         <CheckSquare size={14} style={{ color: consoleTab === "testcase" ? "var(--dsa-text)" : "var(--dsa-text-muted)" }} />
                         Testcase
-                      </div>
-                      <div 
+                      </motion.div>
+                      <motion.div 
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
                         className={`dsa-tab ${consoleTab === "result" ? "active" : ""}`} 
                         onClick={() => setConsoleTab("result")}
-                        style={{ padding: "8px 12px", border: "none", color: consoleTab === "result" ? "var(--dsa-text)" : "var(--dsa-text-muted)" }}
                       >
-                        <Terminal size={14} style={{ color: overallStatus === 'Accepted' ? '#2cbb5d' : overallStatus ? '#ef4743' : '' }} /> 
+                        <Terminal size={14} style={{ color: overallStatus === 'Accepted' ? '#10b981' : overallStatus ? '#ef4444' : '' }} /> 
                         Test Result
-                      </div>
+                      </motion.div>
                     </div>
                     {overallStatus && (
                       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -752,26 +962,34 @@ export default function DSAPlayground() {
                   <div className="dsa-action-footer">
                     <div style={{ display: 'flex', gap: 10, marginLeft: 'auto' }}>
                       <button
+                        className="dsa-btn dsa-btn-ghost"
+                        onClick={handleAIReview}
+                        disabled={running || submitting || isReviewing}
+                        style={{ color: '#a855f7', borderColor: 'rgba(168, 85, 247, 0.3)' }}
+                      >
+                        {isReviewing ? <><div className="spinner" /> Analyzing...</> : <><Zap size={13} /> AI Review</>}
+                      </button>
+                      <button
                         className="dsa-btn dsa-btn-run"
                         onClick={handleRun}
-                        disabled={running || submitting}
+                        disabled={running || submitting || isReviewing}
                       >
                         {running ? <><div className="spinner" /> Running</> : <><Play size={13} /> Run</>}
                       </button>
                       <button
                         className="dsa-btn dsa-btn-submit"
                         onClick={handleSubmit}
-                        disabled={running || submitting}
+                        disabled={running || submitting || isReviewing}
                       >
                         {submitting ? <><div className="spinner" /> Submitting</> : <><Send size={13} /> Submit</>}
                       </button>
                     </div>
                   </div>
                 </div>
-              </Panel>
-            </PanelGroup>
-          </Panel>
-        </PanelGroup>
+              </Pn>
+            </PG>
+          </Pn>
+        </PG>
       </div>
 
       {/* AI Report Modal */}

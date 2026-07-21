@@ -11,6 +11,7 @@ from app.providers.base_provider import BaseLLMProvider
 from app.providers.gemini_provider import GeminiProvider
 from app.providers.openrouter_provider import OpenRouterProvider
 from app.providers.mock_provider import MockProvider
+from app.providers.nvidia_provider import NvidiaProvider
 from app.utils.prompt_sanitizer import sanitize_input
 
 logger = logging.getLogger("neurahire.llm_gateway")
@@ -21,32 +22,34 @@ FAILURE_WINDOW_SECONDS = 60
 
 class CircuitBreaker:
     def __init__(self):
-        self.failures = []
-        self.is_open = False
-        self.open_until = 0
+        self.failures = {}
+        self.is_open = {}
+        self.open_until = {}
 
-    def record_failure(self):
+    def record_failure(self, provider_name: str):
         now = time.time()
-        self.failures.append(now)
+        if provider_name not in self.failures:
+            self.failures[provider_name] = []
+        self.failures[provider_name].append(now)
         # Clean up old failures
-        self.failures = [f for f in self.failures if now - f <= FAILURE_WINDOW_SECONDS]
+        self.failures[provider_name] = [f for f in self.failures[provider_name] if now - f <= FAILURE_WINDOW_SECONDS]
         
-        if len(self.failures) >= MAX_FAILURES:
-            self.is_open = True
-            self.open_until = now + FAILURE_WINDOW_SECONDS
-            logger.warning(f"CIRCUIT BREAKER OPENED for {FAILURE_WINDOW_SECONDS} seconds due to {MAX_FAILURES} failures.")
+        if len(self.failures[provider_name]) >= MAX_FAILURES:
+            self.is_open[provider_name] = True
+            self.open_until[provider_name] = now + FAILURE_WINDOW_SECONDS
+            logger.warning(f"CIRCUIT BREAKER OPENED for {provider_name} for {FAILURE_WINDOW_SECONDS} seconds.")
             
-    def record_success(self):
-        if self.is_open and time.time() > self.open_until:
-            logger.info("CIRCUIT BREAKER CLOSED. Resuming traffic.")
-            self.is_open = False
-            self.failures.clear()
+    def record_success(self, provider_name: str):
+        if self.is_open.get(provider_name) and time.time() > self.open_until.get(provider_name, 0):
+            logger.info(f"CIRCUIT BREAKER CLOSED for {provider_name}. Resuming traffic.")
+            self.is_open[provider_name] = False
+            self.failures[provider_name].clear()
             
-    def can_execute(self) -> bool:
-        if self.is_open:
-            if time.time() > self.open_until:
-                self.is_open = False
-                self.failures.clear()
+    def can_execute(self, provider_name: str) -> bool:
+        if self.is_open.get(provider_name):
+            if time.time() > self.open_until.get(provider_name, 0):
+                self.is_open[provider_name] = False
+                self.failures[provider_name].clear()
                 return True
             return False
         return True
@@ -85,6 +88,11 @@ class LLMGateway:
         elif provider_name == "gemini":
             self.providers.append(GeminiProvider(api_key=settings.GEMINI_API_KEY, default_model=settings.GEMINI_MODEL))
             self.providers.append(OpenRouterProvider(api_key=settings.OPENROUTER_API_KEY, default_model=settings.OPENROUTER_MODEL))
+        elif provider_name == "nvidia":
+            self.providers.append(NvidiaProvider(api_key=settings.NVIDIA_API_KEY, default_model=settings.NVIDIA_MODEL))
+            self.providers.append(OpenRouterProvider(api_key=settings.OPENROUTER_API_KEY, default_model=settings.OPENROUTER_MODEL))
+            self.providers.append(GeminiProvider(api_key=settings.GEMINI_API_KEY, default_model=settings.GEMINI_MODEL))
+            
             
         # Fallback Local Provider always appended last
         self.mock_provider = MockProvider()
@@ -142,35 +150,39 @@ class LLMGateway:
         
         logger.info(f"LLM REQ [{request_id}] - Initiated. Prompt Size: {prompt_size} chars.")
 
-        if self.circuit_breaker.can_execute():
-            for idx, provider in enumerate(self.providers):
-                provider_name = provider.__class__.__name__
-                active_model = model or getattr(provider, "default_model", "unknown-model")
+        provider_succeeded = False
+        for idx, provider in enumerate(self.providers):
+            provider_name = provider.__class__.__name__
+            if not self.circuit_breaker.can_execute(provider_name):
+                logger.warning(f"LLM REQ [{request_id}] - Skipping {provider_name}, circuit breaker is open.")
+                continue
+
+            active_model = model or getattr(provider, "default_model", "unknown-model")
+            
+            try:
+                logger.info(f"LLM REQ [{request_id}] - Trying {provider_name} ({active_model})...")
+                result = await provider.generate(
+                    prompt=prompt,
+                    system_instruction=system_instruction,
+                    temperature=temperature,
+                    model=model
+                )
+                latency = time.time() - start_time
+                self.circuit_breaker.record_success(provider_name)
+                logger.info(f"LLM SUCCESS [{request_id}] - Provider: {provider_name}, Latency: {latency:.3f}s")
                 
-                try:
-                    logger.info(f"LLM REQ [{request_id}] - Trying {provider_name} ({active_model})...")
-                    result = await provider.generate(
-                        prompt=prompt,
-                        system_instruction=system_instruction,
-                        temperature=temperature,
-                        model=model
-                    )
-                    latency = time.time() - start_time
-                    self.circuit_breaker.record_success()
-                    logger.info(f"LLM SUCCESS [{request_id}] - Provider: {provider_name}, Latency: {latency:.3f}s")
-                    
-                    final_response = self._inject_metadata(result, provider_name, request_id, degraded=False)
-                    if use_cache and cache_key:
-                        self.lru_cache.put(cache_key, final_response)
-                    return final_response
-                    
-                except Exception as e:
-                    logger.warning(f"LLM ERROR [{request_id}] - Provider {provider_name} failed: {e}")
-                    # If this was the primary provider, record a failure against the circuit breaker
-                    if idx == 0:
-                        self.circuit_breaker.record_failure()
-        else:
-            logger.warning(f"LLM REQ [{request_id}] - Circuit breaker open. Bypassing external providers.")
+                final_response = self._inject_metadata(result, provider_name, request_id, degraded=False)
+                if use_cache and cache_key:
+                    self.lru_cache.put(cache_key, final_response)
+                provider_succeeded = True
+                return final_response
+                
+            except Exception as e:
+                logger.warning(f"LLM ERROR [{request_id}] - Provider {provider_name} failed: {e}")
+                self.circuit_breaker.record_failure(provider_name)
+                
+        if not provider_succeeded:
+            logger.warning(f"LLM REQ [{request_id}] - All external providers failed or circuit breakers open.")
 
         # Local Fallback
         latency = time.time() - start_time
@@ -196,48 +208,83 @@ class LLMGateway:
         
         logger.info(f"LLM STREAM REQ [{request_id}] - Initiated.")
 
-        if self.circuit_breaker.can_execute():
-            for idx, provider in enumerate(self.providers):
-                provider_name = provider.__class__.__name__
+        provider_succeeded = False
+        for idx, provider in enumerate(self.providers):
+            provider_name = provider.__class__.__name__
+            if not self.circuit_breaker.can_execute(provider_name):
+                logger.warning(f"LLM STREAM REQ [{request_id}] - Skipping {provider_name}, circuit breaker is open.")
+                continue
+                
+            try:
+                logger.info(f"LLM STREAM REQ [{request_id}] - Trying {provider_name}...")
+                
+                async def consume_stream():
+                    async for chunk in provider.generate_stream(
+                        prompt=prompt,
+                        system_instruction=system_instruction,
+                        temperature=temperature,
+                        model=model
+                    ):
+                        yield chunk
+                
+                async def filter_stream(gen):
+                    buffer = ""
+                    in_think = False
+                    async for chunk in gen:
+                        buffer += chunk
+                        while True:
+                            if not in_think:
+                                if "<think>" in buffer:
+                                    pre, post = buffer.split("<think>", 1)
+                                    if pre:
+                                        yield pre
+                                    buffer = post
+                                    in_think = True
+                                else:
+                                    if len(buffer) > 7:
+                                        yield buffer[:-7]
+                                        buffer = buffer[-7:]
+                                    break
+                            else:
+                                if "</think>" in buffer:
+                                    _, post = buffer.split("</think>", 1)
+                                    buffer = post
+                                    in_think = False
+                                else:
+                                    if len(buffer) > 8:
+                                        buffer = buffer[-8:]
+                                    break
+                    if not in_think and buffer:
+                        if buffer != "<think>":
+                            yield buffer
+
+                # Ensure stream starts successfully
+                stream_gen = filter_stream(consume_stream())
                 try:
-                    logger.info(f"LLM STREAM REQ [{request_id}] - Trying {provider_name}...")
+                    first_chunk = await stream_gen.__anext__()
+                except StopAsyncIteration:
+                    logger.warning(f"LLM STREAM ERROR [{request_id}] - Provider {provider_name} returned empty stream.")
+                    self.circuit_breaker.record_failure(provider_name)
+                    continue # Try next provider
                     
-                    async def consume_stream():
-                        async for chunk in provider.generate_stream(
-                            prompt=prompt,
-                            system_instruction=system_instruction,
-                            temperature=temperature,
-                            model=model
-                        ):
-                            yield chunk
-                    
-                    # Ensure stream starts successfully
-                    stream_gen = consume_stream()
-                    try:
-                        first_chunk = await stream_gen.__anext__()
-                    except StopAsyncIteration:
-                        logger.warning(f"LLM STREAM ERROR [{request_id}] - Provider {provider_name} returned empty stream.")
-                        if idx == 0:
-                            self.circuit_breaker.record_failure()
-                        continue # Try next provider
-                        
-                    self.circuit_breaker.record_success()
-                    
-                    try:
-                        yield first_chunk
-                        async for chunk in stream_gen:
-                            yield chunk
-                        logger.info(f"LLM STREAM SUCCESS [{request_id}] - Provider: {provider_name}")
-                    except asyncio.CancelledError:
-                        logger.warning(f"LLM STREAM CANCELLED [{request_id}] - Client disconnected prematurely. Flushing chunks.")
-                        raise
-                    return
-                except Exception as e:
-                    logger.warning(f"LLM STREAM ERROR [{request_id}] - Provider {provider_name} failed: {e}")
-                    if idx == 0:
-                        self.circuit_breaker.record_failure()
-        else:
-            logger.warning(f"LLM STREAM REQ [{request_id}] - Circuit breaker open. Bypassing external providers.")
+                self.circuit_breaker.record_success(provider_name)
+                
+                try:
+                    yield first_chunk
+                    async for chunk in stream_gen:
+                        yield chunk
+                    logger.info(f"LLM STREAM SUCCESS [{request_id}] - Provider: {provider_name}")
+                    provider_succeeded = True
+                except asyncio.CancelledError:
+                    logger.warning(f"LLM STREAM CANCELLED [{request_id}] - Client disconnected prematurely. Flushing chunks.")
+                    raise
+                return
+            except Exception as e:
+                logger.warning(f"LLM STREAM ERROR [{request_id}] - Provider {provider_name} failed: {e}")
+                self.circuit_breaker.record_failure(provider_name)
+                
+        if not provider_succeeded:
+            logger.warning(f"LLM STREAM REQ [{request_id}] - All external providers failed or circuit breakers open.")
 
         # Local Fallback
         logger.warning(f"LLM STREAM FALLBACK [{request_id}] - Using MockProvider.")

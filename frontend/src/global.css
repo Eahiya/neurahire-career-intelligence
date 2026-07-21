@@ -32,7 +32,7 @@
   --container-xl:  1160px;
 
   /* Navbar height reference (sync with Navbar.jsx) */
-  --navbar-h: 64px;
+  --navbar-h: 76px;
 
   /* Typography rhythm (Fluid Clamp System) */
   --text-xs:   clamp(0.7rem, 1vw, 0.72rem);

@@ -17,6 +17,8 @@ from app.routers import (
     career_intelligence_routes,
     billing_routes,
     dsa_routes,
+    skill_gap_routes,
+    pipeline_routes,
 )
 
 api_router = APIRouter()
@@ -102,4 +104,14 @@ api_router.include_router(billing_routes.router)
 # DSA PLAYGROUND
 # =========================
 api_router.include_router(dsa_routes.router)
+
+# =========================
+# SKILL GAP -> LEARNING PATH
+# =========================
+api_router.include_router(skill_gap_routes.router)
+
+# =========================
+# APPLICATION PIPELINE (KANBAN) + AUTO-TAILORING
+# =========================
+api_router.include_router(pipeline_routes.router)
 

@@ -16,7 +16,7 @@ from app.database import get_db
 from app.auth import get_current_user
 from app.db.models import DSAProblem, DSASubmission, DSAProfile
 from app.services.dsa_execution_service import run_test_cases
-from app.services.dsa_intelligence_service import generate_coding_intelligence_report
+from app.services.dsa_intelligence_service import generate_coding_intelligence_report, analyze_code_complexity
 from app.limiter_config import limiter
 
 logger = logging.getLogger("neurahire.dsa")
@@ -31,6 +31,11 @@ class RunCodeRequest(BaseModel):
     slug: str
     language: str
     code: str
+
+
+class AnalyzeComplexityRequest(BaseModel):
+    code: str
+    language: str
 
 
 class SubmitCodeRequest(BaseModel):
@@ -356,4 +361,27 @@ def get_problem_submissions(
             }
             for s in submissions
         ],
+    }
+
+
+@router.post("/analyze-complexity")
+@limiter.limit("30/minute")
+async def analyze_complexity(
+    request: Request,
+    body: AnalyzeComplexityRequest,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    """
+    Fast, real-time estimation of Time and Space complexity.
+    Called frequently via debouncing from the frontend.
+    """
+    if not body.code.strip():
+        return {"status": "success", "complexity": {"time_complexity": "O(1)", "space_complexity": "O(1)"}}
+        
+    complexity = await analyze_code_complexity(body.code, body.language)
+    
+    return {
+        "status": "success",
+        "complexity": complexity
     }

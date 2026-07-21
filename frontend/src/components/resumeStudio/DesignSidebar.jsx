@@ -11,7 +11,8 @@ const TEMPLATES = [
   { id: 'classic', label: 'Classic', desc: 'Standard professional layout' },
   { id: 'minimal', label: 'Minimal ATS', desc: 'Maximum whitespace, zero color' },
   { id: 'executive', label: 'Executive', desc: 'Dark header, elegant typography' },
-  { id: 'modern', label: 'Modern Sidebar', desc: 'Two-column colored sidebar layout' }
+  { id: 'modern', label: 'Modern Sidebar', desc: 'Two-column colored sidebar layout' },
+  { id: 'technical', label: 'Technical', desc: 'Left-aligned, monospace-friendly headings' }
 ];
 
 const TONES = [

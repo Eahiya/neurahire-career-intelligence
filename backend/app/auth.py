@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from typing import Optional, Dict, Any
 
 from jose import jwt, JWTError
-from passlib.context import CryptContext
+
 
 from fastapi import Depends, HTTPException, Header, status
 from sqlalchemy.orm import Session
@@ -21,18 +21,29 @@ SECRET_KEY = settings.SECRET_KEY
 ALGORITHM = settings.ALGORITHM
 ACCESS_TOKEN_EXPIRE_MINUTES = settings.ACCESS_TOKEN_EXPIRE_MINUTES
 
-# -------------------------
-# Password Context
-# -------------------------
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+import bcrypt
 
+# -------------------------
+# Password Context (Replaced passlib due to bcrypt 4.0+ issues in Python 3.13)
+# -------------------------
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    # Generates a bcrypt hash and decodes to a string for DB storage
+    salt = bcrypt.gensalt(rounds=12)
+    return bcrypt.hashpw(password.encode('utf-8'), salt).decode('utf-8')
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     try:
-        return pwd_context.verify(plain_password, hashed_password)
-    except Exception:
+        print(f"[DEBUG] verify_password called")
+        print(f"[DEBUG] plain_password: '{plain_password}'")
+        print(f"[DEBUG] hashed_password: '{hashed_password}'")
+        match = bcrypt.checkpw(
+            plain_password.encode('utf-8'), 
+            hashed_password.encode('utf-8')
+        )
+        print(f"[DEBUG] Match result: {match}")
+        return match
+    except Exception as e:
+        print(f"[DEBUG] verify_password Exception: {e}")
         return False
 
 # -------------------------

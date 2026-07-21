@@ -72,6 +72,10 @@ def run_auto_migrations():
         "ALTER TABLE users ADD COLUMN billing_cycle_start TIMESTAMP",
         "ALTER TABLE users ADD COLUMN plan_monthly_credits INTEGER DEFAULT 100",
         "ALTER TABLE users ADD COLUMN credits_reset_at TIMESTAMP",
+        # Application pipeline (Kanban) + auto-tailoring
+        "ALTER TABLE opportunity_trackers ADD COLUMN job_url VARCHAR",
+        "ALTER TABLE opportunity_trackers ADD COLUMN job_description TEXT",
+        "ALTER TABLE opportunity_trackers ADD COLUMN tailored JSON",
     ]
     try:
         for cmd in commands:

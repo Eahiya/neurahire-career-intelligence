@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { User, LogOut, LayoutDashboard, FileText, Sparkles, ChevronDown, Menu, X, Bell, Mail, Camera, Upload, Trash2, Trophy, AlertTriangle, Lightbulb, CheckCircle, Check, Trash, CreditCard, Code2 } from "lucide-react";
+import { User, LogOut, LayoutDashboard, FileText, Sparkles, ChevronDown, Menu, X, Bell, Mail, Camera, Upload, Trash2, Trophy, AlertTriangle, Lightbulb, CheckCircle, Check, Trash, CreditCard, Code2, Search, Target, Kanban } from "lucide-react";
 import logo from "../assets/neurahire-logo.png";
 import { fetchCareerInsights, markCareerInsightRead, updateProfilePicture, deleteProfilePicture } from "../utils/apiClient";
 import { getCroppedImg } from "../utils/cropImage";
 import ProfilePictureModal from "./ProfilePictureModal";
 import CreditDisplay from "./billing/CreditDisplay";
+import { triggerDevelopmentModal } from "./UnderDevelopmentModal";
 
 import { toast } from "react-hot-toast";
 
@@ -29,13 +30,10 @@ export default function Navbar() {
   // Task 6: Easy Crop Modal State
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
   const [avatarLoading, setAvatarLoading] = useState(false);
-  
-  // DSA Playground Under Development Warning
-  const [showDsaWarning, setShowDsaWarning] = useState(false);
 
-  const handleDsaClick = (e) => {
+  const handleDevelopmentClick = (e) => {
     e.preventDefault();
-    setShowDsaWarning(true);
+    triggerDevelopmentModal();
     setDropOpen(false);
     setMenuOpen(false);
   };
@@ -223,6 +221,11 @@ export default function Navbar() {
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 88, behavior: "smooth" });
   };
 
+  const openPalette = () => {
+    setMenuOpen(false);
+    window.dispatchEvent(new CustomEvent("nh:command-palette"));
+  };
+
   const handleLogoutClick = () => { setDropOpen(false); setMenuOpen(false); handleLogout(); navigate("/"); };
   const isActive = (path) => location.pathname === path;
   const initials = user?.name
@@ -278,6 +281,7 @@ export default function Navbar() {
                 <li>
                   <Link
                     to="/resume-studio"
+                    onClick={handleDevelopmentClick}
                     className={`nh-nav__link ${isActive("/resume-studio") ? "nh-nav__link--active" : ""}`}
                   >
                     Resume Studio
@@ -294,7 +298,6 @@ export default function Navbar() {
                 <li>
                   <Link
                     to="/dsa"
-                    onClick={handleDsaClick}
                     className="nh-nav__link"
                     style={{ 
                       display: "flex", 
@@ -331,11 +334,22 @@ export default function Navbar() {
           {/* ── Right-side actions ── */}
           <div className="nh-nav__actions">
             {user ? (
-              <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+              <div className="nh-nav__actions-group" style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+                <button
+                  className="nh-nav__cmdk-trigger"
+                  onClick={openPalette}
+                  title="Search — Ctrl/⌘ + K"
+                  aria-label="Open command palette"
+                >
+                  <Search size={14} />
+                  <span className="nh-nav__cmdk-text">Search</span>
+                  <kbd className="nh-nav__cmdk-kbd">⌘K</kbd>
+                </button>
                 <CreditDisplay />
                 {/* ── Bell Notification Dropdown ── */}
                 <div style={{ position: "relative" }} ref={bellRef}>
-                  <button 
+                  <button
+                    className="nh-nav__bell-btn"
                     onClick={() => setBellOpen(!bellOpen)}
                     style={{ background: "transparent", border: "none", color: scrolled ? "#fff" : "#a1a1aa", cursor: "pointer", position: "relative", padding: "0.25rem", display: "flex", alignItems: "center", transition: "color 0.2s" }}
                     onMouseOver={e => e.currentTarget.style.color = "#fff"}
@@ -573,9 +587,23 @@ export default function Navbar() {
                         <User size={14} /> Career Profile
                       </Link>
                       <Link
+                        to="/pipeline"
+                        className="nh-nav__drop-item"
+                        onClick={() => setDropOpen(false)}
+                      >
+                        <Kanban size={14} /> Application Pipeline
+                      </Link>
+                      <Link
+                        to="/skill-gap"
+                        className="nh-nav__drop-item"
+                        onClick={() => setDropOpen(false)}
+                      >
+                        <Target size={14} /> Skill-Gap Intelligence
+                      </Link>
+                      <Link
                         to="/dsa"
                         className="nh-nav__drop-item"
-                        onClick={handleDsaClick}
+                        onClick={() => setDropOpen(false)}
                         style={{ background: "linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.08))", borderLeft: "2px solid #6366f1" }}
                       >
                         <Code2 size={14} style={{ color: "#6366f1" }} />
@@ -628,6 +656,16 @@ export default function Navbar() {
               </div>
             ) : (
               <>
+                <button
+                  className="nh-nav__cmdk-trigger"
+                  onClick={openPalette}
+                  title="Search — Ctrl/⌘ + K"
+                  aria-label="Open command palette"
+                >
+                  <Search size={14} />
+                  <span className="nh-nav__cmdk-text">Search</span>
+                  <kbd className="nh-nav__cmdk-kbd">⌘K</kbd>
+                </button>
                 {/* <Link to="/pricing" className="nh-nav__login-btn">Pricing</Link> */}
                 <Link to="/login" className="nh-nav__login-btn">Sign in</Link>
                 <Link to="/register" className="nh-nav__cta-btn">Get Started</Link>
@@ -675,6 +713,9 @@ export default function Navbar() {
           )}
           
           {/* Navigation Links */}
+          <button className="nh-mobile-link" onClick={openPalette} style={{ gap: "10px" }}>
+            <Search size={16} /> Search everything
+          </button>
           <a href="#hero" className="nh-mobile-link" onClick={e => { e.preventDefault(); scrollToSection("hero"); }}>
             Home
           </a>
@@ -694,7 +735,7 @@ export default function Navbar() {
               <Link to="/ai-interview" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
                 AI Interview
               </Link>
-              <Link to="/resume-studio" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
+              <Link to="/resume-studio" className="nh-mobile-link" onClick={handleDevelopmentClick}>
                 AI Studio
               </Link>
               <Link to="/opportunities" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
@@ -710,7 +751,13 @@ export default function Navbar() {
               <Link to="/career-profile" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
                 Career Profile
               </Link>
-              <Link to="/dsa" className="nh-mobile-link" onClick={handleDsaClick}
+              <Link to="/pipeline" className="nh-mobile-link" onClick={() => setMenuOpen(false)} style={{ gap: "10px" }}>
+                <Kanban size={16} /> Application Pipeline
+              </Link>
+              <Link to="/skill-gap" className="nh-mobile-link" onClick={() => setMenuOpen(false)} style={{ gap: "10px" }}>
+                <Target size={16} /> Skill-Gap Intelligence
+              </Link>
+              <Link to="/dsa" className="nh-mobile-link" onClick={() => setMenuOpen(false)}
                 style={{ background: "linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.08))", borderLeft: "3px solid #6366f1" }}
               >
                 <Code2 size={16} style={{ color: "#6366f1" }} />
@@ -750,7 +797,7 @@ export default function Navbar() {
           position: fixed; top: 0; left: 0; right: 0;
           width: 100%;
           z-index: 200;
-          height: 64px;
+          height: 76px;
           display: flex; align-items: center;
           padding: 0 2rem;
           background: rgba(8,9,10,0.65);
@@ -808,6 +855,31 @@ export default function Navbar() {
         .nh-nav__actions {
           display: flex; align-items: center; gap: 0.65rem;
           flex-shrink: 0;
+        }
+
+        /* Command-palette trigger */
+        .nh-nav__cmdk-trigger {
+          display: inline-flex; align-items: center; gap: 7px;
+          background: rgba(255,255,255,0.04);
+          border: 1px solid rgba(255,255,255,0.09);
+          border-radius: 999px; padding: 0.4rem 0.7rem 0.4rem 0.85rem;
+          color: #a1a1aa; cursor: pointer; font-family: inherit;
+          transition: all 0.18s ease;
+        }
+        .nh-nav__cmdk-trigger:hover {
+          color: #f4f4f5; border-color: rgba(99,102,241,0.4);
+          background: rgba(99,102,241,0.08);
+        }
+        .nh-nav__cmdk-text { font-size: 0.85rem; font-weight: 500; }
+        .nh-nav__cmdk-kbd {
+          font-size: 0.62rem; font-weight: 600; color: #71717a;
+          background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+          border-radius: 5px; padding: 2px 5px; letter-spacing: 0.03em;
+        }
+        @media (max-width: 900px) {
+          .nh-nav__cmdk-text { display: none; }
+          .nh-nav__cmdk-kbd { display: none; }
+          .nh-nav__cmdk-trigger { padding: 0.45rem; border-radius: 50%; }
         }
         .nh-nav__login-btn {
           font-size: 0.95rem; font-weight: 500; color: #a1a1aa;
@@ -1011,214 +1083,65 @@ export default function Navbar() {
           .nh-nav__links li:nth-child(n+4) { display: none; }
         }
         @media (max-width: 768px) {
-          .nh-nav { padding: 0 1rem; }
-          /* Show text and icon on mobile */
-          .nh-nav__logo-text { display: block; font-size: 1.5rem; }
+          .nh-nav { padding: 0 0.9rem; height: 64px; align-items: center; }
+          .nh-nav__inner { gap: 0.75rem; }
+
+          /* Logo */
+          .nh-nav__logo { gap: 9px; }
+          .nh-nav__logo-img { width: 30px; height: 30px; }
+          .nh-nav__logo-text { display: block; font-size: 1.25rem; }
+
+          /* Hide desktop-only pieces */
           .nh-nav__links { display: none; }
           .nh-nav__login-btn, .nh-nav__cta-btn { display: none; }
-          .nh-nav__hamburger { display: flex; margin-left: 0.5rem; }
-          .nh-nav__user-menu .nh-nav__username { display: none; }
-          
-          /* Clean up cramped mobile navbar by hiding redundant elements */
-          .nh-nav__actions > div > div:first-child { display: none !important; } /* Hide CreditDisplay */
-          .nh-nav__user-menu { display: none !important; } /* Hide User Avatar (already in hamburger menu) */
-          
-          /* Fullscreen Notification Dropdown on Mobile */
-          .nh-notification-dropdown {
-            position: fixed !important;
-            top: 64px !important;
-            left: 0 !important;
-            right: 0 !important;
-            width: 100% !important;
-display: flex; align-items: center; gap: 8px;
-          background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
-          border-radius: 999px; padding: 0.35rem 1rem 0.35rem 0.35rem;
-          cursor: pointer; color: #f4f4f5; transition: all 0.2s ease;
-        }
-        .nh-nav__avatar-btn:hover { border-color: rgba(99,102,241,0.4); background: rgba(99,102,241,0.08); }
-        .nh-nav__avatar {
-          width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-          background: linear-gradient(135deg, #6366f1, #8b5cf6);
-          font-size: 0.72rem; font-weight: 700; color: #fff;
-          display: flex; align-items: center; justify-content: center;
-        }
-        .nh-nav__username { font-size: 0.95rem; font-weight: 500; }
-        .nh-nav__dropdown {
-          position: absolute; top: calc(100% + 10px); right: 0;
-          background: #18181f; border: 1px solid rgba(255,255,255,0.09);
-          border-radius: 14px; padding: 0.45rem; min-width: 185px;
-          box-shadow: 0 20px 50px rgba(0,0,0,0.65);
-          animation: ds-fade-up 0.15s ease both;
-        }
+          .nh-nav__user-menu { display: none !important; }
+          .nh-nav__actions-group > div:has(#credit-display-trigger) { display: none !important; }
 
-        .notification-root {
-          isolation: isolate !important;
-          contain: paint !important;
-          position: absolute !important;
-          z-index: 99999 !important;
-          background: rgb(11, 16, 32) !important;
-          opacity: 1 !important;
-        }
+          /* Right-side action cluster: a tidy, evenly-spaced row */
+          .nh-nav__actions { gap: 0.45rem; flex-shrink: 0; }
+          .nh-nav__actions-group { gap: 0.45rem !important; }
 
-        /* Custom scrollbar for intelligence inbox list */
-        .custom-scroll::-webkit-scrollbar {
-          width: 6px;
-        }
-        .custom-scroll::-webkit-scrollbar-thumb {
-          background: rgba(255, 255, 255, 0.15);
-          border-radius: 999px;
-        }
-        .custom-scroll::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .nh-nav__drop-item {
-          display: flex; align-items: center; gap: 9px;
-          padding: 0.6rem 0.85rem; border-radius: 9px;
-          font-size: 0.875rem; font-weight: 500; color: #d4d4d8;
-          text-decoration: none; cursor: pointer;
-          border: none; background: none; width: 100%;
-          transition: all 0.15s ease;
-        }
-        .nh-nav__drop-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
-        .nh-nav__drop-item--danger { color: #f87171; }
-        .nh-nav__drop-item--danger:hover { background: rgba(239,68,68,0.09); }
-        .nh-nav__drop-divider { height: 1px; background: rgba(255,255,255,0.07); margin: 0.3rem 0; }
+          /* Uniform, tappable icon buttons: Search - Bell - Menu */
+          .nh-nav__cmdk-trigger,
+          .nh-nav__bell-btn,
+          .nh-nav__hamburger {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 42px !important;
+            height: 42px !important;
+            min-width: 42px;
+            min-height: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border-radius: 12px !important;
+            background: rgba(255,255,255,0.05) !important;
+            border: 1px solid rgba(255,255,255,0.1) !important;
+            color: #e4e4e7 !important;
+            flex-shrink: 0;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+          }
+          .nh-nav__cmdk-trigger:hover,
+          .nh-nav__bell-btn:hover,
+          .nh-nav__hamburger:hover {
+            background: rgba(99,102,241,0.14) !important;
+            border-color: rgba(99,102,241,0.45) !important;
+            color: #fff !important;
+            transform: none !important;
+          }
+          .nh-nav__cmdk-trigger:active,
+          .nh-nav__bell-btn:active,
+          .nh-nav__hamburger:active {
+            background: rgba(99,102,241,0.22) !important;
+            transform: scale(0.94) !important;
+          }
+          /* Bell unread badge sits neatly inside the square button */
+          .nh-nav__bell-btn > span {
+            top: 5px !important;
+            right: 5px !important;
+          }
 
-        /* Hamburger */
-        .nh-nav__hamburger {
-          display: none; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-          color: #f4f4f5; cursor: pointer; 
-          padding: 10px; border-radius: 10px; 
-          transition: all 0.2s ease;
-          width: 44px; height: 44px;
-          align-items: center; justify-content: center;
-        }
-        .nh-nav__hamburger:hover { 
-          background: rgba(255,255,255,0.1);
-          border-color: rgba(255,255,255,0.2);
-          transform: scale(1.05);
-        }
-
-        /* ── Mobile Drawer ── */
-        .nh-mobile-overlay {
-          position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 198;
-          backdrop-filter: blur(12px);
-          animation: fadeIn 0.3s cubic-bezier(0.4,0,0.2,1);
-        }
-        .nh-mobile-drawer {
-          position: fixed; top: 0; right: 0; width: 100%; max-width: 400px; height: 100vh; z-index: 199;
-          background: linear-gradient(180deg, rgba(15,23,42,0.95) 0%, rgba(2,6,23,0.95) 100%);
-          backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-          border-left: 1px solid rgba(255,255,255,0.08);
-          transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-          box-shadow: -24px 0 64px rgba(0,0,0,0.6);
-          overflow-y: auto;
-          /* iOS Safe Area Padding */
-          padding-bottom: env(safe-area-inset-bottom, 20px);
-          padding-top: env(safe-area-inset-top, 0px);
-        }
-        .nh-mobile-drawer--open { transform: translateX(0); }
-        .nh-mobile-drawer__inner {
-          display: flex; flex-direction: column; gap: 0.6rem;
-          padding: 6rem 1.5rem 3rem;
-          min-height: 100%;
-        }
-        .nh-mobile-link {
-          display: flex; align-items: center; padding: 1.1rem 1.2rem; border-radius: 16px;
-          font-size: 1.05rem; font-weight: 500; color: #e2e8f0;
-          text-decoration: none; cursor: pointer; border: none;
-          background: rgba(255,255,255,0.03); text-align: left; width: 100%;
-          transition: all 0.2s ease;
-          border: 1px solid transparent;
-        }
-        .nh-mobile-link:hover { 
-          color: #fff; 
-          background: rgba(255,255,255,0.08); 
-          border-color: rgba(255,255,255,0.1);
-          transform: translateX(4px);
-        }
-        .nh-mobile-link--danger { 
-          color: #fca5a5; 
-          background: rgba(239,68,68,0.05);
-          border-color: rgba(239,68,68,0.1);
-        }
-        .nh-mobile-link--danger:hover { 
-          background: rgba(239,68,68,0.1);
-          color: #f87171;
-        }
-        .nh-mobile-cta {
-          display: flex; align-items: center; justify-content: center;
-          margin-top: 1rem; padding: 1rem;
-          background: linear-gradient(135deg, #6366f1, #8b5cf6);
-          border-radius: 12px; text-align: center;
-          font-weight: 600; color: #fff; text-decoration: none; 
-          transition: all 0.2s ease;
-          box-shadow: 0 4px 20px rgba(99,102,241,0.3);
-        }
-        .nh-mobile-cta:hover { 
-          transform: translateY(-2px);
-          box-shadow: 0 8px 30px rgba(99,102,241,0.4);
-        }
-
-        /* Mobile divider */
-        .nh-mobile-divider {
-          height: 1px; background: rgba(255,255,255,0.08);
-          margin: 1rem 0;
-        }
-
-        /* Mobile user info */
-        .nh-mobile-user {
-          display: flex; align-items: center; gap: 1rem;
-          padding: 1.5rem; background: rgba(255,255,255,0.03);
-          border-radius: 12px; margin-bottom: 1rem;
-          border: 1px solid rgba(255,255,255,0.08);
-        }
-        .nh-mobile-user-avatar {
-          width: 48px; height: 48px; border-radius: 50%;
-          background: linear-gradient(135deg, #6366f1, #8b5cf6);
-          display: flex; align-items: center; justify-content: center;
-          font-size: 1rem; font-weight: 700; color: #fff;
-        }
-        .nh-mobile-user-info {
-          flex: 1;
-        }
-        .nh-mobile-user-name {
-          font-size: 1.1rem; font-weight: 600; color: #f9fafb;
-          margin-bottom: 0.25rem;
-        }
-        .nh-mobile-user-email {
-          font-size: 0.875rem; color: #9ca3af;
-        }
-
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-
-        /* ── Responsive ── */
-        .nh-notification-dropdown {
-          width: 360px;
-        }
-
-        @media (max-width: 900px) {
-          .nh-nav { padding: 0 1.5rem; }
-          .nh-nav__links { margin: 0 1rem; }
-          .nh-nav__links li:nth-child(n+4) { display: none; }
-        }
-        @media (max-width: 768px) {
-          .nh-nav { padding: 0 1rem; }
-          /* Show text and icon on mobile */
-          .nh-nav__logo-text { display: block; font-size: 1.5rem; }
-          .nh-nav__links { display: none; }
-          .nh-nav__login-btn, .nh-nav__cta-btn { display: none; }
-          .nh-nav__hamburger { display: flex; margin-left: 0.5rem; }
-          .nh-nav__user-menu .nh-nav__username { display: none; }
-          
-          /* Clean up cramped mobile navbar by hiding redundant elements */
-          .nh-nav__actions > div > div:first-child { display: none !important; } /* Hide CreditDisplay */
-          .nh-nav__user-menu { display: none !important; } /* Hide User Avatar (already in hamburger menu) */
-          
-          /* Fullscreen Notification Dropdown on Mobile */
+          /* Fullscreen notification dropdown on mobile */
           .nh-notification-dropdown {
             position: fixed !important;
             top: 64px !important;
@@ -1233,6 +1156,18 @@ display: flex; align-items: center; gap: 8px;
             border-bottom: none !important;
           }
         }
+
+        @media (max-width: 380px) {
+          .nh-nav__logo-text { font-size: 1.1rem; }
+          .nh-nav__cmdk-trigger,
+          .nh-nav__bell-btn,
+          .nh-nav__hamburger {
+            width: 40px !important;
+            height: 40px !important;
+            min-width: 40px;
+          }
+          .nh-nav__actions-group { gap: 0.35rem !important; }
+        }
       `}</style>
 
       {/* ── Task 6: Premium Profile Picture Modal ── */}
@@ -1245,39 +1180,6 @@ display: flex; align-items: center; gap: 8px;
         loading={avatarLoading}
       />
 
-      {/* ── DSA PLAYGROUND WARNING MODAL ── */}
-      {showDsaWarning && (
-        <div style={{
-          position: "fixed", top: 0, left: 0, right: 0, bottom: 0, 
-          background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)",
-          display: "flex", alignItems: "center", justifyContent: "center", zIndex: 99999
-        }}>
-          <div style={{
-            background: "#1a1a1a", border: "1px solid rgba(255,255,255,0.1)",
-            padding: "32px", borderRadius: "16px", maxWidth: "400px", width: "90%",
-            position: "relative", textAlign: "center", boxShadow: "0 20px 40px rgba(0,0,0,0.4)"
-          }}>
-            <button onClick={() => setShowDsaWarning(false)} style={{
-              position: "absolute", top: 16, right: 16, background: "transparent", border: "none",
-              color: "#a1a1aa", cursor: "pointer", padding: 4
-            }}>
-              <X size={20} />
-            </button>
-            <Code2 size={48} style={{ color: "#6366f1", margin: "0 auto 16px" }} />
-            <h3 style={{ fontSize: "1.25rem", fontWeight: 700, color: "white", marginBottom: 12 }}>Under Development</h3>
-            <p style={{ color: "#a1a1aa", fontSize: "0.95rem", lineHeight: 1.5, marginBottom: 24 }}>
-              The DSA Playground is currently under heavy development. The founder is working hard on this feature! Please continue using our other services in the meantime.
-            </p>
-            <button onClick={() => setShowDsaWarning(false)} style={{
-              background: "linear-gradient(135deg, #6366f1, #8b5cf6)", color: "white",
-              border: "none", padding: "10px 24px", borderRadius: "8px", fontWeight: 600,
-              cursor: "pointer", width: "100%"
-            }}>
-              Got it
-            </button>
-          </div>
-        </div>
-      )}
     </>
   );
 }

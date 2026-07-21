@@ -512,6 +512,81 @@ export async function fetchOpportunities() {
   return cachedFetch(`${API_BASE}/api/opportunities`, 'opportunities');
 }
 
+// -----------------------------------------
+// 🎯 SKILL-GAP HEATMAP → LEARNING PATH
+// -----------------------------------------
+export async function fetchSkillGap(role = null) {
+  const url = role
+    ? `${API_BASE}/api/skill-gap?role=${encodeURIComponent(role)}`
+    : `${API_BASE}/api/skill-gap`;
+  return cachedFetch(url, `skill_gap_${role || 'default'}`, 15000);
+}
+
+export async function searchTargetRoles(q = "") {
+  const res = await authFetch(`${API_BASE}/api/skill-gap/roles?q=${encodeURIComponent(q)}`, {
+    headers: getAuthHeaderOptional(),
+  });
+  if (!res.ok) return { roles: [] };
+  return await res.json();
+}
+
+// -----------------------------------------
+// 🗂️ APPLICATION PIPELINE (KANBAN) + AUTO-TAILORING
+// -----------------------------------------
+export async function fetchPipelineBoard() {
+  return cachedFetch(`${API_BASE}/api/pipeline/board`, 'pipeline_board', 3000);
+}
+
+export async function fetchPipelineResumeStatus() {
+  return cachedFetch(`${API_BASE}/api/pipeline/resume-status`, 'pipeline_resume_status', 10000);
+}
+
+export async function createPipelineCard(payload) {
+  const res = await authFetch(`${API_BASE}/api/pipeline/card`, {
+    method: "POST",
+    headers: { ...getAuthHeaderOptional(), "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error((await res.text()) || "Failed to create card");
+  invalidateApiCache('pipeline_board');
+  return await res.json();
+}
+
+export async function updatePipelineCard(opportunityId, payload) {
+  const res = await authFetch(`${API_BASE}/api/pipeline/card/${encodeURIComponent(opportunityId)}`, {
+    method: "PATCH",
+    headers: { ...getAuthHeaderOptional(), "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error((await res.text()) || "Failed to update card");
+  invalidateApiCache('pipeline_board');
+  return await res.json();
+}
+
+export async function deletePipelineCard(opportunityId) {
+  const res = await authFetch(`${API_BASE}/api/pipeline/card/${encodeURIComponent(opportunityId)}`, {
+    method: "DELETE",
+    headers: getAuthHeaderOptional(),
+  });
+  if (!res.ok) throw new Error((await res.text()) || "Failed to delete card");
+  invalidateApiCache('pipeline_board');
+  return await res.json();
+}
+
+export async function tailorPipelineCard(opportunityId) {
+  const res = await authFetch(`${API_BASE}/api/pipeline/card/${encodeURIComponent(opportunityId)}/tailor`, {
+    method: "POST",
+    headers: getAuthHeaderOptional(),
+  });
+  if (!res.ok) {
+    let detail = "TAILOR_FAILED";
+    try { detail = (await res.json()).detail || detail; } catch (e) {}
+    throw new Error(detail);
+  }
+  invalidateApiCache('pipeline_board');
+  return await res.json();
+}
+
 export async function fetchReport(analysisId) {
   const res = await authFetch(`${API_BASE}/api/history/${analysisId}`, {
     headers: getAuthHeaderOptional(),
