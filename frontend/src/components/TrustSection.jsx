@@ -48,7 +48,7 @@ export default function TrustSection() {
         }
         @media (max-width: 900px) {
           .trust-section {
-            padding: 4rem 1.5rem;
+            padding: 16rem 1.5rem 4rem;
           }
         }
       `}</style>
