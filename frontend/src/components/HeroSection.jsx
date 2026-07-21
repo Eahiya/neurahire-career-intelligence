@@ -450,6 +450,24 @@ export default function HeroSection() {
               </Link>
             </motion.div>
           </motion.div>
+
+          {/* Mobile-only feature highlights (fills the space where the desktop preview sits) */}
+          <motion.div className="nh-hero-mobile-features" {...fadeUp(0.55, 30)}>
+            {[
+              { icon: <Target size={18} />, title: "ATS Score", sub: "Beat resume filters" },
+              { icon: <Sparkles size={18} />, title: "AI Interviews", sub: "Live mock sessions" },
+              { icon: <Layers size={18} />, title: "Skill Roadmap", sub: "Close your gaps" },
+              { icon: <ShieldCheck size={18} />, title: "Recruiter POV", sub: "See how they read you" },
+            ].map((f, i) => (
+              <div key={i} className="nh-hf-card">
+                <div className="nh-hf-icon">{f.icon}</div>
+                <div style={{ minWidth: 0 }}>
+                  <div className="nh-hf-title">{f.title}</div>
+                  <div className="nh-hf-sub">{f.sub}</div>
+                </div>
+              </div>
+            ))}
+          </motion.div>
         </div>
 
         {/* ── Right Column: 3D Scene ── */}
@@ -496,6 +514,8 @@ export default function HeroSection() {
           width: 100%;
         }
 
+        .nh-hero-mobile-features { display: none; }
+
         /* ── Hero Mobile Optimizations ── */
         @media (max-width: 900px) {
           .nh-hero-section {
@@ -532,6 +552,46 @@ export default function HeroSection() {
             width: auto;
             min-width: 215px;
             justify-content: center;
+          }
+          .nh-hero-ctas { margin-bottom: 1.75rem; }
+          .nh-hero-mobile-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.7rem;
+            width: 100%;
+            max-width: 420px;
+          }
+          .nh-hf-card {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 0.7rem 0.75rem;
+          }
+          .nh-hf-icon {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: rgba(99, 102, 241, 0.12);
+            color: #818cf8;
+          }
+          .nh-hf-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            line-height: 1.2;
+          }
+          .nh-hf-sub {
+            font-size: 0.68rem;
+            color: #94a3b8;
+            line-height: 1.2;
+            margin-top: 1px;
           }
           /* Align the social proof block and stack it */
           .nh-hero-social {
