@@ -1,14 +1,14 @@
 # backend/app/services/job_discovery_service.py
 """
-Live job discovery via JSearch (RapidAPI).
+Live job discovery via JSearch (OpenWeb Ninja direct API).
 
 Fetches REAL job listings (aggregated from LinkedIn, Indeed, Glassdoor, etc.)
 and normalizes them into the opportunity shape used by the scoring pipeline
 and the frontend. No mock data.
 
-Requires the RAPIDAPI_KEY env var (a free/paid RapidAPI key subscribed to the
-JSearch API). When the key is absent, callers get a JobSearchNotConfigured
-error so the UI can prompt for configuration instead of showing fake jobs.
+Requires the OPENWEBNINJA_API_KEY env var (an OpenWeb Ninja API key, prefix
+`ak_`). When the key is absent, callers get a JobSearchNotConfigured error so
+the UI can prompt for configuration instead of showing fake jobs.
 """
 import re
 import time
@@ -19,15 +19,13 @@ from app.config import settings
 
 logger = logging.getLogger("neurahire")
 
-JSEARCH_URL = "https://{host}/search"
-
-# --- Simple in-memory TTL cache to conserve the RapidAPI request quota. ---
+# --- Simple in-memory TTL cache to conserve the API request quota. ---
 _CACHE: dict = {}
 _CACHE_TTL_SECONDS = 30 * 60  # 30 minutes
 
 
 class JobSearchNotConfigured(Exception):
-    """Raised when RAPIDAPI_KEY is not set."""
+    """Raised when OPENWEBNINJA_API_KEY is not set."""
 
 
 class JobSearchError(Exception):
@@ -181,10 +179,10 @@ def fetch_live_jobs(
     Fetch and normalize live jobs for a query. Cached in-memory for
     _CACHE_TTL_SECONDS. Raises JobSearchNotConfigured / JobSearchError.
     """
-    if not settings.RAPIDAPI_KEY:
+    if not settings.OPENWEBNINJA_API_KEY:
         raise JobSearchNotConfigured(
-            "Live job search is not configured. Set the RAPIDAPI_KEY environment "
-            "variable (subscribe to JSearch on RapidAPI) to enable it."
+            "Live job search is not configured. Set the OPENWEBNINJA_API_KEY "
+            "environment variable (your OpenWeb Ninja API key) to enable it."
         )
 
     q = (query or "").strip()
@@ -201,25 +199,18 @@ def fetch_live_jobs(
 
     params = {
         "query": full_query,
-        "page": "1",
         "num_pages": "1",
         "date_posted": date_posted,
     }
     if remote_only:
-        params["remote_jobs_only"] = "true"
+        params["work_from_home"] = "true"
 
-    headers = {
-        "X-RapidAPI-Key": settings.RAPIDAPI_KEY,
-        "X-RapidAPI-Host": settings.JSEARCH_HOST,
-    }
+    headers = {"X-API-Key": settings.OPENWEBNINJA_API_KEY}
 
     try:
-        with httpx.Client(timeout=15.0) as client:
-            resp = client.get(
-                JSEARCH_URL.format(host=settings.JSEARCH_HOST),
-                params=params,
-                headers=headers,
-            )
+        # JSearch aggregates many boards and can take 10-20s; give it room.
+        with httpx.Client(timeout=30.0) as client:
+            resp = client.get(settings.JSEARCH_URL, params=params, headers=headers)
         resp.raise_for_status()
         payload = resp.json()
     except httpx.HTTPStatusError as e:
@@ -229,7 +220,11 @@ def fetch_live_jobs(
         logger.error(f"JSearch request failed: {e}")
         raise JobSearchError("Could not reach the job search provider.")
 
-    raw_jobs = payload.get("data") or []
+    # OpenWeb Ninja search-v2 returns {"data": {"jobs": [...]}}; older/RapidAPI
+    # shape returns {"data": [...]}. Handle both.
+    data = payload.get("data")
+    raw_jobs = data.get("jobs") if isinstance(data, dict) else (data or [])
+    raw_jobs = raw_jobs or []
     role_label = q
     normalized = [_normalize(j, role_label) for j in raw_jobs[:limit]]
 

@@ -38,9 +38,9 @@ class Settings(BaseModel):
 
     LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "openrouter")
 
-    # Live job search (JSearch via RapidAPI) — powers real Opportunities listings
-    RAPIDAPI_KEY: Optional[str] = os.getenv("RAPIDAPI_KEY")
-    JSEARCH_HOST: str = os.getenv("JSEARCH_HOST", "jsearch.p.rapidapi.com")
+    # Live job search (JSearch via OpenWeb Ninja) — powers real Opportunities listings
+    OPENWEBNINJA_API_KEY: Optional[str] = os.getenv("OPENWEBNINJA_API_KEY")
+    JSEARCH_URL: str = os.getenv("JSEARCH_URL", "https://api.openwebninja.com/jsearch/search-v2")
     
     # Database
     DATABASE_URL: str = os.getenv("DATABASE_URL")
