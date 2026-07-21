@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion'; // eslint-disable-line no-unused-vars
-import { Search, Zap, Code2, Database, LayoutTemplate, Briefcase, TrendingUp, BarChart3, Presentation, Users, Shield } from 'lucide-react';
+import { Search, Zap, Code2, Database, LayoutTemplate, Briefcase, TrendingUp, BarChart3, Presentation, Users, Shield, ChevronRight } from 'lucide-react';
 
 const CATEGORIES = [
   { id: 'role', label: 'Role Based' },
@@ -11,21 +11,21 @@ const CATEGORIES = [
 ];
 
 const ROLES = [
-  { id: 'swe', title: 'Software Engineer', icon: <Code2 size={20} /> },
-  { id: 'ba', title: 'Business Analyst', icon: <BarChart3 size={20} /> },
-  { id: 'csr', title: 'Customer Service Rep', icon: <Users size={20} /> },
-  { id: 'ds', title: 'Data Scientist', icon: <Database size={20} /> },
-  { id: 'sales', title: 'Sales Executive', icon: <TrendingUp size={20} /> },
-  { id: 'fa', title: 'Financial Analyst', icon: <TrendingUp size={20} /> },
-  { id: 'mm', title: 'Marketing Manager', icon: <Presentation size={20} /> },
-  { id: 'da', title: 'Data Analyst', icon: <BarChart3 size={20} /> },
-  { id: 'am', title: 'Account Manager', icon: <Briefcase size={20} /> },
-  { id: 'dms', title: 'Digital Marketing Spec.', icon: <Zap size={20} /> },
-  { id: 'wd', title: 'Web Designer', icon: <LayoutTemplate size={20} /> },
-  { id: 'pm', title: 'Project Manager', icon: <Briefcase size={20} /> },
-  { id: 'fsd', title: 'Full Stack Developer', icon: <Code2 size={20} /> },
-  { id: 'prodm', title: 'Product Manager', icon: <Briefcase size={20} /> },
-  { id: 'csa', title: 'Cybersecurity Analyst', icon: <Shield size={20} /> },
+  { id: 'swe', title: 'Software Engineer', sub: 'Engineering', icon: <Code2 size={20} /> },
+  { id: 'ba', title: 'Business Analyst', sub: 'Analytics', icon: <BarChart3 size={20} /> },
+  { id: 'csr', title: 'Customer Service Rep', sub: 'Support', icon: <Users size={20} /> },
+  { id: 'ds', title: 'Data Scientist', sub: 'Data & AI', icon: <Database size={20} /> },
+  { id: 'sales', title: 'Sales Executive', sub: 'Sales', icon: <TrendingUp size={20} /> },
+  { id: 'fa', title: 'Financial Analyst', sub: 'Finance', icon: <TrendingUp size={20} /> },
+  { id: 'mm', title: 'Marketing Manager', sub: 'Marketing', icon: <Presentation size={20} /> },
+  { id: 'da', title: 'Data Analyst', sub: 'Analytics', icon: <BarChart3 size={20} /> },
+  { id: 'am', title: 'Account Manager', sub: 'Sales', icon: <Briefcase size={20} /> },
+  { id: 'dms', title: 'Digital Marketing Spec.', sub: 'Marketing', icon: <Zap size={20} /> },
+  { id: 'wd', title: 'Web Designer', sub: 'Design', icon: <LayoutTemplate size={20} /> },
+  { id: 'pm', title: 'Project Manager', sub: 'Management', icon: <Briefcase size={20} /> },
+  { id: 'fsd', title: 'Full Stack Developer', sub: 'Engineering', icon: <Code2 size={20} /> },
+  { id: 'prodm', title: 'Product Manager', sub: 'Product', icon: <Briefcase size={20} /> },
+  { id: 'csa', title: 'Cybersecurity Analyst', sub: 'Security', icon: <Shield size={20} /> },
 ];
 
 const COMPANIES = [
@@ -105,7 +105,11 @@ export default function RoleSelectionStep({ onSelectRole }) {
                   onClick={() => onSelectRole(role)}
                 >
                   <div className="aii-role-icon">{role.icon}</div>
-                  <span className="aii-role-title">{role.title}</span>
+                  <div className="aii-role-body">
+                    <span className="aii-role-title">{role.title}</span>
+                    <span className="aii-role-meta">{role.sub}</span>
+                  </div>
+                  <ChevronRight className="aii-role-arrow" size={18} />
                 </motion.div>
               ))}
               {filteredRoles.length === 0 && (

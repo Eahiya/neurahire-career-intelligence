@@ -1,0 +1,190 @@
+/* ================================================================
+   AI Interview Studio — unified design layer.
+   Loaded LAST so it harmonizes the accumulated aiInterview.css /
+   aiInterviewRedesign.css styles into one consistent, premium system.
+   Everything here is scoped under .aii-app-container.
+   ================================================================ */
+
+.aii-app-container {
+  /* Brand tokens (single source of truth for the whole flow) */
+  --aii-accent: #6366f1;
+  --aii-accent-light: #818cf8;
+  --aii-accent-2: #c084fc;
+  --aii-grad-text: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+  --aii-grad-btn: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+
+  --aii-surface: rgba(255, 255, 255, 0.025);
+  --aii-surface-2: rgba(255, 255, 255, 0.05);
+  --aii-surface-3: rgba(255, 255, 255, 0.08);
+  --aii-border: rgba(255, 255, 255, 0.08);
+  --aii-border-hover: rgba(129, 140, 248, 0.45);
+
+  --aii-text: #f8fafc;
+  --aii-text-muted: #94a3b8;
+  --aii-text-dim: #64748b;
+
+  --aii-radius-card: 16px;
+  --aii-radius-sm: 12px;
+  --aii-shadow-card: 0 10px 30px -18px rgba(0, 0, 0, 0.55);
+  --aii-shadow-glow: 0 14px 34px -12px rgba(99, 102, 241, 0.45);
+
+  font-family: 'DM Sans', 'Inter', sans-serif;
+}
+
+/* ── Persistent step rail ───────────────────────────────────── */
+.aii-rail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto 2.5rem;
+}
+
+.aii-rail-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.aii-rail-dot {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--aii-surface-2);
+  border: 1px solid var(--aii-border);
+  color: var(--aii-text-dim);
+  transition: all 0.3s ease;
+}
+
+.aii-rail-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--aii-text-dim);
+  transition: color 0.3s ease;
+}
+
+.aii-rail-node.active .aii-rail-dot {
+  background: var(--aii-grad-btn);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: var(--aii-shadow-glow);
+  transform: scale(1.08);
+}
+.aii-rail-node.active .aii-rail-label { color: var(--aii-text); }
+
+.aii-rail-node.done .aii-rail-dot {
+  background: rgba(99, 102, 241, 0.14);
+  border-color: var(--aii-border-hover);
+  color: var(--aii-accent-light);
+}
+.aii-rail-node.done .aii-rail-label { color: var(--aii-text-muted); }
+
+.aii-rail-line {
+  flex: 1;
+  height: 2px;
+  min-width: 24px;
+  margin-bottom: 1.6rem;
+  background: var(--aii-border);
+  border-radius: 2px;
+  transition: background 0.3s ease;
+}
+.aii-rail-line.filled { background: linear-gradient(90deg, var(--aii-accent), var(--aii-accent-light)); }
+
+/* ── Unified segmented category tabs ────────────────────────── */
+.aii-app-container .aii-category-tabs {
+  background: var(--aii-surface);
+  border: 1px solid var(--aii-border);
+  gap: 0.25rem;
+}
+.aii-app-container .aii-tab-btn {
+  color: var(--aii-text-muted);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.aii-app-container .aii-tab-btn.active {
+  background: var(--aii-grad-btn);
+  box-shadow: var(--aii-shadow-glow);
+}
+
+/* ── Unified hero ───────────────────────────────────────────── */
+.aii-app-container .aii-hero-title { font-weight: 800; letter-spacing: -0.03em; }
+.aii-app-container .aii-hero-badge {
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  color: var(--aii-accent-light);
+  font-weight: 700;
+  text-transform: none;
+}
+
+/* ── Unified role / company / selection cards ───────────────── */
+.aii-app-container .aii-role-card {
+  background: var(--aii-surface);
+  border: 1px solid var(--aii-border);
+  border-radius: var(--aii-radius-card);
+  box-shadow: var(--aii-shadow-card);
+  position: relative;
+  overflow: hidden;
+}
+.aii-app-container .aii-role-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid transparent;
+  transition: border-color 0.2s ease;
+  pointer-events: none;
+}
+.aii-app-container .aii-role-card:hover {
+  background: var(--aii-surface-2);
+  border-color: var(--aii-border-hover);
+  transform: translateY(-3px);
+  box-shadow: var(--aii-shadow-glow);
+}
+.aii-app-container .aii-role-icon {
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--aii-accent-light);
+  border-radius: var(--aii-radius-sm);
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.aii-app-container .aii-role-title { color: var(--aii-text); font-weight: 700; }
+
+/* Optional meta line under a role title (added in refined markup) */
+.aii-role-meta {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--aii-text-dim);
+  margin-top: 2px;
+}
+.aii-role-card .aii-role-body { display: flex; flex-direction: column; min-width: 0; }
+.aii-role-card .aii-role-arrow {
+  margin-left: auto;
+  color: var(--aii-text-dim);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+.aii-role-card:hover .aii-role-arrow { opacity: 1; transform: translateX(0); color: var(--aii-accent-light); }
+
+/* Shared section header used across steps */
+.aii-section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--aii-accent-light);
+}

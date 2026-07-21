@@ -8,7 +8,9 @@ import ConfigurationStep from "../components/aiInterview/ConfigurationStep";
 import PracticePrerequisiteStep from "../components/aiInterview/PracticePrerequisiteStep";
 import InterviewSessionStep from "../components/aiInterview/InterviewSessionStep";
 import FeedbackReportStep from "../components/aiInterview/FeedbackReportStep";
+import StepRail from "../components/aiInterview/StepRail";
 import "../styles/aiInterviewRedesign.css";
+import "../styles/aiInterviewStudio.css"; // unified design layer — keep last
 
 export default function AIInterview() {
   // user omitted for now
@@ -363,7 +365,10 @@ export default function AIInterview() {
   return (
     <div className="aii-app-container">
       <Toaster position="bottom-right" toastOptions={{ style: { background: '#1e1e24', color: '#fff', border: '1px solid #333' } }} />
-      
+
+      {/* Persistent progress rail across the flow (hidden during the immersive live session) */}
+      {currentStep !== 4 && <StepRail current={currentStep} />}
+
       {currentStep === 1 && (
         <RoleSelectionStep onSelectRole={handleSelectRole} />
       )}
