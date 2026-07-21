@@ -397,43 +397,6 @@ class LRUCache:
 ```"""
     },
     {
-        "slug": "merge-intervals",
-        "title": "Merge Intervals",
-        "difficulty": "Medium",
-        "category": "Arrays",
-        "description": "## Problem Statement\n\nGiven an array of `intervals` where `intervals[i] = [starti, endi]`, merge all overlapping intervals, and return an array of the non-overlapping intervals that cover all the intervals in the input.\n\n---\n\n## Function Signature\n\n```python\ndef merge(intervals: List[List[int]]) -> List[List[int]]:\n```",
-        "constraints": [
-            "1 ≤ intervals.length ≤ 10⁴",
-            "intervals[i].length == 2",
-            "0 ≤ starti ≤ endi ≤ 10⁴"
-        ],
-        "examples": [
-            {"input": "intervals = [[1,3],[2,6],[8,10],[15,18]]", "output": "[[1,6],[8,10],[15,18]]", "explanation": "Since intervals [1,3] and [2,6] overlap, merge them into [1,6]."},
-            {"input": "intervals = [[1,4],[4,5]]", "output": "[[1,5]]", "explanation": "Intervals [1,4] and [4,5] are considered overlapping."}
-        ],
-        "hints": [
-            "How can sorting the intervals make it easier to merge them?",
-            "Sort the intervals by their start time. Then, iterate through the intervals and merge them if the current interval's start time is less than or equal to the previous interval's end time."
-        ],
-        "tags": ["arrays", "sorting"],
-        "company_tags": ["Google", "Amazon", "Meta", "Microsoft", "Bloomberg"],
-        "starter_code": {
-            "python": "from typing import List\n\nclass Solution:\n    def merge(self, intervals: List[List[int]]) -> List[List[int]]:\n        # Write your solution here\n        pass\n\nimport json\ndata = json.loads(input())\nprint(json.dumps(Solution().merge(data['intervals'])))\n",
-            "javascript": "/**\n * @param {number[][]} intervals\n * @return {number[][]}\n */\nfunction merge(intervals) {\n    // Write your solution here\n};\n\nconst data = JSON.parse(require('fs').readFileSync('/dev/stdin', 'utf8'));\nconsole.log(JSON.stringify(merge(data.intervals)));\n",
-            "java": "import java.util.*;\nimport com.google.gson.*;\n\nclass Solution {\n    public int[][] merge(int[][] intervals) {\n        // Write your solution here\n        return new int[][]{};\n    }\n}\n",
-            "cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<vector<int>> merge(vector<vector<int>>& intervals) {\n        // Write your solution here\n        return {};\n    }\n};\n"
-        },
-        "public_tests": [
-            {"input": '{"intervals":[[1,3],[2,6],[8,10],[15,18]]}', "expected_output": "[[1,6],[8,10],[15,18]]"},
-            {"input": '{"intervals":[[1,4],[4,5]]}', "expected_output": "[[1,5]]"}
-        ],
-        "hidden_tests": [
-            {"input": '{"intervals":[[1,4],[2,3]]}', "expected_output": "[[1,4]]"},
-            {"input": '{"intervals":[[1,10],[2,3],[4,5],[6,7],[8,9]]}', "expected_output": "[[1,10]]"}
-        ],
-        "editorial": "## Editorial\n\n### Approach: Sorting — O(N log N)\n\nFirst, sort the intervals based on their start times. Then, iterate through the intervals, keeping a `merged` list. If the current interval's start time is less than or equal to the last merged interval's end time, they overlap! Merge them by updating the end time of the last merged interval to the maximum of both end times.\n\n```python\ndef merge(intervals):\n    intervals.sort(key=lambda x: x[0])\n    merged = []\n    for interval in intervals:\n        if not merged or merged[-1][1] < interval[0]:\n            merged.append(interval)\n        else:\n            merged[-1][1] = max(merged[-1][1], interval[1])\n    return merged\n```"
-    },
-    {
         "slug": "number-of-islands",
         "title": "Number of Islands",
         "difficulty": "Medium",
@@ -479,19 +442,29 @@ def seed_problems(db: Session) -> None:
 
     logger.info("Checking DSA problem database for new seeds...")
     added = 0
+    seen_slugs = set()
     for prob_data in SEED_PROBLEMS:
-        exists = db.query(DSAProblem).filter(DSAProblem.slug == prob_data["slug"]).first()
-        if not exists:
-            problem = DSAProblem(**prob_data)
-            db.add(problem)
-            added += 1
+        slug = prob_data["slug"]
+        # Skip duplicate slugs within the seed list itself.
+        if slug in seen_slugs:
+            logger.warning(f"Duplicate slug in seed data, skipping: {slug}")
+            continue
+        seen_slugs.add(slug)
 
-    if added > 0:
+        exists = db.query(DSAProblem).filter(DSAProblem.slug == slug).first()
+        if exists:
+            continue
+
+        # Commit each problem independently so one bad row can't roll back the batch.
         try:
+            db.add(DSAProblem(**prob_data))
             db.commit()
-            logger.info(f"✅ Successfully seeded {added} new DSA problems.")
+            added += 1
         except Exception as e:
             db.rollback()
-            logger.error(f"Failed to seed new DSA problems: {e}")
+            logger.error(f"Failed to seed DSA problem '{slug}': {e}")
+
+    if added > 0:
+        logger.info(f"✅ Successfully seeded {added} new DSA problems.")
     else:
         logger.info("No new DSA problems to seed.")
