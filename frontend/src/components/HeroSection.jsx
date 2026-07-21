@@ -537,23 +537,27 @@ export default function HeroSection() {
           .nh-hero-3d {
             display: none !important;
           }
+          /* Both CTAs side by side, sharing the row equally */
           .nh-hero-ctas {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 0.85rem;
+            flex-direction: row;
+            align-items: stretch;
+            gap: 0.7rem;
             width: 100%;
+            margin-bottom: 1.75rem;
           }
-          /* Content-sized pills aligned to the left text, not full-width bars */
           .nh-hero-ctas > div {
-            width: auto;
-            align-self: flex-start;
+            flex: 1;
+            min-width: 0;
           }
           .nh-hero-ctas a {
-            width: auto;
-            min-width: 215px;
+            width: 100%;
+            min-width: 0;
             justify-content: center;
+            white-space: nowrap;
+            padding: 0.85rem 0.6rem !important;
+            font-size: 0.85rem !important;
+            gap: 0.4rem !important;
           }
-          .nh-hero-ctas { margin-bottom: 1.75rem; }
           .nh-hero-mobile-features {
             display: grid;
             grid-template-columns: 1fr 1fr;
