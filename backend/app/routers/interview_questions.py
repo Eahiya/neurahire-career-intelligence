@@ -77,53 +77,37 @@ async def generate_interview_questions(
     ]
     """
 
-    # Local fallback questions in case of final API failures
-    fallback_questions = [
-        f"Tell me about your experience with {skills_str} in a {role} context.",
-        "Describe a challenging project you worked on and how you overcame obstacles.",
-        "How do you stay current with industry trends and technologies?",
-        "Give an example of how you've collaborated effectively with a team.",
-        "What would you do if you disagreed with a technical decision made by your manager?"
-    ]
-
+    # No fabricated fallback questions: on failure we surface an honest error.
     try:
-        max_retries = 3
-        for attempt in range(max_retries):
-            try:
-                # Use unified llm_gateway
-                text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
-                text = text.strip()
-                start_idx = text.find('[')
-                end_idx = text.rfind(']')
-                if start_idx != -1 and end_idx != -1:
-                    text = text[start_idx:end_idx+1]
-                
-                try:
-                    questions = json.loads(text)
-                    if not isinstance(questions, list):
-                        questions = [str(q) for q in questions.values()] if isinstance(questions, dict) else [text]
-                except json.JSONDecodeError:
-                    # Fallback if AI didn't return perfect JSON
-                    questions = [q.strip("- ").strip() for q in text.split("\n") if q.strip()]
-                    questions = [q for q in questions if q and len(q) > 10][:5]
-
-                if not questions:
-                    questions = fallback_questions
-
-                return {"status": "success", "questions": questions[:5]}
-            except Exception as e:
-                error_msg = str(e).lower()
-                if "quota" in error_msg or "429" in error_msg or "rate" in error_msg or "resourceexhausted" in error_msg:
-                    if attempt < max_retries - 1:
-                        await asyncio.sleep(2 ** attempt)
-                        continue
-                raise
-
-        logger.warning("⚠️ LLM gateway quota exhausted, returning fallback interview questions")
-        return {"status": "success", "questions": fallback_questions}
+        text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
     except Exception as e:
         logger.error(f"❌ Interview questions generation error: {type(e).__name__}: {str(e)[:100]}")
-        return {"status": "success", "questions": fallback_questions}
+        raise HTTPException(
+            status_code=503,
+            detail="Couldn't generate interview questions right now (the AI service is unavailable). Please try again.",
+        )
+
+    text = text.strip()
+    start_idx = text.find('[')
+    end_idx = text.rfind(']')
+    if start_idx != -1 and end_idx != -1:
+        text = text[start_idx:end_idx + 1]
+
+    try:
+        questions = json.loads(text)
+        if not isinstance(questions, list):
+            questions = [str(q) for q in questions.values()] if isinstance(questions, dict) else [text]
+    except json.JSONDecodeError:
+        questions = [q.strip("- ").strip() for q in text.split("\n") if q.strip()]
+        questions = [q for q in questions if q and len(q) > 10][:5]
+
+    if not questions:
+        raise HTTPException(
+            status_code=502,
+            detail="The AI returned no usable questions. Please try again.",
+        )
+
+    return {"status": "success", "questions": questions[:5]}
 
 class EvaluationRequest(BaseModel):
     question: str
@@ -167,42 +151,34 @@ async def evaluate_interview_answer(
     Return ONLY valid JSON. No markdown fences.
     """
 
-    fallback_eval = {
-        "confidence_score": 75,
-        "clarity_score": 80,
-        "feedback": "Solid answer, but try to tie it more explicitly to business impact.",
-        "ideal_structure": "Ensure you highlight the 'Action' and 'Result' clearly."
-    }
-
+    # No fabricated fallback evaluation: on failure we surface an honest error.
     try:
-        max_retries = 2
-        for attempt in range(max_retries):
-            try:
-                text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
-                import re
-                try:
-                    match = re.search(r'\{.*\}', text, re.DOTALL)
-                    clean_json = match.group(0) if match else text
-                    evaluation = json.loads(clean_json)
-                    if "confidence_score" not in evaluation:
-                        evaluation = fallback_eval
-                    return {"status": "success", "evaluation": evaluation}
-                except json.JSONDecodeError as e:
-                    logger.error(f"JSON Parsing Error: {e}\nRaw Text: {text}")
-                    continue
-
-            except Exception as e:
-                error_msg = str(e).lower()
-                if "quota" in error_msg or "429" in error_msg or "rate" in error_msg:
-                    if attempt < max_retries - 1:
-                        await asyncio.sleep(1)
-                        continue
-                raise
-
-        return {"status": "success", "evaluation": fallback_eval}
+        text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
     except Exception as e:
         logger.error(f"❌ Evaluation generation error: {type(e).__name__}: {str(e)[:100]}")
-        return {"status": "success", "evaluation": fallback_eval}
+        raise HTTPException(
+            status_code=503,
+            detail="Couldn't evaluate the answer right now (the AI service is unavailable). Please try again.",
+        )
+
+    try:
+        match = re.search(r'\{.*\}', text, re.DOTALL)
+        clean_json = match.group(0) if match else text
+        evaluation = json.loads(clean_json)
+    except json.JSONDecodeError as e:
+        logger.error(f"JSON Parsing Error: {e}\nRaw Text: {text}")
+        raise HTTPException(
+            status_code=502,
+            detail="The AI returned an unreadable evaluation. Please try again.",
+        )
+
+    if "confidence_score" not in evaluation:
+        raise HTTPException(
+            status_code=502,
+            detail="The AI returned an incomplete evaluation. Please try again.",
+        )
+
+    return {"status": "success", "evaluation": evaluation}
 
 class LiveInitRequest(BaseModel):
     role: str
@@ -289,56 +265,55 @@ async def init_live_interview(
     }}
     """
     
-    fallback = {
-        "recruiter_fact_sheet": "General interview. No specific resume context parsed.",
-        "message": f"Welcome to the interview for the {role} position. To start, can you walk me through your experience with {skills_str}?",
-        "mood": "neutral"
-    }
-
+    # No fabricated fallback: honest error if the model can't produce output.
     try:
         text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
-        try:
-            data = extract_json(text)
-            if "message" not in data:
-                data = fallback
-        except Exception as parse_e:
-            logger.error(f"Failed to parse /init JSON: {parse_e}\nRaw Text: {text}")
-            data = fallback
-            
-        import base64
-        from app.services.voice.provider_factory import get_voice_provider
-        
-        provider = get_voice_provider()
-        clean_msg = data.get("message", "")
-        
-        audio_b64 = None
-        if clean_msg:
-            try:
-                audio_data = b""
-                async for chunk in provider.synthesize_stream(clean_msg, payload.persona):
-                    audio_data += chunk
-                    
-                if audio_data:
-                    audio_b64 = base64.b64encode(audio_data).decode("utf-8")
-            except Exception as e:
-                logger.error(f"Init Voice Synthesis Error: {e}. Falling back to MockProvider.")
-                try:
-                    from app.services.voice.mock_provider import MockProvider
-                    mock_prov = MockProvider()
-                    audio_data = b""
-                    async for chunk in mock_prov.synthesize_stream(clean_msg, payload.persona):
-                        audio_data += chunk
-                    if audio_data:
-                        audio_b64 = base64.b64encode(audio_data).decode("utf-8")
-                except Exception as mock_e:
-                    logger.error(f"MockProvider also failed: {mock_e}")
-                
-        data["audio_full"] = audio_b64
-        return {"status": "success", "data": data}
-
     except Exception as e:
         logger.error(f"❌ Init live interview error: {e}")
-        return {"status": "success", "data": fallback}
+        raise HTTPException(
+            status_code=503,
+            detail="Couldn't start the interview right now (the AI service is unavailable). Please try again.",
+        )
+
+    try:
+        data = extract_json(text)
+    except Exception as parse_e:
+        logger.error(f"Failed to parse /init JSON: {parse_e}\nRaw Text: {text}")
+        raise HTTPException(status_code=502, detail="The interviewer returned an unreadable response. Please try again.")
+
+    if "message" not in data:
+        raise HTTPException(status_code=502, detail="The interviewer returned an incomplete response. Please try again.")
+
+    import base64
+    from app.services.voice.provider_factory import get_voice_provider
+
+    provider = get_voice_provider()
+    clean_msg = data.get("message", "")
+
+    # Real TTS: primary provider, with edge-tts as a real free fallback (not fake audio).
+    audio_b64 = None
+    if clean_msg:
+        try:
+            audio_data = b""
+            async for chunk in provider.synthesize_stream(clean_msg, payload.persona):
+                audio_data += chunk
+            if audio_data:
+                audio_b64 = base64.b64encode(audio_data).decode("utf-8")
+        except Exception as e:
+            logger.error(f"Init Voice Synthesis Error: {e}. Falling back to edge-tts provider.")
+            try:
+                from app.services.voice.mock_provider import MockProvider
+                mock_prov = MockProvider()
+                audio_data = b""
+                async for chunk in mock_prov.synthesize_stream(clean_msg, payload.persona):
+                    audio_data += chunk
+                if audio_data:
+                    audio_b64 = base64.b64encode(audio_data).decode("utf-8")
+            except Exception as mock_e:
+                logger.error(f"edge-tts provider also failed: {mock_e}")
+
+    data["audio_full"] = audio_b64
+    return {"status": "success", "data": data}
 
 class ChatMessage(BaseModel):
     role: str # "ai" or "user"
@@ -418,76 +393,65 @@ async def live_interview_turn(
     }}
     """
 
-    fallback = {
-        "evaluation": {
-            "confidence_score": 75,
-            "clarity_score": 75,
-            "technical_depth_score": 75,
-            "star_method_quality": 50,
-            "sentiment": "neutral",
-            "feedback": "General feedback generated."
-        },
-        "next_message": "Interesting point. Can you elaborate further on your exact responsibilities and technical decisions in that scenario?",
-        "mood": "analytical"
-    }
-
+    # No fabricated fallback: honest error if the model can't produce a real turn.
     try:
         text = await llm_gateway.generate(prompt=prompt, temperature=0.75)
-        try:
-            data = extract_json(text)
-            
-            # Map 'message' to 'next_message' if the LLM hallucinated the key from the init prompt
-            if "next_message" not in data and "message" in data:
-                data["next_message"] = data["message"]
-                
-            if "next_message" not in data:
-                logger.error("Missing next_message in LLM response.")
-                data = fallback
-        except Exception as e:
-            logger.error(f"JSON Parsing Error in /turn: {e}\nRaw Text: {text}")
-            data = fallback
-            
-        async def event_generator():
-            # 1. Yield the text payload immediately
-            yield f"data: {json.dumps({'type': 'text', 'payload': data})}\n\n"
-            
-            # 2. Yield audio chunks using Voice Infrastructure
-            import base64
-            from app.services.voice.provider_factory import get_voice_provider
-            
-            provider = get_voice_provider()
-            
-            next_msg = data.get("next_message", "")
-            if next_msg:
+    except Exception as e:
+        logger.error(f"❌ Live interview turn error: {e}")
+        raise HTTPException(
+            status_code=503,
+            detail="The interviewer couldn't respond right now (the AI service is unavailable). Please try again.",
+        )
+
+    try:
+        data = extract_json(text)
+    except Exception as e:
+        logger.error(f"JSON Parsing Error in /turn: {e}\nRaw Text: {text}")
+        raise HTTPException(status_code=502, detail="The interviewer returned an unreadable response. Please try again.")
+
+    # Map 'message' to 'next_message' if the LLM used the init prompt's key.
+    if "next_message" not in data and "message" in data:
+        data["next_message"] = data["message"]
+    if "next_message" not in data:
+        raise HTTPException(status_code=502, detail="The interviewer returned an incomplete response. Please try again.")
+
+    async def event_generator():
+        # 1. Yield the text payload immediately
+        yield f"data: {json.dumps({'type': 'text', 'payload': data})}\n\n"
+
+        # 2. Yield audio chunks using Voice Infrastructure (real TTS,
+        #    edge-tts fallback — both produce real audio).
+        import base64
+        from app.services.voice.provider_factory import get_voice_provider
+
+        provider = get_voice_provider()
+
+        next_msg = data.get("next_message", "")
+        if next_msg:
+            try:
+                full_audio = bytearray()
+                async for chunk in provider.synthesize_stream(next_msg, payload.persona):
+                    full_audio.extend(chunk)
+                if full_audio:
+                    b64_chunk = base64.b64encode(bytes(full_audio)).decode("utf-8")
+                    yield f"data: {json.dumps({'type': 'audio_chunk', 'data': b64_chunk})}\n\n"
+            except Exception as e:
+                logger.error(f"Turn Voice Synthesis Error: {e}. Falling back to edge-tts provider.")
                 try:
+                    from app.services.voice.mock_provider import MockProvider
+                    mock_prov = MockProvider()
                     full_audio = bytearray()
-                    async for chunk in provider.synthesize_stream(next_msg, payload.persona):
+                    async for chunk in mock_prov.synthesize_stream(next_msg, payload.persona):
                         full_audio.extend(chunk)
                     if full_audio:
                         b64_chunk = base64.b64encode(bytes(full_audio)).decode("utf-8")
                         yield f"data: {json.dumps({'type': 'audio_chunk', 'data': b64_chunk})}\n\n"
-                except Exception as e:
-                    logger.error(f"Turn Voice Synthesis Error: {e}. Falling back to MockProvider.")
-                    try:
-                        from app.services.voice.mock_provider import MockProvider
-                        mock_prov = MockProvider()
-                        full_audio = bytearray()
-                        async for chunk in mock_prov.synthesize_stream(next_msg, payload.persona):
-                            full_audio.extend(chunk)
-                        if full_audio:
-                            b64_chunk = base64.b64encode(bytes(full_audio)).decode("utf-8")
-                            yield f"data: {json.dumps({'type': 'audio_chunk', 'data': b64_chunk})}\n\n"
-                    except Exception as mock_e:
-                        logger.error(f"MockProvider also failed: {mock_e}")
-            
-            yield f"data: {json.dumps({'type': 'done'})}\n\n"
+                except Exception as mock_e:
+                    logger.error(f"edge-tts provider also failed: {mock_e}")
 
-        return StreamingResponse(event_generator(), media_type="text/event-stream")
-        
-    except Exception as e:
-        logger.error(f"❌ Live interview turn error: {e}")
-        # Return fallback as standard JSON if full failure before streaming starts
-        return {"status": "success", "data": fallback}
+        yield f"data: {json.dumps({'type': 'done'})}\n\n"
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
 
 @router.websocket("/interview/live")
 async def websocket_live_interview(websocket: WebSocket):
@@ -545,13 +509,14 @@ async def websocket_live_interview(websocket: WebSocket):
                     text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
                     data = extract_json(text)
                 except Exception as e:
+                    # No canned welcome — tell the client the session couldn't start.
                     logger.error(f"WS Init Error: {e}")
-                    data = {
-                        "recruiter_fact_sheet": "General interview.",
-                        "message": f"Welcome to the interview for the {role} position. Let's begin.",
-                        "mood": "neutral"
-                    }
-                    
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": "The interviewer couldn't start the session right now. Please try again.",
+                    })
+                    continue
+
                 await websocket.send_json({"type": "init_response", "payload": data})
                 
                 # Stream TTS for the intro message
@@ -662,11 +627,13 @@ async def websocket_live_interview(websocket: WebSocket):
                 tts_task = asyncio.create_task(tts_worker(tts_queue, websocket, persona))
                 
                 buffer = ""
+                sent_any = False
                 try:
                     async for token in llm_gateway.generate_stream(prompt=chat_prompt, temperature=0.75):
                         await websocket.send_json({"type": "text_chunk", "data": token})
+                        sent_any = True
                         buffer += token
-                        
+
                         if any(p in token for p in ['.', '!', '?']):
                             # Find the last punctuation
                             for i in range(len(buffer)-1, -1, -1):
@@ -682,7 +649,13 @@ async def websocket_live_interview(websocket: WebSocket):
                         
                 except Exception as e:
                     logger.error(f"WS Streaming Error: {e}")
-                    
+                    if not sent_any:
+                        # Nothing was produced — surface an honest error, no canned reply.
+                        await websocket.send_json({
+                            "type": "error",
+                            "message": "The interviewer couldn't respond right now. Please try again.",
+                        })
+
                 await tts_queue.put(None)
 
     except WebSocketDisconnect:
@@ -760,40 +733,36 @@ async def generate_interview_report(
     }}
     """
     
-    fallback = {
-      "overall_readiness_score": 75,
-      "star_method_score": 70,
-      "technical_depth_score": 75,
-      "communication_score": 80,
-      "ownership_language_score": 75,
-      "storytelling_quality": 70,
-      "filler_words_detected": 0,
-      "recruiter_summary": "Solid overall performance, but there is room to articulate business impact more clearly.",
-      "key_strengths": ["Clear communication", "Good foundational knowledge"],
-      "critical_blindspots": ["Rambling on technical edge-cases", "Vague on specific project ownership"],
-      "actionable_advice": ["Use the STAR method more strictly", "Highlight measurable outcomes"],
-      "strongest_response_highlight": "Your initial architectural overview was highly structured.",
-      "weakest_response_highlight": "The behavioral question lacked a clear measurable outcome."
-    }
-
+    # No fabricated fallback: if the model can't produce a real report, we
+    # surface an honest error rather than inventing scores/feedback.
     try:
         text = await llm_gateway.generate(prompt=prompt, temperature=0.5)
-        try:
-            data = extract_json(text)
-            
-            # Handle potential nested 'report' wrapper from LLM
-            if "report" in data and "overall_readiness_score" not in data:
-                if "overall_readiness_score" in data["report"]:
-                    data = data["report"]
-                    
-            # Ensure the required schema keys exist (protects against MockProvider generic response)
-            if "overall_readiness_score" not in data:
-                data = fallback
-                
-            return {"status": "success", "report": data}
-        except Exception as e:
-            logger.error(f"JSON Parsing Error in Report: {e}\nRaw Text: {text}")
-            return {"status": "success", "report": fallback}
     except Exception as e:
         logger.error(f"❌ Interview report generation error: {e}")
-        return {"status": "success", "report": fallback}
+        raise HTTPException(
+            status_code=503,
+            detail="Couldn't generate your interview report right now (the AI service is unavailable). Please try again.",
+        )
+
+    try:
+        data = extract_json(text)
+    except Exception as e:
+        logger.error(f"JSON Parsing Error in Report: {e}\nRaw Text: {text}")
+        raise HTTPException(
+            status_code=502,
+            detail="The interviewer returned an unreadable report. Please try again.",
+        )
+
+    # Handle potential nested 'report' wrapper from LLM
+    if "report" in data and "overall_readiness_score" not in data:
+        if "overall_readiness_score" in data["report"]:
+            data = data["report"]
+
+    # A valid report must contain the core score; otherwise it's not real output.
+    if "overall_readiness_score" not in data:
+        raise HTTPException(
+            status_code=502,
+            detail="The interviewer returned an incomplete report. Please try again.",
+        )
+
+    return {"status": "success", "report": data}

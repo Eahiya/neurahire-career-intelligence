@@ -16,13 +16,13 @@ export default function PracticePrerequisiteStep({ config, onStart, onClose }) {
   useEffect(() => {
     let currentStream = null;
     
-    // 1. Setup check
-    setTimeout(() => setChecks(p => ({ ...p, setup: true })), 300);
-    
-    // 2. Browser check & Hardware request
+    // 1. Setup check — the practice module has initialized (real, immediate).
+    setChecks(p => ({ ...p, setup: true }));
+
+    // 2. Browser support check — real: does this browser expose media devices?
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      setTimeout(() => setChecks(p => ({ ...p, browser: true })), 600);
-      
+      setChecks(p => ({ ...p, browser: true }));
+
       navigator.mediaDevices.getUserMedia({ video: true, audio: true })
         .then((stream) => {
           currentStream = stream;

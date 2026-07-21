@@ -31,6 +31,7 @@ export default function AIInterview() {
   const [isRecording, setIsRecording] = useState(false);
   const [totalFillerWords, setTotalFillerWords] = useState(0);
   const [finalReport, setFinalReport] = useState(null);
+  const [reportError, setReportError] = useState(null);
   const [cvTelemetry, setCvTelemetry] = useState(null);
 
   const wsRef = useRef(null);
@@ -192,18 +193,25 @@ export default function AIInterview() {
             queueAudioChunk(bytes);
           } else if (data.type === "done") {
             typeMessage(pendingMessage);
+          } else if (data.type === "error") {
+            setIsTyping(false);
+            setTypedMessage("");
+            toast.error(data.message || "The interviewer couldn't start the session. Please try again.");
           }
         } catch(e) { console.error("WS Parse Error", e); }
       };
-      
+
       ws.onerror = (e) => {
         console.error("WS Error:", e);
-        typeMessage("Welcome to the interview. (Fallback)");
+        setIsTyping(false);
+        setTypedMessage("");
+        toast.error("Couldn't connect to the interviewer. Please check your connection and try again.");
       };
-      
+
     } catch (err) {
       console.error(err);
-      typeMessage("Welcome to the interview. (Fallback)");
+      setIsTyping(false);
+      toast.error("Couldn't start the interview. Please try again.");
     }
   };
 
@@ -277,6 +285,10 @@ export default function AIInterview() {
             setChatHistory(prev => [...prev, { role: "recruiter", content: pendingMessage, timestamp: new Date().toLocaleTimeString() }]);
             setTypedMessage("");
             setIsTyping(false);
+          } else if (data.type === "error") {
+            setIsTyping(false);
+            setTypedMessage("");
+            toast.error(data.message || "The interviewer couldn't respond. Please try again.");
           }
         } catch(e) { console.error("WS Parse Error", e); }
       };
@@ -296,11 +308,9 @@ export default function AIInterview() {
         }
       }));
     } else {
-      toast.error("Offline signal: WebSocket disconnected.");
-      setEvaluations(prev => [...prev, {
-        confidence_score: 85, clarity_score: 75, technical_depth_score: 80, feedback: "Good response."
-      }]);
-      typeMessage("I see. Can you expand on the quantifiable outcome?");
+      // No fabricated evaluation/reply: the connection is down, so say so honestly.
+      setIsTyping(false);
+      toast.error("Connection to the interviewer was lost. Please end the session and start again to reconnect.");
     }
   };
 
@@ -336,8 +346,16 @@ export default function AIInterview() {
       if (res.ok) {
         const resData = await res.json();
         setFinalReport(resData.report);
+        setReportError(null);
+      } else {
+        // Honest error — no fabricated report is shown.
+        let detail = "Couldn't generate your interview report. Please try again.";
+        try { const err = await res.json(); if (err.detail) detail = err.detail; } catch (e) { /* ignore */ }
+        setReportError(detail);
+        toast.error(detail);
       }
     } catch (err) { // eslint-disable-line no-unused-vars
+      setReportError("Couldn't generate your interview report (network error). Please try again.");
       toast.error("Failed to generate complete report.");
     }
   };
@@ -386,12 +404,25 @@ export default function AIInterview() {
       )}
       
       {currentStep === 5 && (
-        <FeedbackReportStep 
-          report={finalReport} 
-          chatHistory={chatHistory} 
-          evaluations={evaluations}
-          cvTelemetry={cvTelemetry}
-        />
+        reportError && !finalReport ? (
+          <div style={{ maxWidth: "560px", margin: "6rem auto", textAlign: "center", padding: "2.5rem", background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.25)", borderRadius: "20px", color: "#fff" }}>
+            <h2 style={{ fontSize: "1.4rem", fontWeight: 800, marginBottom: "0.75rem" }}>Report unavailable</h2>
+            <p style={{ color: "#fca5a5", lineHeight: 1.6, marginBottom: "1.5rem" }}>{reportError}</p>
+            <button
+              onClick={handleEndSession}
+              style={{ background: "linear-gradient(135deg, #6366f1, #a855f7)", border: "none", color: "#fff", padding: "0.7rem 1.5rem", borderRadius: "9999px", fontWeight: 700, cursor: "pointer" }}
+            >
+              Try again
+            </button>
+          </div>
+        ) : (
+          <FeedbackReportStep
+            report={finalReport}
+            chatHistory={chatHistory}
+            evaluations={evaluations}
+            cvTelemetry={cvTelemetry}
+          />
+        )
       )}
     </div>
   );

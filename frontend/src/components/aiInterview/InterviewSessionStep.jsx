@@ -88,13 +88,27 @@ export default function InterviewSessionStep({
             const smile = shapes.find(s => s.categoryName === 'mouthSmileLeft')?.score || 0;
             const computedExp = Math.max(20, Math.min(100, 50 + (smile * 100)));
             
-            const computedPosture = 85 + (Math.random() * 10);
-            
+            // Real posture/steadiness proxy from actual face geometry:
+            // penalize head tilt (eyes not level) and vertical off-centering.
+            let computedPosture = 90;
+            const landmarks = results.faceLandmarks && results.faceLandmarks[0];
+            if (landmarks && landmarks.length > 263) {
+              const leftEye = landmarks[33];   // left eye outer corner
+              const rightEye = landmarks[263]; // right eye outer corner
+              const nose = landmarks[1];        // nose tip
+              if (leftEye && rightEye) {
+                const tiltDeg = Math.abs(Math.atan2(rightEye.y - leftEye.y, rightEye.x - leftEye.x) * 180 / Math.PI);
+                const tiltPenalty = Math.min(60, tiltDeg * 3);
+                const centerPenalty = nose ? Math.min(30, Math.abs(nose.y - 0.5) * 120) : 0;
+                computedPosture = Math.max(20, Math.min(100, 100 - tiltPenalty - centerPenalty));
+              }
+            }
+
             const nowTime = performance.now();
             if (nowTime - lastUIUpdateTime > 500) {
               setBehavioralStats({
                 eyeContact: Math.round(computedEye),
-                posture: Math.round(computedPosture), // Simplification for posture
+                posture: Math.round(computedPosture),
                 microExpression: Math.round(computedExp)
               });
               lastUIUpdateTime = nowTime;
