@@ -519,9 +519,8 @@ export default function HeroSection() {
         /* ── Hero Mobile Optimizations ── */
         @media (max-width: 900px) {
           .nh-hero-section {
-            min-height: 100vh;
-            min-height: 100dvh; /* fill the mobile viewport so content can center */
-            padding: 5rem 1.25rem 3rem; /* navbar clearance; content centers vertically */
+            min-height: auto; /* size to content — avoids large empty centering space */
+            padding: 6rem 1.25rem 2rem; /* navbar clearance; tight bottom to the next section */
           }
           .nh-hero-container {
             flex-direction: column;
