@@ -1,0 +1,38 @@
+/* ================================================================
+   iOS-style pill buttons — app-wide SHAPE override.
+   Loaded LAST so it wins over the many per-component button styles.
+
+   Only the shape (border-radius) is changed. Every component keeps its
+   own colors, gradients, padding, and sizing. Icon-only / square
+   buttons naturally become perfect circles (the iOS convention).
+
+   Add the class `no-pill` to any element that should keep its
+   original corners.
+   ================================================================ */
+
+button:not(.no-pill),
+[role="button"]:not(.no-pill),
+input[type="submit"]:not(.no-pill),
+input[type="button"]:not(.no-pill),
+input[type="reset"]:not(.no-pill),
+.btn:not(.no-pill),
+[class*="-btn"]:not(.no-pill),
+[class*="btn-"]:not(.no-pill),
+[class*="cta"]:not(.no-pill) {
+  border-radius: 9999px !important;
+}
+
+/* --- Exclusions ---
+   Some matched elements are NOT pill-worthy: big drop areas and
+   button-GROUP containers (plural class names like *-ctas, *-buttons,
+   *-actions, btn-group). Keep those as tidy rounded rectangles. This
+   block comes after the pill rule so it wins for these cases. */
+[class*="dropzone"]:not(.no-pill),
+[class*="drop-zone"]:not(.no-pill),
+[class*="upload-area"]:not(.no-pill),
+[class*="-ctas"]:not(.no-pill),
+[class*="btn-group"]:not(.no-pill),
+[class*="-buttons"]:not(.no-pill),
+[class*="-actions"]:not(.no-pill) {
+  border-radius: 18px !important;
+}

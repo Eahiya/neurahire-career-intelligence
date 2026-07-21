@@ -119,6 +119,7 @@ import "./styles/studioTemplates.css";
 import "./styles/layout.css";
 import "./styles/design-system.css";
 import "./styles/enhancements.css";
+import "./styles/pill-buttons.css"; // iOS pill-shape override — keep last
 import GlobalCommandPalette from "./components/GlobalCommandPalette";
 import { scanReveal } from "./utils/scrollReveal";
 
