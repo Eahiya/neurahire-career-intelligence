@@ -365,8 +365,8 @@
   height: 48px;
   padding: 0 1rem 0 1.125rem;
   background: hsla(222, 16%, 8%, 0.94);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
   border-bottom: 1px solid var(--v3-border);
   flex-shrink: 0;
   transition: opacity 400ms var(--v3-ease);
@@ -2500,7 +2500,7 @@
   left: 0;
   margin-top: 4px;
   background: hsla(222, 16%, 10%, 0.95);
-  backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
   border: 1px solid var(--v3-border-med);
   border-radius: var(--v3-r);
   box-shadow: var(--v3-shadow-lg);
@@ -2570,14 +2570,14 @@
 /* Deep Dark Glass for Floating Elements */
 .v3-bullet-toolbar {
   background: hsla(222, 16%, 10%, 0.85);
-  backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 12px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05) inset;
 }
 
 .v3-cmd-palette-content {
   background: hsla(222, 16%, 10%, 0.95);
-  backdrop-filter: blur(32px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 24px 64px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
 }
@@ -2593,7 +2593,7 @@
   align-items: center;
   gap: 8px;
   background: hsla(222, 16%, 12%, 0.85);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--v3-border);
   border-left: none;
   border-radius: 0 12px 12px 0;
@@ -2624,7 +2624,7 @@
   bottom: 0;
   width: 320px;
   background: hsla(222, 16%, 9%, 0.96);
-  backdrop-filter: blur(32px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
   border-right: 1px solid var(--v3-border);
   z-index: 101;
   display: flex;
@@ -2803,7 +2803,7 @@
   align-items: center;
   gap: 8px;
   background: hsla(222, 16%, 12%, 0.85);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--v3-border);
   border-radius: 20px;
   padding: 10px 18px;
@@ -2837,7 +2837,7 @@
   left: 0;
   right: 0;
   background: hsla(222, 16%, 10%, 0.98);
-  backdrop-filter: blur(32px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
   border-top: 1px solid var(--v3-border);
   border-radius: 24px 24px 0 0;
   padding: 30px;
@@ -3188,7 +3188,7 @@
 
 .recruiter-panel {
   background: rgba(15, 23, 42, 0.85) !important;
-  backdrop-filter: blur(24px) !important;
+  backdrop-filter: blur(16px) !important;
   border-left: 1px solid rgba(99, 102, 241, 0.2) !important;
   box-shadow: -10px 0 40px rgba(0, 0, 0, 0.3) !important;
 }
@@ -5017,8 +5017,8 @@
   overflow: hidden;
   box-shadow: 0 4px 15px rgba(0,0,0,0.2), inset 0 1px 1px rgba(255,255,255,0.02);
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .v3-accordion-item:hover {

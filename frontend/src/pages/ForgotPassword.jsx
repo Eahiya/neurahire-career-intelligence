@@ -324,7 +324,7 @@ export default function ForgotPassword() {
         .nh-orb {
           position: absolute;
           border-radius: 50%;
-          filter: blur(70px);
+          filter: blur(20px);
           animation: pulse-orb 18s ease-in-out infinite alternate;
           pointer-events: none;
         }
@@ -466,7 +466,7 @@ export default function ForgotPassword() {
         .nh-form-bg__glow {
           position: absolute;
           border-radius: 50%;
-          filter: blur(90px);
+          filter: blur(20px);
           animation: glow-drift 20s ease-in-out infinite alternate;
         }
         .nh-form-bg__glow--1 {

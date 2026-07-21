@@ -111,7 +111,7 @@ export default function UploadProgressBar({ active }) {
                     <style>{`
                         .upb-container {
                             background: rgba(255, 255, 255, 0.03);
-                            backdrop-filter: blur(20px);
+                            backdrop-filter: blur(12px);
                             border: 1px solid rgba(255, 255, 255, 0.08);
                             border-radius: 16px;
                             padding: 1.5rem;

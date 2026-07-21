@@ -62,7 +62,7 @@ export default function TermsAndConditions() {
       setActiveNav(currentActive);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -168,7 +168,7 @@ export default function TermsAndConditions() {
                     border: isExpanded ? "1px solid rgba(99, 102, 241, 0.35)" : "1px solid rgba(255,255,255,0.06)",
                     borderRadius: "24px",
                     padding: "1.5rem",
-                    backdropFilter: "blur(24px)",
+                    backdropFilter: "blur(16px)",
                     boxShadow: isExpanded ? "0 10px 30px rgba(99,102,241,0.05)" : "0 10px 30px rgba(0,0,0,0.15)",
                     transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
                     cursor: "pointer"

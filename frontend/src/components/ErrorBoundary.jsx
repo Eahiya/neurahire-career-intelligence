@@ -74,7 +74,7 @@ const styles = {
         maxWidth: "440px",
         width: "100%",
         textAlign: "center",
-        backdropFilter: "blur(20px)",
+        backdropFilter: "blur(12px)",
         animation: "eb-fade-in 0.45s ease forwards",
         display: "flex",
         flexDirection: "column",

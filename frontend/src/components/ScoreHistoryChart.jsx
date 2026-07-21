@@ -21,7 +21,7 @@ function CustomTooltip({ active, payload, label }) {
             borderRadius: "12px",
             padding: "0.8rem 1rem",
             fontSize: "0.82rem",
-            backdropFilter: "blur(14px)",
+            backdropFilter: "blur(12px)",
             fontFamily: "'Inter', sans-serif",
             display: "flex",
             flexDirection: "column",

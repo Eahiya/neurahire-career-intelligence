@@ -195,7 +195,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -571,7 +571,7 @@ export default function Navbar() {
                     />
                   </button>
                   {dropOpen && (
-                    <div className="nh-nav__dropdown" style={{ right: 0, top: "120%", width: "220px", background: "rgba(10,10,12,0.85)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "16px", boxShadow: "0 10px 30px rgba(0,0,0,0.5)", backdropFilter: "blur(20px)", padding: "0.5rem" }}>
+                    <div className="nh-nav__dropdown" style={{ right: 0, top: "120%", width: "220px", background: "rgba(10,10,12,0.85)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "16px", boxShadow: "0 10px 30px rgba(0,0,0,0.5)", backdropFilter: "blur(12px)", padding: "0.5rem" }}>
                       <Link
                         to="/dashboard"
                         className="nh-nav__drop-item"
@@ -801,7 +801,7 @@ export default function Navbar() {
           display: flex; align-items: center;
           padding: 0 2rem;
           background: rgba(8,9,10,0.65);
-          backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+          backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
           border-bottom: 1px solid rgba(255,255,255,0.08);
           box-shadow: 0 4px 24px rgba(0,0,0,0.35);
           transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
@@ -985,7 +985,7 @@ export default function Navbar() {
         .nh-mobile-drawer {
           position: fixed; top: 0; right: 0; width: 100%; max-width: 400px; height: 100vh; z-index: 199;
           background: linear-gradient(180deg, rgba(15,23,42,0.95) 0%, rgba(2,6,23,0.95) 100%);
-          backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+          backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
           border-left: 1px solid rgba(255,255,255,0.08);
           transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
           box-shadow: -24px 0 64px rgba(0,0,0,0.6);

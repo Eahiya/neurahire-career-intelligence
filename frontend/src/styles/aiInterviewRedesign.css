@@ -795,7 +795,7 @@
   flex-direction: column;
   gap: 1.25rem;
   background: rgba(30, 41, 59, 0.7); /* Slate 800 */
-  backdrop-filter: blur(24px);
+  backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 16px;
   padding: 1.5rem;
@@ -1669,7 +1669,7 @@
   width: 150px;
   height: 150px;
   background: rgba(129, 140, 248, 0.2);
-  filter: blur(40px);
+  filter: blur(20px);
   border-radius: 50%;
   top: 50%;
   left: 50%;

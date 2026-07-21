@@ -26,13 +26,13 @@ export default function RecruiterHeatmapOverlay({ active }) {
           <div style={{ position: 'absolute', top: '4%', left: '50%', transform: 'translateX(-50%)', width: '60%', height: '80px', background: 'radial-gradient(ellipse, rgba(239, 68, 68, 0.4) 0%, rgba(239, 68, 68, 0) 70%)', filter: 'blur(10px)' }} />
           
           {/* Hot spot: Summary / First lines (F-pattern upper stem) */}
-          <div style={{ position: 'absolute', top: '15%', left: '10%', width: '70%', height: '120px', background: 'radial-gradient(ellipse, rgba(249, 115, 22, 0.35) 0%, rgba(249, 115, 22, 0) 70%)', filter: 'blur(15px)' }} />
+          <div style={{ position: 'absolute', top: '15%', left: '10%', width: '70%', height: '120px', background: 'radial-gradient(ellipse, rgba(249, 115, 22, 0.35) 0%, rgba(249, 115, 22, 0) 70%)', filter: 'blur(12px)' }} />
           
           {/* Hot spot: Most recent job title & first two bullets (F-pattern middle stem) */}
-          <div style={{ position: 'absolute', top: '30%', left: '8%', width: '50%', height: '180px', background: 'radial-gradient(ellipse, rgba(234, 179, 8, 0.3) 0%, rgba(234, 179, 8, 0) 70%)', filter: 'blur(20px)' }} />
+          <div style={{ position: 'absolute', top: '30%', left: '8%', width: '50%', height: '180px', background: 'radial-gradient(ellipse, rgba(234, 179, 8, 0.3) 0%, rgba(234, 179, 8, 0) 70%)', filter: 'blur(12px)' }} />
 
           {/* Cold spot: Dense block of bullets deep down (Scan fatigue) */}
-          <div style={{ position: 'absolute', top: '65%', left: '10%', width: '80%', height: '300px', background: 'radial-gradient(ellipse, rgba(56, 189, 248, 0.15) 0%, rgba(56, 189, 248, 0) 70%)', filter: 'blur(30px)' }} />
+          <div style={{ position: 'absolute', top: '65%', left: '10%', width: '80%', height: '300px', background: 'radial-gradient(ellipse, rgba(56, 189, 248, 0.15) 0%, rgba(56, 189, 248, 0) 70%)', filter: 'blur(16px)' }} />
           
           <div style={{
             position: 'absolute', bottom: '20px', right: '-250px', width: '220px', background: 'rgba(15, 23, 42, 0.9)', border: '1px solid rgba(255,255,255,0.1)', padding: '12px', borderRadius: '8px', color: '#fff', fontSize: '0.75rem', boxShadow: '0 10px 25px rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)'

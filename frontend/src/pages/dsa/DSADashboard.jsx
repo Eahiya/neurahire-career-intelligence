@@ -384,7 +384,7 @@ export default function DSADashboard() {
           border: "1px solid rgba(255,255,255,0.06)",
           borderRadius: 16,
           overflow: "hidden",
-          backdropFilter: "blur(20px)"
+          backdropFilter: "blur(12px)"
         }}>
           <div className="dsa-tbl-head" style={{
             padding: "16px 24px",

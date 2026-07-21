@@ -171,7 +171,7 @@ export default function ResetPassword() {
                 }
                 .nh-auth__brand { position: relative; flex: 1.1; overflow: hidden; background: linear-gradient(145deg, #09090f 0%, #121222 100%); border-right: 1px solid var(--nh-border); padding: 4rem; display: flex; align-items: center; }
                 .nh-auth__brand-inner { position: relative; z-index: 2; max-width: 440px; }
-                .nh-auth__brand-orb { position: absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 60%); top: -10%; left: -10%; filter: blur(80px); animation: pulse-orb 15s ease-in-out infinite alternate; }
+                .nh-auth__brand-orb { position: absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 60%); top: -10%; left: -10%; filter: blur(20px); animation: pulse-orb 15s ease-in-out infinite alternate; }
                 .nh-auth__brand-orb--2 { background: radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 60%); top: 40%; right: -20%; left: auto; animation-delay: -5s; }
                 .nh-auth__brand-orb--3 { background: radial-gradient(circle, rgba(16,185,129,0.1) 0%, transparent 60%); bottom: -20%; left: 20%; top: auto; animation-delay: -10s; }
                 @keyframes pulse-orb { 0% { transform: scale(1) translate(0, 0); opacity: 0.8; } 50% { transform: scale(1.2) translate(5%, 5%); opacity: 1; } 100% { transform: scale(0.9) translate(-5%, -5%); opacity: 0.8; } }

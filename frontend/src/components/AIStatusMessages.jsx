@@ -92,7 +92,7 @@ export default function AIStatusMessages({ active = true }) {
             justify-content: center;
             gap: 1rem;
             background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(24px);
+            backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.08);
             padding: 1.25rem;
             border-radius: 16px;

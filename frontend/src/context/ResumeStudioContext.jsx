@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { toast } from 'react-hot-toast';
 import { genId, scoreResume, serializeResume } from '../utils/studioAPI';
 
@@ -367,9 +367,7 @@ export function ResumeStudioProvider({ children }) {
     toast.success(`Restored: ${version.label}`);
   }, []);
 
-  return (
-    <ResumeStudioContext.Provider
-      value={{
+  const value = useMemo(() => ({
         resumeData,
         setResumeData,
         importData,
@@ -419,8 +417,18 @@ export function ResumeStudioProvider({ children }) {
         setIsDesignPanelOpen,
         isHeatmapActive,
         setIsHeatmapActive,
-      }}
-    >
+  }), [
+    resumeData, importData, updateResumeData, updateSection, activeSection,
+    activeTemplate, isGenerating, autoSaved, liveScore, isScoring,
+    resetWorkspace, initWorkspace, onboardingPhase, advancePhase, resetOnboarding,
+    focusMode, isRecruiterMode, recruiterInsights, showCommandPalette,
+    activeInlineSection, isTailoringPanelOpen, isContentPanelOpen, activeDocument,
+    coverLetterData, versions, saveVersion, restoreVersion, design, updateDesign,
+    isDesignPanelOpen, isHeatmapActive,
+  ]);
+
+  return (
+    <ResumeStudioContext.Provider value={value}>
       {children}
     </ResumeStudioContext.Provider>
   );

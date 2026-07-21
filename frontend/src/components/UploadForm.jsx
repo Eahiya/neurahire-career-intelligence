@@ -217,7 +217,7 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
         .uf-form {
           background: var(--bg-card); border: 1px solid var(--border);
           border-radius: var(--radius-xl); padding: 2.5rem;
-          backdrop-filter: blur(20px); display: flex; flex-direction: column; gap: 1.75rem;
+          backdrop-filter: blur(12px); display: flex; flex-direction: column; gap: 1.75rem;
         }
         /* Card Header */
         .uf-card-header {
@@ -385,8 +385,8 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
         /* ─── Monthly Limit Graceful Fallback ─── */
         .uf-limit-reached {
           background: rgba(15, 23, 42, 0.4);
-          backdrop-filter: blur(24px);
-          -webkit-backdrop-filter: blur(24px);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
           border: 1px solid rgba(245, 158, 11, 0.2);
           border-radius: var(--radius-xl);
           padding: 3.5rem 2rem;

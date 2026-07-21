@@ -3,16 +3,51 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  server: {
+    // Honor a PORT env var when present (e.g. the preview harness) so the
+    // dev server binds the expected port; falls back to Vite's default.
+    port: process.env.PORT ? Number(process.env.PORT) : undefined,
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        // Split heavy vendor libraries into their own chunks so they cache
+        // independently and never bloat the shared/page bundles. Keeps the
+        // main chunk small and lets the browser load big libs only on the
+        // pages that actually use them (DSA, AI Interview, Dashboard).
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.match(/excalidraw|mermaid|cytoscape|@braintree|dagre|katex|khroma/)) return 'vendor-excalidraw'
+          if (id.match(/monaco-editor|@monaco-editor|monaco-vim/)) return 'vendor-monaco'
+          if (id.includes('@mediapipe')) return 'vendor-mediapipe'
+          if (id.match(/force-graph|d3-/)) return 'vendor-graph'
+          if (id.match(/pdfjs-dist|jspdf|html2canvas|html2pdf/)) return 'vendor-pdf'
+          if (id.includes('recharts')) return 'vendor-recharts'
+          if (id.includes('framer-motion')) return 'vendor-framer'
+          if (id.includes('@sentry')) return 'vendor-sentry'
+          if (id.match(/[\\/]react[\\/]|react-dom|react-router|scheduler/)) return 'vendor-react'
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       workbox: {
-        // Some vendor chunks (diagram/katex libs) exceed the default 2 MB
-        // precache cap. Raise it so the service worker generates and the
-        // production build/deploy doesn't fail.
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        // Don't precache the big, page-specific vendor libraries — they're
+        // only needed on the DSA / AI-Interview / Dashboard pages, so
+        // precaching them would force every visitor to download megabytes
+        // upfront. They load on demand instead (and can be runtime-cached).
+        globIgnores: [
+          '**/vendor-excalidraw*.js',
+          '**/vendor-monaco*.js',
+          '**/vendor-mediapipe*.js',
+          '**/vendor-pdf*.js',
+          '**/vendor-graph*.js',
+        ],
       },
       manifest: {
         name: 'NeuraHire: Career Intelligence',

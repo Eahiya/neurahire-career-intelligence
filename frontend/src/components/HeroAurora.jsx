@@ -89,7 +89,7 @@ export default function HeroAurora() {
           inset: -5%;
           width: 110%;
           height: 110%;
-          filter: blur(85px);
+          filter: blur(20px);
           opacity: 0.65;
           transform-style: preserve-3d;
         }

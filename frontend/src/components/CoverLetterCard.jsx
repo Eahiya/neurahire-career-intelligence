@@ -345,8 +345,8 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                 }
                 .ws-container {
                     background: var(--ws-bg);
-                    backdrop-filter: blur(24px);
-                    -webkit-backdrop-filter: blur(24px);
+                    backdrop-filter: blur(16px);
+                    -webkit-backdrop-filter: blur(16px);
                     border: 1px solid var(--ws-border);
                     border-radius: 16px;
                     overflow: hidden;

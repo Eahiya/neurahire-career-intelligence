@@ -46,10 +46,10 @@ export default function RecruiterIntelligencePanel() {
   const scoreColor = metrics.score >= 85 ? '#10b981' : metrics.score >= 70 ? '#f59e0b' : '#ef4444';
 
   return (
-    <div className="v3-side-panel recruiter-panel" style={{ width: '380px', display: 'flex', flexDirection: 'column', height: '100%', background: 'rgba(11, 15, 25, 0.95)', backdropFilter: 'blur(30px)' }}>
+    <div className="v3-side-panel recruiter-panel" style={{ width: '380px', display: 'flex', flexDirection: 'column', height: '100%', background: 'rgba(11, 15, 25, 0.95)', backdropFilter: 'blur(16px)' }}>
       {/* Header */}
       <div className="v3-panel-header" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', padding: '24px', flexShrink: 0, position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: -50, right: -50, width: 150, height: 150, background: 'rgba(129, 140, 248, 0.1)', filter: 'blur(40px)', borderRadius: '50%' }} />
+        <div style={{ position: 'absolute', top: -50, right: -50, width: 150, height: 150, background: 'rgba(129, 140, 248, 0.1)', filter: 'blur(20px)', borderRadius: '50%' }} />
         
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', position: 'relative' }}>
           <div style={{ padding: '10px', background: 'linear-gradient(135deg, rgba(129, 140, 248, 0.2), rgba(99, 102, 241, 0.05))', borderRadius: '12px', border: '1px solid rgba(129, 140, 248, 0.2)', boxShadow: '0 4px 12px rgba(0,0,0,0.2)' }}>
@@ -101,7 +101,7 @@ export default function RecruiterIntelligencePanel() {
               overflow: 'hidden'
             }}>
               {/* Subtle background glow for dashboard */}
-              <div style={{ position: 'absolute', top: -30, right: -30, width: 100, height: 100, background: `${scoreColor}20`, filter: 'blur(30px)', borderRadius: '50%' }} />
+              <div style={{ position: 'absolute', top: -30, right: -30, width: 100, height: 100, background: `${scoreColor}20`, filter: 'blur(16px)', borderRadius: '50%' }} />
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', position: 'relative' }}>
                 <div>

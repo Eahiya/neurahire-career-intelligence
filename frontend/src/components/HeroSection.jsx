@@ -40,7 +40,7 @@ function RadarFloor() {
         position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)",
         width: "600px", height: "600px",
         background: "radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 60%)",
-        filter: "blur(40px)"
+        filter: "blur(20px)"
       }} />
     </div>
   );
@@ -166,7 +166,7 @@ function AnalyzingBar() {
       <motion.div
         animate={{ y: [0, -5, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
         style={{
-          background: "rgba(30, 27, 75, 0.8)", backdropFilter: "blur(16px)",
+          background: "rgba(30, 27, 75, 0.8)", backdropFilter: "blur(12px)",
           border: "1px solid rgba(99,102,241,0.3)", borderRadius: "999px",
           padding: "0.8rem 1.5rem", width: "100%",
           boxShadow: "0 12px 30px rgba(0,0,0,0.4), 0 0 20px rgba(99,102,241,0.2)",
@@ -195,7 +195,7 @@ function Scene3D() {
       {/* Container Frame */}
       <div style={{
         position: "absolute", inset: 0,
-        background: "rgba(15, 23, 42, 0.6)", backdropFilter: "blur(20px)",
+        background: "rgba(15, 23, 42, 0.6)", backdropFilter: "blur(12px)",
         border: "1px solid rgba(255,255,255,0.08)", borderRadius: "20px",
         boxShadow: "-30px 40px 80px rgba(0,0,0,0.8), inset 1px 1px 0 rgba(255,255,255,0.1)",
         display: "flex", overflow: "hidden", zIndex: 10

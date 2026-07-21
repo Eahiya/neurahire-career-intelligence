@@ -28,7 +28,7 @@
   --dsa-radius: 12px;
   --dsa-radius-sm: 8px;
   --dsa-font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-  --dsa-glass-blur: blur(16px);
+  --dsa-glass-blur: blur(12px);
   --dsa-ai-review-bg: rgba(168, 85, 247, 0.15);
   --dsa-ai-review-border: #a855f7;
 }

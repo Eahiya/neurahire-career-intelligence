@@ -102,8 +102,8 @@ const UnderDevelopmentModal = () => {
               position: absolute;
               inset: 0;
               background: rgba(10, 10, 12, 0.75);
-              backdrop-filter: blur(16px);
-              -webkit-backdrop-filter: blur(16px);
+              backdrop-filter: blur(12px);
+              -webkit-backdrop-filter: blur(12px);
             }
 
             .ud-modal-container {
@@ -173,7 +173,7 @@ const UnderDevelopmentModal = () => {
               position: absolute;
               inset: 0;
               background: linear-gradient(135deg, rgba(99, 102, 241, 0.4), rgba(168, 85, 247, 0.4));
-              filter: blur(24px);
+              filter: blur(16px);
               border-radius: 50%;
               animation: ud-pulse-glow 3s ease-in-out Infinity;
             }
