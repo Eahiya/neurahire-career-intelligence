@@ -450,29 +450,6 @@ export default function HeroSection() {
               </Link>
             </motion.div>
           </motion.div>
-
-          {/* Social Proof */}
-          <motion.div className="nh-hero-social" {...fadeUp(0.5, 30)} style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-            <div className="nh-hero-avatars" style={{ display: "flex", alignItems: "center" }}>
-              {[11, 12, 13, 14].map((id, index) => (
-                <img 
-                  key={id}
-                  src={`https://i.pravatar.cc/100?img=${id}`} 
-                  alt="User avatar"
-                  style={{
-                    width: "36px", height: "36px", borderRadius: "50%",
-                    border: "2px solid #060814",
-                    marginLeft: index === 0 ? "0" : "-12px",
-                    zIndex: 10 - index
-                  }}
-                />
-              ))}
-            </div>
-            <div className="nh-hero-social-text" style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ fontSize: "0.85rem", color: "#cbd5e1" }}>Trusted by 3,200+ professionals</span>
-              <span style={{ fontSize: "0.75rem", color: "#64748b" }}>from Meta, Google, Stripe & more</span>
-            </div>
-          </motion.div>
         </div>
 
         {/* ── Right Column: 3D Scene ── */}
