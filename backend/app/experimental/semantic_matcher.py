@@ -477,16 +477,10 @@ async def calculate_experimental_semantic_score(resume_text: str, job_descriptio
     
     JD_penalty = penalty_multiplier
 
-    # Print trace path to server logs
-    print(f"\n[SMART MATCH TRACE PATH]")
-    print(f"raw_similarity: {raw_similarity}")
-    print(f"role_score: {role_score}")
-    print(f"confidence_score: {confidence_score}")
-    print(f"density_penalty: {density_penalty}")
-    print(f"layout_penalty: {layout_penalty}")
-    print(f"JD_penalty: {JD_penalty}")
-    print(f"final_score: {score}")
-    print("------------------------\n")
+    logger.debug(
+        "Smart-match trace: raw_similarity=%s role=%s confidence=%s density=%s layout=%s jd=%s final=%s",
+        raw_similarity, role_score, confidence_score, density_penalty, layout_penalty, JD_penalty, score,
+    )
 
     if score < 31:
         confidence_level = "Low"

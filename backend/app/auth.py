@@ -32,18 +32,14 @@ def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode('utf-8'), salt).decode('utf-8')
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    # SECURITY: never log passwords or hashes here — credentials must not
+    # appear in application logs.
     try:
-        print(f"[DEBUG] verify_password called")
-        print(f"[DEBUG] plain_password: '{plain_password}'")
-        print(f"[DEBUG] hashed_password: '{hashed_password}'")
-        match = bcrypt.checkpw(
-            plain_password.encode('utf-8'), 
+        return bcrypt.checkpw(
+            plain_password.encode('utf-8'),
             hashed_password.encode('utf-8')
         )
-        print(f"[DEBUG] Match result: {match}")
-        return match
-    except Exception as e:
-        print(f"[DEBUG] verify_password Exception: {e}")
+    except Exception:
         return False
 
 # -------------------------

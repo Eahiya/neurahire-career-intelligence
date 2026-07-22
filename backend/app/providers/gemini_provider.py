@@ -1,6 +1,9 @@
 # backend/app/providers/gemini_provider.py
 import os
+import logging
 import google.generativeai as genai
+
+logger = logging.getLogger("neurahire.gemini")
 from typing import AsyncGenerator, Optional
 from app.providers.base_provider import BaseLLMProvider
 
@@ -46,7 +49,7 @@ class GeminiProvider(BaseLLMProvider):
             )
             return (response.text or "").strip()
         except Exception as e:
-            print(f"❌ GeminiProvider generate failed: {e}")
+            logger.warning(f"GeminiProvider generate failed: {e}")
             raise
 
     async def generate_stream(
