@@ -343,3 +343,76 @@ Format:
             "time_complexity": time_est,
             "space_complexity": space_est
         }
+
+
+async def generate_inline_code_review(
+    code: str,
+    language: str,
+    problem_title: str = "",
+    problem_description: str = "",
+) -> dict:
+    """
+    Real LLM-backed inline code review for the Playground's "AI Review" button.
+    Returns {"annotations": [{"line": int, "type": str, "message": str}], "summary": str}.
+    Raises on failure — callers surface an honest error (no canned annotations).
+    """
+    from app.services.llm_gateway import llm_gateway
+
+    numbered = "\n".join(
+        f"{i + 1}: {line}" for i, line in enumerate(code.split("\n")[:200])
+    )
+
+    prompt = f"""You are an elite competitive-programming code reviewer.
+Review the candidate's {language} solution below (line numbers are prefixed).
+
+Problem: {problem_title or "Unknown"}
+{("Description: " + problem_description[:800]) if problem_description else ""}
+
+Code:
+{numbered}
+
+Identify up to 4 of the MOST important, line-specific findings: complexity
+optimizations, bugs, unhandled edge cases, or meaningful idiom improvements.
+Only flag lines that actually exist in the code above, and make each message
+specific to the actual code on that line — never generic advice.
+
+Return STRICTLY a JSON object, no markdown fences:
+{{
+  "annotations": [
+    {{"line": 5, "type": "optimization" | "bug" | "edge-case" | "style", "message": "One or two specific sentences."}}
+  ],
+  "summary": "One-sentence overall verdict on the solution."
+}}
+"""
+
+    raw = await llm_gateway.generate(prompt=prompt, temperature=0.3)
+
+    text = raw.strip()
+    if "```json" in text:
+        text = text.split("```json")[1].split("```")[0].strip()
+    elif "```" in text:
+        text = text.split("```")[1].split("```")[0].strip()
+    start, end = text.find("{"), text.rfind("}")
+    if start != -1 and end != -1:
+        text = text[start:end + 1]
+    data = json.loads(text)
+
+    line_count = len(code.split("\n"))
+    annotations = []
+    for a in data.get("annotations", [])[:4]:
+        try:
+            line = int(a.get("line", 0))
+        except (TypeError, ValueError):
+            continue
+        message = str(a.get("message", "")).strip()
+        if 1 <= line <= line_count and message:
+            annotations.append({
+                "line": line,
+                "type": str(a.get("type", "style")),
+                "message": message,
+            })
+
+    return {
+        "annotations": annotations,
+        "summary": str(data.get("summary", "")).strip(),
+    }

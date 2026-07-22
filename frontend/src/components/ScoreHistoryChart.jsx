@@ -45,10 +45,11 @@ export default function ScoreHistoryChart({ records = [] }) {
     const [mounted, setMounted] = useState(false);
     useEffect(() => { setMounted(true); }, []);
 
-    // Build base chart data mapping multiple metrics
+    // Build base chart data mapping multiple metrics — real values only,
+    // no fabricated substitutes for missing scores.
     const baseData = records.map((r, i) => {
-        const atsVal = Math.round(r.ats_score || 55);
-        const matchVal = Math.round(r.ai_score || 60);
+        const atsVal = Math.round(Number(r.ats_score) || 0);
+        const matchVal = Math.round(Number(r.ai_score) || 0);
         const relVal = Math.round((atsVal + matchVal) / 2);
         
         return {
@@ -84,13 +85,13 @@ export default function ScoreHistoryChart({ records = [] }) {
         );
     }
 
-    // Delta calculations for narrative
-    const firstAts = data[0]?.["ATS Relevance"] || 50;
-    const lastAts = data[data.length - 1]?.["ATS Relevance"] || 50;
+    // Delta calculations for narrative — real values, no invented baselines.
+    const firstAts = data[0]?.["ATS Relevance"] ?? 0;
+    const lastAts = data[data.length - 1]?.["ATS Relevance"] ?? 0;
     const deltaATS = lastAts - firstAts;
 
-    const firstMatch = data[0]?.["Job-Match Accuracy"] || 50;
-    const lastMatch = data[data.length - 1]?.["Job-Match Accuracy"] || 50;
+    const firstMatch = data[0]?.["Job-Match Accuracy"] ?? 0;
+    const lastMatch = data[data.length - 1]?.["Job-Match Accuracy"] ?? 0;
     const deltaMatch = lastMatch - firstMatch;
 
     return (
@@ -202,13 +203,19 @@ export default function ScoreHistoryChart({ records = [] }) {
                 )}
             </div>
 
-            {/* Narrative Growth Insight Block */}
+            {/* Narrative Growth Insight Block — direction-aware, no fake positivity */}
             <div style={{ background: "rgba(99,102,241,0.04)", border: "1px solid rgba(99,102,241,0.1)", borderRadius: "16px", padding: "1.25rem", display: "flex", gap: "10px", alignItems: "flex-start" }}>
-                <span style={{ fontSize: "1.25rem" }}>📈</span>
+                <span style={{ fontSize: "1.25rem" }}>{deltaATS > 0 ? "📈" : deltaATS < 0 ? "📉" : "📊"}</span>
                 <div>
                     <h4 style={{ fontSize: "0.85rem", fontWeight: "700", color: "#fff", margin: "0 0 4px 0" }}>Narrative Growth Insight</h4>
                     <p style={{ margin: 0, fontSize: "0.78rem", color: "#a1a1aa", lineHeight: "1.45" }}>
-                        Your career profile has achieved an upward trajectory. <strong>ATS Relevance</strong> grew by {deltaATS >= 0 ? `+${deltaATS}%` : `${deltaATS}%`} over the selected timeframe, primarily driven by improved capabilities and alignment signals. Keep optimization variables active.
+                        {deltaATS > 0 ? (
+                            <>Your career profile is trending upward. <strong>ATS Relevance</strong> grew by +{deltaATS}% over the selected timeframe — keep the optimizations that got you here active.</>
+                        ) : deltaATS < 0 ? (
+                            <>Your <strong>ATS Relevance</strong> dropped by {deltaATS}% over the selected timeframe. Revisit your most recent resume changes — the earlier versions scored higher.</>
+                        ) : (
+                            <>Your <strong>ATS Relevance</strong> held steady over the selected timeframe. Try targeted keyword and impact-metric optimizations to push the score higher.</>
+                        )}
                     </p>
                 </div>
             </div>

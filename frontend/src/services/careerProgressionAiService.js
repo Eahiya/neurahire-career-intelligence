@@ -3,6 +3,8 @@ import { API_BASE } from "../config/api";
 import { getAuthHeaderOptional } from "../utils/apiClient";
 
 export async function fetchCareerHealth() {
+    // No fabricated 50/100 fallback — a failure returns null so the UI can
+    // show an honest "unavailable" state instead of a fake score.
     try {
         const response = await fetch(`${API_BASE}/api/career-progression/health`, {
             headers: getAuthHeaderOptional()
@@ -11,7 +13,7 @@ export async function fetchCareerHealth() {
         return await response.json();
     } catch (e) {
         console.error(e);
-        return { health_score: 50, breakdown: { ats: 50, completeness: 50, market_relevance: 50 } };
+        return null;
     }
 }
 

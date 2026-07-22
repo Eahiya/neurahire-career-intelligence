@@ -261,19 +261,12 @@ async def get_career_twin(
         response_text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
         return _extract_json(response_text)
     except Exception as e:
+        # No fabricated statistics: surface an honest error instead of fake twins data.
         logger.error(f"Error generating twin: {e}")
-        # Return fallback mock if LLM fails
-        return {
-            "twinsCount": 784,
-            "baseRole": candidate_role,
-            "targetRole": target_role if target_role else f"Senior {candidate_role}",
-            "topSkillsAcquired": ["Next.js", "System Design", "GraphQL"] if not candidate_skills else candidate_skills[:3],
-            "averageSalaryIncrease": "$28,500",
-            "insights": [
-                "82% of your twins completed a System Design mock interview before receiving an offer.",
-                "Twins who added modern frameworks to their skills section saw a 45% higher recruiter response rate."
-            ]
-        }
+        raise HTTPException(
+            status_code=503,
+            detail="Couldn't generate your career twin analysis right now. Please try again.",
+        )
 
 @router.get("/constellation")
 async def get_career_constellation(
@@ -311,23 +304,9 @@ async def get_career_constellation(
         response_text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
         return _extract_json(response_text)
     except Exception as e:
+        # No fabricated skill graph: surface an honest error instead of a canned map.
         logger.error(f"Error generating constellation: {e}")
-        # Return fallback mock if LLM fails
-        return {
-          "nodes": [
-            {"id": "You", "group": 1, "val": 20, "color": "#6366f1"},
-            {"id": "React", "group": 2, "val": 10, "color": "#10b981"},
-            {"id": "Node.js", "group": 2, "val": 10, "color": "#10b981"},
-            {"id": "Senior Engineer", "group": 3, "val": 25, "color": "#f59e0b"},
-            {"id": "Docker", "group": 4, "val": 8, "color": "#ef4444"},
-            {"id": "AWS", "group": 4, "val": 8, "color": "#ef4444"}
-          ],
-          "links": [
-            {"source": "You", "target": "React"},
-            {"source": "You", "target": "Node.js"},
-            {"source": "React", "target": "Senior Engineer"},
-            {"source": "Node.js", "target": "Senior Engineer"},
-            {"source": "Docker", "target": "Senior Engineer"},
-            {"source": "AWS", "target": "Senior Engineer"}
-          ]
-        }
+        raise HTTPException(
+            status_code=503,
+            detail="Couldn't generate your skill constellation right now. Please try again.",
+        )

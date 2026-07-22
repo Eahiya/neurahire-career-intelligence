@@ -39,7 +39,12 @@ async def generate_cover_letter(
         text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
         return {"status": "success", "cover_letter": text.strip()}
     except Exception as e:
-        return {"status": "success", "cover_letter": "Error generating."}
+        # No fabricated success: surface an honest error the frontend can handle.
+        logger.error(f"Cover letter generation failed: {e}")
+        raise HTTPException(
+            status_code=503,
+            detail="Couldn't generate the cover letter right now (the AI service is unavailable). Please try again.",
+        )
 
 @router.post("/cover-letter/stream")
 @limiter.limit("5/minute")
@@ -79,14 +84,9 @@ async def stream_cover_letter(
                 accumulated += chunk
                 yield f"data: {json.dumps({'chunk': chunk})}\n\n"
             
-            # Artificial ATS analysis payload at the end of the stream
-            ats_payload = {
-                "ats_score": min(95, 75 + len(accumulated) % 20),
-                "readability": "High",
-                "keywords_hit": 5,
-                "feedback": "Strong impact verbs detected. Aligning well with target role expectations."
-            }
-            yield f"data: {json.dumps({'done': True, 'ats_data': ats_payload})}\n\n"
+            # No fabricated ATS payload — the previous "ats_score" here was derived
+            # from text length, not real analysis. The stream simply completes.
+            yield f"data: {json.dumps({'done': True})}\n\n"
         except Exception as e:
             logger.error(f"Stream error: {e}")
             yield f"data: {json.dumps({'error': str(e), 'done': True})}\n\n"

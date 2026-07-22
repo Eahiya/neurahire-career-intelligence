@@ -4,8 +4,11 @@
 # =========================================
 
 import re
+import logging
 from typing import Dict, Any
 from statistics import mean
+
+logger = logging.getLogger("neurahire.resume_scoring")
 
 from .ats_score import calculate_ats_score
 from .similarity import calculate_similarity, detect_role_from_text, calculate_role_evidence, normalize_role_title, are_roles_adjacent
@@ -257,20 +260,11 @@ def resume_scoring_pipeline(resume_text: str, job_text: str) -> Dict[str, Any]:
         if are_roles_adjacent(detected_role, fallback_role):
             role_overlap_score = 20.0
 
-    print("=========================================")
-    print("[DEBUG] SMART MATCH ROLE ONTOLOGY DEBUG LOG")
-    print(f"  normalized_role: {normalize_role_title(detected_role)}")
-    print(f"  fallback_role: {fallback_role}")
-    print(f"  taxonomy_source: {taxonomy_src}")
-    print(f"  matched_skills: {matched_skills}")
-    print(f"  role_overlap_score: {role_overlap_score}")
-    print(f"  raw_similarity: {similarity_score}")
-    print(f"  final_score: {final_score}")
-    print("--- Ontology Path Trace ---")
-    print(f"Detected: {detected_role}")
-    print(f"Normalized: {normalize_role_title(detected_role)}")
-    print(f"Alternative Fallback: {fallback_role}")
-    print("=========================================")
+    logger.debug(
+        "Smart-match ontology: role=%s fallback=%s taxonomy=%s overlap=%s similarity=%s final=%s",
+        normalize_role_title(detected_role), fallback_role, taxonomy_src,
+        role_overlap_score, similarity_score, final_score,
+    )
 
     return {
         "ats_score": int(round(ats_score)),

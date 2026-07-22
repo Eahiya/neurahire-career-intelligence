@@ -141,21 +141,12 @@ Rules:
             
         return json.loads(text)
     except Exception as e:
+        # No fabricated 50/50/50 scores: surface an honest error instead.
         logger.error(f"Error in recruiter critique LLM call: {e}")
-        # Fallback to deterministic basic response if LLM fails
-        return {
-            "overall_score": 50,
-            "hierarchy_score": 50,
-            "brevity_score": 50,
-            "insights": [
-                {
-                    "type": "friction",
-                    "title": "Analysis Unavailable",
-                    "description": "The AI recruiter model is temporarily offline.",
-                    "action": "Try again in a few moments."
-                }
-            ]
-        }
+        raise HTTPException(
+            status_code=503,
+            detail="The AI recruiter critique is temporarily unavailable. Please try again.",
+        )
 
 from fastapi import UploadFile, File
 from app.services.resume_parser import extract_text_from_pdf

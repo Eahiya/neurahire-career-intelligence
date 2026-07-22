@@ -649,7 +649,7 @@ export default function CareerProfile() {
                 <h2 style={{ color: "#fff", fontSize: "1.5rem", fontWeight: "700", margin: 0, letterSpacing: "-0.01em" }}>Market Intelligence Tracker</h2>
               </div>
               <p style={{ color: "#71717a", fontSize: "0.95rem", marginTop: "0.25rem" }}>
-                Real-time competitive analytics mapping your verified competencies against current external market demands.
+                Your verified competencies mapped against a curated market-demand snapshot for your target role.
               </p>
             </div>
             {marketIntel && (
@@ -663,12 +663,15 @@ export default function CareerProfile() {
                 fontWeight: "700" 
               }}>
                 📈 {marketIntel.demand_signal} Demand
+                <span style={{ display: "block", fontSize: "0.62rem", fontWeight: "500", color: "#64748b", marginTop: "2px" }}>
+                  Curated snapshot — not live data
+                </span>
               </span>
             )}
           </div>
 
           {marketLoading ? (
-            <div style={{ padding: "2rem", textAlign: "center", color: "#71717a" }}>Fetching active market demand indexes...</div>
+            <div style={{ padding: "2rem", textAlign: "center", color: "#71717a" }}>Loading market snapshot...</div>
           ) : !marketIntel ? (
             <div style={{ padding: "2rem", textAlign: "center", color: "#71717a", background: "rgba(255,255,255,0.01)", borderRadius: "16px", border: "1px solid rgba(255,255,255,0.03)" }}>
               Define your career goals or upload your resume to enable competitive market intelligence tracking.

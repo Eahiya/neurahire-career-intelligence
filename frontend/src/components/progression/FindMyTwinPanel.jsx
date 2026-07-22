@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Users, ArrowRight, Zap, Target, BookOpen, ChevronRight } from 'lucide-react';
+import { Users, Zap, Target } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { fetchTwinData } from '../../services/careerProgressionAiService';
 
@@ -10,23 +10,9 @@ export default function FindMyTwinPanel() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // No fabricated fallback: a failed fetch shows an honest unavailable state.
     fetchTwinData().then(res => {
-      if (res) {
-        setData(res);
-      } else {
-        // Fallback if failed
-        setData({
-          twinsCount: 784,
-          baseRole: "Mid-Level Engineer",
-          targetRole: "Senior Frontend Engineer",
-          topSkillsAcquired: ["Next.js", "System Design", "GraphQL"],
-          averageSalaryIncrease: "$28,500",
-          insights: [
-            "82% of your twins completed a System Design mock interview before receiving an offer.",
-            "Twins who added 'Next.js' to their skills section saw a 45% higher recruiter response rate."
-          ]
-        });
-      }
+      setData(res || null);
       setLoading(false);
     });
   }, []);
@@ -35,6 +21,17 @@ export default function FindMyTwinPanel() {
     return (
       <div style={{ background: "rgba(15, 23, 42, 0.6)", borderRadius: "16px", padding: "1.5rem", border: "1px solid rgba(255,255,255,0.05)", display: "flex", justifyContent: "center", alignItems: "center", minHeight: "200px" }}>
         <div className="ds-spinner" style={{ width: 24, height: 24 }} />
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div style={{ background: "rgba(15, 23, 42, 0.6)", borderRadius: "16px", padding: "1.5rem", border: "1px solid rgba(255,255,255,0.05)", minHeight: "200px", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: "0.75rem", textAlign: "center" }}>
+        <Users size={20} color="#64748b" />
+        <p style={{ fontSize: "0.85rem", color: "var(--text-3)", margin: 0, lineHeight: 1.5 }}>
+          Career twin analysis is unavailable right now.<br />Refresh to try again.
+        </p>
       </div>
     );
   }
@@ -89,11 +86,6 @@ export default function FindMyTwinPanel() {
           </div>
         ))}
       </div>
-
-      <button style={{ marginTop: "1.5rem", width: "100%", padding: "10px", background: "transparent", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", color: "var(--text-1)", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: "0.85rem", cursor: "pointer", transition: "all 0.2s" }} onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.05)"} onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-        <BookOpen size={14} />
-        View Twin Resumes
-      </button>
 
     </motion.div>
   );

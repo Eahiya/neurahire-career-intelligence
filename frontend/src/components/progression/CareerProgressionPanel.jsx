@@ -65,11 +65,16 @@ export default function CareerProgressionPanel() {
                         {loadingHealth ? (
                             <div style={{ width: "80px", height: "48px", background: "rgba(255,255,255,0.05)", borderRadius: "8px", animation: "pulse 2s infinite" }} />
                         ) : (
-                            <span style={{ fontSize: "3rem", fontWeight: "800", color: "#fff", letterSpacing: "-0.05em", lineHeight: "1" }}>{healthScore}</span>
+                            <span style={{ fontSize: "3rem", fontWeight: "800", color: health ? "#fff" : "#64748b", letterSpacing: "-0.05em", lineHeight: "1" }}>{health ? healthScore : "—"}</span>
                         )}
                         <span style={{ color: "#94a3b8", fontSize: "0.9rem" }}>/ 100</span>
                     </div>
-                    {!loadingHealth && (
+                    {!loadingHealth && !health && (
+                        <p style={{ marginTop: "0.75rem", fontSize: "0.75rem", color: "#94a3b8" }}>
+                            Health score unavailable right now — refresh to retry.
+                        </p>
+                    )}
+                    {!loadingHealth && health && (
                         <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
                             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", color: "#cbd5e1" }}>
                                 <span>Market Relevance</span>

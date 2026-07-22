@@ -386,52 +386,60 @@ export default function DSAPlayground() {
     }
   };
 
-  const handleAIReview = () => {
+  const handleAIReview = async () => {
+    // Real AI review via the backend LLM — no canned annotations.
     if (!editorRef.current || !monacoRef.current) return;
-    
+
     setIsReviewing(true);
-    // Clear existing decorations
     if (decoRef.current) {
       decoRef.current.clear();
     }
 
-    // Simulate API delay
-    setTimeout(() => {
-      const monaco = monacoRef.current;
-      const editor = editorRef.current;
-      
-      const linesCount = editor.getModel().getLineCount();
-      const mockLine1 = Math.min(3, linesCount);
-      const mockLine2 = Math.min(7, linesCount);
-
-      const decorations = [
-        {
-          range: new monaco.Range(mockLine1, 1, mockLine1, 1),
-          options: {
-            isWholeLine: true,
-            className: 'dsa-ai-inline-review',
-            hoverMessage: { value: '🤖 **AI Optimization**\n\nThis section could be optimized from O(N^2) to O(N) using a Hash Map.' }
-          }
-        }
-      ];
-      
-      if (mockLine2 > mockLine1) {
-        decorations.push({
-          range: new monaco.Range(mockLine2, 1, mockLine2, 1),
-          options: {
-            isWholeLine: true,
-            className: 'dsa-ai-inline-review',
-            hoverMessage: { value: '💡 **AI Tip**\n\nConsider checking edge cases here (e.g. empty arrays or null values).' }
-          }
-        });
+    try {
+      const resp = await fetch(`${API_BASE}/api/dsa/ai-review`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${user.token}` },
+        body: JSON.stringify({ slug: problem?.slug || null, language, code }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data.detail || "AI review failed.");
       }
 
+      const monaco = monacoRef.current;
+      const editor = editorRef.current;
+      const linesCount = editor.getModel().getLineCount();
+
+      const typeIcon = { optimization: "🤖", bug: "🐛", "edge-case": "💡", style: "✨" };
+      const annotations = (data.review?.annotations || []).filter(
+        (a) => a.line >= 1 && a.line <= linesCount
+      );
+
+      if (annotations.length === 0) {
+        alert(data.review?.summary || "AI review found no line-specific issues in your solution.");
+        return;
+      }
+
+      const decorations = annotations.map((a) => ({
+        range: new monaco.Range(a.line, 1, a.line, 1),
+        options: {
+          isWholeLine: true,
+          className: "dsa-ai-inline-review",
+          hoverMessage: { value: `${typeIcon[a.type] || "🤖"} **AI ${a.type || "review"}**\n\n${a.message}` },
+        },
+      }));
+
       decoRef.current = editor.createDecorationsCollection(decorations);
+      alert(
+        `AI Review complete — ${annotations.length} finding${annotations.length > 1 ? "s" : ""}. ` +
+        `Hover over the highlighted lines in the editor.` +
+        (data.review?.summary ? `\n\n${data.review.summary}` : "")
+      );
+    } catch (err) {
+      alert(err.message || "AI review is temporarily unavailable. Please try again.");
+    } finally {
       setIsReviewing(false);
-      
-      // Toast or simple notification
-      alert("AI Review complete! Hover over the highlighted lines in the editor.");
-    }, 1500);
+    }
   };
 
   const handleStartInterview = () => {

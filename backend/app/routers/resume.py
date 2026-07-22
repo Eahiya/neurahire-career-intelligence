@@ -82,29 +82,6 @@ def _sanitize(obj: dict) -> dict:
     }
 
 
-def _fallback_response(name: str, role: str, tone: str) -> dict:
-    """Offline fallback when external services are fully offline."""
-    role_display = role or "Candidate"
-    return {
-        "summary": (
-            f"{name or 'The candidate'} — Results-driven {role_display} "
-            f"with a focus on delivering measurable outcomes and clear communication."
-        ),
-        "skills": ["Communication", "Problem Solving", "Teamwork"],
-        "expBullets": [
-            "Improved an end-to-end project with measurable outcomes.",
-            "Collaborated a prototype and refined it based on feedback.",
-            "Delivered collaboration across teams effectively.",
-        ],
-        "tips": [
-            "Add measurable impact (%, time saved, revenue).",
-            "Start bullets with strong action verbs.",
-            "Mix hard and soft skills effectively.",
-            "Keep projects concise and result-oriented.",
-        ],
-    }
-
-
 # ─── SSE Streaming Endpoint ────────────────────
 @router.post("/ai-stream")
 async def ai_stream(data: ResumeInput):
@@ -166,10 +143,10 @@ async def ai_stream(data: ResumeInput):
                 })
 
         except Exception as e:
+            # No fabricated resume content: signal an honest failure the client
+            # surfaces as "generation unavailable" instead of fake AI output.
             logger.error(f"❌ Centralized streaming router error: {e}")
-            # Fallback on error
-            fallback = _fallback_response(data.name, data.role, data.tone)
-            yield sse({"result": fallback, "done": True})
+            yield sse({"error": "AI generation is temporarily unavailable. Please try again.", "done": True})
 
     return StreamingResponse(
         event_generator(),

@@ -7,19 +7,19 @@ MARKET_DEMAND_DB = {
     "AI Engineer": {
         "trending_skills": ["Python", "LLMs", "Vector DB", "RAG", "PyTorch", "Transformers"],
         "emerging_technologies": ["LangChain", "LlamaIndex", "Fine-tuning", "vLLM", "DeepSeek"],
-        "demand_signal": "Extremely High (+142% YoY)",
+        "demand_signal": "Extremely High",
         "career_signal": "Demand for Data Analytics + AI skills rising rapidly in AI engineering tracks."
     },
     "Data Analyst": {
         "trending_skills": ["SQL", "Power BI", "Tableau", "Statistics", "Python", "Excel"],
         "emerging_technologies": ["dbt", "Snowflake", "BigQuery", "Looker", "AI Data Copilots"],
-        "demand_signal": "Very High (+48% YoY)",
+        "demand_signal": "Very High",
         "career_signal": "Demand for Data Analytics + AI skills rising rapidly, particularly SQL with LLM tools."
     },
     "Backend Developer": {
         "trending_skills": ["FastAPI", "Docker", "PostgreSQL", "Python", "Redis", "gRPC"],
         "emerging_technologies": ["Kubernetes", "Kafka", "Serverless", "GraphQL", "Supabase"],
-        "demand_signal": "Stable High (+28% YoY)",
+        "demand_signal": "Stable High",
         "career_signal": "Async API frameworks like FastAPI and container orchestration are in critical demand."
     }
 }
@@ -27,13 +27,14 @@ MARKET_DEMAND_DB = {
 DEFAULT_FALLBACK = {
     "trending_skills": ["Python", "SQL", "Docker", "FastAPI", "Cloud Infrastructure"],
     "emerging_technologies": ["AI Integrations", "Snowflake", "Kubernetes", "Vector Indexes"],
-    "demand_signal": "Growing (+35% YoY)",
+    "demand_signal": "Growing",
     "career_signal": "General demand for cloud-capable AI integrations and automation is rising across all developer tracks."
 }
 
 def resolve_target_demand(target_role: str) -> dict:
     """
-    Matches the user target role to mock market intelligence database using a clean regex lookup.
+    Matches the user target role against a CURATED (static, hand-maintained)
+    market-demand snapshot — not a live market-data feed.
     """
     if not target_role:
         return DEFAULT_FALLBACK
@@ -50,8 +51,10 @@ def resolve_target_demand(target_role: str) -> dict:
 
 def get_market_intelligence(user_id: int, db: Session) -> dict:
     """
-    Compares user profile skills vs live market demand datasets.
-    Calculates dynamic opportunity matching scores, gaps, and signals.
+    Compares the user's real profile skills against a curated market-demand
+    snapshot. Skill matching, gaps, and the opportunity score are computed from
+    real user data; the demand/trend labels are curated editorial content
+    (disclosed via data_source below), not live market statistics.
     """
     # 1. Fetch user skills
     user_skills = set()
@@ -127,5 +130,8 @@ def get_market_intelligence(user_id: int, db: Session) -> dict:
         "emerging_technologies": emerg_techs,
         "strong_skills": strong_in,
         "market_gaps": market_gaps,
-        "opportunity_score": opportunity_score
+        "opportunity_score": opportunity_score,
+        # Disclosed to the UI: trend labels come from a curated snapshot,
+        # not a live market-data API.
+        "data_source": "curated_snapshot"
     }

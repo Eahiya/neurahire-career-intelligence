@@ -108,7 +108,17 @@ async def create_checkout_session(
     """
     stripe = _get_stripe()
     if not stripe:
-        logger.warning(f"Mock Checkout Mode: Stripe missing. Upgrading user {user.id} to {plan} instantly.")
+        # Fail closed: without Stripe configured, checkout must NOT silently
+        # grant a paid tier. Local dev can explicitly opt in to mock checkout
+        # with ALLOW_MOCK_CHECKOUT=true.
+        import os
+        if os.getenv("ALLOW_MOCK_CHECKOUT", "").lower() != "true":
+            logger.error(
+                "Checkout requested but Stripe is not configured. Failing closed "
+                "(set ALLOW_MOCK_CHECKOUT=true only for local development)."
+            )
+            return None
+        logger.warning(f"Mock Checkout Mode (ALLOW_MOCK_CHECKOUT=true): upgrading user {user.id} to {plan} without payment.")
         user.subscription_tier = plan
         user.subscription_status = "active"
         user.subscription_id = f"mock_sub_{plan}_{int(datetime.now().timestamp())}"

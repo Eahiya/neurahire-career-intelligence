@@ -16,7 +16,11 @@ from app.database import get_db
 from app.auth import get_current_user
 from app.db.models import DSAProblem, DSASubmission, DSAProfile
 from app.services.dsa_execution_service import run_test_cases
-from app.services.dsa_intelligence_service import generate_coding_intelligence_report, analyze_code_complexity
+from app.services.dsa_intelligence_service import (
+    generate_coding_intelligence_report,
+    analyze_code_complexity,
+    generate_inline_code_review,
+)
 from app.limiter_config import limiter
 
 logger = logging.getLogger("neurahire.dsa")
@@ -362,6 +366,50 @@ def get_problem_submissions(
             for s in submissions
         ],
     }
+
+
+class AIReviewRequest(BaseModel):
+    slug: Optional[str] = None
+    language: str
+    code: str
+
+
+@router.post("/ai-review")
+@limiter.limit("10/minute")
+async def ai_code_review(
+    request: Request,
+    body: AIReviewRequest,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    """
+    Real LLM-backed inline code review: returns line-anchored annotations for
+    the editor. No canned/fake annotations — failures return an honest error.
+    """
+    if not body.code.strip():
+        raise HTTPException(status_code=400, detail="Code is required for review.")
+
+    problem_title, problem_description = "", ""
+    if body.slug:
+        problem = db.query(DSAProblem).filter(DSAProblem.slug == body.slug).first()
+        if problem:
+            problem_title = problem.title or ""
+            problem_description = problem.description or ""
+
+    try:
+        review = await generate_inline_code_review(
+            code=body.code,
+            language=body.language,
+            problem_title=problem_title,
+            problem_description=problem_description,
+        )
+        return {"status": "success", "review": review}
+    except Exception as e:
+        logger.error(f"AI review failed: {e}")
+        raise HTTPException(
+            status_code=503,
+            detail="AI review is temporarily unavailable. Please try again.",
+        )
 
 
 @router.post("/analyze-complexity")

@@ -16,7 +16,6 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
     // Core state
     const [content, setContent] = useState("");
     const [isGenerating, setIsGenerating] = useState(false);
-    const [atsData, setAtsData] = useState(null);
     const [copied, setCopied] = useState(false);
 
     // AI Rewrite State
@@ -86,9 +85,6 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                             if (data.error) throw new Error(data.error);
                             if (data.chunk) {
                                 setContent((prev) => prev + data.chunk);
-                            }
-                            if (data.ats_data) {
-                                setAtsData(data.ats_data);
                             }
                         } catch (e) {
                             console.error("Stream parse error", e);
@@ -291,42 +287,29 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                         </div>
                     </div>
 
-                    {/* RIGHT COLUMN: INTELLIGENCE */}
+                    {/* RIGHT COLUMN: WRITING GUIDANCE (static tips — clearly not an
+                        analysis of this letter; the previous "ATS Compatibility"
+                        score here was fabricated and has been removed) */}
                     <div className="ws-intel-col">
                         <div className="ws-intel-header">
                             <ShieldCheck size={16} className="text-indigo-400" />
-                            <h3>Recruiter Intelligence</h3>
+                            <h3>Cover Letter Checklist</h3>
                         </div>
 
-                        {atsData ? (
-                            <motion.div className="ws-intel-content" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                                <div className="ws-score-ring">
-                                    <div className="ws-ring-val">{atsData.ats_score}</div>
-                                    <div className="ws-ring-lbl">ATS Compatibility</div>
-                                </div>
-
-                                <div className="ws-intel-metrics">
-                                    <div className="ws-metric">
-                                        <span>Readability Index</span>
-                                        <strong className="text-emerald-400">{atsData.readability}</strong>
-                                    </div>
-                                    <div className="ws-metric">
-                                        <span>Keywords Matched</span>
-                                        <strong className="text-indigo-400">{atsData.keywords_hit} Core Terms</strong>
-                                    </div>
-                                </div>
-
-                                <div className="ws-coaching-box">
-                                    <h4><Activity size={14}/> Strategic Analysis</h4>
-                                    <p>{atsData.feedback}</p>
-                                </div>
-                            </motion.div>
-                        ) : (
-                            <div className="ws-intel-empty">
-                                <div className="ws-radar-spinner" />
-                                <p>Awaiting document synthesis to run ATS diagnostics.</p>
+                        <div className="ws-intel-content">
+                            <div className="ws-coaching-box">
+                                <h4><Activity size={14}/> Before you send</h4>
+                                <p>Open with the company's name and the exact role title — generic openers get skimmed past.</p>
                             </div>
-                        )}
+                            <div className="ws-coaching-box">
+                                <h4><Activity size={14}/> Show, don't claim</h4>
+                                <p>Back each strength with one concrete, quantified example pulled from your resume.</p>
+                            </div>
+                            <div className="ws-coaching-box">
+                                <h4><Activity size={14}/> Keep it tight</h4>
+                                <p>Three to four short paragraphs. End with a confident, specific call to action.</p>
+                            </div>
+                        </div>
                     </div>
 
                 </div>

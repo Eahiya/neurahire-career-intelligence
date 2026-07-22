@@ -11,30 +11,9 @@ export default function CareerConstellation() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // No fabricated fallback graph: a failed fetch shows an honest unavailable state.
     fetchConstellationData().then(res => {
-      if (res) {
-        setData(res);
-      } else {
-        // Fallback
-        setData({
-          nodes: [
-            { id: 'You', group: 1, val: 20, color: '#6366f1' },
-            { id: 'React', group: 2, val: 10, color: '#10b981' },
-            { id: 'Node.js', group: 2, val: 10, color: '#10b981' },
-            { id: 'Senior Engineer', group: 3, val: 25, color: '#f59e0b' },
-            { id: 'Docker', group: 4, val: 8, color: '#ef4444' },
-            { id: 'AWS', group: 4, val: 8, color: '#ef4444' }
-          ],
-          links: [
-            { source: 'You', target: 'React' },
-            { source: 'You', target: 'Node.js' },
-            { source: 'React', target: 'Senior Engineer' },
-            { source: 'Node.js', target: 'Senior Engineer' },
-            { source: 'Docker', target: 'Senior Engineer' },
-            { source: 'AWS', target: 'Senior Engineer' }
-          ]
-        });
-      }
+      setData(res || null);
       setLoading(false);
     });
   }, []);
@@ -109,6 +88,13 @@ export default function CareerConstellation() {
       {loading ? (
         <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
           <div className="ds-spinner" style={{ width: 32, height: 32 }} />
+        </div>
+      ) : !data ? (
+        <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '0.75rem', textAlign: 'center' }}>
+          <Target size={22} color="#64748b" />
+          <p style={{ fontSize: '0.85rem', color: '#94a3b8', margin: 0, lineHeight: 1.5 }}>
+            Skill constellation is unavailable right now.<br />Refresh to try again.
+          </p>
         </div>
       ) : (
         <ForceGraph2D
