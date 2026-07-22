@@ -25,6 +25,7 @@ export default function InterviewSessionStep({
   
   // Real Computer Vision Telemetry (MediaPipe)
   const [behavioralStats, setBehavioralStats] = useState({ eyeContact: 92, posture: 88, microExpression: 85 });
+  const [showGuidelines, setShowGuidelines] = useState(false);
   const cumulativeStats = useRef({ eyeContact: 0, posture: 0, microExpression: 0, count: 0 });
   const faceLandmarkerRef = useRef(null);
   const animationRef = useRef(null);
@@ -237,13 +238,18 @@ export default function InterviewSessionStep({
               </div>
             </div>
             
-            <div className="aii-need-help">
+            <button
+              type="button"
+              className="aii-need-help"
+              onClick={() => setShowGuidelines(true)}
+              style={{ cursor: "pointer", width: "100%", textAlign: "left", font: "inherit", color: "inherit" }}
+            >
               <FileText size={16} className="help-icon" />
               <div>
                 <strong>Need help?</strong>
                 <p>View interview guidelines</p>
               </div>
-            </div>
+            </button>
           </div>
 
           {/* Candidate PiP */}
@@ -381,6 +387,44 @@ export default function InterviewSessionStep({
         </div>
 
       </div>
+
+      {/* Interview guidelines modal — opened by the "Need help?" button */}
+      {showGuidelines && (
+        <div
+          onClick={() => setShowGuidelines(false)}
+          style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", padding: "1.5rem" }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-label="Interview guidelines"
+            style={{ maxWidth: "560px", width: "100%", maxHeight: "80vh", overflowY: "auto", background: "#12131c", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "20px", padding: "1.75rem" }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
+              <h3 style={{ margin: 0, color: "#f8fafc", fontSize: "1.15rem", fontWeight: 800, display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <FileText size={18} style={{ color: "#818cf8" }} /> Interview guidelines
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowGuidelines(false)}
+                aria-label="Close guidelines"
+                style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)", color: "#e2e8f0", width: 32, height: 32, borderRadius: "50%", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1rem", lineHeight: 1 }}
+              >
+                ✕
+              </button>
+            </div>
+
+            <ol style={{ margin: 0, paddingLeft: "1.2rem", display: "flex", flexDirection: "column", gap: "0.85rem", color: "#cbd5e1", fontSize: "0.9rem", lineHeight: 1.55 }}>
+              <li><strong style={{ color: "#f8fafc" }}>Answering.</strong> Type your response, or use Start Voice Input to dictate it — your speech is transcribed into the response box. Press Enter or Send to submit.</li>
+              <li><strong style={{ color: "#f8fafc" }}>The interviewer.</strong> The AI replies in text and voice, and asks follow-ups based on what you actually said — treat it like a real conversation.</li>
+              <li><strong style={{ color: "#f8fafc" }}>Live evaluation.</strong> Each answer is scored in the background (confidence, clarity, technical depth). Scores appear in the intelligence panel on the right.</li>
+              <li><strong style={{ color: "#f8fafc" }}>Presence tracking.</strong> Your camera feed is analyzed locally in your browser for eye contact, steadiness, and expressions — these feed the physical-presence section of your report.</li>
+              <li><strong style={{ color: "#f8fafc" }}>Structure your answers.</strong> Use STAR — Situation, Task, Action, Result — and quantify outcomes wherever you can. Filler words ("um", "like") are counted, so pause instead.</li>
+              <li><strong style={{ color: "#f8fafc" }}>Finishing.</strong> Click End Assessment anytime — your full intelligence report is generated from the complete transcript.</li>
+            </ol>
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 }

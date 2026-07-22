@@ -293,6 +293,11 @@
   margin-top: 2px;
 }
 
+/* "Need help?" card is a real <button> now — keep it a card, not a pill */
+.aii-app-container .aii-need-help {
+  border-radius: 12px !important;
+}
+
 /* Config controls — mobile: two columns instead of squeezing four across */
 @media (max-width: 768px) {
   .aii-app-container .aii-pill-group,
