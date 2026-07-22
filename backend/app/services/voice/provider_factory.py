@@ -15,9 +15,19 @@ def get_voice_provider() -> BaseVoiceProvider:
     Gracefully degrades to MockProvider if Azure is unavailable or errors out.
     """
     global _PROVIDER_INSTANCE
-    
+
     if _PROVIDER_INSTANCE is not None:
         return _PROVIDER_INSTANCE
+
+    # Highest priority: ElevenLabs (premium voices, internal edge-tts fallback)
+    if os.environ.get("ELEVENLABS_API_KEY"):
+        try:
+            from app.services.voice.elevenlabs_provider import ElevenLabsProvider
+            _PROVIDER_INSTANCE = ElevenLabsProvider()
+            logger.info("Successfully initialized ElevenLabsProvider (primary voice).")
+            return _PROVIDER_INSTANCE
+        except Exception as e:
+            logger.error(f"Failed to initialize ElevenLabsProvider, trying next provider: {e}")
 
     if os.environ.get("OPENROUTER_API_KEY"):
         try:

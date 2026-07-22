@@ -38,6 +38,10 @@ class Settings(BaseModel):
 
     LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "openrouter")
 
+    # ElevenLabs TTS — premium interviewer voices (falls back to edge-tts)
+    ELEVENLABS_API_KEY: Optional[str] = os.getenv("ELEVENLABS_API_KEY")
+    ELEVENLABS_MODEL: str = os.getenv("ELEVENLABS_MODEL", "eleven_flash_v2_5")
+
     # Live job search (JSearch via OpenWeb Ninja) — powers real Opportunities listings
     OPENWEBNINJA_API_KEY: Optional[str] = os.getenv("OPENWEBNINJA_API_KEY")
     JSEARCH_URL: str = os.getenv("JSEARCH_URL", "https://api.openwebninja.com/jsearch/search-v2")

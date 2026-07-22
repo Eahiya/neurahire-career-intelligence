@@ -2,7 +2,8 @@ from typing import TypedDict, Optional
 
 class PersonaConfig(TypedDict):
     """Configuration for a Recruiter Persona's voice characteristics."""
-    voice: str
+    voice: str          # Azure/edge-tts fallback voice name
+    eleven_voice: str   # ElevenLabs premade voice ID (primary provider)
     style: str
     rate: str
     pitch: str
