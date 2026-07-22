@@ -440,119 +440,26 @@ ${user?.name || "NeuraHire Candidate"}`;
       <main style={{ maxWidth: "1280px", margin: "0 auto" }}>
         
         {/* ── WORKSPACE TAB SWITCHER ── */}
-        <section className="opps-tabs-container" style={{ display: "flex", borderBottom: "1px solid rgba(255,255,255,0.08)", marginBottom: "2.5rem", gap: "2rem", overflowX: "auto" }}>
-          <button
-            onClick={() => setActiveTab("matches")}
-            style={{
-              background: "none",
-              border: "none",
-              borderBottom: activeTab === "matches" ? "3px solid #818cf8" : "3px solid transparent",
-              color: activeTab === "matches" ? "#fff" : "#71717a",
-              paddingBottom: "1rem",
-              fontSize: "1.05rem",
-              fontWeight: "700",
-              cursor: "pointer",
-              transition: "all 0.2s ease",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              whiteSpace: "nowrap"
-            }}
-          >
-            <Zap size={17} style={{ color: activeTab === "matches" ? "#818cf8" : "#71717a" }} />
-            AI Compatibility Matches
-          </button>
-
-          <button
-            onClick={() => setActiveTab("tracker")}
-            style={{
-              background: "none",
-              border: "none",
-              borderBottom: activeTab === "tracker" ? "3px solid #818cf8" : "3px solid transparent",
-              color: activeTab === "tracker" ? "#fff" : "#71717a",
-              paddingBottom: "1rem",
-              fontSize: "1.05rem",
-              fontWeight: "700",
-              cursor: "pointer",
-              transition: "all 0.2s ease",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              whiteSpace: "nowrap"
-            }}
-          >
-            <ClipboardList size={17} style={{ color: activeTab === "tracker" ? "#818cf8" : "#71717a" }} />
-            My Application Tracker
-            {trackedOpps.length > 0 && (
-              <span style={{ 
-                background: "rgba(129, 140, 248, 0.15)", 
-                color: "#c7d2fe", 
-                fontSize: "0.75rem", 
-                padding: "0.1rem 0.5rem", 
-                borderRadius: "999px",
-                border: "1px solid rgba(129, 140, 248, 0.3)"
-              }}>
-                {trackedOpps.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => setActiveTab("feedback")}
-            style={{
-              background: "none",
-              border: "none",
-              borderBottom: activeTab === "feedback" ? "3px solid #818cf8" : "3px solid transparent",
-              color: activeTab === "feedback" ? "#fff" : "#71717a",
-              paddingBottom: "1rem",
-              fontSize: "1.05rem",
-              fontWeight: "700",
-              cursor: "pointer",
-              transition: "all 0.2s ease",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              whiteSpace: "nowrap"
-            }}
-          >
-            <Trophy size={17} style={{ color: activeTab === "feedback" ? "#818cf8" : "#71717a" }} />
-            Application Intelligence
-          </button>
-
-          <button
-            onClick={() => setActiveTab("followups")}
-            style={{
-              background: "none",
-              border: "none",
-              borderBottom: activeTab === "followups" ? "3px solid #818cf8" : "3px solid transparent",
-              color: activeTab === "followups" ? "#fff" : "#71717a",
-              paddingBottom: "1rem",
-              fontSize: "1.05rem",
-              fontWeight: "700",
-              cursor: "pointer",
-              transition: "all 0.2s ease",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              whiteSpace: "nowrap"
-            }}
-          >
-            <Clock size={17} style={{ color: activeTab === "followups" ? "#818cf8" : "#71717a" }} />
-            Follow-Up Center
-            {highUrgencyCount > 0 && (
-              <span style={{ 
-                background: "linear-gradient(135deg, #ef4444, #f87171)", 
-                color: "#fff", 
-                fontSize: "0.75rem", 
-                padding: "0.1rem 0.5rem", 
-                borderRadius: "999px",
-                boxShadow: "0 0 10px rgba(239, 68, 68, 0.4)",
-                fontWeight: "700"
-              }}>
-                {highUrgencyCount}
-              </span>
-            )}
-          </button>
+        <section className="opps-tabs-grid">
+          {[
+            { id: "matches", label: "AI Compatibility Matches", Icon: Zap },
+            { id: "tracker", label: "My Application Tracker", Icon: ClipboardList, badge: trackedOpps.length, badgeType: "indigo" },
+            { id: "feedback", label: "Application Intelligence", Icon: Trophy },
+            { id: "followups", label: "Follow-Up Center", Icon: Clock, badge: highUrgencyCount, badgeType: "red" },
+          ].map(({ id, label, Icon, badge, badgeType }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                onClick={() => setActiveTab(id)}
+                className={`opps-tab ${active ? "active" : ""}`}
+              >
+                <Icon size={18} className="opps-tab-icon" />
+                <span className="opps-tab-label">{label}</span>
+                {badge > 0 && <span className={`opps-tab-badge ${badgeType}`}>{badge}</span>}
+              </button>
+            );
+          })}
         </section>
 
         {/* ── LOADER FOR ALL TABS ── */}
@@ -1415,15 +1322,50 @@ ${user?.name || "NeuraHire Candidate"}`;
             display: none !important;
           }
         }
-        .opps-tabs-container::-webkit-scrollbar {
-          display: none;
+        .opps-tabs-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 0.75rem;
+          margin-bottom: 2.5rem;
         }
-        .opps-tabs-container {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
+        .opps-tab {
+          display: flex;
+          align-items: center;
+          gap: 0.6rem;
+          padding: 0.85rem 1rem;
+          background: rgba(255,255,255,0.03);
+          border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 14px;
+          color: #94a3b8;
+          font-size: 0.9rem;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          text-align: left;
         }
-        .opps-tabs-container button {
+        .opps-tab:hover { border-color: rgba(129,140,248,0.4); color: #e2e8f0; }
+        .opps-tab.active {
+          background: rgba(99,102,241,0.15);
+          border-color: #6366f1;
+          color: #fff;
+          box-shadow: 0 6px 18px -8px rgba(99,102,241,0.5);
+        }
+        .opps-tab-icon { flex-shrink: 0; color: #71717a; transition: color 0.2s ease; }
+        .opps-tab.active .opps-tab-icon { color: #818cf8; }
+        .opps-tab-label { line-height: 1.25; }
+        .opps-tab-badge {
+          margin-left: auto;
           flex-shrink: 0;
+          font-size: 0.72rem;
+          padding: 0.1rem 0.5rem;
+          border-radius: 999px;
+          font-weight: 700;
+        }
+        .opps-tab-badge.indigo { background: rgba(129,140,248,0.15); color: #c7d2fe; border: 1px solid rgba(129,140,248,0.3); }
+        .opps-tab-badge.red { background: linear-gradient(135deg,#ef4444,#f87171); color: #fff; }
+        @media (max-width: 768px) {
+          .opps-tabs-grid { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-bottom: 1.75rem; }
+          .opps-tab { padding: 0.75rem 0.8rem; font-size: 0.8rem; gap: 0.5rem; }
         }
       `}</style>
     </div>
