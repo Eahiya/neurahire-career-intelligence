@@ -19,6 +19,10 @@ export default function DashboardCard() {
   const [trend, setTrend] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // Render charts only after mount so ResponsiveContainer measures a laid-out
+  // container — avoids recharts' width(-1)/height(-1) console warning.
+  const [chartsMounted, setChartsMounted] = useState(false);
+  useEffect(() => { setChartsMounted(true); }, []);
   const navigate = useNavigate();
 
   const cardStyle = {
@@ -270,6 +274,7 @@ export default function DashboardCard() {
           Tone Distribution
         </h3>
         <div style={{ height: "160px" }}>
+          {chartsMounted && (
           <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
             <BarChart data={chartData}>
               <XAxis dataKey="tone" stroke="#9ca3af" />
@@ -290,6 +295,7 @@ export default function DashboardCard() {
               </defs>
             </BarChart>
           </ResponsiveContainer>
+          )}
         </div>
       </div>
 
@@ -344,6 +350,7 @@ export default function DashboardCard() {
             ATS Score Progression
           </h3>
           <div style={{ height: "220px", background: "rgba(0,0,0,0.1)", borderRadius: "12px", padding: "10px" }}>
+            {chartsMounted && (
             <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
               <LineChart data={trend}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
@@ -369,6 +376,7 @@ export default function DashboardCard() {
                 />
               </LineChart>
             </ResponsiveContainer>
+            )}
           </div>
         </div>
       )}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
     ResponsiveContainer,
     AreaChart,
@@ -40,6 +40,10 @@ function CustomTooltip({ active, payload, label }) {
 
 export default function ScoreHistoryChart({ records = [] }) {
     const [range, setRange] = useState("Weekly");
+    // Render the chart only after mount so ResponsiveContainer measures a
+    // laid-out (non-zero) container — avoids recharts' width(-1)/height(-1) warning.
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => { setMounted(true); }, []);
 
     // Build base chart data mapping multiple metrics
     const baseData = records.map((r, i) => {
@@ -130,6 +134,7 @@ export default function ScoreHistoryChart({ records = [] }) {
 
             {/* Recharts Area/Line graph - 420px height */}
             <div style={{ height: "420px", width: "100%", position: "relative" }}>
+                {mounted && (
                 <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
                     <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <defs>
@@ -194,6 +199,7 @@ export default function ScoreHistoryChart({ records = [] }) {
                         />
                     </AreaChart>
                 </ResponsiveContainer>
+                )}
             </div>
 
             {/* Narrative Growth Insight Block */}

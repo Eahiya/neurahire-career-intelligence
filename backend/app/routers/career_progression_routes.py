@@ -1,6 +1,7 @@
 # backend/app/routers/career_progression_routes.py
 import json
 import logging
+import re
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -13,6 +14,22 @@ from app.services.career_progression import build_career_missions_prompt, build_
 from app.db.models import AnalysisHistory, IntelligenceMetadata, CandidateProfile, CareerMemory
 
 logger = logging.getLogger("neurahire.career_progression")
+
+
+def _extract_json(text: str) -> dict:
+    """Robustly pull a JSON object out of an LLM response — handles <think>
+    reasoning blocks, ```json fences, and surrounding prose/preamble."""
+    if not text:
+        raise ValueError("Empty text for JSON extraction")
+    text = re.sub(r"<think>.*?</think>", "", str(text), flags=re.DOTALL).strip()
+    md = re.search(r"```(?:json)?(.*?)```", text, flags=re.DOTALL)
+    candidate = md.group(1).strip() if md else text
+    start, end = candidate.find("{"), candidate.rfind("}")
+    if start != -1 and end != -1:
+        candidate = candidate[start:end + 1]
+    candidate = re.sub(r",\s*}", "}", candidate)
+    candidate = re.sub(r",\s*]", "]", candidate)
+    return json.loads(candidate)
 
 router = APIRouter(prefix="/career-progression", tags=["Career Progression"])
 
@@ -107,15 +124,10 @@ async def generate_career_missions(
                 yield sse({"chunk": chunk, "done": False})
             
             try:
-                clean = accumulated_text.strip()
-                if clean.startswith("```json"): clean = clean[7:]
-                if clean.startswith("```"): clean = clean[3:]
-                if clean.endswith("```"): clean = clean[:-3]
-                
-                final_obj = json.loads(clean.strip())
+                final_obj = _extract_json(accumulated_text)
                 yield sse({"result": final_obj, "done": True})
             except Exception as e:
-                logger.error(f"Failed to parse missions final output: {e}")
+                logger.error(f"Failed to parse missions final output: {e}\nRaw: {accumulated_text[:500]}")
                 yield sse({"error": "Failed to structure missions.", "done": True})
 
         except Exception as e:
@@ -166,15 +178,10 @@ async def generate_weekly_report(
                 yield sse({"chunk": chunk, "done": False})
             
             try:
-                clean = accumulated_text.strip()
-                if clean.startswith("```json"): clean = clean[7:]
-                if clean.startswith("```"): clean = clean[3:]
-                if clean.endswith("```"): clean = clean[:-3]
-                
-                final_obj = json.loads(clean.strip())
+                final_obj = _extract_json(accumulated_text)
                 yield sse({"result": final_obj, "done": True})
             except Exception as e:
-                logger.error(f"Failed to parse weekly report output: {e}")
+                logger.error(f"Failed to parse weekly report output: {e}\nRaw: {accumulated_text[:500]}")
                 yield sse({"error": "Failed to structure weekly report.", "done": True})
 
         except Exception as e:
