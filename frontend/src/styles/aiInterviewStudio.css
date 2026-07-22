@@ -207,12 +207,22 @@
   font-weight: 600;
 }
 
-/* Segmented choice pills (round / duration / intensity) */
+/* Segmented choice cards (round / duration / intensity).
+   NOTE: border-radius uses !important to override the app-wide iOS pill
+   rule — multi-line selection cards must stay rounded rectangles, not
+   ovals. */
 .aii-app-container .aii-pill {
   background: var(--aii-surface);
   border: 1px solid var(--aii-border);
+  border-radius: 14px !important;
   color: var(--aii-text-muted);
+  text-align: center;
+  padding: 0.85rem 1rem;
   transition: all 0.2s ease;
+}
+.aii-app-container .aii-pill.sm {
+  border-radius: 12px !important;
+  padding: 0.7rem 1rem;
 }
 .aii-app-container .aii-pill:hover {
   border-color: var(--aii-border-hover);
@@ -231,35 +241,67 @@
   box-shadow: inset 0 0 0 1px #f87171;
 }
 
-/* Interviewer persona cards */
+/* Interviewer persona cards — equal-size vertical cards, not ovals.
+   border-radius !important overrides the app-wide pill rule. */
+.aii-app-container .aii-interviewer-group {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
 .aii-app-container .aii-interviewer-btn {
   background: var(--aii-surface);
   border: 1px solid var(--aii-border);
-  border-radius: var(--aii-radius-card);
+  border-radius: 16px !important;
   transition: all 0.2s ease;
-  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  padding: 1.1rem 0.75rem;
 }
 .aii-app-container .aii-interviewer-btn:hover {
   border-color: var(--aii-border-hover);
   transform: translateY(-2px);
 }
 .aii-app-container .aii-interviewer-btn.active {
+  background: rgba(99, 102, 241, 0.12);
   border-color: var(--aii-accent);
   box-shadow: var(--aii-shadow-glow), inset 0 0 0 1px var(--aii-accent);
 }
 .aii-app-container .aii-interviewer-btn .aii-avatar {
+  width: 52px;
+  height: 52px;
   border: 2px solid var(--aii-border);
   transition: border-color 0.2s ease;
 }
 .aii-app-container .aii-interviewer-btn.active .aii-avatar { border-color: var(--aii-accent-light); }
-.aii-app-container .aii-name { color: var(--aii-text); font-weight: 700; }
-.aii-app-container .aii-accent { color: var(--aii-text-muted); }
+.aii-app-container .aii-interviewer-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.aii-app-container .aii-name { color: var(--aii-text); font-weight: 700; font-size: 0.95rem; }
+.aii-app-container .aii-accent { color: var(--aii-text-muted); font-size: 0.75rem; }
 .aii-persona-trait {
   display: block;
   font-size: 0.72rem;
   color: var(--aii-accent-light);
   font-weight: 600;
   margin-top: 2px;
+}
+
+/* Config controls — mobile: two columns instead of squeezing four across */
+@media (max-width: 768px) {
+  .aii-app-container .aii-pill-group,
+  .aii-app-container .aii-interviewer-group {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .aii-app-container .aii-pill-group.sm {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 /* Primary Start CTA */
