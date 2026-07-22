@@ -520,7 +520,7 @@ export default function HeroSection() {
         @media (max-width: 900px) {
           .nh-hero-section {
             min-height: auto; /* size to content — avoids large empty centering space */
-            padding: 6rem 1.25rem 2rem; /* navbar clearance; tight bottom to the next section */
+            padding: 8.5rem 1.25rem 2rem; /* nudge hero content down below the navbar */
           }
           .nh-hero-container {
             flex-direction: column;
