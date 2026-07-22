@@ -161,17 +161,159 @@ const DesktopOnlyRoute = ({ element }) => {
 
   if (isMobile) {
     return (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "80vh", padding: "2rem", textAlign: "center", color: "#f4f4f5", background: "radial-gradient(circle at center, #0f172a 0%, #020617 100%)", boxSizing: "border-box" }}>
-        <div style={{ width: "80px", height: "80px", background: "rgba(99, 102, 241, 0.1)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.5rem", border: "1px solid rgba(99, 102, 241, 0.3)" }}>
-          <span style={{ fontSize: "2.5rem" }}>💻</span>
+      <div style={{
+        minHeight: "100svh", display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center",
+        background: "#050508",
+        position: "relative", overflow: "hidden",
+        padding: "2rem 1.5rem", boxSizing: "border-box",
+        fontFamily: "'Inter', 'DM Sans', sans-serif"
+      }}>
+        {/* Keyframe styles */}
+        <style>{`
+          @keyframes pulse-ring {
+            0%   { transform: scale(1);   opacity: 0.4; }
+            50%  { transform: scale(1.12); opacity: 0.15; }
+            100% { transform: scale(1);   opacity: 0.4; }
+          }
+          @keyframes float-icon {
+            0%, 100% { transform: translateY(0px); }
+            50%       { transform: translateY(-8px); }
+          }
+          @keyframes shimmer-bar {
+            0%   { background-position: -200% center; }
+            100% { background-position: 200% center; }
+          }
+          .mob-cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(99,102,241,0.5) !important;
+          }
+          .mob-cta-btn:active { transform: scale(0.97); }
+        `}</style>
+
+        {/* === Background layers === */}
+        {/* Top aurora */}
+        <div style={{
+          position: "absolute", top: "-120px", left: "50%", transform: "translateX(-50%)",
+          width: "360px", height: "360px", borderRadius: "50%",
+          background: "radial-gradient(circle, rgba(99,102,241,0.22) 0%, rgba(139,92,246,0.1) 40%, transparent 70%)",
+          filter: "blur(40px)", pointerEvents: "none"
+        }} />
+        {/* Bottom aurora */}
+        <div style={{
+          position: "absolute", bottom: "-80px", left: "50%", transform: "translateX(-50%)",
+          width: "280px", height: "280px", borderRadius: "50%",
+          background: "radial-gradient(circle, rgba(56,189,248,0.1) 0%, transparent 70%)",
+          filter: "blur(32px)", pointerEvents: "none"
+        }} />
+        {/* Grid texture */}
+        <div style={{
+          position: "absolute", inset: 0, pointerEvents: "none",
+          backgroundImage: "linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px)",
+          backgroundSize: "40px 40px"
+        }} />
+
+        {/* === Glassmorphism card === */}
+        <div style={{
+          position: "relative", zIndex: 10,
+          background: "rgba(255,255,255,0.03)",
+          backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)",
+          border: "1px solid rgba(255,255,255,0.08)",
+          borderRadius: "28px", padding: "2.5rem 2rem",
+          maxWidth: "340px", width: "100%",
+          boxShadow: "0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06)"
+        }}>
+          {/* Pulsing ring behind icon */}
+          <div style={{
+            position: "relative", display: "flex", justifyContent: "center",
+            marginBottom: "1.75rem"
+          }}>
+            <div style={{
+              position: "absolute", width: "110px", height: "110px", borderRadius: "50%",
+              border: "1px solid rgba(99,102,241,0.3)",
+              animation: "pulse-ring 3s ease-in-out infinite",
+              top: "50%", left: "50%", transform: "translate(-50%, -50%)"
+            }} />
+            <div style={{
+              position: "absolute", width: "140px", height: "140px", borderRadius: "50%",
+              border: "1px solid rgba(99,102,241,0.12)",
+              animation: "pulse-ring 3s ease-in-out infinite 0.8s",
+              top: "50%", left: "50%", transform: "translate(-50%, -50%)"
+            }} />
+            {/* Icon box */}
+            <div style={{
+              width: "80px", height: "80px",
+              background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
+              borderRadius: "22px", display: "flex", alignItems: "center", justifyContent: "center",
+              boxShadow: "0 0 0 1px rgba(255,255,255,0.1), 0 20px 50px rgba(99,102,241,0.4)",
+              animation: "float-icon 4s ease-in-out infinite",
+              position: "relative", zIndex: 2
+            }}>
+              <span style={{ fontSize: "2rem" }}>🖥️</span>
+            </div>
+          </div>
+
+          {/* Feature pills row */}
+          <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginBottom: "1.5rem", flexWrap: "wrap" }}>
+            {["📹 Camera", "🎙️ Mic", "🖥️ Large Screen"].map(label => (
+              <span key={label} style={{
+                fontSize: "0.65rem", fontWeight: 600, color: "#a1a1aa",
+                background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)",
+                borderRadius: "999px", padding: "3px 10px", letterSpacing: "0.02em"
+              }}>{label}</span>
+            ))}
+          </div>
+
+          {/* Heading */}
+          <h2 style={{
+            fontSize: "1.5rem", fontWeight: 800, lineHeight: 1.15,
+            margin: "0 0 0.75rem",
+            background: "linear-gradient(135deg, #ffffff 0%, #a5b4fc 100%)",
+            WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+            backgroundClip: "text"
+          }}>
+            Desktop required for AI Interviews
+          </h2>
+
+          {/* Divider shimmer */}
+          <div style={{
+            height: "1px", borderRadius: "999px", margin: "0 0 1rem",
+            background: "linear-gradient(90deg, transparent, rgba(99,102,241,0.5), transparent)",
+            backgroundSize: "200% auto",
+            animation: "shimmer-bar 3s linear infinite"
+          }} />
+
+          <p style={{
+            color: "#71717a", lineHeight: 1.65, fontSize: "0.85rem",
+            margin: "0 0 2rem"
+          }}>
+            AI interviews need your <span style={{ color: "#a1a1aa", fontWeight: 600 }}>camera, microphone</span> and a larger display. Open NeuraHire on your laptop or PC to continue.
+          </p>
+
+          {/* CTA button */}
+          <Link to="/" className="mob-cta-btn" style={{
+            display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
+            width: "100%", padding: "0.9rem",
+            background: "linear-gradient(135deg, #6366f1, #7c3aed)",
+            borderRadius: "14px", textDecoration: "none", color: "white",
+            fontWeight: 700, fontSize: "0.95rem",
+            boxShadow: "0 8px 30px rgba(99,102,241,0.4)",
+            border: "1px solid rgba(255,255,255,0.15)",
+            transition: "transform 0.2s ease, box-shadow 0.2s ease",
+            letterSpacing: "0.01em"
+          }}>
+            ← Return to home
+          </Link>
         </div>
-        <h2 style={{ fontSize: "clamp(1.4rem, 6vw, 1.8rem)", marginBottom: "1rem", fontFamily: "'DM Sans', sans-serif", maxWidth: "100%", overflowWrap: "break-word" }}>Please switch to a desktop or laptop</h2>
-        <p style={{ color: "#a1a1aa", maxWidth: "420px", lineHeight: "1.6", marginBottom: "2rem" }}>
-          AI interview sessions need your camera, microphone, and a larger screen, so they run on a desktop or laptop — they aren't supported on mobile devices. Please open NeuraHire on a computer to attend your interview.
+
+        {/* Footer note */}
+        <p style={{
+          position: "relative", zIndex: 10,
+          marginTop: "1.5rem", fontSize: "0.72rem", color: "#3f3f46",
+          letterSpacing: "0.03em"
+        }}>
+          NEURAHIRE · AI CAREER INTELLIGENCE
         </p>
-        <Link to="/" style={{ padding: "0.85rem 1.8rem", background: "linear-gradient(135deg, #6366f1, #8b5cf6)", borderRadius: "9999px", textDecoration: "none", color: "white", fontWeight: "bold", boxShadow: "0 4px 15px rgba(99,102,241,0.3)" }}>
-          Return to home
-        </Link>
       </div>
     );
   }

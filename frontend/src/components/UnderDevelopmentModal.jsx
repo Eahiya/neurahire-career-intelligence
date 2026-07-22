@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Hammer, Sparkles, X, Wrench, ArrowRight } from 'lucide-react';
+import { Hammer, Sparkles, X, Wrench, ArrowRight, Zap, Brain, Target } from 'lucide-react';
 
 export const triggerDevelopmentModal = () => {
   window.dispatchEvent(new Event('show-development-modal'));
 };
+
+const FEATURES = [
+  { icon: Brain,   label: "Intelligent Layout Engine",  sub: "Auto-formats to beat any ATS" },
+  { icon: Zap,     label: "AI Contextual Rewriting",    sub: "Rewrites bullets with impact" },
+  { icon: Target,  label: "ATS Precision Scoring",      sub: "Score 90+ on every job scan"  },
+];
 
 const UnderDevelopmentModal = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -20,303 +26,272 @@ const UnderDevelopmentModal = () => {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="ud-modal-overlay" onClick={() => setIsOpen(false)}>
-          <motion.div 
-            className="ud-modal-backdrop"
+        <div className="ud-overlay" onClick={() => setIsOpen(false)}>
+
+          {/* Blurred backdrop */}
+          <motion.div
+            className="ud-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.25 }}
           />
-          <div className="ud-modal-container">
-            <motion.div 
-              className="ud-modal-content"
-              initial={{ opacity: 0, y: 30, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 20, scale: 0.95 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button className="ud-close-btn" onClick={() => setIsOpen(false)}>
-                <X size={20} />
-              </button>
 
-              <div className="ud-icon-wrapper">
-                <div className="ud-icon-glow" />
-                <motion.div 
-                  className="ud-icon-inner"
-                  animate={{ 
-                    rotate: [0, -10, 10, -5, 5, 0],
-                  }}
-                  transition={{ 
-                    duration: 2.5, 
-                    repeat: Infinity,
-                    repeatType: "loop",
-                    ease: "easeInOut" 
-                  }}
-                >
-                  <Hammer size={32} className="ud-primary-icon" />
-                  <Wrench size={24} className="ud-secondary-icon" />
-                </motion.div>
-                <Sparkles size={16} className="ud-sparkle ud-sparkle-1" />
-                <Sparkles size={20} className="ud-sparkle ud-sparkle-2" />
-              </div>
+          {/* Modal */}
+          <motion.div
+            className="ud-card"
+            initial={{ opacity: 0, y: 32, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            transition={{ type: "spring", damping: 22, stiffness: 280 }}
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Top shimmer border */}
+            <div className="ud-top-shimmer" />
 
-              <h3 className="ud-title">We're Crafting Something Special</h3>
-              
-              <p className="ud-description">
-                <strong>Resume Studio V3</strong> is currently undergoing a massive upgrade behind the scenes. Our team is building a revolutionary new experience that will change how you create resumes forever.
-              </p>
+            {/* Close */}
+            <button className="ud-close" onClick={() => setIsOpen(false)}>
+              <X size={18} />
+            </button>
 
-              <div className="ud-feature-preview">
-                <div className="ud-feature-item">
-                  <span className="ud-feature-dot" /> Intelligent Layout Engine
+            {/* Background orbs inside card */}
+            <div className="ud-orb ud-orb-1" />
+            <div className="ud-orb ud-orb-2" />
+
+            {/* Icon section */}
+            <div className="ud-icon-wrap">
+              <div className="ud-ring ud-ring-1" />
+              <div className="ud-ring ud-ring-2" />
+              <motion.div
+                className="ud-icon-box"
+                animate={{ rotate: [0, -8, 8, -4, 4, 0] }}
+                transition={{ duration: 3, repeat: Infinity, repeatType: "loop", ease: "easeInOut" }}
+              >
+                <Hammer size={28} className="ud-icon-primary" />
+                <Wrench size={18} className="ud-icon-secondary" />
+              </motion.div>
+              <Sparkles size={14} className="ud-sparkle ud-sp1" />
+              <Sparkles size={18} className="ud-sparkle ud-sp2" />
+            </div>
+
+            {/* Label badge */}
+            <div className="ud-badge">
+              <span className="ud-badge-dot" />
+              IN DEVELOPMENT
+            </div>
+
+            {/* Heading */}
+            <h3 className="ud-title">
+              We're Crafting<br />Something Special
+            </h3>
+
+            {/* Shimmer divider */}
+            <div className="ud-divider" />
+
+            <p className="ud-desc">
+              <strong>Resume Studio V3</strong> is undergoing a massive upgrade. Our team is building a revolutionary experience that will change how you create resumes forever.
+            </p>
+
+            {/* Features list */}
+            <div className="ud-features">
+              {FEATURES.map(({ icon: Icon, label, sub }) => (
+                <div className="ud-feat" key={label}>
+                  <div className="ud-feat-icon">
+                    <Icon size={15} />
+                  </div>
+                  <div>
+                    <div className="ud-feat-label">{label}</div>
+                    <div className="ud-feat-sub">{sub}</div>
+                  </div>
                 </div>
-                <div className="ud-feature-item">
-                  <span className="ud-feature-dot" /> AI Contextual Rewriting
-                </div>
-                <div className="ud-feature-item">
-                  <span className="ud-feature-dot" /> ATS Precision Scoring
-                </div>
-              </div>
+              ))}
+            </div>
 
-              <button className="ud-action-btn" onClick={() => setIsOpen(false)}>
-                Got it, I'll explore other tools
-                <ArrowRight size={18} />
-              </button>
-            </motion.div>
-          </div>
-          
+            {/* CTA */}
+            <button className="ud-btn" onClick={() => setIsOpen(false)}>
+              Got it, I'll explore other tools
+              <ArrowRight size={17} />
+            </button>
+          </motion.div>
+
           <style>{`
-            .ud-modal-overlay {
-              position: fixed;
-              inset: 0;
-              z-index: 999999;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              padding: 1rem;
+            .ud-overlay {
+              position: fixed; inset: 0; z-index: 999999;
+              display: flex; align-items: center; justify-content: center;
+              padding: 1.25rem;
+            }
+            .ud-backdrop {
+              position: absolute; inset: 0;
+              background: rgba(3, 4, 10, 0.8);
+              backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            }
+            .ud-card {
+              position: relative; z-index: 10;
+              width: 100%; max-width: 440px;
+              background: rgba(12, 13, 18, 0.9);
+              border: 1px solid rgba(255,255,255,0.07);
+              border-radius: 28px; padding: 2.25rem 1.75rem;
+              text-align: center; overflow: hidden;
+              box-shadow: 0 40px 100px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04) inset,
+                          0 0 80px rgba(99,102,241,0.08);
+              font-family: 'Inter', 'DM Sans', sans-serif;
             }
 
-            .ud-modal-backdrop {
-              position: absolute;
-              inset: 0;
-              background: rgba(10, 10, 12, 0.75);
-              backdrop-filter: blur(12px);
-              -webkit-backdrop-filter: blur(12px);
+            /* Animated shimmer border at top */
+            .ud-top-shimmer {
+              position: absolute; top: 0; left: 0; right: 0; height: 2px;
+              background: linear-gradient(90deg, transparent 0%, #6366f1 30%, #a855f7 60%, #38bdf8 80%, transparent 100%);
+              background-size: 200% auto;
+              animation: ud-shimmer 3s linear infinite;
+            }
+            @keyframes ud-shimmer {
+              0%   { background-position: -200% center; }
+              100% { background-position: 200% center; }
             }
 
-            .ud-modal-container {
-              position: relative;
-              z-index: 10;
-              width: 100%;
-              max-width: 480px;
+            /* Background orbs */
+            .ud-orb {
+              position: absolute; border-radius: 50%; pointer-events: none;
+              filter: blur(40px);
+            }
+            .ud-orb-1 {
+              width: 200px; height: 200px; top: -60px; left: -60px;
+              background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%);
+            }
+            .ud-orb-2 {
+              width: 160px; height: 160px; bottom: -40px; right: -40px;
+              background: radial-gradient(circle, rgba(168,85,247,0.18) 0%, transparent 70%);
             }
 
-            .ud-modal-content {
-              background: linear-gradient(180deg, rgba(30, 31, 38, 0.9) 0%, rgba(18, 19, 24, 0.95) 100%);
-              border: 1px solid rgba(255, 255, 255, 0.1);
-              box-shadow: 
-                0 0 0 1px rgba(255, 255, 255, 0.05) inset,
-                0 32px 64px rgba(0, 0, 0, 0.4),
-                0 0 80px rgba(99, 102, 241, 0.15);
-              border-radius: 28px;
-              padding: 40px 32px;
-              text-align: center;
-              position: relative;
-              overflow: hidden;
+            /* Close button */
+            .ud-close {
+              position: absolute; top: 18px; right: 18px;
+              background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.07);
+              color: #71717a; cursor: pointer; padding: 7px; border-radius: 10px;
+              display: flex; align-items: center; justify-content: center;
+              transition: all 0.2s ease;
             }
+            .ud-close:hover { background: rgba(255,255,255,0.1); color: #fff; transform: rotate(90deg); }
 
-            .ud-modal-content::before {
-              content: '';
-              position: absolute;
-              top: 0;
-              left: 0;
-              right: 0;
-              height: 2px;
-              background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.8), rgba(168, 85, 247, 0.8), transparent);
+            /* Icon */
+            .ud-icon-wrap {
+              position: relative; width: 90px; height: 90px;
+              margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center;
             }
-
-            .ud-close-btn {
-              position: absolute;
-              top: 20px;
-              right: 20px;
-              background: rgba(255, 255, 255, 0.05);
-              border: 1px solid rgba(255, 255, 255, 0.05);
-              color: #a1a1aa;
-              cursor: pointer;
-              padding: 8px;
-              border-radius: 50%;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            .ud-ring {
+              position: absolute; border-radius: 50%;
+              border: 1px solid rgba(99,102,241,0.25);
+              animation: ud-ring-pulse 3s ease-in-out infinite;
             }
-
-            .ud-close-btn:hover {
-              background: rgba(255, 255, 255, 0.1);
-              color: #fff;
-              transform: scale(1.1) rotate(90deg);
+            .ud-ring-1 { width: 110px; height: 110px; animation-delay: 0s; }
+            .ud-ring-2 { width: 140px; height: 140px; animation-delay: 0.7s; opacity: 0.5; }
+            @keyframes ud-ring-pulse {
+              0%, 100% { transform: scale(1); opacity: 0.5; }
+              50%       { transform: scale(1.08); opacity: 0.15; }
             }
-
-            .ud-icon-wrapper {
-              position: relative;
-              width: 96px;
-              height: 96px;
-              margin: 0 auto 32px;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-            }
-
-            .ud-icon-glow {
-              position: absolute;
-              inset: 0;
-              background: linear-gradient(135deg, rgba(99, 102, 241, 0.4), rgba(168, 85, 247, 0.4));
-              filter: blur(16px);
-              border-radius: 50%;
-              animation: ud-pulse-glow 3s ease-in-out Infinity;
-            }
-
-            @keyframes ud-pulse-glow {
-              0%, 100% { opacity: 0.5; transform: scale(0.9); }
-              50% { opacity: 1; transform: scale(1.1); }
-            }
-
-            .ud-icon-inner {
-              position: relative;
-              width: 80px;
-              height: 80px;
-              background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.15));
-              border: 1px solid rgba(99, 102, 241, 0.4);
-              border-radius: 24px;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              box-shadow: 
-                0 8px 32px rgba(99, 102, 241, 0.2),
-                inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+            .ud-icon-box {
+              position: relative; z-index: 2;
+              width: 76px; height: 76px;
+              background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+              border-radius: 22px; display: flex; align-items: center; justify-content: center;
+              box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 16px 40px rgba(99,102,241,0.45);
               transform: rotate(-5deg);
             }
-
-            .ud-primary-icon {
-              color: #a855f7;
-              filter: drop-shadow(0 4px 8px rgba(168, 85, 247, 0.4));
+            .ud-icon-primary { color: #fff; filter: drop-shadow(0 2px 6px rgba(255,255,255,0.4)); }
+            .ud-icon-secondary {
+              color: #c4b5fd; position: absolute; bottom: 14px; right: 14px; opacity: 0.85;
             }
-
-            .ud-secondary-icon {
-              color: #818cf8;
-              position: absolute;
-              bottom: 16px;
-              right: 16px;
-              opacity: 0.8;
-            }
-
             .ud-sparkle {
-              position: absolute;
-              color: #fbbf24;
+              position: absolute; color: #fbbf24;
               animation: ud-twinkle 2s ease-in-out infinite;
             }
-
-            .ud-sparkle-1 {
-              top: -8px;
-              right: 0px;
-              animation-delay: 0s;
-            }
-
-            .ud-sparkle-2 {
-              bottom: 8px;
-              left: -12px;
-              animation-delay: 1s;
-            }
-
+            .ud-sp1 { top: -6px; right: -2px; animation-delay: 0s; }
+            .ud-sp2 { bottom: 6px; left: -10px; animation-delay: 1s; }
             @keyframes ud-twinkle {
               0%, 100% { opacity: 0.2; transform: scale(0.8) rotate(0deg); }
-              50% { opacity: 1; transform: scale(1.2) rotate(15deg); filter: drop-shadow(0 0 8px #fbbf24); }
+              50%       { opacity: 1; transform: scale(1.2) rotate(15deg); filter: drop-shadow(0 0 6px #fbbf24); }
             }
 
+            /* Badge */
+            .ud-badge {
+              display: inline-flex; align-items: center; gap: 6px;
+              background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2);
+              border-radius: 999px; padding: 4px 12px; margin-bottom: 1rem;
+              font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; color: #818cf8;
+            }
+            .ud-badge-dot {
+              width: 5px; height: 5px; border-radius: 50%; background: #818cf8;
+              box-shadow: 0 0 6px #818cf8;
+              animation: ud-blink 1.8s ease-in-out infinite;
+            }
+            @keyframes ud-blink {
+              0%, 100% { opacity: 1; } 50% { opacity: 0.2; }
+            }
+
+            /* Title */
             .ud-title {
-              font-size: 1.75rem;
-              font-weight: 800;
-              color: #fff;
-              margin-bottom: 16px;
-              font-family: 'Inter', 'DM Sans', sans-serif;
-              letter-spacing: -0.03em;
-              background: linear-gradient(135deg, #fff 0%, #e2e8f0 100%);
-              -webkit-background-clip: text;
-              -webkit-text-fill-color: transparent;
+              font-size: clamp(1.4rem, 5vw, 1.75rem);
+              font-weight: 800; line-height: 1.15; margin: 0 0 0.85rem;
+              background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 60%, #a5b4fc 100%);
+              -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+              background-clip: text; letter-spacing: -0.03em;
             }
 
-            .ud-description {
-              color: #94a3b8;
-              font-size: 1rem;
-              line-height: 1.6;
-              margin-bottom: 28px;
-              font-family: 'Inter', sans-serif;
-            }
-            
-            .ud-description strong {
-              color: #e2e8f0;
-              font-weight: 600;
+            /* Divider */
+            .ud-divider {
+              height: 1px; margin: 0 0 1rem;
+              background: linear-gradient(90deg, transparent, rgba(99,102,241,0.4), rgba(168,85,247,0.3), transparent);
+              background-size: 200% auto;
+              animation: ud-shimmer 3s linear infinite;
             }
 
-            .ud-feature-preview {
-              background: rgba(15, 23, 42, 0.4);
-              border: 1px solid rgba(255, 255, 255, 0.05);
-              border-radius: 16px;
-              padding: 16px;
-              margin-bottom: 32px;
-              display: flex;
-              flex-direction: column;
-              gap: 12px;
+            /* Description */
+            .ud-desc {
+              color: #71717a; font-size: 0.875rem; line-height: 1.65;
+              margin: 0 0 1.5rem;
             }
+            .ud-desc strong { color: #a1a1aa; font-weight: 600; }
 
-            .ud-feature-item {
-              display: flex;
-              align-items: center;
-              color: #cbd5e1;
-              font-size: 0.9rem;
-              font-weight: 500;
-              gap: 12px;
+            /* Features */
+            .ud-features {
+              display: flex; flex-direction: column; gap: 0.6rem;
+              margin-bottom: 1.75rem; text-align: left;
             }
-
-            .ud-feature-dot {
-              width: 8px;
-              height: 8px;
-              border-radius: 50%;
-              background: linear-gradient(135deg, #6366f1, #a855f7);
-              box-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
+            .ud-feat {
+              display: flex; align-items: center; gap: 12px;
+              background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.05);
+              border-radius: 12px; padding: 0.7rem 0.9rem;
+              transition: border-color 0.2s ease;
             }
+            .ud-feat:hover { border-color: rgba(99,102,241,0.25); }
+            .ud-feat-icon {
+              width: 32px; height: 32px; flex-shrink: 0; border-radius: 9px;
+              background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(168,85,247,0.1));
+              border: 1px solid rgba(99,102,241,0.2);
+              display: flex; align-items: center; justify-content: center;
+              color: #818cf8;
+            }
+            .ud-feat-label { font-size: 0.85rem; font-weight: 600; color: #e2e8f0; margin-bottom: 1px; }
+            .ud-feat-sub   { font-size: 0.72rem; color: #52525b; }
 
-            .ud-action-btn {
+            /* CTA */
+            .ud-btn {
+              width: 100%; padding: 0.9rem; border: none; border-radius: 14px;
               background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-              color: white;
-              border: none;
-              padding: 16px 24px;
-              border-radius: 16px;
-              font-weight: 600;
-              cursor: pointer;
-              width: 100%;
-              font-size: 1.05rem;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              gap: 12px;
-              box-shadow: 
-                0 12px 24px -8px rgba(99, 102, 241, 0.5),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
-              transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+              color: #fff; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+              display: flex; align-items: center; justify-content: center; gap: 10px;
+              box-shadow: 0 8px 30px rgba(99,102,241,0.4), inset 0 1px 0 rgba(255,255,255,0.15);
+              transition: transform 0.2s ease, box-shadow 0.2s ease;
+              letter-spacing: 0.01em; font-family: inherit;
             }
-
-            .ud-action-btn:hover {
+            .ud-btn:hover {
               transform: translateY(-2px);
-              box-shadow: 
-                0 16px 32px -8px rgba(99, 102, 241, 0.6),
-                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+              box-shadow: 0 14px 40px rgba(99,102,241,0.55), inset 0 1px 0 rgba(255,255,255,0.15);
             }
-            
-            .ud-action-btn:active {
-              transform: translateY(1px);
+            .ud-btn:active { transform: scale(0.98); }
+
+            @media (max-width: 480px) {
+              .ud-card { padding: 2rem 1.35rem; border-radius: 22px; }
             }
           `}</style>
         </div>

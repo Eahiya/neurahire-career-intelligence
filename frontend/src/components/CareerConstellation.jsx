@@ -2,52 +2,42 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import ForceGraph2D from 'react-force-graph-2d';
 import { motion } from 'framer-motion';
 import { Shield, Zap, Target } from 'lucide-react';
-
-// Demo graph data structure
-const generateGraphData = () => {
-  const nodes = [
-    { id: 'You', group: 1, val: 20, color: '#6366f1' },
-    // Current Skills
-    { id: 'React', group: 2, val: 10, color: '#10b981' },
-    { id: 'Node.js', group: 2, val: 10, color: '#10b981' },
-    { id: 'Python', group: 2, val: 10, color: '#10b981' },
-    { id: 'SQL', group: 2, val: 10, color: '#10b981' },
-    
-    // Target Roles
-    { id: 'Full Stack Engineer', group: 3, val: 25, color: '#f59e0b' },
-    { id: 'Data Engineer', group: 3, val: 25, color: '#f59e0b' },
-    
-    // Missing Skills
-    { id: 'AWS', group: 4, val: 8, color: '#ef4444' },
-    { id: 'Docker', group: 4, val: 8, color: '#ef4444' },
-    { id: 'Spark', group: 4, val: 8, color: '#ef4444' }
-  ];
-
-  const links = [
-    { source: 'You', target: 'React' },
-    { source: 'You', target: 'Node.js' },
-    { source: 'You', target: 'Python' },
-    { source: 'You', target: 'SQL' },
-    
-    { source: 'React', target: 'Full Stack Engineer' },
-    { source: 'Node.js', target: 'Full Stack Engineer' },
-    
-    { source: 'Python', target: 'Data Engineer' },
-    { source: 'SQL', target: 'Data Engineer' },
-    
-    { source: 'AWS', target: 'Full Stack Engineer' },
-    { source: 'Docker', target: 'Full Stack Engineer' },
-    { source: 'AWS', target: 'Data Engineer' },
-    { source: 'Spark', target: 'Data Engineer' }
-  ];
-
-  return { nodes, links };
-};
+import { fetchConstellationData } from '../services/careerProgressionAiService';
 
 export default function CareerConstellation() {
   const containerRef = useRef(null);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
-  const [data] = useState(generateGraphData());
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchConstellationData().then(res => {
+      if (res) {
+        setData(res);
+      } else {
+        // Fallback
+        setData({
+          nodes: [
+            { id: 'You', group: 1, val: 20, color: '#6366f1' },
+            { id: 'React', group: 2, val: 10, color: '#10b981' },
+            { id: 'Node.js', group: 2, val: 10, color: '#10b981' },
+            { id: 'Senior Engineer', group: 3, val: 25, color: '#f59e0b' },
+            { id: 'Docker', group: 4, val: 8, color: '#ef4444' },
+            { id: 'AWS', group: 4, val: 8, color: '#ef4444' }
+          ],
+          links: [
+            { source: 'You', target: 'React' },
+            { source: 'You', target: 'Node.js' },
+            { source: 'React', target: 'Senior Engineer' },
+            { source: 'Node.js', target: 'Senior Engineer' },
+            { source: 'Docker', target: 'Senior Engineer' },
+            { source: 'AWS', target: 'Senior Engineer' }
+          ]
+        });
+      }
+      setLoading(false);
+    });
+  }, []);
 
   useEffect(() => {
     const updateDimensions = () => {
@@ -116,15 +106,21 @@ export default function CareerConstellation() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: '#ef4444', background: 'rgba(239,68,68,0.1)', padding: '4px 10px', borderRadius: '20px', border: '1px solid rgba(239,68,68,0.3)' }}><Shield size={12} /> Missing</div>
       </div>
       
-      <ForceGraph2D
-        width={dimensions.width}
-        height={dimensions.height}
-        graphData={data}
-        nodeCanvasObject={paintNode}
-        linkColor={() => 'rgba(99, 102, 241, 0.3)'}
-        linkWidth={1.5}
-        d3VelocityDecay={0.3}
-      />
+      {loading ? (
+        <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <div className="ds-spinner" style={{ width: 32, height: 32 }} />
+        </div>
+      ) : (
+        <ForceGraph2D
+          width={dimensions.width}
+          height={dimensions.height}
+          graphData={data}
+          nodeCanvasObject={paintNode}
+          linkColor={() => 'rgba(99, 102, 241, 0.3)'}
+          linkWidth={1.5}
+          d3VelocityDecay={0.3}
+        />
+      )}
     </motion.div>
   );
 }

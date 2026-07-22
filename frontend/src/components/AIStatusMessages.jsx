@@ -1,17 +1,16 @@
 // ============================================================================
-// AIStatusMessages.jsx — Glassmorphic Status Ticker
-// Premium Status Ticker for AI Data Synthesis Operations
+// AIStatusMessages.jsx — Premium Processing Status Ticker
 // ============================================================================
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Check } from "lucide-react";
+import { FileSearch, GitBranch, Brain, BarChart2, Lightbulb } from "lucide-react";
 
 const STATUS_STEPS = [
-  { text: "Resume Parsed" },
-  { text: "Skill Matching" },
-  { text: "Role Intelligence" },
-  { text: "Career Analysis" },
-  { text: "Recommendations" },
+  { text: "Resume Parsed",     sub: "Extracting structure & content",  icon: FileSearch  },
+  { text: "Skill Matching",    sub: "Mapping against role taxonomy",    icon: GitBranch   },
+  { text: "Role Intelligence", sub: "Identifying best-fit career paths",icon: Brain       },
+  { text: "Career Analysis",   sub: "Scoring strengths & gaps",         icon: BarChart2   },
+  { text: "Recommendations",   sub: "Generating your action plan",      icon: Lightbulb   },
 ];
 
 export default function AIStatusMessages({ active = true }) {
@@ -19,176 +18,211 @@ export default function AIStatusMessages({ active = true }) {
 
   useEffect(() => {
     if (!active) { setIndex(0); return; }
-
     const timer = setInterval(() => {
-      setIndex((prev) => (prev < STATUS_STEPS.length - 1 ? prev + 1 : prev));
+      setIndex(prev => (prev < STATUS_STEPS.length - 1 ? prev + 1 : prev));
     }, 1500);
-
     return () => clearInterval(timer);
   }, [active]);
 
   if (!active) return null;
 
+  const progress = ((index) / (STATUS_STEPS.length - 1)) * 100;
+  const CurrentIcon = STATUS_STEPS[index].icon;
+
   return (
     <div className="asm-container">
-      <div className="asm-layout">
-        {/* Animated Text Sequence Block */}
-        <div className="asm-ticker">
-          <span className="asm-label">Current Pipeline Stage:</span>
-          <AnimatePresence mode="wait">
-            <motion.span
-              key={index}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.25, ease: "easeInOut" }}
-              className="asm-message"
-            >
-              {STATUS_STEPS[index].text}
-            </motion.span>
-          </AnimatePresence>
+      <div className="asm-card">
+
+        {/* Top shimmer line */}
+        <div className="asm-shimmer-top" />
+
+        {/* Header row */}
+        <div className="asm-header">
+          <div className="asm-status-badge">
+            <span className="asm-pulse-dot" />
+            PROCESSING
+          </div>
+          <span className="asm-step-count">{index + 1} / {STATUS_STEPS.length}</span>
         </div>
 
-        {/* Visual Progress Steps Checkpoints */}
-        <div className="asm-steps">
-          {STATUS_STEPS.map((step, idx) => {
-            const isDone = idx < index;
-            const isActive = idx === index;
+        {/* Active step display */}
+        <div className="asm-active-step">
+          <div className="asm-active-icon">
+            <CurrentIcon size={20} />
+          </div>
+          <div className="asm-active-text">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`label-${index}`}
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.22, ease: "easeInOut" }}
+                className="asm-active-label"
+              >
+                {STATUS_STEPS[index].text}
+              </motion.div>
+            </AnimatePresence>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`sub-${index}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3, delay: 0.05 }}
+                className="asm-active-sub"
+              >
+                {STATUS_STEPS[index].sub}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
 
+        {/* Progress bar */}
+        <div className="asm-bar-track">
+          <motion.div
+            className="asm-bar-fill"
+            initial={{ width: 0 }}
+            animate={{ width: `${progress}%` }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          />
+        </div>
+
+        {/* Step dots row */}
+        <div className="asm-dots-row">
+          {STATUS_STEPS.map((step, idx) => {
+            const isDone   = idx < index;
+            const isActive = idx === index;
+            const StepIcon = step.icon;
             return (
-              <div 
-                key={idx} 
-                className={`asm-step-dot-wrap ${isDone ? "is-done" : isActive ? "is-active" : ""}`}
+              <div
+                key={idx}
+                className={`asm-dot-wrap ${isDone ? "done" : isActive ? "active" : "pending"}`}
                 title={step.text}
               >
                 {isDone ? (
-                  <div className="asm-dot asm-dot--done">✓</div>
-                ) : isActive ? (
-                  <div className="asm-dot asm-dot--active">
-                    <Loader2 className="asm-spin" size={8} />
-                  </div>
+                  <span className="asm-dot-check">✓</span>
                 ) : (
-                  <div className="asm-dot asm-dot--pending">⏳</div>
+                  <StepIcon size={10} />
                 )}
               </div>
             );
           })}
         </div>
+
       </div>
 
       <style>{`
         .asm-container {
-            width: 100%;
-            max-width: 440px;
-            margin: 1.5rem auto 0 auto;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            -webkit-font-smoothing: antialiased;
+          width: 100%; max-width: 440px;
+          margin: 1.5rem auto 0;
+          font-family: 'Inter', 'DM Sans', -apple-system, sans-serif;
+          -webkit-font-smoothing: antialiased;
+        }
+        .asm-card {
+          position: relative; overflow: hidden;
+          background: rgba(255,255,255,0.025);
+          backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+          border: 1px solid rgba(255,255,255,0.07);
+          border-radius: 18px; padding: 1.25rem 1.25rem 1.1rem;
+          box-shadow: 0 20px 50px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04);
         }
 
-        .asm-layout {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 1rem;
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 1.25rem;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        /* Animated shimmer at top */
+        .asm-shimmer-top {
+          position: absolute; top: 0; left: 0; right: 0; height: 1.5px;
+          background: linear-gradient(90deg, transparent, #6366f1, #a855f7, transparent);
+          background-size: 200% auto;
+          animation: asm-shimmer 2.5s linear infinite;
+        }
+        @keyframes asm-shimmer {
+          from { background-position: -200% center; }
+          to   { background-position: 200% center; }
         }
 
-        /* Ticker styling */
-        .asm-ticker {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            height: 20px;
+        /* Header */
+        .asm-header {
+          display: flex; align-items: center; justify-content: space-between;
+          margin-bottom: 1rem;
         }
-        
-        .asm-label {
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: #71717a;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
+        .asm-status-badge {
+          display: inline-flex; align-items: center; gap: 6px;
+          background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2);
+          border-radius: 999px; padding: 3px 10px;
+          font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; color: #818cf8;
         }
-
-        .asm-message {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: -0.01em;
-            min-width: 130px;
-            text-align: left;
+        .asm-pulse-dot {
+          width: 5px; height: 5px; border-radius: 50%; background: #818cf8;
+          box-shadow: 0 0 6px #818cf8;
+          animation: asm-blink 1.5s ease-in-out infinite;
+          display: inline-block;
         }
-
-        /* Checkpoints steps alignment */
-        .asm-steps {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.55rem;
-            width: 100%;
-            padding-top: 0.25rem;
+        @keyframes asm-blink {
+          0%, 100% { opacity: 1; } 50% { opacity: 0.2; }
+        }
+        .asm-step-count {
+          font-size: 0.7rem; font-weight: 600; color: #52525b;
+          letter-spacing: 0.03em;
         }
 
-        .asm-step-dot-wrap {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            opacity: 0.4;
-            transition: opacity 0.3s ease;
+        /* Active step */
+        .asm-active-step {
+          display: flex; align-items: center; gap: 12px; margin-bottom: 1rem;
         }
-        
-        .asm-step-dot-wrap.is-active {
-            opacity: 1;
+        .asm-active-icon {
+          width: 40px; height: 40px; flex-shrink: 0; border-radius: 11px;
+          background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(168,85,247,0.1));
+          border: 1px solid rgba(99,102,241,0.2);
+          display: flex; align-items: center; justify-content: center;
+          color: #818cf8;
+          box-shadow: 0 0 20px rgba(99,102,241,0.15);
         }
-        
-        .asm-step-dot-wrap.is-done {
-            opacity: 0.85;
+        .asm-active-label {
+          font-size: 0.95rem; font-weight: 700; color: #f4f4f5;
+          letter-spacing: -0.02em; line-height: 1.2;
         }
-
-        .asm-dot {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.65rem;
-            font-weight: bold;
-            transition: all 0.2s ease;
+        .asm-active-sub {
+          font-size: 0.73rem; color: #52525b; margin-top: 2px;
         }
 
-        .asm-dot--done {
-            background: rgba(16, 185, 129, 0.15);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            color: #34d399;
+        /* Progress bar */
+        .asm-bar-track {
+          height: 3px; background: rgba(255,255,255,0.06);
+          border-radius: 999px; overflow: hidden; margin-bottom: 0.9rem;
+        }
+        .asm-bar-fill {
+          height: 100%; border-radius: 999px;
+          background: linear-gradient(90deg, #6366f1, #a855f7);
+          box-shadow: 0 0 8px rgba(99,102,241,0.5);
         }
 
-        .asm-dot--active {
-            background: rgba(99, 102, 241, 0.15);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            color: #818cf8;
+        /* Dots row */
+        .asm-dots-row {
+          display: flex; align-items: center; justify-content: space-between; gap: 0.4rem;
         }
-
-        .asm-dot--pending {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            color: #71717a;
+        .asm-dot-wrap {
+          flex: 1; height: 26px; border-radius: 8px;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 0.7rem; transition: all 0.3s ease;
         }
-
-        /* Spin Utility */
-        .asm-spin {
-            animation: asm-spinning 1s linear infinite;
+        .asm-dot-wrap.pending {
+          background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+          color: #3f3f46; opacity: 0.5;
         }
-        @keyframes asm-spinning {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+        .asm-dot-wrap.active {
+          background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3);
+          color: #818cf8; box-shadow: 0 0 12px rgba(99,102,241,0.2);
+          animation: asm-pulse-active 1.8s ease-in-out infinite;
         }
+        @keyframes asm-pulse-active {
+          0%, 100% { box-shadow: 0 0 8px rgba(99,102,241,0.15); }
+          50%       { box-shadow: 0 0 18px rgba(99,102,241,0.35); }
+        }
+        .asm-dot-wrap.done {
+          background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25);
+          color: #34d399;
+        }
+        .asm-dot-check { font-size: 0.75rem; font-weight: 700; }
       `}</style>
     </div>
   );

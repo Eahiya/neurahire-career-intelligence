@@ -92,8 +92,8 @@ export default function TrustSection() {
               key={i}
               initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
-              whileHover={{ 
-                y: -8, 
+              whileHover={{
+                y: -8,
                 backgroundColor: "rgba(255,255,255,0.04)",
                 boxShadow: "0 20px 40px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.12)"
               }}

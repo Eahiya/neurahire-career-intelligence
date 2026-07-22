@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { User, LogOut, LayoutDashboard, FileText, Sparkles, ChevronDown, Menu, X, Bell, Mail, Camera, Upload, Trash2, Trophy, AlertTriangle, Lightbulb, CheckCircle, Check, Trash, CreditCard, Code2, Search, Target, Kanban } from "lucide-react";
+import { User, LogOut, LayoutDashboard, FileText, Sparkles, ChevronDown, Menu, X, Bell, Mail, Camera, Upload, Trash2, Trophy, AlertTriangle, Lightbulb, CheckCircle, Check, Trash, CreditCard, Code2, Search, Target, Kanban, Home, Compass, UserCircle, Briefcase, Zap } from "lucide-react";
 import logo from "../assets/neurahire-logo.png";
 import { fetchCareerInsights, markCareerInsightRead, updateProfilePicture, deleteProfilePicture } from "../utils/apiClient";
 import { getCroppedImg } from "../utils/cropImage";
@@ -713,44 +713,42 @@ export default function Navbar() {
           )}
           
           {/* Navigation Links */}
-          <button className="nh-mobile-link" onClick={openPalette} style={{ gap: "10px" }}>
-            <Search size={16} /> Search everything
+          <button className="nh-mobile-search-btn" onClick={openPalette}>
+            <Search size={18} /> Search everything
           </button>
+          
           <a href="#hero" className="nh-mobile-link" onClick={e => { e.preventDefault(); scrollToSection("hero"); }}>
-            Home
+            <Home size={18} /> Home
           </a>
           <a href="#upload" className="nh-mobile-link" onClick={e => { e.preventDefault(); scrollToSection("upload"); }}>
-            Analyze
+            <Sparkles size={18} /> Analyze
           </a>
           <a href="#how-it-works" className="nh-mobile-link" onClick={e => { e.preventDefault(); scrollToSection("how-it-works"); }}>
-            How It Works
+            <Lightbulb size={18} /> How It Works
           </a>
-          {/* <Link to="/pricing" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-            Pricing
-          </Link> */}
           
           {user && (
             <>
               <div className="nh-mobile-divider" />
               <Link to="/ai-interview" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                AI Interview
+                <UserCircle size={18} /> AI Interview
               </Link>
               <Link to="/resume-studio" className="nh-mobile-link" onClick={handleDevelopmentClick}>
-                AI Studio
+                <Code2 size={18} /> AI Studio
               </Link>
               <Link to="/opportunities" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                Opportunities
+                <Briefcase size={18} /> Opportunities
               </Link>
               <Link to="/communications" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                Outreach Workspace
+                <Mail size={18} /> Outreach Workspace
               </Link>
               <Link to="/dashboard" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                Dashboard
+                <LayoutDashboard size={18} /> Dashboard
+              </Link>
+              <Link to="/career-profile" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
+                <UserCircle size={18} /> Career Profile
               </Link>
 
-              <Link to="/career-profile" className="nh-mobile-link" onClick={() => setMenuOpen(false)}>
-                Career Profile
-              </Link>
               <Link to="/pipeline" className="nh-mobile-link" onClick={() => setMenuOpen(false)} style={{ gap: "10px" }}>
                 <Kanban size={16} /> Application Pipeline
               </Link>
@@ -978,17 +976,17 @@ export default function Navbar() {
 
         /* ── Mobile Drawer ── */
         .nh-mobile-overlay {
-          position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 198;
-          backdrop-filter: blur(12px);
+          position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 198;
+          backdrop-filter: blur(8px);
           animation: fadeIn 0.3s cubic-bezier(0.4,0,0.2,1);
         }
         .nh-mobile-drawer {
-          position: fixed; top: 0; right: 0; width: 100%; max-width: 400px; height: 100vh; z-index: 199;
-          background: linear-gradient(180deg, rgba(15,23,42,0.95) 0%, rgba(2,6,23,0.95) 100%);
-          backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-          border-left: 1px solid rgba(255,255,255,0.08);
+          position: fixed; top: 0; right: 0; width: 100%; max-width: 380px; height: 100vh; z-index: 199;
+          background: rgba(10, 11, 16, 0.75);
+          backdrop-filter: blur(32px) saturate(150%); -webkit-backdrop-filter: blur(32px) saturate(150%);
+          border-left: 1px solid rgba(255,255,255,0.06);
           transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-          box-shadow: -24px 0 64px rgba(0,0,0,0.6);
+          box-shadow: -30px 0 80px rgba(0,0,0,0.8);
           overflow-y: auto;
           /* iOS Safe Area Padding */
           padding-bottom: env(safe-area-inset-bottom, 20px);
@@ -996,32 +994,49 @@ export default function Navbar() {
         }
         .nh-mobile-drawer--open { transform: translateX(0); }
         .nh-mobile-drawer__inner {
-          display: flex; flex-direction: column; gap: 0.6rem;
-          padding: 6rem 1.5rem 3rem;
+          display: flex; flex-direction: column; gap: 0.4rem;
+          padding: 5rem 1.5rem 3rem;
           min-height: 100%;
         }
-        .nh-mobile-link {
-          display: flex; align-items: center; padding: 1.1rem 1.2rem; border-radius: 16px;
-          font-size: 1.05rem; font-weight: 500; color: #e2e8f0;
-          text-decoration: none; cursor: pointer; border: none;
-          background: rgba(255,255,255,0.03); text-align: left; width: 100%;
+        
+        .nh-mobile-search-btn {
+          display: flex; align-items: center; padding: 1rem 1.25rem; border-radius: 12px;
+          font-size: 1rem; font-weight: 500; color: #a1a1aa;
+          background: rgba(0,0,0,0.25);
+          border: 1px solid rgba(255,255,255,0.08);
+          width: 100%; gap: 12px; cursor: pointer;
+          margin-bottom: 1rem;
           transition: all 0.2s ease;
+          font-family: inherit;
+        }
+        .nh-mobile-search-btn:hover {
+           background: rgba(255,255,255,0.05);
+           border-color: rgba(99,102,241,0.3);
+           color: #fff;
+        }
+
+        .nh-mobile-link {
+          display: flex; align-items: center; padding: 1rem 1.25rem; border-radius: 12px;
+          font-size: 1rem; font-weight: 500; color: #a1a1aa;
+          text-decoration: none; cursor: pointer; border: none;
+          background: transparent; text-align: left; width: 100%; gap: 12px;
+          transition: all 0.25s ease;
           border: 1px solid transparent;
         }
         .nh-mobile-link:hover { 
           color: #fff; 
-          background: rgba(255,255,255,0.08); 
-          border-color: rgba(255,255,255,0.1);
+          background: rgba(99, 102, 241, 0.06); 
+          border-color: rgba(99, 102, 241, 0.2);
           transform: translateX(4px);
         }
         .nh-mobile-link--danger { 
           color: #fca5a5; 
-          background: rgba(239,68,68,0.05);
-          border-color: rgba(239,68,68,0.1);
+          background: transparent;
         }
         .nh-mobile-link--danger:hover { 
           background: rgba(239,68,68,0.1);
           color: #f87171;
+          border-color: rgba(239,68,68,0.2);
         }
         .nh-mobile-cta {
           display: flex; align-items: center; justify-content: center;
@@ -1039,16 +1054,17 @@ export default function Navbar() {
 
         /* Mobile divider */
         .nh-mobile-divider {
-          height: 1px; background: rgba(255,255,255,0.08);
-          margin: 1rem 0;
+          height: 1px; background: rgba(255,255,255,0.06);
+          margin: 0.75rem 0;
         }
 
         /* Mobile user info */
         .nh-mobile-user {
           display: flex; align-items: center; gap: 1rem;
-          padding: 1.5rem; background: rgba(255,255,255,0.03);
-          border-radius: 12px; margin-bottom: 1rem;
-          border: 1px solid rgba(255,255,255,0.08);
+          padding: 1.5rem; background: linear-gradient(145deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+          border-radius: 16px; margin-bottom: 1.5rem;
+          border: 1px solid rgba(255,255,255,0.06);
+          box-shadow: 0 4px 20px rgba(0,0,0,0.15);
         }
         .nh-mobile-user-avatar {
           width: 48px; height: 48px; border-radius: 50%;

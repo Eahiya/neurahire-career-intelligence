@@ -146,7 +146,14 @@
 
 @media (max-width: 720px) {
   .pl-page { padding: 86px 0.75rem 2rem; }
-  .pl-board { gap: 0.75rem; }
-  .pl-col { min-width: 78vw; }
+  .pl-board {
+    flex-direction: column;
+    overflow-x: visible;
+    gap: 0.75rem;
+  }
+  .pl-col {
+    min-width: 100%;
+    flex: none;
+  }
   .pl-title { font-size: 1.4rem; }
 }

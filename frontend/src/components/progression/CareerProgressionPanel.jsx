@@ -53,7 +53,7 @@ export default function CareerProgressionPanel() {
         <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem", marginBottom: "2rem" }}>
             
             {/* Top Row: Health & Report */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: "1.5rem" }}>
+            <div className="cp-top-row">
                 
                 {/* Health Score Widget */}
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ background: "rgba(15, 23, 42, 0.6)", borderRadius: "16px", padding: "1.5rem", border: "1px solid rgba(255,255,255,0.05)", position: "relative", overflow: "hidden" }}>

@@ -66,3 +66,71 @@ Return ONLY valid JSON in the exact format below, with no markdown formatting or
 }}
 """
     return prompt
+
+def build_twin_prompt(candidate_role: str, candidate_skills: list, target_role: str) -> str:
+    prompt = f"""You are an elite AI Career Pathing Engine.
+Based on the candidate's current profile, predict the career trajectory by analyzing similar 'twins' in the industry.
+
+CANDIDATE CONTEXT:
+- Current Base Role: {candidate_role}
+- Target Next Role: {target_role if target_role else 'Senior ' + candidate_role}
+- Core Skills: {', '.join(candidate_skills)[:200] if candidate_skills else 'General'}
+
+INSTRUCTIONS:
+1. Come up with a realistic 'twinsCount' (e.g. 500-1500).
+2. Suggest the top 3 'topSkillsAcquired' that helped these twins transition to the target role.
+3. Suggest a realistic 'averageSalaryIncrease' (e.g., "$25,000" or "20%").
+4. Provide exactly 2 'insights' (1-2 sentences each) about what these twins did to succeed (e.g., certifications, interview prep, specific projects).
+
+Return ONLY valid JSON in the exact format below, with no markdown formatting or backticks:
+{{
+  "twinsCount": 784,
+  "baseRole": "{candidate_role}",
+  "targetRole": "{target_role if target_role else 'Senior ' + candidate_role}",
+  "topSkillsAcquired": ["Next.js", "System Design", "GraphQL"],
+  "averageSalaryIncrease": "$28,500",
+  "insights": [
+    "82% of your twins completed a System Design mock interview before receiving an offer.",
+    "Twins who added 'Next.js' to their skills section saw a 45% higher recruiter response rate."
+  ]
+}}
+"""
+    return prompt
+
+def build_constellation_prompt(candidate_role: str, candidate_skills: list, target_role: str) -> str:
+    prompt = f"""You are an elite AI Career Pathing Engine.
+Generate a career constellation graph (nodes and links) for a candidate.
+
+CANDIDATE CONTEXT:
+- Current Role: {candidate_role}
+- Target Role: {target_role if target_role else 'Senior ' + candidate_role}
+- Current Skills: {', '.join(candidate_skills)[:100] if candidate_skills else 'General'}
+
+INSTRUCTIONS:
+1. Generate nodes for:
+   - Group 1: 'You' (val: 20)
+   - Group 2: Top 4 'Current Skills' (val: 10)
+   - Group 3: 2 'Target Roles' (val: 25)
+   - Group 4: 3 'Missing Skills' to reach target (val: 8)
+2. Generate links:
+   - 'You' connects to all Current Skills.
+   - Current Skills connect to Target Roles they are relevant to.
+   - Missing Skills connect to Target Roles they are relevant to.
+
+Return ONLY valid JSON in the exact format below, with no markdown formatting or backticks:
+{{
+  "nodes": [
+    {{"id": "You", "group": 1, "val": 20, "color": "#6366f1"}},
+    {{"id": "React", "group": 2, "val": 10, "color": "#10b981"}},
+    {{"id": "Senior Frontend", "group": 3, "val": 25, "color": "#f59e0b"}},
+    {{"id": "System Design", "group": 4, "val": 8, "color": "#ef4444"}}
+  ],
+  "links": [
+    {{"source": "You", "target": "React"}},
+    {{"source": "React", "target": "Senior Frontend"}},
+    {{"source": "System Design", "target": "Senior Frontend"}}
+  ]
+}}
+"""
+    return prompt
+

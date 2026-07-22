@@ -124,3 +124,29 @@ export async function fetchWeeklyReportStream(onChunk, onComplete, onError) {
         onError(err.message);
     }
 }
+
+export async function fetchTwinData() {
+    try {
+        const response = await fetch(`${API_BASE}/api/career-progression/twin`, {
+            headers: getAuthHeaderOptional()
+        });
+        if (!response.ok) throw new Error("Failed to fetch twin data");
+        return await response.json();
+    } catch (e) {
+        console.error(e);
+        return null;
+    }
+}
+
+export async function fetchConstellationData() {
+    try {
+        const response = await fetch(`${API_BASE}/api/career-progression/constellation`, {
+            headers: getAuthHeaderOptional()
+        });
+        if (!response.ok) throw new Error("Failed to fetch constellation data");
+        return await response.json();
+    } catch (e) {
+        console.error(e);
+        return null;
+    }
+}

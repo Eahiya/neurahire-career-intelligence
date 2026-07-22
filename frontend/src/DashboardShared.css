@@ -147,6 +147,9 @@
 }
 
 @media (max-width: 768px) {
+  .reports-table {
+    min-width: 100% !important;
+  }
   .reports-table .db-table__head,
   .reports-table .db-table__row {
     grid-template-columns: 1fr 80px 80px !important;
@@ -256,5 +259,17 @@
   }
   .rep-exp-actions {
     flex-direction: column;
+  }
+}
+
+/* Career Progression Panel */
+.cp-top-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 1.5rem;
+}
+@media (max-width: 768px) {
+  .cp-top-row {
+    grid-template-columns: 1fr;
   }
 }

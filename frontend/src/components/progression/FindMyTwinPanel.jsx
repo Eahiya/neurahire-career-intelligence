@@ -2,29 +2,33 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Users, ArrowRight, Zap, Target, BookOpen, ChevronRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { fetchTwinData } from '../../services/careerProgressionAiService';
 
 export default function FindMyTwinPanel() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Simulate complex backend DB matching
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setData({
-        twinsCount: 784,
-        baseRole: "Mid-Level Engineer",
-        targetRole: "Senior Frontend Engineer",
-        topSkillsAcquired: ["Next.js", "System Design", "GraphQL"],
-        averageSalaryIncrease: "$28,500",
-        insights: [
-          "82% of your twins completed a System Design mock interview before receiving an offer.",
-          "Twins who added 'Next.js' to their skills section saw a 45% higher recruiter response rate."
-        ]
-      });
+    fetchTwinData().then(res => {
+      if (res) {
+        setData(res);
+      } else {
+        // Fallback if failed
+        setData({
+          twinsCount: 784,
+          baseRole: "Mid-Level Engineer",
+          targetRole: "Senior Frontend Engineer",
+          topSkillsAcquired: ["Next.js", "System Design", "GraphQL"],
+          averageSalaryIncrease: "$28,500",
+          insights: [
+            "82% of your twins completed a System Design mock interview before receiving an offer.",
+            "Twins who added 'Next.js' to their skills section saw a 45% higher recruiter response rate."
+          ]
+        });
+      }
       setLoading(false);
-    }, 1200);
-    return () => clearTimeout(timer);
+    });
   }, []);
 
   if (loading) {
@@ -69,8 +73,8 @@ export default function FindMyTwinPanel() {
       <h4 style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--text-3)", fontWeight: 600, marginBottom: "0.75rem" }}>The Skill Gap Roadmap</h4>
       
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1.5rem" }}>
-        {data.topSkillsAcquired.map(skill => (
-          <div key={skill} style={{ display: "flex", alignItems: "center", gap: "6px", background: "rgba(99, 102, 241, 0.1)", border: "1px solid rgba(99, 102, 241, 0.2)", padding: "6px 12px", borderRadius: "16px", fontSize: "0.75rem", color: "#a5b4fc" }}>
+        {data.topSkillsAcquired.map((skill, idx) => (
+          <div key={idx} style={{ display: "flex", alignItems: "center", gap: "6px", background: "rgba(99, 102, 241, 0.1)", border: "1px solid rgba(99, 102, 241, 0.2)", padding: "6px 12px", borderRadius: "16px", fontSize: "0.75rem", color: "#a5b4fc" }}>
             <Zap size={12} />
             {skill}
           </div>

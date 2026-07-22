@@ -265,7 +265,8 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
         /* JD */
         .uf-field { display:flex; flex-direction:column; gap:0.5rem; }
         .uf-optional { margin-left:6px; font-size:0.75rem; font-weight:400; color:var(--text-3); }
-        .uf-textarea { resize:vertical; min-height:120px; line-height:1.6; }
+        .uf-textarea { resize:vertical; min-height:120px; line-height:1.6; font-size:0.85rem; }
+        .uf-textarea::placeholder { font-size:0.85rem; color:var(--text-3); }
         .uf-char-count { font-size:0.75rem; color:var(--text-3); text-align:right; margin-top:4px; }
         /* Guest notice */
         .uf-guest-notice {
