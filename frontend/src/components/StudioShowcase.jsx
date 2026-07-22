@@ -15,14 +15,14 @@ const FEATURES = [
   {
     icon: <Wand2 size={16} />,
     label: "Inline AI Editing",
-    desc: "Hover any bullet to reveal AI rewrite suggestions. Accept, refine, or undo — without leaving the document.",
+    desc: "Hover any bullet to reveal AI rewrite suggestions. Accept, refine, or undo without leaving the document.",
     color: "#818cf8",
     accent: "rgba(99,102,241,0.08)",
   },
   {
     icon: <Eye size={16} />,
     label: "Recruiter Simulation",
-    desc: "NeuraHire simulates how a hiring manager scans your resume in the first 6 seconds, surfacing exactly what they notice — and what they skip.",
+    desc: "NeuraHire simulates how a hiring manager scans your resume in the first 6 seconds, surfacing exactly what they notice, and what they skip.",
     color: "#10b981",
     accent: "rgba(16,185,129,0.08)",
   },
@@ -101,7 +101,7 @@ function StudioPreviewPanel({ activeFeature }) {
         }}>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span style={{ fontSize: "0.8rem", fontWeight: "700", color: "#111827" }}>Engineering Manager</span>
-            <span style={{ fontSize: "0.65rem", color: "#9ca3af" }}>2022 – Present</span>
+            <span style={{ fontSize: "0.65rem", color: "#9ca3af" }}>2022 - Present</span>
           </div>
           <div style={{ fontSize: "0.7rem", color: "#6b7280", marginBottom: "0.4rem" }}>Stripe</div>
 
@@ -196,7 +196,7 @@ function StudioPreviewPanel({ activeFeature }) {
                 padding: "0.4rem 0.75rem",
                 fontSize: "0.7rem", fontFamily: "Inter, sans-serif", color: "#10b981",
               }}>
-                <Eye size={11} /> Recruiter view active — 6-second scan
+                <Eye size={11} /> Recruiter view active: 6-second scan
               </div>
             </motion.div>
           )}
@@ -256,7 +256,7 @@ export default function StudioShowcase() {
             color: "#9ca3af", maxWidth: "500px", margin: "1.25rem auto 0",
           }}>
             The AI is always present, never intrusive. Like having a senior
-            recruiter looking over your shoulder — quietly, strategically.
+            recruiter looking over your shoulder, quietly and strategically.
           </p>
         </motion.div>
 

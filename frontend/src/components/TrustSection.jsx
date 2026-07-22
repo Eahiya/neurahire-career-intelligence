@@ -16,14 +16,14 @@ const QUOTES = [
     color: "#6366f1",
   },
   {
-    text: "Most resume tools optimize for robots. NeuraHire actually simulates how I read a candidate's story — which is exactly the edge job seekers need in this market.",
+    text: "Most resume tools optimize for robots. NeuraHire actually simulates how I read a candidate's story, which is exactly the edge job seekers need in this market.",
     author: "Senior Talent Partner",
     role: "FAANG Recruiter · 8 years in tech hiring",
     initial: "M",
     color: "#10b981",
   },
   {
-    text: "The career intelligence layer is genuinely different. It's not about getting past ATS — it's about being remembered by the human on the other side.",
+    text: "The career intelligence layer is genuinely different. It's not about getting past ATS. It's about being remembered by the human on the other side.",
     author: "Executive Recruiter",
     role: "Financial Services · C-Suite & Director Level",
     initial: "S",

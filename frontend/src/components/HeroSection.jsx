@@ -244,7 +244,7 @@ function Scene3D() {
               
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
                 <span style={{ fontWeight: "700", color: "#1e293b", fontSize: "0.85rem", fontFamily: "Georgia, serif" }}>Senior Product Manager</span>
-                <span style={{ fontSize: "0.7rem", color: "#64748b" }}>2022 – Present</span>
+                <span style={{ fontSize: "0.7rem", color: "#64748b" }}>2022 - Present</span>
               </div>
               <p style={{ margin: "0 0 0.8rem 0", fontSize: "0.8rem", color: "#475569" }}>Stripe</p>
               
@@ -256,7 +256,7 @@ function Scene3D() {
               
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
                 <span style={{ fontWeight: "700", color: "#1e293b", fontSize: "0.85rem", fontFamily: "Georgia, serif" }}>Product Manager</span>
-                <span style={{ fontSize: "0.7rem", color: "#64748b" }}>2020 – 2022</span>
+                <span style={{ fontSize: "0.7rem", color: "#64748b" }}>2020 - 2022</span>
               </div>
               <p style={{ margin: "0 0 0.8rem 0", fontSize: "0.8rem", color: "#475569" }}>Figma</p>
               

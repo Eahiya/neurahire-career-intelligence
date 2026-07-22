@@ -14,7 +14,7 @@ const FAILS = [
   "Keyword stuffing that recruiters see instantly",
   "Missing the strategic narrative of your career",
   "Treating every job application as identical",
-  "Zero memory — starting from scratch every time",
+  "Zero memory, starting from scratch every time",
 ];
 
 const WINS = [
@@ -82,7 +82,7 @@ export default function ProblemNarrative() {
             color: "#94a3b8", maxWidth: "600px", margin: "1.5rem auto 0",
           }}>
             The hiring process has evolved. Yet most tools still treat
-            job searching as a keyword game — and recruiters can tell immediately.
+            job searching as a keyword game, and recruiters can tell immediately.
           </p>
         </motion.div>
 

@@ -40,7 +40,7 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
     e.preventDefault();
     if (!file) { toast.error("Please upload your resume (PDF only)."); return; }
     if (!jobDesc.trim()) toast("💡 Adding a job description improves AI accuracy!", { icon: "ℹ️" });
-    if (!user?.token) toast("Analyzing as guest — report won't be saved.", { icon: "👤" });
+    if (!user?.token) toast("Analyzing as guest. Report won't be saved.", { icon: "👤" });
     onStartLoading?.();
     setLoading(true);
     try {
@@ -144,7 +144,7 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
         <div className="uf-field">
           <label className="ds-label" htmlFor="jd">
             Job Description
-            <span className="uf-optional">optional — boosts accuracy</span>
+            <span className="uf-optional">optional (boosts accuracy)</span>
           </label>
           <textarea
             id="jd" className="ds-input uf-textarea"
@@ -161,7 +161,7 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
         {/* Guest notice */}
         {!user?.token && (
           <div className="uf-guest-notice">
-            <span>⚡ <strong>Free analysis</strong> — reports won't be saved.</span>
+            <span>⚡ <strong>Free analysis</strong>. Reports won't be saved.</span>
             <button type="button" className="uf-guest-login" onClick={() => navigate("/login")}>
               Sign in to save →
             </button>
