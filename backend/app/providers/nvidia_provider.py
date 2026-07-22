@@ -60,10 +60,14 @@ class NvidiaProvider(BaseLLMProvider):
                 data = response.json()
                 try:
                     msg = data["choices"][0]["message"]
-                    result = msg.get("content")
-                    if result is None:
-                        # Fallback to reasoning_content if content is literally null
-                        result = msg.get("reasoning_content") or ""
+                    result = msg.get("content") or ""
+                    # NEVER fall back to reasoning_content: that's the model's
+                    # private chain-of-thought, not the answer. If the model
+                    # burned its budget thinking and produced no content, fail
+                    # so the gateway can retry/fail over honestly.
+                    if not result.strip():
+                        logger.error("NVIDIA returned no content (reasoning-only response)")
+                        raise RuntimeError("NVIDIA model returned no final content (reasoning-only response)")
                     logger.info("NVIDIA GENERATE SUCCESS")
                     return result
                 except (KeyError, IndexError) as e:
@@ -130,9 +134,12 @@ class NvidiaProvider(BaseLLMProvider):
                                     continue
                                     
                                 delta = choices[0].get("delta", {})
+                                # Reasoning models stream their chain-of-thought
+                                # in reasoning_content BEFORE the real answer.
+                                # Those deltas must never be surfaced as content.
+                                if delta.get("reasoning_content"):
+                                    continue
                                 content = delta.get("content")
-                                if content is None:
-                                    content = delta.get("reasoning_content")
                                 if content:
                                     chunk_count += 1
                                     yield content
