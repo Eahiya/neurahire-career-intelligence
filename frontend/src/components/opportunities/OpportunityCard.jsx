@@ -135,12 +135,12 @@ export default function OpportunityCard({ opportunity, intelligence, isSaved, on
         style={{ padding: "1.25rem", cursor: "pointer" }}
         onClick={handleExpand}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.75rem" }}>
-          <div>
-            <h3 style={{ fontSize: "1.15rem", fontWeight: "700", color: "#f8fafc", margin: "0 0 0.25rem 0" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.75rem", marginBottom: "0.75rem" }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <h3 style={{ fontSize: "1.05rem", fontWeight: "700", color: "#f8fafc", margin: "0 0 0.4rem 0", lineHeight: 1.3, overflowWrap: "break-word", wordBreak: "break-word" }}>
               {opportunity.title}
             </h3>
-            <div style={{ display: "flex", alignItems: "center", gap: "1rem", color: "#94a3b8", fontSize: "0.85rem" }}>
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.35rem 0.9rem", color: "#94a3b8", fontSize: "0.8rem" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.3rem", color: "#818cf8", fontWeight: "600" }}>
                 <Briefcase size={14} />
                 <span>{opportunity.company}</span>
@@ -160,10 +160,10 @@ export default function OpportunityCard({ opportunity, intelligence, isSaved, on
             </div>
           </div>
           
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexShrink: 0 }}>
             <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-              <span style={{ fontSize: "1.1rem", fontWeight: "800", color: scoreColor }}>{intelligence.composedMatchScore}%</span>
-              <span style={{ fontSize: "0.65rem", color: "#71717a", textTransform: "uppercase", fontWeight: "600" }}>Match</span>
+              <span style={{ fontSize: "1.1rem", fontWeight: "800", color: scoreColor, lineHeight: 1.1 }}>{intelligence.composedMatchScore}%</span>
+              <span style={{ fontSize: "0.62rem", color: "#71717a", textTransform: "uppercase", fontWeight: "600" }}>Match</span>
             </div>
             <button
               onClick={(e) => { e.stopPropagation(); onSave(opportunity); }}
@@ -189,8 +189,8 @@ export default function OpportunityCard({ opportunity, intelligence, isSaved, on
           </div>
         </div>
 
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1rem" }}>
-          <div style={{ display: "flex", gap: "0.5rem" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.6rem", marginTop: "1rem" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
             <span style={{ fontSize: "0.75rem", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#a1a1aa", padding: "0.2rem 0.5rem", borderRadius: "6px" }}>
               {opportunity.type}
             </span>
