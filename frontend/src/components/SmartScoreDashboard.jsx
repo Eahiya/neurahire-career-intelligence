@@ -160,6 +160,76 @@ function ScoreBar({ icon, label, description, value, delay = 0 }) {
   );
 }
 
+// Honest presentation of the adversarial-defense check: it's a penalty-only
+// tripwire scan (gaming/spam/hidden-text detection), where 100 simply means
+// "nothing suspicious found" — so a clean result renders as a passed check,
+// not as a triumphant "100% EXCELLENT" score.
+function IntegrityCard({ score, flags = [], delay = 0 }) {
+  const clean = score >= 100 && flags.length === 0;
+
+  return (
+    <motion.div
+      className="ssd-bar-card"
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.45, delay }}
+    >
+      <div className="ssd-bar-card__top">
+        <div className="ssd-bar-card__icon">
+          <ShieldCheck size={18} color={clean ? "#10b981" : "#f59e0b"} />
+        </div>
+        <div className="ssd-bar-card__info">
+          <div className="ssd-bar-card__label">Integrity Check</div>
+          <div className="ssd-bar-card__desc">
+            {clean
+              ? "No keyword stuffing, hidden text, or ATS-gaming patterns detected."
+              : "ATS gaming & spam detection — issues found."}
+          </div>
+        </div>
+        <div className="ssd-bar-card__right">
+          {clean ? (
+            <span
+              style={{
+                display: "inline-flex", alignItems: "center", gap: "0.35rem",
+                background: "rgba(16, 185, 129, 0.12)",
+                border: "1px solid rgba(16, 185, 129, 0.35)",
+                color: "#34d399", fontSize: "0.75rem", fontWeight: 700,
+                padding: "0.3rem 0.7rem", borderRadius: "999px", whiteSpace: "nowrap",
+              }}
+            >
+              <CheckCircle2 size={13} /> Clean
+            </span>
+          ) : (
+            <>
+              <strong className="ssd-bar-card__score"><AnimatedCounter value={Math.max(0, Math.min(100, score))} suffix="%" /></strong>
+              <span className="ds-grade average">Flagged</span>
+            </>
+          )}
+        </div>
+      </div>
+      {!clean && (
+        <>
+          <div className="ds-progress-track" style={{ marginTop: "1rem" }}>
+            <motion.div
+              className="ds-progress-fill amber"
+              initial={{ width: 0 }}
+              whileInView={{ width: `${Math.max(0, Math.min(100, score))}%` }}
+              viewport={{ once: true }}
+              transition={{ duration: 1, ease: "easeOut", delay: delay + 0.1 }}
+            />
+          </div>
+          {flags[0] && (
+            <p style={{ margin: "0.75rem 0 0", fontSize: "0.78rem", color: "#fbbf24", lineHeight: 1.45 }}>
+              {flags[0]}
+            </p>
+          )}
+        </>
+      )}
+    </motion.div>
+  );
+}
+
 export default function SmartScoreDashboard({ analysis = {} }) {
   const data = analysis?.data || analysis;
 
@@ -227,7 +297,7 @@ export default function SmartScoreDashboard({ analysis = {} }) {
         />
         <ScoreBar icon={<TrendingUp size={18} color="#10b981" />} label="Semantic Alignment" description="Estimated semantic overlap with provided role expectations" value={similarity_score} delay={0.08} />
         <ScoreBar icon={<Cpu size={18} color="#f59e0b" />} label="Strategic Relevance Estimate" description="Calculated contextual fit based on skill coverage and trajectory" value={ai_score} delay={0.16} />
-        <ScoreBar icon={<ShieldCheck size={18} color="#8b5cf6" />} label="Authenticity Score" description="Semantic realism and credibility check" value={authenticity_score} delay={0.24} />
+        <IntegrityCard score={authenticity_score} flags={adversarialWarnings} delay={0.24} />
       </div>
 
       {/* Verdict banner */}
