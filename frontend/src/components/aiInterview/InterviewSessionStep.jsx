@@ -3,6 +3,7 @@ import { FilesetResolver, FaceLandmarker } from '@mediapipe/tasks-vision';
 import { motion } from 'framer-motion';
 import { Mic, StopCircle, LogOut, FileText, Wifi, Activity, Sparkles, Send, Lock, List, Code } from 'lucide-react';
 import Editor from '@monaco-editor/react';
+import { getInterviewer } from '../../data/interviewers';
 
 export default function InterviewSessionStep({
   config,
@@ -209,12 +210,12 @@ export default function InterviewSessionStep({
           <div className="aii-intel-profile-card">
             <div className="aii-profile-header">
               <div className="aii-avatar-ring">
-                <img src={`https://i.pravatar.cc/150?u=${config?.interviewer}`} alt="Interviewer" />
+                <img src={getInterviewer(config?.interviewer).avatar} alt={getInterviewer(config?.interviewer).name} />
               </div>
               <div className="aii-profile-header-info">
-                <h3>{config?.interviewer || "Sarah Chen"}</h3>
-                <p>Principal Engineering Manager</p>
-                <span className="aii-company-badge">Google</span>
+                <h3>{getInterviewer(config?.interviewer).name}</h3>
+                <p>{getInterviewer(config?.interviewer).title}</p>
+                <span className="aii-company-badge">AI Interviewer</span>
               </div>
             </div>
             
@@ -226,7 +227,7 @@ export default function InterviewSessionStep({
             
             <div className="aii-objective-panel">
               <h4>RECRUITER OBJECTIVE</h4>
-              <p>Evaluating architectural complexity and resource scaling logic.</p>
+              <p>Evaluating {config?.roleTitle || "role"} competencies through a {config?.round || "technical"} round — depth, structure, and communication.</p>
               <div className="aii-assessment-progress">
                 <div className="aii-assessment-header">
                   <span><span className="pulse-dot-blue"></span> Recruiter is analyzing...</span>

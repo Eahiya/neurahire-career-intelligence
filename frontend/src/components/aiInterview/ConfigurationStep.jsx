@@ -4,6 +4,7 @@ import { FileUp, Mic, Video, Settings, Play, ArrowLeft, ShieldAlert, Loader } fr
 import { useResume } from '../../context/ResumeContext';
 import { toast } from 'react-hot-toast';
 import { API_BASE } from '../../config/api';
+import { INTERVIEWERS } from '../../data/interviewers';
 
 const ROUNDS = [
   { id: 'warmup', label: 'Warm Up', sub: 'NON TECHNICAL' },
@@ -24,17 +25,11 @@ const DURATIONS = [
   { id: '30m', label: '30 mins' }
 ];
 
-const INTERVIEWERS = [
-  { id: 'payal', name: 'Payal', accent: 'IN English', personality: 'Warm & encouraging', avatar: 'https://i.pravatar.cc/150?u=payal' },
-  { id: 'emma', name: 'Emma', accent: 'UK English', personality: 'Precise & formal', avatar: 'https://i.pravatar.cc/150?u=emma' },
-  { id: 'john', name: 'John', accent: 'US English', personality: 'Direct & fast-paced', avatar: 'https://i.pravatar.cc/150?u=john' },
-  { id: 'kapil', name: 'Kapil', accent: 'IN English', personality: 'Analytical & probing', avatar: 'https://i.pravatar.cc/150?u=kapil' }
-];
 
 export default function ConfigurationStep({ selectedRole, onBack, onStart }) {
   const [selectedRound, setSelectedRound] = useState('role');
   const [selectedDuration, setSelectedDuration] = useState('15m');
-  const [selectedInterviewer, setSelectedInterviewer] = useState('kapil');
+  const [selectedInterviewer, setSelectedInterviewer] = useState('arjun');
   const [selectedIntensity, setSelectedIntensity] = useState('technical');
   const [audioEnabled, setAudioEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
