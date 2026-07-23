@@ -27,7 +27,8 @@ elif DATABASE_URL.startswith("postgresql://"):
         1
     )
 
-print("FINAL DATABASE URL DRIVER:", DATABASE_URL.split(":")[0])
+import logging
+logging.getLogger("neurahire.database").info(f"Database driver: {DATABASE_URL.split(':')[0]}")
 
 # Production-ready PostgreSQL pooling & stability
 engine_args = {

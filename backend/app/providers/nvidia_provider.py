@@ -42,12 +42,7 @@ class NvidiaProvider(BaseLLMProvider):
             "max_tokens": 4096
         }
 
-        logger.info(f"==================================================")
-        logger.info(f"EXTREME DEBUG LOGGING: NVIDIA GENERATE START")
-        logger.info(f"Model: {model or self.default_model}")
-        logger.info(f"Endpoint: {self.endpoint}")
-        logger.info(f"Headers configured correctly: {'Authorization' in headers}")
-        logger.info(f"==================================================")
+        logger.debug(f"NVIDIA GENERATE start: model={model or self.default_model}")
 
         async with httpx.AsyncClient(timeout=120.0) as client:
             try:
@@ -98,12 +93,7 @@ class NvidiaProvider(BaseLLMProvider):
             "stream": True
         }
 
-        logger.info(f"==================================================")
-        logger.info(f"EXTREME DEBUG LOGGING: NVIDIA STREAM START")
-        logger.info(f"Model: {model or self.default_model}")
-        logger.info(f"Endpoint: {self.endpoint}")
-        logger.info(f"Headers configured correctly: {'Authorization' in headers}")
-        logger.info(f"==================================================")
+        logger.debug(f"NVIDIA STREAM start: model={model or self.default_model}")
 
         async with httpx.AsyncClient(timeout=120.0) as client:
             try:

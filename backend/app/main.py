@@ -189,6 +189,7 @@ else:
 # ROOT & HEALTH
 # ==========================================
 @app.get("/")
+@app.head("/")  # Render's health checker probes with HEAD — avoid 405 noise
 def root():
     return {"message": "🚀 NeuraHire backend is running!"}
 

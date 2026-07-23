@@ -43,12 +43,7 @@ class OpenRouterProvider(BaseLLMProvider):
             "temperature": temperature
         }
 
-        logger.info(f"==================================================")
-        logger.info(f"EXTREME DEBUG LOGGING: OPENROUTER GENERATE START")
-        logger.info(f"Model: {model or self.default_model}")
-        logger.info(f"Endpoint: {self.endpoint}")
-        logger.info(f"Headers configured correctly: {'Authorization' in headers}")
-        logger.info(f"==================================================")
+        logger.debug(f"OPENROUTER GENERATE start: model={model or self.default_model}")
 
         async with httpx.AsyncClient(timeout=60.0) as client:
             try:
@@ -90,12 +85,7 @@ class OpenRouterProvider(BaseLLMProvider):
             "stream": True
         }
 
-        logger.info(f"==================================================")
-        logger.info(f"EXTREME DEBUG LOGGING: OPENROUTER STREAM START")
-        logger.info(f"Model: {model or self.default_model}")
-        logger.info(f"Endpoint: {self.endpoint}")
-        logger.info(f"Headers configured correctly: {'Authorization' in headers}")
-        logger.info(f"==================================================")
+        logger.debug(f"OPENROUTER STREAM start: model={model or self.default_model}")
 
         async with httpx.AsyncClient(timeout=60.0) as client:
             try:

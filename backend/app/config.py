@@ -12,18 +12,14 @@ logger = logging.getLogger("neurahire.config")
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV_PATH = os.path.join(BASE_DIR, ".env")
 
-logger.info("==================================================")
-logger.info("EXTREME DEBUG LOGGING: ENVIRONMENT LOADING")
-logger.info(f"BASE_DIR: {BASE_DIR}")
-logger.info(f"EXPECTED ENV_PATH: {ENV_PATH}")
-logger.info(f"DOES .ENV EXIST? {os.path.exists(ENV_PATH)}")
-logger.info("==================================================")
+logger.debug(f"Env loading: BASE_DIR={BASE_DIR}, ENV_PATH={ENV_PATH}, exists={os.path.exists(ENV_PATH)}")
 
 if os.path.exists(ENV_PATH):
     load_dotenv(ENV_PATH)
-    logger.info(".env file successfully loaded.")
+    logger.info("Local .env file loaded.")
 else:
-    logger.warning("CRITICAL: .env file NOT FOUND at expected path.")
+    # Normal in production: config comes from process environment variables.
+    logger.info("No local .env file; using process environment (expected in production).")
 
 class Settings(BaseModel):
     # API Keys
@@ -75,12 +71,5 @@ class Settings(BaseModel):
 
 settings = Settings()
 
-logger.info("==================================================")
-logger.info("EXTREME DEBUG LOGGING: SETTINGS LOADED")
-logger.info(f"OPENROUTER_API_KEY loaded: {bool(settings.OPENROUTER_API_KEY)}")
-logger.info(f"OPENROUTER_API_KEY length: {len(settings.OPENROUTER_API_KEY) if settings.OPENROUTER_API_KEY else 0}")
-if settings.OPENROUTER_API_KEY:
-    logger.info(f"OPENROUTER_API_KEY prefix: {settings.OPENROUTER_API_KEY[:10]}...")
-logger.info(f"OPENROUTER_MODEL: {settings.OPENROUTER_MODEL}")
-logger.info(f"LLM_PROVIDER: {settings.LLM_PROVIDER}")
-logger.info("==================================================")
+# No key material (even prefixes/lengths) in production logs.
+logger.info(f"Settings loaded. LLM_PROVIDER={settings.LLM_PROVIDER}, OPENROUTER_MODEL={settings.OPENROUTER_MODEL}")

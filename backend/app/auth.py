@@ -110,13 +110,8 @@ def get_current_user(
         Authorization: Bearer <token>
     Raises 401 if missing/invalid; 404 if user not found.
     """
-    auth_logger.info("==================================================")
-    auth_logger.info("EXTREME DEBUG LOGGING: AUTH MIDDLEWARE ACTIVATED")
-    auth_logger.info(f"Authorization header exists: {bool(authorization)}")
-    
     if not authorization or not authorization.lower().startswith("bearer "):
         auth_logger.warning("AUTH FAILED: Missing or malformed Authorization header.")
-        auth_logger.warning(f"Header received: {authorization[:20]}..." if authorization else "Header received: None")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing authentication token",
@@ -124,7 +119,6 @@ def get_current_user(
         )
 
     token = authorization.split(" ", 1)[1].strip()
-    auth_logger.info(f"Token extracted. Prefix: {token[:10]}... Length: {len(token)}")
     
     payload = decode_access_token(token)
     if not payload:
@@ -144,7 +138,6 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    auth_logger.info(f"Token decoded successfully for user_id: {user_id}")
     
     try:
         user = db.query(User).filter(User.id == int(user_id)).first()
@@ -156,6 +149,5 @@ def get_current_user(
         auth_logger.warning(f"AUTH FAILED: User {user_id} not found in database.")
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
-    auth_logger.info(f"AUTH SUCCESS: Authenticated as {user.email}")
-    auth_logger.info("==================================================")
+    auth_logger.debug(f"Authenticated user_id={user.id}")
     return user
