@@ -451,10 +451,10 @@ export default function CareerProfile() {
   };
 
   return (
-    <div className="career-profile-page" style={{ 
-      paddingTop: "100px", 
-      minHeight: "100vh", 
-      padding: "100px 2rem 2rem", 
+    <div className="career-profile-page cp-page" style={{
+      paddingTop: "100px",
+      minHeight: "100vh",
+      padding: "100px 2rem 2rem",
       background: "radial-gradient(ellipse at top, #0f101f 0%, #030305 100%)", 
       color: "#d1d5db",
       fontFamily: "'Inter', sans-serif"
@@ -1508,7 +1508,7 @@ export default function CareerProfile() {
                       </div>
 
                       {/* Progress Stats */}
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
+                      <div className="cp-2col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
                         <div style={{ background: "rgba(255,255,255,0.01)", padding: "0.75rem 1rem", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.02)" }}>
                           <span style={{ fontSize: "0.75rem", color: "#71717a" }}>Current Score</span>
                           <div style={{ fontSize: "1.3rem", fontWeight: "700", color: "#fff", marginTop: "0.15rem" }}>{Math.round(goal.current_score)}%</div>
@@ -1719,7 +1719,7 @@ export default function CareerProfile() {
               </div>
 
               {/* Skills Delta grid */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", marginBottom: "2rem" }}>
+              <div className="cp-2col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", marginBottom: "2rem" }}>
                 <div>
                   <h4 style={{ color: "#10b981", fontSize: "0.9rem", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>
                     ✅ New Skills Added
@@ -1805,7 +1805,7 @@ export default function CareerProfile() {
                 <h2 style={{ color: "#fff", fontSize: "1.25rem", fontWeight: "600", margin: 0 }}>Career Snapshot</h2>
               </div>
               
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
+              <div className="cp-snapshot-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
                 <div style={{ background: "rgba(255,255,255,0.02)", padding: "1.25rem", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.03)" }}>
                   <div style={{ fontSize: "1.75rem", fontWeight: "800", color: "#6366f1" }}>{snapshot.career_readiness}/100</div>
                   <div style={{ fontSize: "0.8rem", color: "#71717a", marginTop: "0.25rem" }}>Career Readiness</div>
@@ -1957,7 +1957,7 @@ export default function CareerProfile() {
                 <div style={{ padding: "1rem 0", color: "#71717a", fontSize: "0.9rem" }}>Syncing consistency habits...</div>
               ) : streak ? (
                 <>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
+                  <div className="cp-2col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem" }}>
                     <div style={{ background: "rgba(249,115,22,0.03)", padding: "1.25rem", borderRadius: "14px", border: "1px solid rgba(249,115,22,0.08)", textAlign: "center" }}>
                       <div style={{ fontSize: "1.75rem", fontWeight: "800", color: "#ea580c" }}>{streak.current_streak} days</div>
                       <div style={{ fontSize: "0.8rem", color: "#71717a", marginTop: "0.25rem" }}>Current Streak</div>
@@ -2030,7 +2030,7 @@ export default function CareerProfile() {
             <div style={{ padding: "1rem 0", color: "#71717a", fontSize: "0.9rem" }}>Loading coding stats...</div>
           ) : dsaProfile && dsaProfile.total_solved > 0 ? (
             <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.75rem" }}>
+              <div className="cp-dsa-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.75rem" }}>
                 <div style={{ background: "rgba(255,255,255,0.03)", padding: "1rem", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.04)", textAlign: "center" }}>
                   <div style={{ fontSize: "1.5rem", fontWeight: "800", color: "#f8fafc" }}>{dsaProfile.total_solved}</div>
                   <div style={{ fontSize: "0.75rem", color: "#71717a", marginTop: "0.15rem" }}>Solved</div>
@@ -2049,7 +2049,7 @@ export default function CareerProfile() {
                 </div>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+              <div className="cp-2col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                 <div style={{ background: "rgba(249,115,22,0.03)", padding: "1rem", borderRadius: "14px", border: "1px solid rgba(249,115,22,0.08)", display: "flex", alignItems: "center", gap: "0.75rem" }}>
                   <Flame size={18} style={{ color: "#f97316" }} />
                   <div>
@@ -2102,7 +2102,7 @@ export default function CareerProfile() {
             Link your GitHub and LeetCode profiles to import your coding stats into NeuraHire.
           </p>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
+          <div className="cp-connected-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
             {/* GitHub */}
             <div style={{ background: "rgba(255,255,255,0.02)", padding: "1.5rem", borderRadius: "16px", border: "1px solid rgba(255,255,255,0.05)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1rem" }}>
@@ -2359,6 +2359,22 @@ export default function CareerProfile() {
         </div>
 
       </div>
+      <style>{`
+        @media (max-width: 768px) {
+          .cp-page { padding: 80px 0.75rem 2rem !important; }
+          .cp-page h1 { font-size: 1.5rem !important; }
+          .cp-page section { padding: 1.5rem 1rem !important; }
+          .cp-dsa-grid { grid-template-columns: repeat(2, 1fr) !important; }
+          .cp-2col { grid-template-columns: 1fr !important; }
+          .cp-connected-grid { grid-template-columns: 1fr !important; }
+          .cp-snapshot-grid { grid-template-columns: 1fr !important; }
+          .cp-actions-grid { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 480px) {
+          .cp-dsa-grid { grid-template-columns: 1fr 1fr !important; gap: 0.5rem !important; }
+          .cp-page section { padding: 1.25rem 0.75rem !important; }
+        }
+      `}</style>
     </div>
   );
 }

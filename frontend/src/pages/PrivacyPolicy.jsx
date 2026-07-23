@@ -190,6 +190,11 @@ export default function PrivacyPolicy() {
       </div>
       
       <Footer />
+      <style>{`
+        @media (max-width: 768px) {
+          .privacy-sidebar { display: none !important; }
+        }
+      `}</style>
     </div>
   );
 }

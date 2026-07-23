@@ -67,7 +67,7 @@ function InterviewDetailModal({ reportId, onClose }) {
               {detail.mode} · {new Date(detail.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
             </p>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.75rem", marginBottom: "1.5rem" }}>
+            <div className="mr-scores-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "0.75rem", marginBottom: "1.5rem" }}>
               {[
                 { label: "Readiness", score: rd.overall_readiness_score, color: "#6366f1" },
                 { label: "STAR Method", score: rd.star_method_score, color: "#f59e0b" },
@@ -368,7 +368,7 @@ export default function MyReports() {
                       </div>
                     </div>
 
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.5rem" }}>
+                    <div className="mr-card-scores" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.5rem" }}>
                       {[
                         { label: "STAR", score: r.star_method_score, color: "#f59e0b" },
                         { label: "Technical", score: r.technical_depth_score, color: "#10b981" },
@@ -393,6 +393,16 @@ export default function MyReports() {
           <InterviewDetailModal reportId={detailReportId} onClose={() => setDetailReportId(null)} />
         )}
       </AnimatePresence>
+      <style>{`
+        @media (max-width: 768px) {
+          .mr-scores-grid { grid-template-columns: repeat(2, 1fr) !important; }
+          .mr-card-scores { grid-template-columns: 1fr 1fr 1fr !important; }
+        }
+        @media (max-width: 480px) {
+          .mr-scores-grid { grid-template-columns: 1fr 1fr !important; }
+          .mr-card-scores { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
     </div>
   );
 }

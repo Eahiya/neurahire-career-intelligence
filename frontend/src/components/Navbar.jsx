@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { User, LogOut, LayoutDashboard, FileText, Sparkles, ChevronDown, Menu, X, Bell, Mail, Camera, Upload, Trash2, Trophy, AlertTriangle, Lightbulb, CheckCircle, Check, Trash, CreditCard, Code2, Search, Target, Kanban, Home, Compass, UserCircle, Briefcase, Zap } from "lucide-react";
+import { User, LogOut, LayoutDashboard, FileText, Sparkles, ChevronDown, Menu, X, Bell, Mail, Camera, Upload, Trash2, Trophy, AlertTriangle, Lightbulb, CheckCircle, Check, Trash, CreditCard, Code2, Search, Target, Kanban, Home, Compass, UserCircle, Briefcase, Zap, Flame } from "lucide-react";
 import logo from "../assets/neurahire-logo.png";
 import { fetchCareerInsights, markCareerInsightRead, updateProfilePicture, deleteProfilePicture } from "../utils/apiClient";
 import { getCroppedImg } from "../utils/cropImage";
@@ -467,6 +467,14 @@ export default function Navbar() {
                                 Icon = Trophy;
                                 iconColor = "#fbbf24";
                                 iconBg = "#18181b";
+                              } else if (ins.type === "streak") {
+                                Icon = Flame;
+                                iconColor = "#f97316";
+                                iconBg = "#18181b";
+                              } else if (ins.type === "mission") {
+                                Icon = Target;
+                                iconColor = "#818cf8";
+                                iconBg = "#18181b";
                               } else if (ins.priority === "high") {
                                 Icon = AlertTriangle;
                                 iconColor = "#f87171";
@@ -477,8 +485,16 @@ export default function Navbar() {
                                 iconBg = "#18181b";
                               }
 
-                              const timeStamps = ["Just now", "2m ago", "12m ago", "1h ago", "3h ago", "Yesterday", "Yesterday"];
-                              const fakeTime = timeStamps[idx] || "Yesterday";
+                              let fakeTime = "Recently";
+                              if (ins.created_at) {
+                                const diff = Date.now() - new Date(ins.created_at).getTime();
+                                const mins = Math.floor(diff / 60000);
+                                if (mins < 1) fakeTime = "Just now";
+                                else if (mins < 60) fakeTime = `${mins}m ago`;
+                                else if (mins < 1440) fakeTime = `${Math.floor(mins / 60)}h ago`;
+                                else if (mins < 2880) fakeTime = "Yesterday";
+                                else fakeTime = `${Math.floor(mins / 1440)}d ago`;
+                              }
 
                               return (
                                 <div 

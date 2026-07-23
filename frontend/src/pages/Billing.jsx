@@ -335,9 +335,9 @@ export default function Billing() {
               </div>
             ) : (
               <>
-                <div style={{ display: "flex", flexDirection: "column", gap: "0" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "0", overflowX: "auto" }}>
                   <div style={{
-                    display: "grid", gridTemplateColumns: "1fr 100px 100px 140px",
+                    display: "grid", gridTemplateColumns: "1fr 100px 100px 140px", minWidth: "460px",
                     padding: "0.5rem 0.75rem", borderBottom: "1px solid rgba(255,255,255,0.06)"
                   }}>
                     {["Feature", "Cost", "Remaining", "Time"].map((h) => (
@@ -348,7 +348,7 @@ export default function Billing() {
                   </div>
                   {usageHistory.map((log, i) => (
                     <div key={i} style={{
-                      display: "grid", gridTemplateColumns: "1fr 100px 100px 140px",
+                      display: "grid", gridTemplateColumns: "1fr 100px 100px 140px", minWidth: "460px",
                       padding: "0.65rem 0.75rem",
                       borderBottom: i < usageHistory.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none",
                     }}>
