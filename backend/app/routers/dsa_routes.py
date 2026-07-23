@@ -65,12 +65,11 @@ def _get_or_create_dsa_profile(user_id: int, db: Session) -> DSAProfile:
     return profile
 
 
-def _update_profile_after_acceptance(profile: DSAProfile, problem: DSAProblem, db: Session):
-    """Update streak and solve counts after an Accepted submission."""
+def _update_profile_after_acceptance(profile: DSAProfile, problem: DSAProblem, language: str, db: Session):
+    """Update streak, solve counts, language stats, and category mastery after an Accepted submission."""
     today = datetime.now(timezone.utc).date().isoformat()
 
     if profile.last_active_date != today:
-        # Streak logic
         from datetime import timedelta
         yesterday = (datetime.now(timezone.utc).date() - timedelta(days=1)).isoformat()
         if profile.last_active_date == yesterday:
@@ -81,7 +80,6 @@ def _update_profile_after_acceptance(profile: DSAProfile, problem: DSAProblem, d
             profile.longest_streak = profile.current_streak
         profile.last_active_date = today
 
-    # Solve counts
     profile.total_solved = (profile.total_solved or 0) + 1
     if problem.difficulty == "Easy":
         profile.easy_solved = (profile.easy_solved or 0) + 1
@@ -90,7 +88,49 @@ def _update_profile_after_acceptance(profile: DSAProfile, problem: DSAProblem, d
     elif problem.difficulty == "Hard":
         profile.hard_solved = (profile.hard_solved or 0) + 1
 
+    lang_stats = dict(profile.language_stats or {})
+    lang_stats[language] = lang_stats.get(language, 0) + 1
+    profile.language_stats = lang_stats
+
+    if problem.category:
+        cat_mastery = dict(profile.category_mastery or {})
+        cat_mastery[problem.category] = cat_mastery.get(problem.category, 0) + 1
+        profile.category_mastery = cat_mastery
+        sorted_cats = sorted(cat_mastery.items(), key=lambda x: x[1], reverse=True)
+        profile.strongest_categories = [c[0] for c in sorted_cats[:3]]
+        profile.weakest_categories = [c[0] for c in sorted_cats[-3:]] if len(sorted_cats) > 3 else []
+
+    _bump_career_streak(profile.user_id, "dsa_solve", db)
     db.commit()
+
+
+def _bump_career_streak(user_id: int, activity_type: str, db: Session):
+    """Also update the career-wide streak when DSA activity happens."""
+    from app.db.models import CareerStreak
+    from datetime import timedelta
+
+    streak = db.query(CareerStreak).filter(CareerStreak.user_id == user_id).first()
+    if not streak:
+        streak = CareerStreak(user_id=user_id, current_streak=0, longest_streak=0)
+        db.add(streak)
+        db.flush()
+
+    now = datetime.now(timezone.utc)
+    if streak.last_activity:
+        delta = (now.date() - streak.last_activity.date()).days
+        if delta == 0:
+            return
+        elif delta == 1:
+            streak.current_streak = (streak.current_streak or 0) + 1
+        else:
+            streak.current_streak = 1
+    else:
+        streak.current_streak = 1
+
+    if streak.current_streak > (streak.longest_streak or 0):
+        streak.longest_streak = streak.current_streak
+    streak.last_activity = now
+    streak.activity_type = activity_type
 
 
 def _serialize_problem(p: DSAProblem, include_hidden: bool = False) -> dict:
@@ -256,7 +296,7 @@ async def submit_code(
     # Update profile on acceptance
     if execution["overall_status"] == "Accepted":
         profile = _get_or_create_dsa_profile(current_user.id, db)
-        _update_profile_after_acceptance(profile, problem, db)
+        _update_profile_after_acceptance(profile, problem, body.language, db)
 
     return {
         "status": "success",

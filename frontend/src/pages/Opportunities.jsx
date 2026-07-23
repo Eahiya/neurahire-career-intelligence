@@ -192,7 +192,8 @@ export default function Opportunities() {
         match_score: opp.match_score,
         source: opp.source || opp.type || "Internal",
         missing_skills: opp.missing_skills || [],
-        apply_url: opp.apply_url || opp.job_url || ""
+        apply_url: opp.apply_url || opp.job_url || "",
+        job_description: opp.job_description || ""
       };
 
       await trackOpportunity(opportunityToTrack);

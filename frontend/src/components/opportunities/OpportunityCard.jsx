@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Briefcase, MapPin, DollarSign, ChevronDown, CheckCircle2, AlertTriangle, Lightbulb, BookmarkPlus, Check, Loader2, MessageSquare, ArrowRight, ExternalLink } from 'lucide-react';
+import { Briefcase, MapPin, DollarSign, ChevronDown, CheckCircle2, AlertTriangle, Lightbulb, BookmarkPlus, Check, Loader2, MessageSquare, ArrowRight, ExternalLink, Mic, FileText } from 'lucide-react';
 import { fetchOpportunityIntelligenceStream, safeExtractArray, askCareerIntelligenceStream } from '../../services/careerIntelligenceAiService';
 
 export default function OpportunityCard({ opportunity, intelligence, isSaved, onSave }) {
+  const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
   const [aiState, setAiState] = useState({
     status: 'idle', // idle, loading, complete, error
@@ -198,7 +200,46 @@ export default function OpportunityCard({ opportunity, intelligence, isSaved, on
               Recruiter Interest: {intelligence.recruiterInterest}
             </span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                const params = new URLSearchParams({ role: opportunity.title, company: opportunity.company });
+                if (opportunity.job_description) params.set("jd", opportunity.job_description);
+                navigate(`/ai-interview?${params.toString()}`);
+              }}
+              title="Practice interview for this role"
+              style={{
+                display: "flex", alignItems: "center", gap: "0.3rem",
+                background: "rgba(16, 185, 129, 0.1)", border: "1px solid rgba(16, 185, 129, 0.25)",
+                color: "#34d399", fontSize: "0.75rem", fontWeight: "600",
+                padding: "0.35rem 0.7rem", borderRadius: "9999px",
+                cursor: "pointer", whiteSpace: "nowrap", transition: "all 0.2s"
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(16, 185, 129, 0.2)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(16, 185, 129, 0.1)"; }}
+            >
+              <Mic size={12} /> Interview
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isSaved) onSave(opportunity);
+                navigate("/pipeline");
+              }}
+              title="Tailor your resume in Pipeline"
+              style={{
+                display: "flex", alignItems: "center", gap: "0.3rem",
+                background: "rgba(251, 191, 36, 0.1)", border: "1px solid rgba(251, 191, 36, 0.25)",
+                color: "#fbbf24", fontSize: "0.75rem", fontWeight: "600",
+                padding: "0.35rem 0.7rem", borderRadius: "9999px",
+                cursor: "pointer", whiteSpace: "nowrap", transition: "all 0.2s"
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(251, 191, 36, 0.2)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(251, 191, 36, 0.1)"; }}
+            >
+              <FileText size={12} /> Tailor
+            </button>
             {applyUrl && (
               <a
                 href={applyUrl}

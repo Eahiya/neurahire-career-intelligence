@@ -7,7 +7,7 @@ import {
   fetchPipelineBoard, fetchPipelineResumeStatus, createPipelineCard,
   updatePipelineCard, deletePipelineCard, tailorPipelineCard,
 } from "../utils/apiClient";
-import { Kanban, Plus, X, Sparkles, Trash2, Copy, Check, ExternalLink, FileText, Wand2 } from "lucide-react";
+import { Kanban, Plus, X, Sparkles, Trash2, Copy, Check, ExternalLink, FileText, Wand2, Mic } from "lucide-react";
 import "../styles/pipeline.css";
 
 const COLUMNS = ["Saved", "Applied", "Interview", "Offer", "Rejected"];
@@ -236,6 +236,7 @@ function AddCardModal({ onClose, onCreated }) {
 }
 
 function CardDetailModal({ card, hasResume, onClose, onChanged, onDeleted, onMove }) {
+  const navigate = useNavigate();
   const [jd, setJd] = useState(card.job_description || "");
   const [savingJd, setSavingJd] = useState(false);
   const [tailoring, setTailoring] = useState(false);
@@ -311,9 +312,22 @@ function CardDetailModal({ card, hasResume, onClose, onChanged, onDeleted, onMov
 
         <div className="pl-modal-actions">
           <button className="pl-btn pl-btn-danger" onClick={remove}><Trash2 size={15} /> Remove</button>
-          <button className="pl-btn pl-btn-tailor" onClick={tailor} disabled={tailoring}>
-            <Wand2 size={15} /> {tailoring ? "Tailoring…" : t ? "Re-tailor to this role" : "Auto-tailor resume"}
-          </button>
+          <div style={{ display: "flex", gap: "0.5rem" }}>
+            <button
+              className="pl-btn"
+              style={{ background: "rgba(16,185,129,0.15)", color: "#34d399", border: "1px solid rgba(16,185,129,0.3)" }}
+              onClick={() => {
+                const params = new URLSearchParams({ role: card.title, company: card.company || "" });
+                if (jd) params.set("jd", jd);
+                navigate(`/ai-interview?${params.toString()}`);
+              }}
+            >
+              <Mic size={15} /> Practice Interview
+            </button>
+            <button className="pl-btn pl-btn-tailor" onClick={tailor} disabled={tailoring}>
+              <Wand2 size={15} /> {tailoring ? "Tailoring…" : t ? "Re-tailor to this role" : "Auto-tailor resume"}
+            </button>
+          </div>
         </div>
 
         {t && (

@@ -396,6 +396,14 @@ export async function fetchCareerStreak() {
   return cachedFetch(`${API_BASE}/api/profile/streak`, 'streak');
 }
 
+export async function fetchDsaProfile() {
+  const res = await authFetch(`${API_BASE}/api/dsa/profile`, {
+    headers: getAuthHeaderOptional(),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
 // -----------------------------------------
 // CAREER INTELLIGENCE: SMART MATCH PREVIEW
 // -----------------------------------------
@@ -444,7 +452,8 @@ export async function saveOpportunity(payload) {
     missing_skills: Array.isArray(payload.missing_skills) ? payload.missing_skills : [],
     reason: payload.reason || "Matched standard pathway requirements.",
     notes: payload.notes || "Direct match recommendation.",
-    job_url: payload.apply_url || payload.job_url || ""
+    job_url: payload.apply_url || payload.job_url || "",
+    job_description: payload.job_description || ""
   };
 
   console.log("MAPPED PAYLOAD SENT TO BACKEND", mappedPayload);

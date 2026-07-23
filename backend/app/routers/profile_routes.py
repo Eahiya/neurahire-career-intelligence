@@ -442,6 +442,7 @@ class SaveOpportunityRequest(BaseModel):
     notes: Optional[str] = ""
     job_url: Optional[str] = None
     apply_url: Optional[str] = None
+    job_description: Optional[str] = None
 
 class ChangeOpportunityStatusRequest(BaseModel):
     opportunity_id: str
@@ -484,6 +485,7 @@ def track_opportunity(
             reason=resolved_reason,
             notes=resolved_notes,
             job_url=req.job_url or req.apply_url,
+            job_description=req.job_description,
             db=db
         )
         from app.services.logger_service import log_event

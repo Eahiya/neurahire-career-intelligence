@@ -36,6 +36,10 @@ export const trackOpportunity = async (opportunity) => {
     apply_url:
       opportunity.apply_url
       || opportunity.job_url
+      || "",
+
+    job_description:
+      opportunity.job_description
       || ""
   };
 

@@ -462,46 +462,134 @@ async def live_interview_turn(
 async def websocket_live_interview(websocket: WebSocket):
     await websocket.accept()
     logger.info("WebSocket connection established for live interview.")
-    
+
     import base64
     from app.services.voice.provider_factory import get_voice_provider
-    
+
+    cancel_event: Optional[asyncio.Event] = None
+
+    async def _cancel_active_turn():
+        nonlocal cancel_event
+        if cancel_event and not cancel_event.is_set():
+            cancel_event.set()
+            await asyncio.sleep(0.05)
+
+    async def _run_turn(ws, cancel_ev, eval_prompt, chat_prompt, persona):
+        """Background task: streams LLM text + TTS audio for one turn."""
+        # 1. Background evaluation (fire-and-forget)
+        async def background_evaluate(p):
+            try:
+                text = await llm_gateway.generate(prompt=p, temperature=0.5, model=settings.INTERVIEW_CHAT_MODEL)
+                data = extract_json(text)
+                if not cancel_ev.is_set():
+                    await ws.send_json({"type": "evaluation_update", "payload": data})
+            except Exception as e:
+                logger.error(f"Background eval error: {e}")
+
+        asyncio.create_task(background_evaluate(eval_prompt))
+
+        # 2. TTS worker with cancellation
+        tts_queue = asyncio.Queue()
+
+        async def tts_worker():
+            provider = get_voice_provider()
+            while not cancel_ev.is_set():
+                try:
+                    sentence = await asyncio.wait_for(tts_queue.get(), timeout=0.5)
+                except asyncio.TimeoutError:
+                    continue
+                if sentence is None:
+                    break
+                if cancel_ev.is_set():
+                    break
+                try:
+                    full_audio = bytearray()
+                    async for chunk in provider.synthesize_stream(sentence, persona):
+                        if cancel_ev.is_set():
+                            break
+                        full_audio.extend(chunk)
+                    if full_audio and not cancel_ev.is_set():
+                        b64_chunk = base64.b64encode(bytes(full_audio)).decode("utf-8")
+                        await ws.send_json({"type": "audio_chunk", "data": b64_chunk})
+                except Exception as e:
+                    logger.error(f"TTS Worker Error: {e}")
+            if not cancel_ev.is_set():
+                await ws.send_json({"type": "done"})
+
+        tts_task = asyncio.create_task(tts_worker())
+
+        # 3. Stream LLM tokens
+        buffer = ""
+        sent_any = False
+        try:
+            async for token in llm_gateway.generate_stream(prompt=chat_prompt, temperature=0.75, model=settings.INTERVIEW_CHAT_MODEL):
+                if cancel_ev.is_set():
+                    break
+                await ws.send_json({"type": "text_chunk", "data": token})
+                sent_any = True
+                buffer += token
+
+                if any(p in token for p in ['.', '!', '?']):
+                    for i in range(len(buffer) - 1, -1, -1):
+                        if buffer[i] in ['.', '!', '?']:
+                            sentence = buffer[:i + 1].strip()
+                            if len(sentence) > 2:
+                                await tts_queue.put(sentence)
+                            buffer = buffer[i + 1:]
+                            break
+
+            if buffer.strip() and not cancel_ev.is_set():
+                await tts_queue.put(buffer.strip())
+        except Exception as e:
+            logger.error(f"WS Streaming Error: {e}")
+            if not sent_any and not cancel_ev.is_set():
+                await ws.send_json({
+                    "type": "error",
+                    "message": "The interviewer couldn't respond right now. Please try again.",
+                })
+
+        await tts_queue.put(None)
+        await tts_task
+
     try:
         while True:
             raw_data = await websocket.receive_text()
-            
+
             try:
                 msg = json.loads(raw_data)
             except json.JSONDecodeError:
                 continue
-                
+
             msg_type = msg.get("type")
             payload = msg.get("payload", {})
-            
+
+            if msg_type == "interrupt":
+                await _cancel_active_turn()
+                continue
+
             if msg_type == "init":
-                # Handle Interview Initialization
                 role = payload.get("role", "Candidate")
                 mode = payload.get("mode", "standard")
                 persona = payload.get("persona", "default")
                 round_type = payload.get("round", "technical")
-                
+
                 resume_data = payload.get("resume_data", {})
                 skills = payload.get("skills", [])
                 skills_str = ", ".join(skills) if skills else "general skills"
                 jd_context = payload.get("jd_context", "")
-                
+
                 jd_prompt = f"\nTarget Job Description:\n{jd_context}\n" if jd_context else ""
-                
+
                 prompt = f"""
                 You are an elite AI Recruiter initiating a live interview session.
                 Candidate Role: {role}
                 Interview Mode/Intensity: {mode}
                 Interview Round: {round_type.upper()}{jd_prompt}
-                
+
                 TASK 1: Extract a dense, token-optimized "Recruiter Fact Sheet" (Max 150 words).
                 TASK 2: Generate the opening statement to greet the candidate and ask the VERY FIRST question.
                 - CRITICAL: Keep it conversational, natural, and matching the tone of the mode. Do NOT use placeholders like [Candidate Name]. Just say "Hi there" or start speaking directly.
-                
+
                 Return your response strictly as a JSON object:
                 {{
                   "recruiter_fact_sheet": "Dense summary...",
@@ -509,12 +597,11 @@ async def websocket_live_interview(websocket: WebSocket):
                   "mood": "neutral"
                 }}
                 """
-                
+
                 try:
                     text = await llm_gateway.generate(prompt=prompt, temperature=0.7, model=settings.INTERVIEW_CHAT_MODEL)
                     data = extract_json(text)
                 except Exception as e:
-                    # No canned welcome — tell the client the session couldn't start.
                     logger.error(f"WS Init Error: {e}")
                     await websocket.send_json({
                         "type": "error",
@@ -523,8 +610,7 @@ async def websocket_live_interview(websocket: WebSocket):
                     continue
 
                 await websocket.send_json({"type": "init_response", "payload": data})
-                
-                # Stream TTS for the intro message
+
                 clean_msg = data.get("message", "")
                 if clean_msg:
                     provider = get_voice_provider()
@@ -537,11 +623,14 @@ async def websocket_live_interview(websocket: WebSocket):
                             await websocket.send_json({"type": "audio_chunk", "data": b64_chunk})
                     except Exception as e:
                         logger.error(f"WS Init TTS Error: {e}")
-                
+
                 await websocket.send_json({"type": "done"})
-                
+
             elif msg_type == "turn":
-                # Handle conversational turn
+                # Cancel any in-progress turn before starting a new one
+                await _cancel_active_turn()
+                cancel_event = asyncio.Event()
+
                 history = payload.get("history", [])
                 user_answer = payload.get("user_answer", "")
                 role = payload.get("role", "Candidate")
@@ -549,23 +638,22 @@ async def websocket_live_interview(websocket: WebSocket):
                 persona = payload.get("persona", "default")
                 fact_sheet = payload.get("recruiter_fact_sheet", "")
                 jd_context = payload.get("jd_context", "")
-                
+
                 jd_prompt = f"\nTarget Job Description:\n{jd_context}\n" if jd_context else ""
-                
+
                 history_text = ""
                 for m in history[-6:]:
                     history_text += f"{m.get('role', 'unknown').upper()}: {m.get('content', '')}\n"
-                    
-                # 1. Background Evaluation Task
+
                 eval_prompt = f"""
                 You are an elite AI Recruiter. Evaluate the candidate's answer.
                 Role: {role}{jd_prompt}
                 Mode: {mode}
                 Recruiter Memory: {fact_sheet}
-                
+
                 Recent Conversation History:
                 {history_text}
-                
+
                 Candidate's Latest Answer:
                 USER: {user_answer}
 
@@ -579,94 +667,35 @@ async def websocket_live_interview(websocket: WebSocket):
                   "feedback": "Internal observation."
                 }}
                 """
-                async def background_evaluate(p: str, ws: WebSocket):
-                    try:
-                        text = await llm_gateway.generate(prompt=p, temperature=0.5, model=settings.INTERVIEW_CHAT_MODEL)
-                        data = extract_json(text)
-                        await ws.send_json({"type": "evaluation_update", "payload": data})
-                    except Exception as e:
-                        logger.error(f"Background eval error: {e}")
-                
-                asyncio.create_task(background_evaluate(eval_prompt, websocket))
-                
-                # 2. Fast Conversation Streaming
+
                 chat_prompt = f"""
                 You are an elite AI Recruiter conducting a live interview.
                 Role: {role}{jd_prompt}
                 Mode: {mode}
                 Recruiter Memory: {fact_sheet}
-                
+
                 Recent Conversation History:
                 {history_text}
-                
+
                 Candidate's Latest Answer:
                 USER: {user_answer}
-                
-                Your task: Respond directly as the AI Recruiter. 
+
+                Your task: Respond directly as the AI Recruiter.
                 Keep it conversational, natural, and matching your persona.
-                DO NOT output JSON. DO NOT output any metadata. 
+                DO NOT output JSON. DO NOT output any metadata.
                 CRITICAL: Do NOT include any internal thoughts, reasoning, "Wait, let me think", or chain-of-thought text. Output ONLY the exact words you are going to speak out loud.
                 """
-                
-                async def tts_worker(queue: asyncio.Queue, ws: WebSocket, persona_name: str):
-                    import base64
-                    from app.services.voice.provider_factory import get_voice_provider
-                    provider = get_voice_provider()
-                    while True:
-                        sentence = await queue.get()
-                        if sentence is None:
-                            break
-                        try:
-                            full_audio = bytearray()
-                            async for chunk in provider.synthesize_stream(sentence, persona_name):
-                                full_audio.extend(chunk)
-                            if full_audio:
-                                b64_chunk = base64.b64encode(bytes(full_audio)).decode("utf-8")
-                                await ws.send_json({"type": "audio_chunk", "data": b64_chunk})
-                        except Exception as e:
-                            logger.error(f"TTS Worker Error: {e}")
-                        queue.task_done()
-                    await ws.send_json({"type": "done"})
 
-                tts_queue = asyncio.Queue()
-                tts_task = asyncio.create_task(tts_worker(tts_queue, websocket, persona))
-                
-                buffer = ""
-                sent_any = False
-                try:
-                    async for token in llm_gateway.generate_stream(prompt=chat_prompt, temperature=0.75, model=settings.INTERVIEW_CHAT_MODEL):
-                        await websocket.send_json({"type": "text_chunk", "data": token})
-                        sent_any = True
-                        buffer += token
-
-                        if any(p in token for p in ['.', '!', '?']):
-                            # Find the last punctuation
-                            for i in range(len(buffer)-1, -1, -1):
-                                if buffer[i] in ['.', '!', '?']:
-                                    sentence = buffer[:i+1].strip()
-                                    if len(sentence) > 2: # Avoid tiny fragments
-                                        await tts_queue.put(sentence)
-                                    buffer = buffer[i+1:]
-                                    break
-                                    
-                    if buffer.strip():
-                        await tts_queue.put(buffer.strip())
-                        
-                except Exception as e:
-                    logger.error(f"WS Streaming Error: {e}")
-                    if not sent_any:
-                        # Nothing was produced — surface an honest error, no canned reply.
-                        await websocket.send_json({
-                            "type": "error",
-                            "message": "The interviewer couldn't respond right now. Please try again.",
-                        })
-
-                await tts_queue.put(None)
+                asyncio.create_task(_run_turn(
+                    websocket, cancel_event, eval_prompt, chat_prompt, persona
+                ))
 
     except WebSocketDisconnect:
         logger.info("Client disconnected from live interview WS.")
+        await _cancel_active_turn()
     except Exception as e:
         logger.error(f"WebSocket unhandled error: {e}")
+        await _cancel_active_turn()
         try:
             await websocket.close()
         except:

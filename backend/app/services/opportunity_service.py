@@ -108,6 +108,7 @@ def _score_opportunity(opp: dict, user_skills: set, goal_roles: list) -> dict:
         "remote": opp.get("remote", False),
         "posted_at": opp.get("posted_at", ""),
         "description_snippet": opp.get("description_snippet", ""),
+        "job_description": opp.get("job_description", ""),
     }
 
 

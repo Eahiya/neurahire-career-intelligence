@@ -17,7 +17,8 @@ def save_opportunity(
     reason: str,
     notes: str,
     db: Session,
-    job_url: str = None
+    job_url: str = None,
+    job_description: str = None
 ) -> OpportunityTracker:
     """
     Saves an opportunity to tracker. Rejects duplicate saves.
@@ -52,6 +53,7 @@ def save_opportunity(
         missing_skills=missing_skills,
         reason=reason,
         job_url=job_url,
+        job_description=job_description,
         status_history=initial_history
     )
     

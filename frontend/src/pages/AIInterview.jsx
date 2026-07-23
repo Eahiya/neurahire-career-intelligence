@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Toaster, toast } from "react-hot-toast";
 
 import { API_BASE } from "../config/api";
@@ -13,14 +14,26 @@ import "../styles/aiInterviewRedesign.css";
 import "../styles/aiInterviewStudio.css"; // unified design layer — keep last
 
 export default function AIInterview() {
-  // user omitted for now
-  
+  const [searchParams, setSearchParams] = useSearchParams();
+
   // Workflow Steps: 1 (Role), 2 (Config), 3 (Prereq), 4 (Session), 5 (Report)
   const [currentStep, setCurrentStep] = useState(1);
-  
+
   // Configuration State
   const [selectedRole, setSelectedRole] = useState(null);
   const [interviewConfig, setInterviewConfig] = useState(null);
+
+  useEffect(() => {
+    const role = searchParams.get("role");
+    if (role && !selectedRole) {
+      const jd = searchParams.get("jd") || "";
+      const company = searchParams.get("company") || "";
+      const title = company ? `${role} at ${company}` : role;
+      setSelectedRole({ id: "opportunity", title, jdContext: jd || undefined });
+      setCurrentStep(2);
+      setSearchParams({}, { replace: true });
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   
   // Session State
   const [chatHistory, setChatHistory] = useState([]);
@@ -66,6 +79,15 @@ export default function AIInterview() {
     if (!isPlayingAudioRef.current) {
         playNextAudio();
     }
+  };
+
+  const stopAIAudio = () => {
+    if (window.currentAudio) {
+      window.currentAudio.pause();
+      window.currentAudio.currentTime = 0;
+    }
+    audioQueueRef.current = [];
+    isPlayingAudioRef.current = false;
   };
 
   // Timer and Speech Recognition Init
@@ -226,6 +248,11 @@ export default function AIInterview() {
       recognitionRef.current.stop();
       setIsRecording(false);
     } else {
+      // Barge-in: stop AI audio so mic doesn't pick up speaker feedback
+      stopAIAudio();
+      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+        wsRef.current.send(JSON.stringify({ type: "interrupt" }));
+      }
       try {
         recognitionRef.current.start();
         setIsRecording(true);
@@ -244,7 +271,13 @@ export default function AIInterview() {
 
   const submitAnswer = async () => {
     if (!userAnswer.trim()) return;
-    
+
+    // Stop any AI audio still playing before submitting the next turn
+    stopAIAudio();
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: "interrupt" }));
+    }
+
     if (recognitionRef.current && isRecording) {
       try { recognitionRef.current.stop(); } catch (e) {}
     }

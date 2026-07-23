@@ -164,6 +164,7 @@ def _normalize(job: dict, role_label: str) -> dict:
         "remote": bool(job.get("job_is_remote")),
         "posted_at": job.get("job_posted_at_datetime_utc") or "",
         "description_snippet": snippet,
+        "job_description": desc,
         "base_reason": f"Live {role_label or 'role'} opening sourced from {job.get('job_publisher') or 'the job market'}.",
     }
 
