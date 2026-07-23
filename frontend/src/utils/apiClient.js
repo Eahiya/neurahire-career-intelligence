@@ -404,6 +404,24 @@ export async function fetchDsaProfile() {
   return res.json();
 }
 
+export async function fetchDsaChecklist() {
+  const res = await authFetch(`${API_BASE}/api/dsa/checklist`, {
+    headers: getAuthHeaderOptional(),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+export async function syncDsaChecklist(solved) {
+  const res = await authFetch(`${API_BASE}/api/dsa/sync-checklist`, {
+    method: "POST",
+    headers: { ...getAuthHeaderOptional(), "Content-Type": "application/json" },
+    body: JSON.stringify({ solved }),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
 // -----------------------------------------
 // CAREER INTELLIGENCE: SMART MATCH PREVIEW
 // -----------------------------------------

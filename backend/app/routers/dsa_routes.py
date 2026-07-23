@@ -367,6 +367,52 @@ def get_dsa_profile(
     }
 
 
+@router.get("/checklist")
+def get_checklist(
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    """Return the user's saved checklist solved map."""
+    profile = _get_or_create_dsa_profile(current_user.id, db)
+    return {"status": "success", "solved": profile.checklist_solved or {}}
+
+
+class SyncChecklistRequest(BaseModel):
+    solved: dict
+
+
+@router.post("/sync-checklist")
+@limiter.limit("10/minute")
+def sync_checklist(
+    request: Request,
+    body: SyncChecklistRequest,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    """
+    Merge the client's checklist solved map into the backend.
+    The client sends its full { problemId: { date } } map.
+    We merge (union) so no solved status is lost from either side.
+    """
+    profile = _get_or_create_dsa_profile(current_user.id, db)
+    server_solved = dict(profile.checklist_solved or {})
+
+    for pid, data in body.solved.items():
+        pid_str = str(pid)
+        if pid_str not in server_solved:
+            server_solved[pid_str] = data
+        else:
+            existing_date = server_solved[pid_str].get("date", 0) if isinstance(server_solved[pid_str], dict) else 0
+            incoming_date = data.get("date", 0) if isinstance(data, dict) else 0
+            if incoming_date < existing_date:
+                server_solved[pid_str] = data
+
+    profile.checklist_solved = server_solved
+    db.commit()
+
+    return {"status": "success", "solved": server_solved}
+
+
 @router.get("/submissions/{problem_slug}")
 def get_problem_submissions(
     problem_slug: str,

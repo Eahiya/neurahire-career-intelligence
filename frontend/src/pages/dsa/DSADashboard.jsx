@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { DSA_PROBLEMS } from "../../data/dsaProblems";
+import { fetchDsaChecklist, syncDsaChecklist } from "../../utils/apiClient";
 import HeroAurora from "../../components/HeroAurora";
 import "../../styles/dsa.css";
 
@@ -26,9 +27,8 @@ export default function DSADashboard() {
     try {
       const stored = localStorage.getItem("neurahire_dsa_solved");
       if (!stored) return {};
-      
+
       const parsed = JSON.parse(stored);
-      // Migration: if it's an array of IDs, convert to object with current date
       if (Array.isArray(parsed)) {
         const migrated = {};
         const now = Date.now();
@@ -41,18 +41,60 @@ export default function DSADashboard() {
     }
   });
 
+  const syncTimerRef = useRef(null);
+
   useEffect(() => {
     localStorage.setItem("neurahire_dsa_solved", JSON.stringify(solvedProblems));
   }, [solvedProblems]);
 
+  // On mount: fetch backend checklist and merge with localStorage
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetchDsaChecklist();
+        if (cancelled || !res || res.status !== "success") return;
+        const serverSolved = res.solved || {};
+        setSolvedProblems(prev => {
+          const merged = { ...serverSolved };
+          for (const [pid, data] of Object.entries(prev)) {
+            if (!merged[pid]) {
+              merged[pid] = data;
+            } else {
+              const sDate = merged[pid]?.date || Infinity;
+              const cDate = data?.date || Infinity;
+              if (cDate < sDate) merged[pid] = data;
+            }
+          }
+          if (Object.keys(merged).length !== Object.keys(prev).length ||
+              Object.keys(merged).length !== Object.keys(serverSolved).length) {
+            syncDsaChecklist(merged).catch(() => {});
+          }
+          return merged;
+        });
+      } catch (e) {
+        // Offline or not authenticated — localStorage is still the source of truth
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user]);
+
   const toggleSolved = (e, id) => {
-    e.stopPropagation(); // prevent row click
+    e.stopPropagation();
     setSolvedProblems(prev => {
       const next = { ...prev };
       if (next[id]) {
         delete next[id];
       } else {
         next[id] = { date: Date.now() };
+      }
+      // Debounce backend sync
+      if (user) {
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = setTimeout(() => {
+          syncDsaChecklist(next).catch(() => {});
+        }, 1500);
       }
       return next;
     });

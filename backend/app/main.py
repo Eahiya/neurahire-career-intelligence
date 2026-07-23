@@ -76,6 +76,8 @@ def run_auto_migrations():
         "ALTER TABLE opportunity_trackers ADD COLUMN job_url VARCHAR",
         "ALTER TABLE opportunity_trackers ADD COLUMN job_description TEXT",
         "ALTER TABLE opportunity_trackers ADD COLUMN tailored JSON",
+        # DSA checklist sync
+        "ALTER TABLE dsa_profiles ADD COLUMN checklist_solved JSON",
     ]
     try:
         for cmd in commands:

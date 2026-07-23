@@ -462,6 +462,7 @@ class DSAProfile(Base):
     weakest_categories = Column(JSONBType, nullable=True)
     total_interview_sessions = Column(Integer, default=0)
     avg_interview_score = Column(Float, nullable=True)
+    checklist_solved = Column(JSONBType, nullable=True)
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
 
 

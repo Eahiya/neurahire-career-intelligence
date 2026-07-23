@@ -8,3 +8,4 @@ temp_resume.pdf
 *.log
 .env
 .vercel
+*.db
