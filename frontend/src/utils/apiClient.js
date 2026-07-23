@@ -396,6 +396,22 @@ export async function fetchCareerStreak() {
   return cachedFetch(`${API_BASE}/api/profile/streak`, 'streak');
 }
 
+export async function fetchInterviewReports() {
+  const res = await authFetch(`${API_BASE}/api/interview/reports`, {
+    headers: getAuthHeaderOptional(),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+export async function fetchInterviewReportDetail(reportId) {
+  const res = await authFetch(`${API_BASE}/api/interview/reports/${reportId}`, {
+    headers: getAuthHeaderOptional(),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
 export async function fetchDsaProfile() {
   const res = await authFetch(`${API_BASE}/api/dsa/profile`, {
     headers: getAuthHeaderOptional(),
@@ -419,6 +435,30 @@ export async function syncDsaChecklist(solved) {
     body: JSON.stringify({ solved }),
   });
   if (!res.ok) return null;
+  return res.json();
+}
+
+// -----------------------------------------
+// CONNECTED ACCOUNTS (GitHub / LeetCode)
+// -----------------------------------------
+export async function fetchConnectedAccounts() {
+  const res = await authFetch(`${API_BASE}/api/profile/connected-accounts`, {
+    headers: getAuthHeaderOptional(),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+export async function connectAccounts(payload) {
+  const res = await authFetch(`${API_BASE}/api/profile/connect-accounts`, {
+    method: "POST",
+    headers: { ...getAuthHeaderOptional(), "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to connect account");
+  }
   return res.json();
 }
 

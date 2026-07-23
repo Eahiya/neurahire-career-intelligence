@@ -110,6 +110,8 @@ class CandidateProfile(Base):
     github_url = Column(String, nullable=True)
     linkedin_url = Column(String, nullable=True)
     skills_summary = Column(JSONBType, nullable=True)
+    github_username = Column(String, nullable=True)
+    leetcode_username = Column(String, nullable=True)
 
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
 

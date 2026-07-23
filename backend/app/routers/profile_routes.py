@@ -707,6 +707,102 @@ def remove_user_communication_draft(
         )
 
 
+# ==================================
+# CONNECTED ACCOUNTS (GitHub/LeetCode)
+# ==================================
+from app.services.external_stats_service import fetch_leetcode_stats, fetch_github_stats
+
+class ConnectAccountRequest(BaseModel):
+    github_username: Optional[str] = None
+    leetcode_username: Optional[str] = None
+
+@router.get("/profile/connected-accounts")
+def get_connected_accounts(
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
+):
+    try:
+        from app.db.models import CandidateProfile
+        user_id = current_user.id
+        profile = db.query(CandidateProfile).filter(CandidateProfile.user_id == user_id).first()
+        return {
+            "status": "success",
+            "accounts": {
+                "github_username": profile.github_username if profile else None,
+                "leetcode_username": profile.leetcode_username if profile else None,
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.post("/profile/connect-accounts")
+async def connect_accounts(
+    payload: ConnectAccountRequest,
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
+):
+    try:
+        from app.db.models import CandidateProfile, DSAProfile
+        user_id = current_user.id
+
+        profile = db.query(CandidateProfile).filter(CandidateProfile.user_id == user_id).first()
+        if not profile:
+            profile = CandidateProfile(user_id=user_id)
+            db.add(profile)
+            db.flush()
+
+        result = {"github": None, "leetcode": None}
+
+        if payload.github_username is not None:
+            username = payload.github_username.strip().lstrip("@")
+            if username:
+                gh_data = await fetch_github_stats(username)
+                if gh_data:
+                    profile.github_username = gh_data["username"]
+                    profile.github_url = f"https://github.com/{gh_data['username']}"
+                    result["github"] = gh_data
+                else:
+                    raise HTTPException(status_code=404, detail=f"GitHub user '{username}' not found")
+            else:
+                profile.github_username = None
+                profile.github_url = None
+
+        if payload.leetcode_username is not None:
+            username = payload.leetcode_username.strip()
+            if username:
+                lc_data = await fetch_leetcode_stats(username)
+                if lc_data:
+                    profile.leetcode_username = lc_data["username"]
+                    result["leetcode"] = lc_data
+
+                    dsa = db.query(DSAProfile).filter(DSAProfile.user_id == user_id).first()
+                    if not dsa:
+                        dsa = DSAProfile(user_id=user_id)
+                        db.add(dsa)
+                        db.flush()
+
+                    dsa.total_solved = max(dsa.total_solved or 0, lc_data["total_solved"])
+                    dsa.easy_solved = max(dsa.easy_solved or 0, lc_data["easy_solved"])
+                    dsa.medium_solved = max(dsa.medium_solved or 0, lc_data["medium_solved"])
+                    dsa.hard_solved = max(dsa.hard_solved or 0, lc_data["hard_solved"])
+
+                    existing_langs = dict(dsa.language_stats or {})
+                    for lang, count in lc_data.get("language_stats", {}).items():
+                        existing_langs[lang] = max(existing_langs.get(lang, 0), count)
+                    dsa.language_stats = existing_langs
+                else:
+                    raise HTTPException(status_code=404, detail=f"LeetCode user '{username}' not found")
+            else:
+                profile.leetcode_username = None
+
+        db.commit()
+        return {"status": "success", "data": result}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @router.get("/profile/onboarding")
 def get_user_onboarding_state(
     db: Session = Depends(get_db),
