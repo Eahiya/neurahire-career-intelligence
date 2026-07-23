@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { fetchSkillGap, searchTargetRoles } from "../utils/apiClient";
+import { fetchSkillGap, searchTargetRoles, fetchLearningResources } from "../utils/apiClient";
 import SEO from "../components/SEO";
-import { Target, Sparkles, ChevronDown, Search, TrendingUp, GraduationCap, Award, Rocket } from "lucide-react";
+import { Target, Sparkles, ChevronDown, Search, TrendingUp, GraduationCap, Award, Rocket, ExternalLink, Loader2, BookOpen, Play, Code, FileText as FileTextIcon } from "lucide-react";
 import "../styles/skill-gap.css";
 
 function CoverageRing({ score }) {
@@ -29,6 +29,7 @@ function CoverageRing({ score }) {
 }
 
 const ACTION_ICONS = [Rocket, TrendingUp, GraduationCap, Award];
+const RES_ICONS = { video: Play, course: BookOpen, docs: FileTextIcon, practice: Code, article: FileTextIcon };
 
 export default function SkillGap() {
   const { user } = useAuth();
@@ -36,6 +37,26 @@ export default function SkillGap() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [expandedSkill, setExpandedSkill] = useState(null);
+  const [curatedResources, setCuratedResources] = useState({});
+  const [resourceLoading, setResourceLoading] = useState(null);
+
+  const handleExploreResources = async (skill) => {
+    if (expandedSkill === skill) { setExpandedSkill(null); return; }
+    setExpandedSkill(skill);
+    if (curatedResources[skill]) return;
+    setResourceLoading(skill);
+    try {
+      const res = await fetchLearningResources(skill, data?.target_role);
+      if (res?.status === "success") {
+        setCuratedResources(prev => ({ ...prev, [skill]: res.resources }));
+      }
+    } catch (e) {
+      console.warn("Failed to fetch resources for", skill);
+    } finally {
+      setResourceLoading(null);
+    }
+  };
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -212,30 +233,103 @@ export default function SkillGap() {
                 <span className="sg-section-hint">— ranked by how central each skill is to {data.target_role}</span>
               </h2>
               <div className="sg-path">
-                {data.learning_path.map((m, i) => (
-                  <div key={m.skill} className="sg-module">
-                    <div className="sg-module-head">
-                      <span className="sg-module-idx">{i + 1}</span>
-                      <span className="sg-module-name">{m.label || m.skill}</span>
-                      <span className={`sg-prio ${m.priority}`}>{m.priority} priority</span>
-                    </div>
-                    <p className="sg-module-why">{m.why}</p>
-                    <div className="sg-res">
-                      {m.resources?.map((r, ri) => (
-                        <div key={ri} className="sg-res-item"><span className="sg-res-dot" />{r.label}</div>
-                      ))}
-                    </div>
-                    {m.dsa?.length > 0 && (
-                      <div className="sg-dsa">
-                        {m.dsa.map((p) => (
-                          <Link key={p.slug} to={`/dsa/${p.slug}`} className="sg-dsa-link">
-                            {p.title} · {p.difficulty}
-                          </Link>
+                {data.learning_path.map((m, i) => {
+                  const isExpanded = expandedSkill === m.skill;
+                  const resources = curatedResources[m.skill];
+                  const isLoading = resourceLoading === m.skill;
+                  return (
+                    <div key={m.skill} className="sg-module">
+                      <div className="sg-module-head">
+                        <span className="sg-module-idx">{i + 1}</span>
+                        <span className="sg-module-name">{m.label || m.skill}</span>
+                        <span className={`sg-prio ${m.priority}`}>{m.priority} priority</span>
+                      </div>
+                      <p className="sg-module-why">{m.why}</p>
+                      <div className="sg-res">
+                        {m.resources?.map((r, ri) => (
+                          <div key={ri} className="sg-res-item"><span className="sg-res-dot" />{r.label}</div>
                         ))}
                       </div>
-                    )}
-                  </div>
-                ))}
+                      <button
+                        className="sg-explore-btn"
+                        onClick={() => handleExploreResources(m.skill)}
+                        style={{
+                          background: isExpanded ? "rgba(99,102,241,0.15)" : "rgba(255,255,255,0.03)",
+                          border: `1px solid ${isExpanded ? "rgba(99,102,241,0.3)" : "rgba(255,255,255,0.08)"}`,
+                          color: isExpanded ? "#818cf8" : "#a1a1aa",
+                          padding: "0.45rem 0.9rem",
+                          borderRadius: "8px",
+                          fontSize: "0.78rem",
+                          fontWeight: "600",
+                          cursor: "pointer",
+                          marginTop: "0.75rem",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "0.35rem",
+                          transition: "all 0.2s",
+                        }}
+                      >
+                        {isLoading ? <Loader2 size={14} className="sg-spin" /> : <BookOpen size={14} />}
+                        {isExpanded ? "Hide Resources" : "Explore Curated Resources"}
+                      </button>
+                      {isExpanded && (
+                        <div style={{ marginTop: "0.75rem", display: "grid", gap: "0.5rem" }}>
+                          {isLoading && !resources && (
+                            <div style={{ color: "#71717a", fontSize: "0.8rem", padding: "0.5rem 0" }}>Finding the best resources for {m.label}...</div>
+                          )}
+                          {resources?.map((r, ri) => {
+                            const Icon = RES_ICONS[r.type] || BookOpen;
+                            return (
+                              <a
+                                key={ri}
+                                href={r.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="sg-curated-card"
+                                style={{
+                                  display: "flex",
+                                  alignItems: "flex-start",
+                                  gap: "0.75rem",
+                                  background: "rgba(255,255,255,0.02)",
+                                  border: "1px solid rgba(255,255,255,0.06)",
+                                  borderRadius: "12px",
+                                  padding: "0.85rem 1rem",
+                                  textDecoration: "none",
+                                  transition: "border-color 0.2s, transform 0.15s",
+                                }}
+                                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "rgba(99,102,241,0.25)"; e.currentTarget.style.transform = "translateX(3px)"; }}
+                                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)"; e.currentTarget.style.transform = "translateX(0)"; }}
+                              >
+                                <div style={{ background: "rgba(99,102,241,0.1)", borderRadius: "8px", padding: "0.4rem", display: "flex", flexShrink: 0 }}>
+                                  <Icon size={16} color="#818cf8" />
+                                </div>
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                  <div style={{ color: "#f4f4f5", fontWeight: "600", fontSize: "0.85rem", marginBottom: "0.2rem" }}>{r.title}</div>
+                                  <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+                                    <span style={{ fontSize: "0.7rem", color: "#818cf8", background: "rgba(99,102,241,0.08)", padding: "0.1rem 0.4rem", borderRadius: "4px" }}>{r.platform}</span>
+                                    {r.duration && <span style={{ fontSize: "0.7rem", color: "#71717a" }}>{r.duration}</span>}
+                                    {r.difficulty && <span style={{ fontSize: "0.7rem", color: "#71717a", textTransform: "capitalize" }}>{r.difficulty}</span>}
+                                    {r.free && <span style={{ fontSize: "0.65rem", color: "#34d399", fontWeight: "700" }}>FREE</span>}
+                                  </div>
+                                </div>
+                                <ExternalLink size={14} color="#52525b" style={{ flexShrink: 0, marginTop: "0.2rem" }} />
+                              </a>
+                            );
+                          })}
+                        </div>
+                      )}
+                      {m.dsa?.length > 0 && (
+                        <div className="sg-dsa">
+                          {m.dsa.map((p) => (
+                            <Link key={p.slug} to={`/dsa/${p.slug}`} className="sg-dsa-link">
+                              {p.title} · {p.difficulty}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}

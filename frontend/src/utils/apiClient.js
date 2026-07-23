@@ -607,6 +607,26 @@ export async function searchTargetRoles(q = "") {
   return await res.json();
 }
 
+export async function fetchLearningResources(skill, role) {
+  const params = new URLSearchParams({ skill });
+  if (role) params.set("role", role);
+  const res = await authFetch(`${API_BASE}/api/skill-gap/learning-resources?${params}`, {
+    headers: getAuthHeaderOptional(),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+export async function generateNetworkingMessage(payload) {
+  const res = await authFetch(`${API_BASE}/api/communications/generate`, {
+    method: "POST",
+    headers: { ...getAuthHeaderOptional(), "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
 // -----------------------------------------
 // 🗂️ APPLICATION PIPELINE (KANBAN) + AUTO-TAILORING
 // -----------------------------------------

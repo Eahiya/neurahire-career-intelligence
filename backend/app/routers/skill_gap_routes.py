@@ -1,10 +1,11 @@
 # backend/app/routers/skill_gap_routes.py
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 
 from app.database import get_db, User
 from app.auth import get_current_user
 from app.services import skill_gap_service
+from app.limiter_config import limiter
 
 router = APIRouter(prefix="/skill-gap", tags=["Skill Gap"])
 
@@ -29,3 +30,19 @@ def skill_gap(
     Falls back to their saved Career Goal / profile target when `role` is omitted.
     """
     return skill_gap_service.compute_skill_gap(current_user.id, db, requested_role=role)
+
+
+@router.get("/learning-resources")
+@limiter.limit("10/minute")
+async def learning_resources(
+    request: Request,
+    skill: str = Query(..., description="Skill to generate learning resources for"),
+    role: str = Query("Software Engineer", description="Target role context"),
+    current_user: User = Depends(get_current_user),
+):
+    from app.services.learning_path_service import generate_learning_resources
+    try:
+        resources = await generate_learning_resources(skill, role)
+        return {"status": "success", "skill": skill, "resources": resources}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

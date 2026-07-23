@@ -803,6 +803,63 @@ async def connect_accounts(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+# ==================================
+# AI NETWORKING COACH
+# ==================================
+from app.services.networking_coach_service import generate_networking_message, MESSAGE_TYPES
+
+class NetworkingCoachRequest(BaseModel):
+    message_type: str
+    company: str
+    role: str
+    additional_context: Optional[str] = None
+
+@router.get("/communications/coach-types")
+def get_coach_message_types(
+    current_user=Depends(get_current_user),
+):
+    return {
+        "status": "success",
+        "types": [
+            {"value": k, "label": v["label"]}
+            for k, v in MESSAGE_TYPES.items()
+        ],
+    }
+
+@router.post("/communications/generate")
+async def generate_coach_message(
+    payload: NetworkingCoachRequest,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    try:
+        user_skills = []
+        from app.db.models import CandidateProfile
+        profile = db.query(CandidateProfile).filter(CandidateProfile.user_id == current_user.id).first()
+        if profile and isinstance(profile.skills_summary, list):
+            user_skills = profile.skills_summary[:10]
+
+        if not user_skills:
+            from app.db.models import AnalysisHistory
+            latest = db.query(AnalysisHistory).filter(
+                AnalysisHistory.user_id == current_user.id
+            ).order_by(AnalysisHistory.created_at.desc()).first()
+            if latest and latest.matched_skills:
+                user_skills = latest.matched_skills[:10]
+
+        result = await generate_networking_message(
+            message_type=payload.message_type,
+            company=payload.company,
+            role=payload.role,
+            user_name=current_user.name,
+            user_skills=user_skills,
+            additional_context=payload.additional_context,
+        )
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @router.get("/profile/onboarding")
 def get_user_onboarding_state(
     db: Session = Depends(get_db),

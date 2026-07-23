@@ -5,7 +5,8 @@ import {
   saveCommunication,
   updateCommunication,
   deleteCommunication,
-  invalidateApiCache
+  invalidateApiCache,
+  generateNetworkingMessage
 } from "../utils/apiClient";
 import SkeletonLoader from "../components/SkeletonLoader";
 import { useAuth } from "../context/AuthContext";
@@ -89,6 +90,51 @@ export default function Communications() {
 
   // History Log Modal
   const [showHistoryId, setShowHistoryId] = useState(null);
+
+  // AI Networking Coach
+  const [coachType, setCoachType] = useState("cold-outreach");
+  const [coachCompany, setCoachCompany] = useState("");
+  const [coachRole, setCoachRole] = useState("");
+  const [coachContext, setCoachContext] = useState("");
+  const [coachLoading, setCoachLoading] = useState(false);
+
+  const handleGenerateMessage = async () => {
+    if (!coachCompany.trim() || !coachRole.trim()) {
+      toast.error("Company and role are required.");
+      return;
+    }
+    setCoachLoading(true);
+    try {
+      const res = await generateNetworkingMessage({
+        message_type: coachType,
+        company: coachCompany.trim(),
+        role: coachRole.trim(),
+        additional_context: coachContext.trim() || undefined,
+      });
+      if (res?.status === "success") {
+        setIsEditing(false);
+        setEditingId(null);
+        const title = res.subject || `${res.label} - ${coachCompany.trim()}`;
+        setFormState({
+          title,
+          type: "networking",
+          company: coachCompany.trim(),
+          role: coachRole.trim(),
+          content: res.body,
+        });
+        setShowDrawer(true);
+        if (res.tips?.length > 0) {
+          toast.success(`Tip: ${res.tips[0]}`, { duration: 5000 });
+        }
+      } else {
+        toast.error(res?.message || "Failed to generate message.");
+      }
+    } catch (err) {
+      toast.error("AI generation failed. Try again.");
+    } finally {
+      setCoachLoading(false);
+    }
+  };
 
   const loadData = async () => {
     try {
@@ -353,6 +399,83 @@ export default function Communications() {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* AI NETWORKING COACH */}
+          <div style={{ background: "rgba(99,102,241,0.03)", border: "1px solid rgba(99,102,241,0.12)", borderRadius: "20px", padding: "1.5rem" }}>
+            <h3 style={{ fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "#fff", fontWeight: "700", marginBottom: "0.25rem", display: "flex", alignItems: "center", gap: "6px" }}>
+              <Sparkles size={14} style={{ color: "#818cf8" }} /> AI Networking Coach
+            </h3>
+            <p style={{ color: "#71717a", fontSize: "0.78rem", marginBottom: "1rem" }}>
+              Generate personalized outreach messages powered by AI. Your skills and profile context are included automatically.
+            </p>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
+              <div>
+                <label style={{ fontSize: "0.72rem", color: "#71717a", display: "block", marginBottom: "0.25rem", fontWeight: "600" }}>Company *</label>
+                <input
+                  type="text" placeholder="e.g. Google"
+                  value={coachCompany} onChange={(e) => setCoachCompany(e.target.value)}
+                  style={{ width: "100%", background: "#18181b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", color: "#fff", padding: "0.5rem 0.75rem", fontSize: "0.85rem", outline: "none", boxSizing: "border-box" }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: "0.72rem", color: "#71717a", display: "block", marginBottom: "0.25rem", fontWeight: "600" }}>Role *</label>
+                <input
+                  type="text" placeholder="e.g. Senior SWE"
+                  value={coachRole} onChange={(e) => setCoachRole(e.target.value)}
+                  style={{ width: "100%", background: "#18181b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", color: "#fff", padding: "0.5rem 0.75rem", fontSize: "0.85rem", outline: "none", boxSizing: "border-box" }}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", marginBottom: "0.75rem" }}>
+              <div>
+                <label style={{ fontSize: "0.72rem", color: "#71717a", display: "block", marginBottom: "0.25rem", fontWeight: "600" }}>Message Type</label>
+                <select
+                  value={coachType} onChange={(e) => setCoachType(e.target.value)}
+                  style={{ width: "100%", background: "#18181b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", color: "#fff", padding: "0.5rem 0.75rem", fontSize: "0.85rem", outline: "none", boxSizing: "border-box" }}
+                >
+                  <option value="cold-outreach">Cold Outreach Email</option>
+                  <option value="linkedin-request">LinkedIn Connection Request</option>
+                  <option value="referral-ask">Referral Request</option>
+                  <option value="follow-up">Application Follow-Up</option>
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: "0.72rem", color: "#71717a", display: "block", marginBottom: "0.25rem", fontWeight: "600" }}>Extra Context (optional)</label>
+                <input
+                  type="text" placeholder="e.g. Met at a conference"
+                  value={coachContext} onChange={(e) => setCoachContext(e.target.value)}
+                  style={{ width: "100%", background: "#18181b", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", color: "#fff", padding: "0.5rem 0.75rem", fontSize: "0.85rem", outline: "none", boxSizing: "border-box" }}
+                />
+              </div>
+            </div>
+
+            <button
+              onClick={handleGenerateMessage}
+              disabled={coachLoading || !coachCompany.trim() || !coachRole.trim()}
+              style={{
+                background: coachLoading ? "rgba(99,102,241,0.2)" : "linear-gradient(135deg, #6366f1, #8b5cf6)",
+                border: "none",
+                color: "#fff",
+                padding: "0.6rem 1.5rem",
+                borderRadius: "10px",
+                fontSize: "0.85rem",
+                fontWeight: "700",
+                cursor: coachLoading ? "wait" : "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: "0.4rem",
+                transition: "all 0.2s",
+              }}
+            >
+              {coachLoading ? (
+                <><span style={{ display: "inline-block", width: 14, height: 14, border: "2px solid rgba(255,255,255,0.3)", borderTopColor: "#fff", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} /> Generating...</>
+              ) : (
+                <><Sparkles size={14} /> Generate Message</>
+              )}
+            </button>
           </div>
 
           {/* 3. SEARCH & FILTER TOOLBAR */}
@@ -991,6 +1114,9 @@ export default function Communications() {
           .comms-drawer-grid {
             grid-template-columns: 1fr !important;
           }
+        }
+        @keyframes spin {
+          to { transform: rotate(360deg); }
         }
       `}</style>
     </div>
