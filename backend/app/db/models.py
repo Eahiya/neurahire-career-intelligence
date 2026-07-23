@@ -463,3 +463,27 @@ class DSAProfile(Base):
     total_interview_sessions = Column(Integer, default=0)
     avg_interview_score = Column(Float, nullable=True)
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class InterviewReport(Base):
+    """Persisted AI mock-interview report so users can review past sessions."""
+    __tablename__ = "interview_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    role = Column(String, nullable=False)
+    mode = Column(String, nullable=False)
+    overall_readiness_score = Column(Integer, nullable=False)
+    star_method_score = Column(Integer, nullable=True)
+    technical_depth_score = Column(Integer, nullable=True)
+    communication_score = Column(Integer, nullable=True)
+    report_data = Column(JSONBType, nullable=False)
+    transcript = Column(Text, nullable=True)
+    cv_telemetry = Column(JSONBType, nullable=True)
+
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False, index=True)
+
+    __table_args__ = (
+        Index("idx_interview_reports_user_created", "user_id", "created_at"),
+    )

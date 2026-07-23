@@ -38,6 +38,16 @@ class Settings(BaseModel):
     ELEVENLABS_API_KEY: Optional[str] = os.getenv("ELEVENLABS_API_KEY")
     ELEVENLABS_MODEL: str = os.getenv("ELEVENLABS_MODEL", "eleven_flash_v2_5")
 
+    # Resend — transactional email (password reset, contact form)
+    RESEND_API_KEY: Optional[str] = os.getenv("RESEND_API_KEY")
+    EMAIL_FROM: str = os.getenv("EMAIL_FROM", "NeuraHire <onboarding@resend.dev>")
+    CONTACT_EMAIL: str = os.getenv("CONTACT_EMAIL", "cravixclaude@gmail.com")
+    FRONTEND_URL: str = os.getenv("FRONTEND_URL", "https://neurahire-career-intelligence.vercel.app")
+
+    # Per-feature LLM model overrides — fast model for chat, reasoning for reports
+    INTERVIEW_CHAT_MODEL: Optional[str] = os.getenv("INTERVIEW_CHAT_MODEL")
+    REPORT_MODEL: Optional[str] = os.getenv("REPORT_MODEL")
+
     # Live job search (JSearch via OpenWeb Ninja) — powers real Opportunities listings
     OPENWEBNINJA_API_KEY: Optional[str] = os.getenv("OPENWEBNINJA_API_KEY")
     JSEARCH_URL: str = os.getenv("JSEARCH_URL", "https://api.openwebninja.com/jsearch/search-v2")

@@ -53,3 +53,4 @@ colorama==0.4.6
 slowapi==0.1.9
 stripe>=8.0.0
 edge-tts
+resend>=2.0.0

@@ -5,7 +5,7 @@ import { ChevronDown } from "lucide-react";
 const faqs = [
   {
     question: "How accurate is the AI ATS scoring?",
-    answer: "Our AI engine is trained on thousands of real-world Applicant Tracking Systems. It precisely mimics keyword parsing algorithms and format extraction rules, giving you a highly accurate prediction of how a real ATS will read your resume."
+    answer: "Our AI engine uses large language models to analyze your resume against common ATS parsing rules and keyword-matching patterns, giving you practical feedback on how to improve your resume's compatibility with automated screening systems."
   },
   {
     question: "Is my resume data and personal information secure?",

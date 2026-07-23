@@ -19,7 +19,9 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import CodingReportModal from "../../components/dsa/CodingReportModal";
 import "../../styles/dsa.css";
-import { Excalidraw } from "@excalidraw/excalidraw";
+const LazyExcalidraw = React.lazy(() =>
+  import("@excalidraw/excalidraw").then(mod => ({ default: mod.Excalidraw }))
+);
 import { initVimMode } from "monaco-vim";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
@@ -706,7 +708,9 @@ export default function DSAPlayground() {
 
                 {activeTab === "whiteboard" && (
                   <div style={{ height: "calc(100vh - 140px)", width: "100%" }}>
-                    <Excalidraw theme="dark" />
+                    <React.Suspense fallback={<div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "rgba(255,255,255,0.5)" }}>Loading whiteboard…</div>}>
+                      <LazyExcalidraw theme="dark" />
+                    </React.Suspense>
                   </div>
                 )}
               </div>

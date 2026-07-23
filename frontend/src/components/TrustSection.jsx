@@ -9,24 +9,24 @@ const EASE_SMOOTH = [0.22, 1, 0.36, 1];
 
 const QUOTES = [
   {
-    text: "I review 200+ resumes a week. The difference between candidates who get interviews and those who don't usually comes down to strategic positioning, not just keywords. NeuraHire understands that.",
-    author: "Hiring Manager",
-    role: "Series B SaaS Company · 12 years recruiting",
-    initial: "K",
+    text: "NeuraHire goes beyond keyword matching. It analyzes how your resume tells a story, helping you position yourself strategically for the roles you actually want.",
+    author: "Resume Intelligence",
+    role: "How the AI reads your resume",
+    initial: "R",
     color: "#6366f1",
   },
   {
-    text: "Most resume tools optimize for robots. NeuraHire actually simulates how I read a candidate's story, which is exactly the edge job seekers need in this market.",
-    author: "Senior Talent Partner",
-    role: "FAANG Recruiter · 8 years in tech hiring",
-    initial: "M",
+    text: "Practice with AI interviewers that track your eye contact, posture, and communication style, then get a detailed performance report to improve before the real thing.",
+    author: "Interview Simulator",
+    role: "AI-powered mock interviews",
+    initial: "I",
     color: "#10b981",
   },
   {
-    text: "The career intelligence layer is genuinely different. It's not about getting past ATS. It's about being remembered by the human on the other side.",
-    author: "Executive Recruiter",
-    role: "Financial Services · C-Suite & Director Level",
-    initial: "S",
+    text: "From resume scoring to cover letters to live job discovery, every tool is connected. Your improvements in one area inform your strategy across the platform.",
+    author: "Career Intelligence",
+    role: "Unified career toolkit",
+    initial: "C",
     color: "#f59e0b",
   },
 ];
@@ -67,7 +67,7 @@ export default function TrustSection() {
             fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.1em",
             textTransform: "uppercase", color: "#4b5563", marginBottom: "1rem",
           }}>
-            Recruiter Perspective
+            How It Works
           </div>
           <h2 style={{
             fontFamily: "'DM Sans', sans-serif",

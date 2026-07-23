@@ -336,12 +336,13 @@ export default function AIInterview() {
       const res = await fetch(`${API_BASE}/api/interview/report`, {
         method: "POST",
         headers: getAuthHeader(),
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           history: chatHistory,
           role: selectedRole.title,
           mode: "technical",
           recruiter_fact_sheet: "",
-          total_filler_words: totalFillerWords
+          total_filler_words: totalFillerWords,
+          cv_telemetry: cvTelemetry
         }),
       });
 

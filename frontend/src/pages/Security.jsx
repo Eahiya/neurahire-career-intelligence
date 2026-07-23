@@ -34,7 +34,7 @@ const SECURITY_FEATURES = [
   {
     icon: Shield,
     title: "Continuous Auditing",
-    desc: "We run continuous automated security scans and partner with independent security researchers to identify and mitigate vulnerabilities before they happen.",
+    desc: "We follow security best practices including input validation, sandboxed code execution, and encrypted data handling to protect your information.",
   }
 ];
 
@@ -58,13 +58,13 @@ export default function Security() {
         <div style={{ maxWidth: "900px", margin: "0 auto", textAlign: "center", position: "relative", zIndex: 1 }}>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", fontWeight: "600", color: "#34d399", background: "rgba(16,185,129,0.1)", padding: "6px 16px", borderRadius: "30px", marginBottom: "1.5rem", border: "1px solid rgba(16,185,129,0.2)" }}>
-              <Shield size={14} /> Enterprise-Grade Security
+              <Shield size={14} /> Security First
             </div>
             <h1 style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "clamp(2.5rem, 5vw, 4rem)", fontWeight: "700", color: "#f8fafc", marginBottom: "1.5rem", letterSpacing: "-0.03em" }}>
               Your career data is <span style={{ color: "#34d399" }}>secure</span>.
             </h1>
             <p style={{ fontSize: "1.15rem", color: "#94a3b8", maxWidth: "650px", margin: "0 auto", lineHeight: 1.6 }}>
-              We treat your professional information with the same rigorous security protocols used by financial institutions. No compromises.
+              Your professional data is handled with care. We use modern security practices to keep your information safe.
             </p>
           </motion.div>
         </div>

@@ -1,85 +1,67 @@
 import { motion } from "framer-motion";
-import { Quote, Star } from "lucide-react";
+import { Zap, Brain, Target } from "lucide-react";
 
-const testimonials = [
+const highlights = [
   {
-    name: "Hritick Jain",
-    role: "Senior Analyst",
-    company: "LatentView Analytics",
-    initials: "HJ",
-    feedback:
-      "Accurate keyword analysis and compatibility with a highly intuitive user experience. It immediately elevated my resume structure.",
+    icon: Brain,
+    title: "AI-Powered Resume Intelligence",
+    description:
+      "Get instant ATS scoring, keyword analysis, and recruiter-perspective feedback powered by advanced language models.",
   },
   {
-    name: "Abuzar A",
-    role: "AIML Specialist",
-    company: "SKCT",
-    initials: "AA",
-    feedback:
-      "A beautiful design, intuitive UI, and incredibly practical suggestions. The ATS parsing simulation gave me exactly what I needed to bypass filters.",
+    icon: Target,
+    title: "Live Mock Interview Practice",
+    description:
+      "Practice with AI interviewers that adapt to your role, track eye contact and posture, and generate detailed performance reports.",
   },
   {
-    name: "Vividhan L",
-    role: "IT Engineering",
-    company: "SKCT",
-    initials: "VL",
-    feedback:
-      "The platform is extremely professional with clear, actionable guidance. It serves as an essential companion for modern job applications.",
+    icon: Zap,
+    title: "Career Intelligence Suite",
+    description:
+      "From cover letter generation to DSA practice to job discovery, every tool works together to accelerate your career trajectory.",
   },
 ];
 
 export default function Testimonials() {
   return (
     <section className="testimonials-section">
-      <motion.div 
+      <motion.div
         className="section-header-uni"
-        initial={{ opacity: 0, y: 20 }} 
+        initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }} 
+        viewport={{ once: true }}
         transition={{ duration: 0.6, ease: "easeOut" }}
       >
         <h2 className="section-title-uni">
-          What Our Users <span className="title-gradient-uni">Say</span>
+          Why <span className="title-gradient-uni">NeuraHire</span>
         </h2>
         <p className="section-sub-uni">
-          Discover how our career intelligence platform is transforming professional trajectories.
+          A unified career intelligence platform built to give you a real edge.
         </p>
       </motion.div>
 
       <div className="premium-testimonial-grid">
-        {testimonials.map((t, i) => (
-          <motion.div
-            key={i}
-            className="premium-testimonial-card"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: i * 0.15, ease: "easeOut" }}
-          >
-            <div className="quote-icon-bg">
-              <Quote size={60} strokeWidth={1} />
-            </div>
-            
-            <div className="card-content-top">
-              <div className="stars-wrap">
-                {[...Array(5)].map((_, idx) => (
-                  <Star key={idx} size={14} className="star-icon" fill="currentColor" strokeWidth={0} />
-                ))}
+        {highlights.map((h, i) => {
+          const Icon = h.icon;
+          return (
+            <motion.div
+              key={i}
+              className="premium-testimonial-card"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: i * 0.15, ease: "easeOut" }}
+            >
+              <div className="card-content-top">
+                <div style={{ marginBottom: "1rem" }}>
+                  <Icon size={28} style={{ color: "#818cf8" }} />
+                </div>
+                <h4 style={{ fontSize: "1.1rem", fontWeight: 600, color: "#f1f5f9", marginBottom: "0.75rem" }}>{h.title}</h4>
+                <p className="premium-feedback">{h.description}</p>
               </div>
-              <p className="premium-feedback">"{t.feedback}"</p>
-            </div>
-
-            <div className="card-identity-block">
-              <div className="avatar-circle">
-                {t.initials}
-              </div>
-              <div className="identity-text">
-                <h4 className="user-name">{t.name}</h4>
-                <p className="user-role">{t.role} <span className="user-company">• {t.company}</span></p>
-              </div>
-            </div>
-          </motion.div>
-        ))}
+            </motion.div>
+          );
+        })}
       </div>
     </section>
   );

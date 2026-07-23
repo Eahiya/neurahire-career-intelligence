@@ -4,12 +4,17 @@ import logging
 import asyncio
 import edge_tts
 import re
-from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
+from sqlalchemy.orm import Session
 from app.limiter_config import limiter
 from app.services.llm_gateway import llm_gateway
+from app.database import get_db
+from app.auth import get_current_user
+from app.db.models import InterviewReport
+from app.config import settings
 
 def extract_json(text: str) -> dict:
     if not text:
@@ -395,7 +400,7 @@ async def live_interview_turn(
 
     # No fabricated fallback: honest error if the model can't produce a real turn.
     try:
-        text = await llm_gateway.generate(prompt=prompt, temperature=0.75)
+        text = await llm_gateway.generate(prompt=prompt, temperature=0.75, model=settings.INTERVIEW_CHAT_MODEL)
     except Exception as e:
         logger.error(f"❌ Live interview turn error: {e}")
         raise HTTPException(
@@ -506,7 +511,7 @@ async def websocket_live_interview(websocket: WebSocket):
                 """
                 
                 try:
-                    text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
+                    text = await llm_gateway.generate(prompt=prompt, temperature=0.7, model=settings.INTERVIEW_CHAT_MODEL)
                     data = extract_json(text)
                 except Exception as e:
                     # No canned welcome — tell the client the session couldn't start.
@@ -576,7 +581,7 @@ async def websocket_live_interview(websocket: WebSocket):
                 """
                 async def background_evaluate(p: str, ws: WebSocket):
                     try:
-                        text = await llm_gateway.generate(prompt=p, temperature=0.5)
+                        text = await llm_gateway.generate(prompt=p, temperature=0.5, model=settings.INTERVIEW_CHAT_MODEL)
                         data = extract_json(text)
                         await ws.send_json({"type": "evaluation_update", "payload": data})
                     except Exception as e:
@@ -629,7 +634,7 @@ async def websocket_live_interview(websocket: WebSocket):
                 buffer = ""
                 sent_any = False
                 try:
-                    async for token in llm_gateway.generate_stream(prompt=chat_prompt, temperature=0.75):
+                    async for token in llm_gateway.generate_stream(prompt=chat_prompt, temperature=0.75, model=settings.INTERVIEW_CHAT_MODEL):
                         await websocket.send_json({"type": "text_chunk", "data": token})
                         sent_any = True
                         buffer += token
@@ -690,12 +695,14 @@ class ReportRequest(BaseModel):
     mode: str
     recruiter_fact_sheet: Optional[str] = None
     total_filler_words: Optional[int] = 0
+    cv_telemetry: Optional[Dict[str, Any]] = None
 
 @router.post("/interview/report")
 @limiter.limit("5/minute")
 async def generate_interview_report(
     request: Request,
-    payload: ReportRequest
+    payload: ReportRequest,
+    db: Session = Depends(get_db),
 ):
     history_text = ""
     for msg in payload.history:
@@ -736,7 +743,7 @@ async def generate_interview_report(
     # No fabricated fallback: if the model can't produce a real report, we
     # surface an honest error rather than inventing scores/feedback.
     try:
-        text = await llm_gateway.generate(prompt=prompt, temperature=0.5)
+        text = await llm_gateway.generate(prompt=prompt, temperature=0.5, model=settings.REPORT_MODEL)
     except Exception as e:
         logger.error(f"❌ Interview report generation error: {e}")
         raise HTTPException(
@@ -765,4 +772,87 @@ async def generate_interview_report(
             detail="The interviewer returned an incomplete report. Please try again.",
         )
 
-    return {"status": "success", "report": data}
+    # Persist to DB if the caller is authenticated (best-effort, don't block response)
+    report_id = None
+    try:
+        from app.auth import decode_access_token
+        auth_header = request.headers.get("authorization", "")
+        if auth_header.lower().startswith("bearer "):
+            token = auth_header.split(" ", 1)[1].strip()
+            token_data = decode_access_token(token)
+            if token_data and token_data.get("sub"):
+                user_id = int(token_data["sub"])
+                row = InterviewReport(
+                    user_id=user_id,
+                    role=payload.role,
+                    mode=payload.mode,
+                    overall_readiness_score=data.get("overall_readiness_score", 0),
+                    star_method_score=data.get("star_method_score"),
+                    technical_depth_score=data.get("technical_depth_score"),
+                    communication_score=data.get("communication_score"),
+                    report_data=data,
+                    transcript=history_text,
+                    cv_telemetry=payload.cv_telemetry,
+                )
+                db.add(row)
+                db.commit()
+                db.refresh(row)
+                report_id = row.id
+                logger.info(f"Interview report #{row.id} saved for user {user_id}")
+    except Exception as e:
+        logger.warning(f"Could not persist interview report: {e}")
+
+    return {"status": "success", "report": data, "report_id": report_id}
+
+
+@router.get("/interview/reports")
+async def list_interview_reports(
+    request: Request,
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    rows = (
+        db.query(InterviewReport)
+        .filter(InterviewReport.user_id == user.id)
+        .order_by(InterviewReport.created_at.desc())
+        .limit(50)
+        .all()
+    )
+    return [
+        {
+            "id": r.id,
+            "role": r.role,
+            "mode": r.mode,
+            "overall_readiness_score": r.overall_readiness_score,
+            "star_method_score": r.star_method_score,
+            "technical_depth_score": r.technical_depth_score,
+            "communication_score": r.communication_score,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in rows
+    ]
+
+
+@router.get("/interview/reports/{report_id}")
+async def get_interview_report(
+    report_id: int,
+    request: Request,
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    row = (
+        db.query(InterviewReport)
+        .filter(InterviewReport.id == report_id, InterviewReport.user_id == user.id)
+        .first()
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="Report not found")
+    return {
+        "id": row.id,
+        "role": row.role,
+        "mode": row.mode,
+        "report_data": row.report_data,
+        "transcript": row.transcript,
+        "cv_telemetry": row.cv_telemetry,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+    }

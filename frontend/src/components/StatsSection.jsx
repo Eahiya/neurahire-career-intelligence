@@ -2,10 +2,10 @@ import React from "react";
 import { motion } from "framer-motion";
 
 const stats = [
-  { value: "100+", label: "Resumes Analyzed" },
-  { value: "95%", label: "User Satisfaction" },
-  { value: "200+", label: "Students Using" },
-  { value: "15s", label: "Avg. Analysis Time" },
+  { value: "7+", label: "AI-Powered Tools" },
+  { value: "PDF", label: "Upload & Analyze" },
+  { value: "<60s", label: "To First Insights" },
+  { value: "Free", label: "To Get Started" },
 ];
 
 export default function StatsSection() {

@@ -301,7 +301,7 @@ export default function About() {
               The future of your career begins with clarity.
             </h2>
             <p style={{ color: "#94a3b8", fontSize: "1.2rem", lineHeight: 1.6, marginBottom: "3rem", maxWidth: "600px", margin: "0 auto 3rem" }}>
-              Join thousands of professionals who have stopped guessing and started building strategic career momentum.
+              Stop guessing. Start building strategic career momentum with AI-powered intelligence.
             </p>
             <button style={{
               background: "linear-gradient(to right, #4f46e5, #7c3aed)",

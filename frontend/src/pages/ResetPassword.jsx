@@ -85,7 +85,7 @@ export default function ResetPassword() {
             <span className="nh-auth__brand-accent">every opportunity</span>
           </motion.h2>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.2 }} className="nh-auth__brand-sub">
-            Join thousands of job seekers who have accelerated their interview pipeline with AI-driven Career Intelligence.
+            Accelerate your interview pipeline with AI-driven Career Intelligence.
           </motion.p>
         </div>
       </div>

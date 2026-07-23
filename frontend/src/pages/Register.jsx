@@ -169,8 +169,8 @@ export default function Register() {
             transition={{ duration: 0.7, delay: 0.75 }}
             className="nh-auth__brand-stat-row"
           >
-            <div className="nh-auth__brand-stat"><strong>2,400+</strong><span>Users</span></div>
-            <div className="nh-auth__brand-stat"><strong>Free</strong><span>Forever tier</span></div>
+            <div className="nh-auth__brand-stat"><strong>Free</strong><span>To start</span></div>
+            <div className="nh-auth__brand-stat"><strong>7+</strong><span>AI Tools</span></div>
             <div className="nh-auth__brand-stat"><strong>60s</strong><span>To results</span></div>
           </motion.div>
 

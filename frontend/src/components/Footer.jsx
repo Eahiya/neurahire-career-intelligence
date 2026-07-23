@@ -58,7 +58,7 @@ export default function Footer() {
         {/* ─── BOTTOM BAR ─── */}
         <div className="nh-footer-bottom">
           <div className="nh-footer-copyright">
-            © {year} NeuraHire Inc. All rights reserved.
+            © {year} NeuraHire. All rights reserved.
           </div>
           <div className="nh-footer-crafted">
             AI can make mistakes.

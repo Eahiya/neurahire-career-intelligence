@@ -104,7 +104,7 @@ export default function ForgotPassword() {
             transition={{ duration: 0.6, delay: 0.25 }}
             className="nh-auth__brand-sub"
           >
-            Join thousands of job seekers who have accelerated their interview pipeline with AI-driven Career Intelligence.
+            Accelerate your interview pipeline with AI-driven Career Intelligence.
           </motion.p>
 
           <motion.ul

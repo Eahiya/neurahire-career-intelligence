@@ -6,6 +6,8 @@ from app.database import User, get_db
 from app.auth import hash_password, verify_password, create_access_token, create_refresh_token, verify_refresh_token, create_reset_token, verify_reset_token
 from app.limiter_config import limiter
 from app.services.logger_service import log_event
+from app.services.email_service import send_password_reset, send_contact_message
+from app.config import settings
 
 router = APIRouter()  # prefix added by api_router in api/index.py
 
@@ -112,14 +114,15 @@ def forgot_password(
     
     if user:
         token = create_reset_token({"sub": str(user.id)})
-        reset_link = f"http://localhost:5173/reset-password?token={token}"
-        # For development, print the link to the console
-        print("\n" + "="*60)
-        print(f"🔒 SECURE PASSWORD RESET LINK FOR {user.email}:")
-        print(reset_link)
-        print("="*60 + "\n")
+        reset_link = f"{settings.FRONTEND_URL}/reset-password?token={token}"
+        sent = send_password_reset(user.email, reset_link)
+        if not sent:
+            logging.getLogger("neurahire").warning(
+                f"Password-reset email could not be sent for {email_norm} "
+                "(RESEND_API_KEY may not be configured)"
+            )
         log_event("auth_event", f"Password reset requested for {email_norm}", route="/forgot-password")
-        
+
     return {"message": "If the email is registered, a password reset link has been sent."}
 
 @router.post("/reset-password")
@@ -145,3 +148,17 @@ def reset_password(
     log_event("auth_event", f"Password reset successful for {user.email}", route="/reset-password")
     
     return {"message": "Password has been updated successfully."}
+
+
+@router.post("/contact")
+@limiter.limit("3/minute")
+def contact_form(
+    request: Request,
+    name: str = Form(...),
+    email: str = Form(...),
+    message: str = Form(...),
+):
+    sent = send_contact_message(name.strip(), email.strip(), message.strip())
+    if not sent:
+        raise HTTPException(status_code=503, detail="Could not send your message right now. Please try again later.")
+    return {"message": "Your message has been sent. We'll get back to you soon."}

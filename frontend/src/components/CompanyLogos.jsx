@@ -33,6 +33,9 @@ const logos = [
 export default function CompanyLogos() {
   return (
     <div className="company-logos-container">
+      <p style={{ textAlign: "center", fontSize: "0.7rem", fontWeight: 600, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(255,255,255,0.3)", marginBottom: "0.5rem" }}>
+        Prepare for roles at top companies
+      </p>
       <div className="company-logos-track">
         {/* We duplicate the array to create a seamless infinite scrolling loop */}
         {[...logos, ...logos, ...logos].map((logo, index) => {

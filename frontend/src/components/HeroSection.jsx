@@ -150,7 +150,7 @@ function ATSSignalCard() {
           <span style={{ fontSize: "0.65rem", fontWeight: "700", color: "#f59e0b", letterSpacing: "0.1em" }}>ATS SIGNAL</span>
         </div>
         <p style={{ fontSize: "0.8rem", color: "#e2e8f0", lineHeight: 1.5, margin: 0 }}>
-          Resume passes 94% of Fortune 500 ATS filters
+          AI-powered resume analysis with ATS optimization
         </p>
       </motion.div>
     </motion.div>

@@ -94,9 +94,8 @@ export default function ConversionSection() {
             maxWidth: "480px",
           }}
         >
-          Join thousands of professionals who've stopped
-          guessing and started building careers with
-          strategic intelligence.
+          Stop guessing, start building your career with
+          AI-powered strategic intelligence.
         </motion.p>
 
         <motion.div
