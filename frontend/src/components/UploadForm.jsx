@@ -11,7 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { UploadCloud, X, FileText, ArrowRight, Sparkles, Lock } from "lucide-react";
 import UploadProgressBar from "./UploadProgressBar";
 
-export default function UploadForm({ onAnalyze, onStartLoading }) {
+export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading }) {
   const [file, setFile] = useState(null);
   const [jobDesc, setJobDesc] = useState("");
   const [loading, setLoading] = useState(false);
@@ -47,6 +47,7 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
       const result = await analyzeResume(file, jobDesc);
       if (result?.error === "MONTHLY_LIMIT_EXCEEDED" || (result?.detail && result.detail.includes("MONTHLY_LIMIT_EXCEEDED"))) {
         setLimitReached(true);
+        onStopLoading?.();
         return;
       }
       if (result?.error) throw new Error(result.error);
@@ -54,7 +55,13 @@ export default function UploadForm({ onAnalyze, onStartLoading }) {
       toast.success(user?.name ? `Analysis complete, ${user.name.split(" ")[0]}!` : "AI Analysis Complete!");
     } catch (err) {
       console.error(err);
-      toast.error("Analysis failed. Please try again.");
+      onStopLoading?.();
+      const msg = err.message || "";
+      if (msg.includes("IMAGE_BASED_RESUME")) {
+        toast.error("This PDF appears to be image-based or scanned. Please upload a text-based PDF where you can select and copy text.");
+      } else {
+        toast.error("Analysis failed. Please try again.");
+      }
     } finally {
       setLoading(false);
     }

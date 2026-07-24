@@ -368,6 +368,7 @@ const MainApplicationShell = () => {
 function AnimatedRoutes({
   handleAnalysis,
   handleStartLoading,
+  handleStopLoading,
   handleReset,
   handleExportPDF,
   loading,
@@ -438,6 +439,7 @@ function AnimatedRoutes({
                               <UploadForm
                                 onAnalyze={handleAnalysis}
                                 onStartLoading={handleStartLoading}
+                                onStopLoading={handleStopLoading}
                               />
                             </Motion.div>
 
@@ -776,6 +778,10 @@ export default function App() {
     setResult(null);
   };
 
+  const handleStopLoading = () => {
+    setLoading(false);
+  };
+
   const handleReset = () => {
     setResult(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -836,6 +842,7 @@ export default function App() {
                 <AnimatedRoutes
                   handleAnalysis={handleAnalysis}
                   handleStartLoading={handleStartLoading}
+                  handleStopLoading={handleStopLoading}
                   handleReset={handleReset}
                   handleExportPDF={handleExportPDF}
                   loading={loading}
