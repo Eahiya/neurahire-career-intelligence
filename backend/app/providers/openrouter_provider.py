@@ -40,7 +40,8 @@ class OpenRouterProvider(BaseLLMProvider):
         payload = {
             "model": model or self.default_model,
             "messages": messages,
-            "temperature": temperature
+            "temperature": temperature,
+            "max_tokens": 4096
         }
 
         logger.debug(f"OPENROUTER GENERATE start: model={model or self.default_model}")
@@ -82,6 +83,7 @@ class OpenRouterProvider(BaseLLMProvider):
             "model": model or self.default_model,
             "messages": messages,
             "temperature": temperature,
+            "max_tokens": 4096,
             "stream": True
         }
 
