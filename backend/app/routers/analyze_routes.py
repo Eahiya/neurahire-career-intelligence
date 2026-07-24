@@ -86,10 +86,9 @@ async def analyze_v2(
             user_id=str(user.id) if user else None,
         )
 
-        # -------- Credit Gate (authenticated users) --------
+        # -------- Check limit (but don't deduct yet) --------
         if user:
             check_monthly_analysis_limit(user, db)
-            GATE_RESUME_SCAN.check(user, db)
 
         # -------- Save temp resume --------
         suffix = os.path.splitext(resume.filename)[-1] or ".pdf"
@@ -110,6 +109,10 @@ async def analyze_v2(
                 status_code=400,
                 detail="Could not extract readable text from the uploaded PDF. Try another format."
             )
+
+        # -------- Deduct credits after validation passes --------
+        if user:
+            GATE_RESUME_SCAN.check(user, db)
 
         log_event(
             event_type="usage_analytics",
