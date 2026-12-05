@@ -259,6 +259,15 @@ SHARED_DATA_SKILLS = [
     "data visualization", "machine learning", "data analysis", "analytics", "tableau", "power bi"
 ]
 
+@lru_cache(maxsize=1)
+def _canonical_role_names() -> dict:
+    """lowercase role name -> its spelling in ROLE_SKILLS_DATABASE (first wins)."""
+    names = {}
+    for canon_role in ROLE_SKILLS_DATABASE:
+        names.setdefault(canon_role.lower(), canon_role)
+    return names
+
+
 def normalize_role_title(role_name: str) -> str:
     """Aggressive role alias normalization to prevent matching drift (Phase 2)."""
     if not role_name:
@@ -281,11 +290,7 @@ def normalize_role_title(role_name: str) -> str:
         return "Data Analyst"
         
     # Preserve capitalization/standard format for other roles in DATABASE
-    for canon_role in ROLE_SKILLS_DATABASE.keys():
-        if canon_role.lower() == r:
-            return canon_role
-            
-    return role_name
+    return _canonical_role_names().get(r, role_name)
 
 def are_roles_adjacent(role_a: str, role_b: str) -> bool:
     """Computes if two roles are semantically adjacent (Phase 3)."""
@@ -726,6 +731,14 @@ def detect_role_from_text(text: str) -> str:
     return normalize_role_title(best_role)
 
 
+@lru_cache(maxsize=None)
+def _skill_pattern(skill_lower: str) -> "re.Pattern":
+    """Whole-token matcher for one skill (prevents python-flux, react-hyper).
+    Compiled once: the skill list is larger than re's internal cache, so
+    compiling per call recompiled every pattern on every resume."""
+    return re.compile(rf"(?<![\w\-\/]){re.escape(skill_lower)}(?![\w\-\/])")
+
+
 @track_performance("skill_extract_ms")
 def extract_skills_universal(text: str) -> List[str]:
     """
@@ -825,10 +838,10 @@ def extract_skills_universal(text: str) -> List[str]:
             continue
             
         # Regex boundary lookahead/lookbehind matching (prevents python-flux, react-hyper)
-        pattern = rf"(?<![\w\-\/]){re.escape(skill_lower)}(?![\w\-\/])"
+        pattern = _skill_pattern(skill_lower)
         
         # Search skills section
-        match_skills = list(re.finditer(pattern, skills_section_text))
+        match_skills = list(pattern.finditer(skills_section_text))
         if match_skills:
             valid = False
             for m in match_skills:
@@ -841,7 +854,7 @@ def extract_skills_universal(text: str) -> List[str]:
                 
         # Search other sections
         if skill_lower not in filler_words:
-            match_other = list(re.finditer(pattern, other_section_text))
+            match_other = list(pattern.finditer(other_section_text))
             if match_other:
                 valid = False
                 for m in match_other:
