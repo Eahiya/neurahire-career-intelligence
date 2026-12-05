@@ -11,6 +11,9 @@ import { useNavigate } from "react-router-dom";
 import { UploadCloud, X, FileText, ArrowRight, Sparkles, Lock } from "lucide-react";
 import UploadProgressBar from "./UploadProgressBar";
 
+// Must match the backend limit (MAX_UPLOAD_MB, default 5).
+const MAX_UPLOAD_MB = 5;
+
 export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading }) {
   const [file, setFile] = useState(null);
   const [jobDesc, setJobDesc] = useState("");
@@ -24,7 +27,7 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
   const handleFile = (f) => {
     if (!f) return;
     if (f.type !== "application/pdf") { toast.error("Please upload a PDF file."); return; }
-    if (f.size > 10 * 1024 * 1024) { toast.error("File must be under 10 MB."); return; }
+    if (f.size > MAX_UPLOAD_MB * 1024 * 1024) { toast.error(`File must be under ${MAX_UPLOAD_MB} MB.`); return; }
     setFile(f);
   };
 
@@ -59,6 +62,8 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
       const msg = err.message || "";
       if (msg.includes("IMAGE_BASED_RESUME")) {
         toast.error("This PDF appears to be image-based or scanned. Please upload a text-based PDF where you can select and copy text.");
+      } else if (msg.includes("File too large")) {
+        toast.error(`File must be under ${MAX_UPLOAD_MB} MB.`);
       } else {
         toast.error("Analysis failed. Please try again.");
       }
@@ -141,7 +146,7 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
                 <p className="uf-drop-label">
                   {dragging ? "Drop it here!" : <><strong>Click to upload</strong> or drag & drop</>}
                 </p>
-                <p className="uf-drop-hint">PDF only · Max 10 MB</p>
+                <p className="uf-drop-hint">PDF only · Max {MAX_UPLOAD_MB} MB</p>
               </motion.div>
             )}
           </AnimatePresence>
