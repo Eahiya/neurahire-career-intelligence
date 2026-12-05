@@ -4,21 +4,13 @@
 // =========================================
 
 import { API_BASE } from '../config/api';
+import { getFreshAccessToken } from './apiClient';
 
-/** Read the real auth token — the app stores it under neura_user.token. */
-const getToken = () => {
-  try {
-    const raw = localStorage.getItem('neura_user');
-    if (raw) {
-      const u = JSON.parse(raw);
-      if (u?.token) return u.token;
-    }
-  } catch (e) { /* ignore */ }
-  return localStorage.getItem('token') || null; // legacy fallback
-};
+/** A valid access token (refreshed first if it is about to expire). */
+const getToken = () => getFreshAccessToken();
 
-const getHeaders = () => {
-  const token = getToken();
+const getHeaders = async () => {
+  const token = await getToken();
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -32,7 +24,7 @@ const getHeaders = () => {
 export async function streamPost(path, body, onChunk, onDone) {
   const response = await fetch(`${API_BASE}${path}`, {
     method: 'POST',
-    headers: getHeaders(),
+    headers: await getHeaders(),
     body: JSON.stringify(body),
   });
 
@@ -76,7 +68,7 @@ export async function streamPost(path, body, onChunk, onDone) {
 export async function apiPost(path, body) {
   const response = await fetch(`${API_BASE}${path}`, {
     method: 'POST',
-    headers: getHeaders(),
+    headers: await getHeaders(),
     body: JSON.stringify(body),
   });
   if (!response.ok) throw new Error(`API error: ${response.status}`);
@@ -136,7 +128,7 @@ export const importResumeFromPDF = async (file) => {
   const formData = new FormData();
   formData.append("file", file);
 
-  const token = getToken();
+  const token = await getToken();
   const headers = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
@@ -224,7 +216,7 @@ export const scoreResume = async (resumeData, jobDescription = '', { timeoutMs =
   try {
     const res = await fetch(`${API_BASE}/api/analyze-text-studio`, {
       method: 'POST',
-      headers: getHeaders(),
+      headers: await getHeaders(),
       body: JSON.stringify({ text, job_description: jobDescription || '' }),
       signal: controller.signal,
     });
@@ -258,7 +250,7 @@ export const generateCoverLetter = async (resumeText, role, company, tone = 'Pro
   form.append('company', company || '');
   form.append('tone', tone);
 
-  const token = getToken();
+  const token = await getToken();
   const headers = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
 

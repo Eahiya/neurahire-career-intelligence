@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Toaster, toast } from "react-hot-toast";
 
 import { API_BASE } from "../config/api";
+import { authFetch, getFreshAccessToken } from "../utils/apiClient";
 
 import RoleSelectionStep from "../components/aiInterview/RoleSelectionStep";
 import ConfigurationStep from "../components/aiInterview/ConfigurationStep";
@@ -182,6 +183,16 @@ export default function AIInterview() {
     setTypedMessage("Analyzing candidate profile...");
     
     try {
+      // The socket can't retry on 401, so make sure the token is fresh first.
+      const accessToken = await getFreshAccessToken();
+      if (!accessToken) {
+        setIsTyping(false);
+        setTypedMessage("");
+        toast.error("Your session has expired. Please log in again.");
+        window.location.href = "/login";
+        return;
+      }
+
       const wsUrl = API_BASE.replace('http', 'ws') + '/api/interview/live';
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
@@ -191,6 +202,7 @@ export default function AIInterview() {
       ws.onopen = () => {
         ws.send(JSON.stringify({
           type: "init",
+          token: accessToken,
           payload: {
             role: selectedRole.title,
             jd_context: selectedRole.jdContext || null,
@@ -366,7 +378,7 @@ export default function AIInterview() {
     }
 
     try {
-      const res = await fetch(`${API_BASE}/api/interview/report`, {
+      const res = await authFetch(`${API_BASE}/api/interview/report`, {
         method: "POST",
         headers: getAuthHeader(),
         body: JSON.stringify({

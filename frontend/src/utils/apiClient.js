@@ -17,7 +17,68 @@ function onRefreshed(newToken) {
   refreshSubscribers = [];
 }
 
-async function authFetch(url, options = {}) {
+const REFRESH_URL = `${API_BASE}/api/auth/refresh`;
+
+function readStoredUser() {
+  try {
+    const raw = localStorage.getItem("neura_user");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Exchange the stored refresh token for a new token pair.
+ * Returns the new access token, or null if the session can't be renewed.
+ */
+async function refreshTokens() {
+  const user = readStoredUser();
+  const refreshToken = user?.refresh_token;
+  if (!refreshToken) return null;
+
+  const body = new URLSearchParams();
+  body.append("refresh_token", refreshToken);
+  const res = await fetch(REFRESH_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString(),
+  });
+  if (!res.ok) return null;
+
+  const data = await res.json();
+  localStorage.setItem(
+    "neura_user",
+    JSON.stringify({ ...user, token: data.token, refresh_token: data.refresh_token || refreshToken })
+  );
+  return data.token;
+}
+
+function tokenExpiresSoon(token, skewSeconds = 60) {
+  try {
+    const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const { exp } = JSON.parse(atob(part));
+    return !exp || exp * 1000 - Date.now() < skewSeconds * 1000;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Return a valid access token, refreshing it first if it is about to expire.
+ * Use before opening connections that can't retry on 401 (e.g. WebSockets).
+ */
+export async function getFreshAccessToken() {
+  const token = readStoredUser()?.token;
+  if (token && !tokenExpiresSoon(token)) return token;
+  try {
+    return (await refreshTokens()) || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function authFetch(url, options = {}) {
   let res;
   try {
     res = await fetch(url, options);
@@ -30,85 +91,38 @@ async function authFetch(url, options = {}) {
     };
   }
   if (res.status === 401) {
-    try {
-      const raw = localStorage.getItem("neura_user");
-      if (raw) {
-        const user = JSON.parse(raw);
-        const refreshToken = user?.refresh_token;
-
-        if (refreshToken) {
-          if (!isRefreshing) {
-            isRefreshing = true;
-            try {
-              const body = new URLSearchParams();
-              body.append("refresh_token", refreshToken);
-
-              const refreshRes = await fetch(`${API_BASE}/api/refresh`, {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/x-www-form-urlencoded"
-                },
-                body: body.toString()
-              });
-
-              if (refreshRes.ok) {
-                const refreshData = await refreshRes.json();
-                const updatedUser = {
-                  ...user,
-                  token: refreshData.token,
-                  refresh_token: refreshData.refresh_token || refreshToken
-                };
-                localStorage.setItem("neura_user", JSON.stringify(updatedUser));
-                isRefreshing = false;
-                onRefreshed(refreshData.token);
-              } else {
-                isRefreshing = false;
-                localStorage.removeItem("neura_user");
-                toast.error("Session expired. Please log in again.");
-                window.location.href = "/login";
-                return res;
-              }
-            } catch (err) {
-              isRefreshing = false;
-              localStorage.removeItem("neura_user");
-              toast.error("Session expired. Please log in again.");
-              window.location.href = "/login";
-              return res;
-            }
-          }
-
-          const retryRequest = new Promise((resolve) => {
-            subscribeTokenRefresh((newToken) => {
-              const updatedOptions = { ...options };
-              if (!updatedOptions.headers) {
-                updatedOptions.headers = {};
-              }
-              updatedOptions.headers["Authorization"] = `Bearer ${newToken}`;
-              resolve(fetch(url, updatedOptions));
-            });
-          });
-
-          const retriedRes = await retryRequest;
-          return retriedRes;
+    if (readStoredUser()?.refresh_token) {
+      let newToken = null;
+      if (isRefreshing) {
+        // Another request is already refreshing: wait for its result.
+        newToken = await new Promise((resolve) => subscribeTokenRefresh(resolve));
+      } else {
+        isRefreshing = true;
+        try {
+          newToken = await refreshTokens();
+        } catch (e) {
+          console.error("Token refresh failed:", e);
+          newToken = null;
         }
+        isRefreshing = false;
+        onRefreshed(newToken);
       }
-    } catch (e) {
-      console.error("Token refresh processing error:", e);
+
+      if (newToken) {
+        const headers = { ...(options.headers || {}), Authorization: `Bearer ${newToken}` };
+        return fetch(url, { ...options, headers });
+      }
     }
 
     localStorage.removeItem("neura_user");
-    toast.error("Session expired. Please log in again.");
+    toast.error("Session expired. Please log in again.", { id: "session-expired" });
     window.location.href = "/login";
     return res;
   }
 
-
-
-
-
-
-
-
+  if (res.status === 429) {
+    toast.error("You're making requests too quickly. Please wait a minute and try again.", { id: "rate-limited" });
+  }
 
   return res;
 }
