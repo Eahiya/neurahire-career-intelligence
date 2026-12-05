@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   fetchCommunications,
@@ -10,30 +10,23 @@ import {
 } from "../utils/apiClient";
 import SkeletonLoader from "../components/SkeletonLoader";
 import { useAuth } from "../context/AuthContext";
-import { 
-  Mail, 
-  Search, 
-  Plus, 
-  Copy, 
-  Check, 
-  Edit3, 
-  Trash2, 
-  History, 
+import {
+  Mail,
+  Search,
+  Plus,
+  Copy,
+  Edit3,
+  Trash2,
+  History,
   Clock,
   Sparkles,
-  ArrowRight,
   Briefcase,
   ChevronRight,
-  Filter,
-  CheckCircle2,
   AlertCircle,
-  FileText,
   TrendingUp,
-  Send,
-  Calendar,
-  Zap
+  Zap,
 } from "lucide-react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 const DRAFT_TYPES = [
   { value: "follow-up", label: "✉️ Follow-Up", color: "#fbbf24", bg: "rgba(245, 158, 11, 0.1)" },

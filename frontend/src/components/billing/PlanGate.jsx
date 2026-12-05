@@ -3,15 +3,9 @@
 // Gate content behind plan/feature checks
 // =========================================
 
-import React from "react";
 import { motion } from "framer-motion";
 import { useSubscription } from "../../context/SubscriptionContext";
 import PremiumBadge from "./PremiumBadge";
-
-const PLAN_ICONS = {
-  pro: "⚡",
-  premium: "💎",
-};
 
 const PLAN_COLORS = {
   pro: {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
-import { Plus, Trash2, GripVertical, User, Briefcase, BookOpen, Award, Code, Star, Mail, Phone, MapPin, Globe, Linkedin, FileText, Rocket, Trophy } from 'lucide-react';
+import { Plus, Trash2, User, Briefcase, BookOpen, Star, FileText, Rocket, Trophy } from 'lucide-react';
 import BulletBlock from './BulletBlock';
 import { genId } from '../../utils/studioAPI';
 

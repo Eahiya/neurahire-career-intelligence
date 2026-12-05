@@ -3,11 +3,23 @@
 // Left Sidebar — Sections, Templates, Versions, AI Tools
 // =========================================
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
-  User, Briefcase, BookOpen, Star, Code, Award,
-  Layout, History, Cpu, ChevronRight, Clock, RotateCcw,
-  Sparkles, FileText, Layers, Loader2
+  User,
+  Briefcase,
+  BookOpen,
+  Star,
+  Code,
+  Award,
+  Layout,
+  History,
+  ChevronRight,
+  Clock,
+  RotateCcw,
+  Sparkles,
+  FileText,
+  Layers,
+  Loader2,
 } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { importResumeFromPDF } from '../../utils/studioAPI';

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Shield, Eye, Database, Cookie, Lock, FileText, UserCheck, Share2, Mail, Zap } from "lucide-react";
 import Footer from "../components/Footer";

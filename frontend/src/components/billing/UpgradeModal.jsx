@@ -3,7 +3,7 @@
 // Upgrade prompt modal with plan comparison
 // =========================================
 
-import React, { useEffect, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // -----------------------------------------

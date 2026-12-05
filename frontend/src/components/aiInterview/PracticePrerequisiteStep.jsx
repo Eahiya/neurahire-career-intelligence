@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, Mic, AlertTriangle, X } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, X } from 'lucide-react';
 
 export default function PracticePrerequisiteStep({ onStart, onClose }) {
   const [checks, setChecks] = useState({

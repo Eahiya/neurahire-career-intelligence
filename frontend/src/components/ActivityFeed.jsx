@@ -4,7 +4,7 @@
 // Derived client-side from history + localStorage, so no backend work.
 // Reveal animation is staggered and runs once.
 // ================================================================
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FileText, Code2, Trophy, Flame, Target, Activity as ActivityIcon,

@@ -1,11 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { BrainCircuit, ChevronDown, ShieldCheck, Sparkles, AlertCircle, RefreshCw, Check, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { BrainCircuit, ChevronDown, ShieldCheck, Sparkles, AlertCircle, RefreshCw, Loader2 } from "lucide-react";
 import { fetchSmartMatch } from "../utils/apiClient";
 import { motion, AnimatePresence } from "framer-motion";
 import AIFallbackState from "./AIFallbackState";
 
 const ENABLE_SMARTMATCH_SCORING = false;
-const PROCESSING_LABEL = "Processing";
 const REASONING_FALLBACK = "Detailed reasoning is being prepared by our Career Intelligence engine.";
 
 const BLACKLIST = new Set([

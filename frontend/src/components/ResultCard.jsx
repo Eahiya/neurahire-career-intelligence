@@ -2,11 +2,9 @@
 // ResultCard.jsx — Premium Career Dashboard View
 // Industry-Grade tabbed view with advanced parsing
 // ============================================
-import React, { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BarChart2, ShieldAlert, Zap, Layers, Activity, FileText, Briefcase, Eye, ShieldCheck, Download, Code, Award, Info, CheckCircle2, RotateCcw, AlertTriangle, Sparkles, User2, MessageSquare, Target, ChevronRight, Plus, Minus, Check, Lock } from "lucide-react";
-import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
-import AIFallbackState from "./AIFallbackState";
+import { ShieldAlert, Briefcase, ShieldCheck, CheckCircle2, RotateCcw, AlertTriangle, Sparkles, User2, Target, Plus, Minus } from "lucide-react";
 
 const BLACKLIST = new Set([
   "and", "with", "from", "this", "that", "will", "have", "your",

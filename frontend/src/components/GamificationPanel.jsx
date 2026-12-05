@@ -4,7 +4,7 @@
 // heatmap. Fully client-side & derived from existing signals, so it
 // needs no backend changes. Animations run once on mount (no loops).
 // ================================================================
-import React, { useMemo, useEffect, useState, useRef } from "react";
+import { useMemo, useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Flame, Trophy, Star, Zap, Target, Rocket, Award, Code2,

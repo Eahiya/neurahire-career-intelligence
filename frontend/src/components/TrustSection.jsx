@@ -2,7 +2,6 @@
 // TrustSection.jsx — Track 5
 // Authentic recruiter social proof. Restrained. Premium.
 // ============================================================
-import React from "react";
 import { motion } from "framer-motion";
 
 const EASE_SMOOTH = [0.22, 1, 0.36, 1];

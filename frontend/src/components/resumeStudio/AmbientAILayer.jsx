@@ -2,7 +2,7 @@
 // AmbientAILayer.jsx — V3.1 Invisible Intelligence
 // Calmer · More editorial · Less visible
 // =========================================
-import React, { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';

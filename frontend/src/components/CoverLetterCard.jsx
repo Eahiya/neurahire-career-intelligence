@@ -1,9 +1,21 @@
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-    Sparkles, Briefcase, Building2, Zap, Target,
-    AlignLeft, CheckCircle2, Copy, RotateCw, PenTool,
-    ShieldCheck, Activity, BrainCircuit, Play, X, Check
+  Sparkles,
+  Briefcase,
+  Building2,
+  Zap,
+  Target,
+  AlignLeft,
+  CheckCircle2,
+  Copy,
+  RotateCw,
+  PenTool,
+  ShieldCheck,
+  Activity,
+  BrainCircuit,
+  X,
+  Check,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { API_BASE } from "../config/api";

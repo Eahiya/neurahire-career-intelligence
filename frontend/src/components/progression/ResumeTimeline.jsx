@@ -1,6 +1,5 @@
-import React from 'react';
 import { motion } from 'framer-motion';
-import { History, FileText, ChevronRight, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { History, FileText, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
 export default function ResumeTimeline({ timelineData }) {
   if (!timelineData || timelineData.length === 0) {

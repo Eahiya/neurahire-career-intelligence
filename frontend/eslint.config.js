@@ -29,7 +29,7 @@ export default defineConfig([
       // this marks identifiers used in JSX as used.
       'react/jsx-uses-vars': 'error',
       'no-unused-vars': ['error', {
-        varsIgnorePattern: '^[A-Z_]',
+        varsIgnorePattern: '^_',
         argsIgnorePattern: '^_',
         caughtErrors: 'none',
       }],

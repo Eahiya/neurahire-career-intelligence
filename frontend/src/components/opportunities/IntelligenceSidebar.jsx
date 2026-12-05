@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Target, TrendingUp, AlertTriangle, Activity, Loader2, Compass } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Target, AlertTriangle, Activity, Loader2, Compass } from 'lucide-react';
 import { calculateGlobalIntelligence } from '../../utils/careerIntelligence';
 import { fetchCareerTrajectoryStream, safeExtractArray } from '../../services/careerIntelligenceAiService';
 

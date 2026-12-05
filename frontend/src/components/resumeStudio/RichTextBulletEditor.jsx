@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Bold, Italic, Link2, Sparkles } from 'lucide-react';
 
 const WEAK_VERBS = [

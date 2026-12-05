@@ -1,8 +1,7 @@
-import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { ContactEditor, SummaryEditor, ExperienceEditor, EducationEditor, SkillsEditor, ProjectsEditor, CertificationsEditor } from './ResumeSectionRenderer';
-import { User, FileText, Briefcase, Star, BookOpen, ChevronDown, ChevronRight, Settings2, Rocket, Trophy } from 'lucide-react';
+import { User, FileText, Briefcase, Star, BookOpen, ChevronDown, Settings2, Rocket, Trophy } from 'lucide-react';
 
 const SECTIONS = [
   { id: 'contact', icon: User, label: 'Personal details', Component: ContactEditor, desc: 'Keep your contact information current so hiring managers can reach you quickly.' },

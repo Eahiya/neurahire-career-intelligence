@@ -1,20 +1,13 @@
 // ============================================
 // ResetPassword.jsx — Premium Professional Edition
 // ============================================
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, ArrowRight, EyeOff, Eye } from "lucide-react";
 import logo from "../assets/neurahire-logo.png";
 import SEO from "../components/SEO";
 import { resetPassword } from "../utils/apiEngineV2.js";
-
-const BRAND_FEATURES = [
-  "ATS compatibility scoring matrix",
-  "AI-driven semantic skill gap analysis",
-  "Real-time recruiter POV simulation",
-  "Smart critical action plan generation",
-];
 
 const staggerContainer = {
   hidden: { opacity: 0 },

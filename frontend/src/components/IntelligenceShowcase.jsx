@@ -2,7 +2,6 @@
 // IntelligenceShowcase.jsx — Track 5
 // Career Intelligence OS reveal. Persistent AI. Strategic advantage.
 // ============================================================
-import React from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Brain, Target, TrendingUp, Map, ArrowRight, Zap } from "lucide-react";

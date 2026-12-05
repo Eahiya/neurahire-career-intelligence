@@ -1,4 +1,3 @@
-import React from 'react';
 import { Sparkles, MapPin, Building2, TrendingUp, DollarSign } from 'lucide-react';
 
 export default function FilterSidebar({ activeFilter, onSelectFilter }) {

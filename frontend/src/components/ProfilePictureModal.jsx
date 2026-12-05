@@ -1,7 +1,7 @@
-import React, { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Cropper from "react-easy-crop";
-import { X, Upload, Camera, Trash2, ZoomIn, CheckCircle2, Image as ImageIcon } from "lucide-react";
+import { X, Upload, Trash2, ZoomIn, Image as ImageIcon } from "lucide-react";
 import { toast } from "react-hot-toast";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB

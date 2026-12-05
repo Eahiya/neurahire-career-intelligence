@@ -3,7 +3,7 @@
 // Animated SVG Circular ATS Score Gauge
 // =========================================
 
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 const RADIUS = 52;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;

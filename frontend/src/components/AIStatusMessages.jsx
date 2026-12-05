@@ -1,7 +1,7 @@
 // ============================================================================
 // AIStatusMessages.jsx — Premium Processing Status Ticker
 // ============================================================================
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FileSearch, GitBranch, Brain, BarChart2, Lightbulb } from "lucide-react";
 

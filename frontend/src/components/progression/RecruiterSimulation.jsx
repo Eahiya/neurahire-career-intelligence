@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Code, Building, Briefcase, ChevronRight, AlertCircle, EyeOff, Target } from 'lucide-react';
+import { Users, Code, Building, AlertCircle, EyeOff, Target } from 'lucide-react';
 import { fetchRecruiterSimulation } from '../../utils/apiClient';
 
 const PERSONAS = [

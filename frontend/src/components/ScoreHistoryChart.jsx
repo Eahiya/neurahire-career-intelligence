@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
     ResponsiveContainer,
     AreaChart,
@@ -9,7 +9,7 @@ import {
     Tooltip,
     Legend
 } from "recharts";
-import { TrendingUp, Sparkles } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 
 // Custom tooltip bubble
 function CustomTooltip({ active, payload, label }) {

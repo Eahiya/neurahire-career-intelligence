@@ -1,10 +1,9 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Shield, Brain, Target, Compass, Lock, Eye, Zap, Sparkles, Scale, TrendingUp } from "lucide-react";
+import { Shield, Brain, Target, Compass, Lock, Eye, Sparkles, Scale, TrendingUp } from "lucide-react";
 import Footer from "../components/Footer";
 import SEO from "../components/SEO";
-import founderImage from "../assets/profile.png";
+import founderImage from "../assets/profile.webp";
 
 const EASE = [0.22, 1, 0.36, 1];
 

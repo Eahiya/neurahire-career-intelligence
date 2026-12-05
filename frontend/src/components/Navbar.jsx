@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { User, LogOut, LayoutDashboard, FileText, Sparkles, ChevronDown, Menu, X, Bell, Mail, Camera, Upload, Trash2, Trophy, AlertTriangle, Lightbulb, CheckCircle, Check, Trash, CreditCard, Code2, Search, Target, Kanban, Home, Compass, UserCircle, Briefcase, Zap, Flame } from "lucide-react";
+import { User, LogOut, LayoutDashboard, FileText, Sparkles, ChevronDown, Menu, X, Bell, Mail, Camera, Trophy, AlertTriangle, Lightbulb, CheckCircle, Check, Trash, CreditCard, Code2, Search, Target, Kanban, Home, UserCircle, Briefcase, Flame } from "lucide-react";
 import logo from "../assets/neurahire-logo.png";
 import { fetchCareerInsights, markCareerInsightRead, updateProfilePicture, deleteProfilePicture } from "../utils/apiClient";
 import { getCroppedImg } from "../utils/cropImage";

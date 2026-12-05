@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';  
 import { Search, Zap, Code2, Database, LayoutTemplate, Briefcase, TrendingUp, BarChart3, Presentation, Users, Shield, ChevronRight } from 'lucide-react';
 

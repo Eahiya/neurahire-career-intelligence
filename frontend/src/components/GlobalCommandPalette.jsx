@@ -6,7 +6,7 @@
 // Open programmatically from anywhere:
 //   window.dispatchEvent(new CustomEvent("nh:command-palette"))
 // ================================================================
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";

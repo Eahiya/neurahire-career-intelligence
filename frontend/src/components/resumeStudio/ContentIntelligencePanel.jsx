@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from 'react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { Search, Loader2, Plus, Sparkles, BookOpen, FileText, Zap, Check } from 'lucide-react';
 import { fetchRoleBullets, fetchRoleSummaries, analyzeVerbs } from '../../utils/ContentLibraryAIEngine';

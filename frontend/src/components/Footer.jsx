@@ -1,9 +1,7 @@
 // ============================================
 // Footer.jsx — Premium SaaS 3-Column System
 // ============================================
-import React from "react";
 import { Link } from "react-router-dom";
-import { Zap } from "lucide-react";
 import logo from "../assets/neurahire-logo.png";
 import { triggerDevelopmentModal } from "./UnderDevelopmentModal";
 

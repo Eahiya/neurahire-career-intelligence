@@ -2,7 +2,7 @@
 // Register.jsx — Premium v3.0 — Animated Edition
 // Split-panel: vibrant brand left, glass form right
 // ============================================
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Link, useNavigate } from "react-router-dom";

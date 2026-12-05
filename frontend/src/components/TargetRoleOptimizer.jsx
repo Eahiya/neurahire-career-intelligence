@@ -4,7 +4,7 @@
 // Redesigned Information Architecture & Guided Step Flow
 // ============================================================
 
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { optimizeForRole } from "../utils/apiClient";

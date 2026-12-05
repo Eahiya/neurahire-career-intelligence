@@ -4,12 +4,17 @@
 // Shows current plan, credit usage, history, and actions.
 // ============================================================
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
 import {
-  CreditCard, Zap, BarChart2, Clock, ExternalLink,
-  AlertTriangle, CheckCircle, XCircle, RefreshCw, Sparkles
+  CreditCard,
+  BarChart2,
+  ExternalLink,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  RefreshCw,
+  Sparkles,
 } from "lucide-react";
 import { useSubscription } from "../context/SubscriptionContext";
 import {

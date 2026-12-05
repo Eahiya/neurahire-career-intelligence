@@ -2,7 +2,7 @@
 // src/components/DashboardRecentList.jsx — ✅ Final API-Synced Version
 // =========================================
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchRecentHistory } from "../utils/apiClient";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";

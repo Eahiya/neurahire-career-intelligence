@@ -3,7 +3,7 @@
 // Compact credit indicator for Navbar
 // =========================================
 
-import React, { useRef, useState, useEffect, useCallback } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSubscription } from "../../context/SubscriptionContext";
 import UsageBar from "./UsageBar";

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -19,16 +19,16 @@ import {
 } from "../utils/apiClient";
 import SkeletonLoader from "../components/SkeletonLoader";
 import { useAuth } from "../context/AuthContext";
-import { 
-  TrendingUp, 
-  ArrowRight, 
-  BookOpen, 
-  Award, 
-  Code, 
-  FileText, 
-  Target, 
-  Briefcase, 
-  ExternalLink, 
+import {
+  TrendingUp,
+  ArrowRight,
+  BookOpen,
+  Award,
+  Code,
+  FileText,
+  Target,
+  Briefcase,
+  ExternalLink,
   Calendar,
   AlertCircle,
   Activity,
@@ -40,7 +40,6 @@ import {
   Zap,
   Rocket,
   Shield,
-  Star
 } from "lucide-react";
 import RecruiterSimulation from "../components/progression/RecruiterSimulation";
 import ScoreHistoryChart from "../components/ScoreHistoryChart";

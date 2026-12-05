@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Users, Zap, Target } from 'lucide-react';
 import { fetchTwinData } from '../../services/careerProgressionAiService';

@@ -2,7 +2,7 @@
 // ✅ NeuraHire App.jsx — Intelligent ScrollSpy Edition (with Gemini Streaming Support)
 // ==========================================
 
-import React, { useState, useRef, lazy, Suspense, useEffect } from "react";
+import { useState, useRef, lazy, Suspense, useEffect } from "react";
 import { HelmetProvider } from 'react-helmet-async';
 import {
   LazyMotion,
@@ -27,28 +27,19 @@ import HeroSection from "./components/HeroSection";
 import CompanyLogos from "./components/CompanyLogos";
 import HowItWorks from "./components/HowItWorks";
 import UploadForm from "./components/UploadForm";
-import ResultCard from "./components/ResultCard";
-import SmartScoreDashboard from "./components/SmartScoreDashboard";
-import SmartAISuggestions from "./components/SmartAISuggestions";
-import TargetRoleOptimizer from "./components/TargetRoleOptimizer";
-import CoverLetterCard from "./components/CoverLetterCard";
 import FAQSection from "./components/FAQSection";
-import Testimonials from "./components/Testimonials";
 import Footer from "./components/Footer";
 import BackToTop from "./components/BackToTop";
-import SharedReport from "./components/SharedReport";
 import AIStatusMessages from "./components/AIStatusMessages";
 import PageTransition from "./components/PageTransition";
 import ScrollToTop from "./components/ScrollToTop";
 import SkeletonLoader from "./components/SkeletonLoader";
-import SmartMatchCard from "./components/SmartMatchCard";
 import HeroAurora from "./components/HeroAurora";
 import UnderDevelopmentModal, { triggerDevelopmentModal } from "./components/UnderDevelopmentModal";
 // === TRACK 5: Brand Identity Sections ===
 import TrustSection from "./components/TrustSection";
 import ProblemNarrative from "./components/ProblemNarrative";
 import StudioShowcase from "./components/StudioShowcase";
-import ConversionSection from "./components/ConversionSection";
 import SEO from "./components/SEO";
 
 // === PAGES (LAZY-LOADED FOR CODE-SPLITTING) ===
@@ -79,12 +70,17 @@ function lazyWithRetry(importer) {
   });
 }
 
+// Only needed after an analysis finishes (pulls in recharts).
+const AnalysisResults = lazyWithRetry(() => import("./components/AnalysisResults"));
+const SharedReport = lazyWithRetry(() => import("./components/SharedReport"));
 const Login = lazyWithRetry(() => import("./pages/Login"));
 const Register = lazyWithRetry(() => import("./pages/Register"));
 const ForgotPassword = lazyWithRetry(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazyWithRetry(() => import("./pages/ResetPassword"));
 const MyReports = lazyWithRetry(() => import("./pages/MyReports"));
 const AIInterview = lazyWithRetry(() => import("./pages/AIInterview"));
+// Not routed while Resume Studio is gated (see the /resume-studio route); kept for re-enabling it.
+// eslint-disable-next-line no-unused-vars
 const ResumeStudio = lazyWithRetry(() => import("./pages/ResumeStudio"));
 const ResumeSection = lazyWithRetry(() => import("./pages/ResumeSection"));
 const Dashboard = lazyWithRetry(() => import("./pages/Dashboard"));
@@ -109,7 +105,6 @@ import { SubscriptionProvider } from "./context/SubscriptionContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import * as Sentry from "@sentry/react";
 
-import { exportElementToPDF } from "./utils/exportPDF";
 import { API_BASE } from "./config/api";
 import { playHoverSound, playClickSound } from "./utils/audio";
 import "./global.css";
@@ -370,7 +365,6 @@ function AnimatedRoutes({
   handleStartLoading,
   handleStopLoading,
   handleReset,
-  handleExportPDF,
   loading,
   result,
   resultRef,
@@ -455,22 +449,9 @@ function AnimatedRoutes({
                                 initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                                 transition={{ duration: 0.6, ease: "easeOut" }}
                               >
-                                <Motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-                                  <SmartScoreDashboard analysis={result.data || result} />
-                                  <SmartMatchCard analysisId={(result.data || result)?.analysis_id || result?.analysis_id} />
-                                </Motion.div>
-                                <Motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
-                                  <TargetRoleOptimizer data={result} />
-                                </Motion.div>
-                                <Motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }}>
-                                  <ResultCard data={result} onReset={handleReset} onExportPDF={handleExportPDF} />
-                                </Motion.div>
-                                <Motion.div initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6 }}>
-                                  <CoverLetterCard
-                                    resumeText={JSON.stringify(result.data || result)}
-                                    defaultRole={(result.data?.recommended_roles || result?.recommended_roles || [])[0] || ""}
-                                  />
-                                </Motion.div>
+                                <Suspense fallback={<SkeletonLoader />}>
+                                  <AnalysisResults result={result} onReset={handleReset} />
+                                </Suspense>
                               </Motion.div>
                             )}
                           </section>
@@ -787,24 +768,6 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleExportPDF = async () => {
-    const reportElement = document.querySelector(".result-card");
-    if (!reportElement) {
-      toast.error("⚠️ No report found to export!");
-      return;
-    }
-    try {
-      await exportElementToPDF(
-        reportElement,
-        `NeuraHire_Report_${new Date().toISOString().slice(0, 10)}.pdf`
-      );
-      toast.success("📄 PDF exported beautifully!");
-    } catch (e) {
-      console.error(e);
-      toast.error("Failed to export PDF");
-    }
-  };
-
   return (
     <HelmetProvider>
     <Router>
@@ -844,7 +807,6 @@ export default function App() {
                   handleStartLoading={handleStartLoading}
                   handleStopLoading={handleStopLoading}
                   handleReset={handleReset}
-                  handleExportPDF={handleExportPDF}
                   loading={loading}
                   result={result}
                   resultRef={resultRef}

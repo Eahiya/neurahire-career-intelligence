@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Shield, Eye, ScanSearch, CheckCircle2, AlertCircle, LayoutList, Zap, BarChart2, Compass, Filter, Crosshair, Target, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { Shield, Eye, ScanSearch, CheckCircle2, AlertCircle, LayoutList, Zap, Compass, Filter, Crosshair, Target, Loader2 } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { fetchRecruiterCritique } from '../../utils/studioAPI';
 

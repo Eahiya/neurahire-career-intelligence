@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';  
 import { Download, ArrowRight, UserCheck, Code2, MessageSquare, Target, Eye, Activity, Smile } from 'lucide-react';
 

@@ -1,4 +1,3 @@
-import React from "react";
 import { 
   SiMeta, SiGoogle, SiStripe, SiAmazon, SiNotion, SiNetflix, SiSpotify, SiAirbnb, SiUber, SiTesla,
   SiNvidia, SiSalesforce, SiIntel, SiAdobe, SiPaypal, SiOracle, SiTiktok 

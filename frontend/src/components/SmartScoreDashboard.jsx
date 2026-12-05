@@ -2,11 +2,21 @@
 // SmartScoreDashboard.jsx — Industry-Grade v3.0
 // Desktop-balanced Career Intelligence Dashboard View
 // ============================================
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { 
-  TrendingUp, Cpu, BarChart2, AlertTriangle, CheckCircle2, Zap, 
-  ChevronDown, ChevronUp, Award, Code, Sparkles, User, FileText, Info, ShieldCheck
+import { useState } from "react";
+import { motion } from "framer-motion";
+import {
+  TrendingUp,
+  Cpu,
+  AlertTriangle,
+  CheckCircle2,
+  Zap,
+  Award,
+  Code,
+  Sparkles,
+  User,
+  FileText,
+  Info,
+  ShieldCheck,
 } from "lucide-react";
 import AnimatedCounter from "./AnimatedCounter";
 import AIFallbackState from "./AIFallbackState";

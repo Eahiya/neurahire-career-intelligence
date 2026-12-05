@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Hammer, Sparkles, X, Wrench, ArrowRight, Zap, Brain, Target } from 'lucide-react';
 

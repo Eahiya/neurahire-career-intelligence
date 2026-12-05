@@ -1,7 +1,7 @@
 // frontend/src/components/progression/CareerProgressionPanel.jsx
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Activity, Target, Zap, Clock, ShieldCheck, ChevronRight, CheckCircle2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { Activity, Target, Zap, Clock, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { fetchCareerHealth, fetchMissionsStream, fetchWeeklyReportStream } from "../../services/careerProgressionAiService";
 
 export default function CareerProgressionPanel() {

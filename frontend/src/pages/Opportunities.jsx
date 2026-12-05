@@ -11,23 +11,15 @@ import {
 import { trackOpportunity } from "../services/opportunityService";
 import SkeletonLoader from "../components/SkeletonLoader";
 import { useAuth } from "../context/AuthContext";
-import { 
-  TrendingUp, 
-  Briefcase, 
-  ExternalLink, 
-  Calendar,
+import {
+  Briefcase,
   AlertCircle,
-  Plus,
   CheckCircle2,
-  Lock,
   Trophy,
   Flame,
   Zap,
-  Rocket,
-  Shield,
   Star,
   Search,
-  Filter,
   ArrowRight,
   ClipboardList,
   Save,
@@ -35,15 +27,12 @@ import {
   History,
   Check,
   ChevronDown,
-  LineChart,
   Lightbulb,
-  CheckSquare,
   AlertTriangle,
   Mail,
   Copy,
-  FolderOpen
 } from "lucide-react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 import { calculateOpportunityIntelligence } from "../utils/careerIntelligence";
 import OpportunityCard from "../components/opportunities/OpportunityCard";

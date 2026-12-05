@@ -2,9 +2,8 @@
 // HowItWorks.jsx — Premium Enhanced v3.0
 // Interactive timeline with advanced animations
 // ============================================
-import React from "react";
 import { motion } from "framer-motion";
-import { UploadCloud, ScanSearch, Lightbulb, Rocket, ArrowRight, Sparkles } from "lucide-react";
+import { UploadCloud, ScanSearch, Lightbulb, Rocket } from "lucide-react";
 
 const STEPS = [
   {

@@ -2,7 +2,6 @@
 // SkeletonLoader.jsx — v2.0
 // Matches the new design system card styling
 // ============================================
-import React from "react";
 import { motion } from "framer-motion";
 
 function Shimmer({ width = "100%", height = "14px", radius = "8px", style = {} }) {

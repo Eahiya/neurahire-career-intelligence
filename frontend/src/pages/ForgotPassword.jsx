@@ -2,7 +2,7 @@
 // ForgotPassword.jsx — Premium v3.0 — Animated Edition
 // Split-panel: vibrant brand left, glass form right
 // ============================================
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { CheckCircle2, ArrowRight, Mail, Sparkles, Lock } from "lucide-react";

@@ -1,31 +1,25 @@
 // =========================================
 // StudioTopbarV3.jsx — Minimal 50px Floating Chrome
 // =========================================
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Download, RotateCcw, Command, ChevronDown, Check, Zap, FileText, Eye, Paintbrush, Link, Wand2, Target, Briefcase
+  Download,
+  RotateCcw,
+  Command,
+  ChevronDown,
+  Check,
+  Zap,
+  FileText,
+  Eye,
+  Paintbrush,
+  Wand2,
+  Target,
+  Briefcase,
 } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { toast } from 'react-hot-toast';
 import ATSInsightsModal from './ATSInsightsModal';
-
-const TONES = [
-  { id: 'professional', label: 'Professional' },
-  { id: 'technical',    label: 'Technical' },
-  { id: 'executive',    label: 'Executive' },
-  { id: 'startup',      label: 'Startup' },
-  { id: 'leadership',   label: 'Leadership' },
-  { id: 'product',      label: 'Product' },
-];
-
-const TEMPLATES = [
-  { id: 'classic',   label: 'Classic' },
-  { id: 'minimal',   label: 'Minimal ATS' },
-  { id: 'technical', label: 'Technical' },
-  { id: 'executive', label: 'Executive' },
-  { id: 'modern',    label: 'Modern' },
-];
 
 const escHtml = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

@@ -2,13 +2,13 @@
 // UploadForm.jsx — Industry-Grade v2.0
 // Drag-and-drop zone, animated border, states
 // ============================================
-import React, { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { analyzeResume } from "../utils/apiClient";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { UploadCloud, X, FileText, ArrowRight, Sparkles, Lock } from "lucide-react";
+import { UploadCloud, X, FileText, ArrowRight, Lock } from "lucide-react";
 import UploadProgressBar from "./UploadProgressBar";
 
 // Must match the backend limit (MAX_UPLOAD_MB, default 5).

@@ -1,8 +1,8 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { motion, useTransform, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { ArrowRight, Play, CheckCircle2, Target, Brain, ShieldCheck, Sparkles, Home, FileText, Layers, Link as LinkIcon, Settings } from "lucide-react";
+import { ArrowRight, Play, Target, Brain, ShieldCheck, Sparkles, Home, FileText, Layers, Link as LinkIcon, Settings } from "lucide-react";
 import { triggerDevelopmentModal } from "./UnderDevelopmentModal";
 
 const EASE_SMOOTH = [0.22, 1, 0.36, 1];

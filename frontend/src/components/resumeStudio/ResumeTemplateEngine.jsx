@@ -1,4 +1,3 @@
-import React from 'react';
 import { Mail, Phone, MapPin, Globe, Linkedin } from 'lucide-react';
 
 function TemplateClassic({ data }) {

@@ -7,7 +7,7 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence, animate } from "framer-motion";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Check, X, Zap, Star, Shield, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { createCheckoutSession } from "../utils/billingClient";

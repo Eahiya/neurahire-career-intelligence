@@ -2,7 +2,7 @@
 // UploadProgressBar.jsx — Glassmorphic Status Ticker
 // Premium step-by-step progress tracking
 // ============================================
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Loader2 } from "lucide-react";
 

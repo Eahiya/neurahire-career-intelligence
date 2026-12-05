@@ -1,7 +1,7 @@
 // =========================================
 // BulletBlock.jsx — V3 Inline Bullet with Floating AI Pill
 // =========================================
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Sparkles, Scissors, TrendingUp, Briefcase, RotateCcw, Lightbulb, Eye, EyeOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { rewriteBulletStream } from '../../utils/studioAPI';

@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Target, Brain, CheckCircle2, AlertCircle, Plus, Wand2 } from 'lucide-react';
+import { Target, Brain, CheckCircle2, AlertCircle, Plus, Wand2 } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { analyzeResumeText, serializeResume, enhanceAchievement } from '../../utils/studioAPI';
 import { toast } from 'react-hot-toast';

@@ -12,7 +12,7 @@ for local development and tests).
 | Area | What it does | Main code |
 |---|---|---|
 | Resume analysis | Upload a PDF, optionally paste a job description, get ATS-style scores, matched/missing skills and suggestions. Works without an account (rate-limited). | `backend/app/routers/analyze_routes.py`, `backend/app/services/resume_scoring.py`, `frontend/src/components/UploadForm.jsx` |
-| Resume Studio | Block-based resume editor with templates, AI bullet rewriting, JD tailoring and PDF export. | `frontend/src/components/resumeStudio/`, `backend/app/routers/resume.py` |
+| Resume Studio | Block-based resume editor with templates, AI bullet rewriting, JD tailoring and PDF export. **Currently gated:** `/resume-studio` shows an "under construction" page (see `frontend/src/App.jsx`). | `frontend/src/components/resumeStudio/`, `backend/app/routers/resume.py` |
 | AI mock interview | Voice interview over a WebSocket: the candidate's resume and skills are given to an LLM interviewer, replies are spoken via ElevenLabs, and a scored report is saved at the end. | `backend/app/routers/interview_questions.py`, `frontend/src/pages/AIInterview.jsx` |
 | Career profile | Score history, goals, weekly missions, streaks and achievements built from past analyses. | `backend/app/routers/profile_routes.py`, `frontend/src/pages/CareerProfile.jsx` |
 | Opportunities & pipeline | Live job search (JSearch via OpenWebNinja), saved jobs on a Kanban board, per-job resume tailoring. | `backend/app/routers/pipeline_routes.py`, `backend/app/services/opportunity_service.py` |

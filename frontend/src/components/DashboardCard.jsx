@@ -2,7 +2,7 @@
 // src/components/DashboardCard.jsx — ✅ Final Synced Version (Accurate Tone + Roles)
 // =========================================
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { fetchHistoryStats, fetchHistoryTrend, clearHistory } from "../utils/apiClient";
 import { BarChart, Bar, LineChart, Line, YAxis, CartesianGrid, ResponsiveContainer, XAxis, Tooltip } from "recharts";
