@@ -204,7 +204,7 @@ def test_journey_b_resume_pipeline(unique_user):
 # =====================================================================
 # 📈 JOURNEY C: CAREER GROWTH ENGINE & DAILY BRIEF
 # =====================================================================
-def test_journey_c_career_growth(unique_user):
+def test_journey_c_career_growth(unique_user, future_deadline):
     # Register/Login
     client.post("/api/auth/register", data=unique_user)
     login_res = client.post("/api/auth/login", data={"email": unique_user["email"], "password": unique_user["password"]})
@@ -222,7 +222,7 @@ def test_journey_c_career_growth(unique_user):
     goal_data = {
         "target_role": "AI Solutions Architect",
         "target_score": 90.0,
-        "deadline": "2026-12-31"
+        "deadline": future_deadline,
     }
     add_goal_res = client.post("/api/profile/goals", json=goal_data, headers=headers)
     assert add_goal_res.status_code == 200
@@ -272,7 +272,7 @@ def test_journey_c_career_growth(unique_user):
 # =====================================================================
 # 💼 JOURNEY D: OPPORTUNITY LIFECYCLE & COMMUNICATIONS
 # =====================================================================
-def test_journey_d_opportunity_lifecycle(unique_user):
+def test_journey_d_opportunity_lifecycle(unique_user, fake_job_search):
     # Register/Login
     client.post("/api/auth/register", data=unique_user)
     login_res = client.post("/api/auth/login", data={"email": unique_user["email"], "password": unique_user["password"]})
@@ -280,7 +280,7 @@ def test_journey_d_opportunity_lifecycle(unique_user):
     headers = {"Authorization": f"Bearer {token}"}
 
     # 1. Fetch recommended opportunities
-    opps_res = client.get("/api/opportunities", headers=headers)
+    opps_res = client.get("/api/opportunities", params={"query": "Backend Developer"}, headers=headers)
     assert opps_res.status_code == 200
     opps = opps_res.json().get("opportunities", [])
     assert len(opps) > 0
