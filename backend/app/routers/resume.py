@@ -7,7 +7,7 @@ import json
 import re
 import asyncio
 import logging
-from typing import List, Optional
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
@@ -15,7 +15,6 @@ from pydantic import BaseModel, Field
 
 from app.services.llm_gateway import llm_gateway
 _model = None
-from app.config import settings
 from app.auth import get_current_user
 from app.limiter_config import limiter
 from app.utils.request_limits import MAX_SHORT_TEXT, MAX_MEDIUM_TEXT, MAX_LONG_TEXT

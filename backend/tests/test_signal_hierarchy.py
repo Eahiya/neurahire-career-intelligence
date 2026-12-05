@@ -10,8 +10,7 @@ import sys
 import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../')))
 
-import pytest
-from app.services.similarity import calculate_role_evidence, detect_role_from_text
+from app.services.similarity import calculate_role_evidence
 from app.services.resume_scoring import resume_scoring_pipeline
 
 def test_weighted_evidence_system_experience_dominance():

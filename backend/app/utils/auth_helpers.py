@@ -5,7 +5,7 @@
 
 from fastapi import Header, Depends
 from sqlalchemy.orm import Session
-from app.database import SessionLocal, User
+from app.database import SessionLocal
 from app.auth import resolve_user_from_token
 
 def get_db_session():

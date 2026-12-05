@@ -5,7 +5,7 @@ import uuid
 import logging
 import asyncio
 from collections import OrderedDict
-from typing import AsyncGenerator, Optional, List, Dict
+from typing import AsyncGenerator, Optional, List
 from app.config import settings
 from app.providers.base_provider import BaseLLMProvider
 from app.providers.gemini_provider import GeminiProvider

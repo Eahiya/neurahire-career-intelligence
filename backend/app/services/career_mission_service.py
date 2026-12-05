@@ -1,8 +1,12 @@
 # backend/app/services/career_mission_service.py
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone
-from app.db.models import CareerMission, CareerGoal, CandidateProfile, AnalysisHistory, IntelligenceMetadata
+from app.db.models import CareerMission, CareerGoal, CandidateProfile
 from app.services.market_intelligence_service import get_market_intelligence
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 def generate_dynamic_missions(user_id: int, db: Session) -> list:
     """
@@ -63,7 +67,6 @@ def generate_dynamic_missions(user_id: int, db: Session) -> list:
     else:
         # Case B: Evolving candidate with goals/market gaps
         # Let's map target role specific missions or gaps
-        gaps_list = [g.upper() for g in market_gaps]
         
         # 1. Mission based on Market Gap
         if market_gaps:
@@ -79,7 +82,7 @@ def generate_dynamic_missions(user_id: int, db: Session) -> list:
         else:
             # Fallback high impact skill project
             missions_to_create.append({
-                "title": f"Implement FastAPI connection pooling microservice",
+                "title": "Implement FastAPI connection pooling microservice",
                 "reason": "Verify async concurrency capabilities in advanced enterprise backend routing.",
                 "impact": "Boosts system design and scalability alignment indicator metrics.",
                 "difficulty": "Hard",
@@ -206,7 +209,7 @@ def mark_mission_complete(user_id: int, mission_id: int, db: Session) -> CareerM
             from app.services.career_streak_service import record_activity
             record_activity(user_id, "mission_complete", db)
         except Exception as e:
-            pass
+            logger.warning(f"Could not record mission_complete streak activity for user {user_id}: {e}")
             
         return mission
     return None

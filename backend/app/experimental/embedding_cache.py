@@ -1,7 +1,7 @@
 # backend/app/experimental/embedding_cache.py
 import hashlib
 import time
-from typing import List, Dict, Optional
+from typing import List, Optional
 from collections import OrderedDict
 
 class LRUEmbeddingCache:

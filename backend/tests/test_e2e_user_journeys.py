@@ -5,11 +5,10 @@ import time
 import os
 import asyncio
 import httpx
-from concurrent.futures import ThreadPoolExecutor
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from fastapi.testclient import TestClient
 from app.main import app
-from app.database import SessionLocal, User, get_db
+from app.database import SessionLocal, User
 from app.db.models import (
     AnalysisHistory,
     IntelligenceMetadata,
@@ -102,7 +101,12 @@ def test_journey_a_auth_lifecycle(unique_user):
     
     rotated_token = refresh_json["token"]
     rotated_refresh = refresh_json["refresh_token"]
-    assert rotated_token is not None
+
+    # Every issued token pair is usable.
+    for access in (first_token, token, rotated_token):
+        assert client.get("/api/profile", headers={"Authorization": f"Bearer {access}"}).status_code == 200
+    for refresh_tok in (first_refresh, rotated_refresh):
+        assert client.post("/api/auth/refresh", data={"refresh_token": refresh_tok}).status_code == 200
 
     # 4. Simulate Stateless Logout (Client drops token)
     # An authenticated call with no token must fail
@@ -139,7 +143,6 @@ def test_journey_b_resume_pipeline(unique_user):
         patch("app.routers.analyze_routes.recruiter_rejection_analysis") as mock_rejection,
         patch("app.routers.analyze_routes.role_mismatch_analysis") as mock_role_mismatch,
         patch("app.routers.analyze_routes.resume_risk_score") as mock_risk,
-        patch("app.routers.analyze_routes.gemini_model", None),
         patch("app.services.intelligence_bridge.calculate_experimental_semantic_score") as mock_calc_semantic,
     ):
         # Must be > 100 characters to pass validation
@@ -231,7 +234,7 @@ def test_journey_c_career_growth(unique_user, future_deadline):
     
     goal = res_data["goal"]
     assert goal["status"] == "On Track"
-    goal_id = goal["id"]
+    assert isinstance(goal["id"], int)
 
     # 3. Complete a Mission
     # Fetch auto-generated missions list
@@ -329,7 +332,7 @@ def test_journey_d_opportunity_lifecycle(unique_user, fake_job_search):
     assert len(saved_opp["status_history"]) > 0
 
     # 4. Generate follow-up draft
-    followup_res = client.get(f"/api/opportunities/followups", headers=headers)
+    followup_res = client.get("/api/opportunities/followups", headers=headers)
     assert followup_res.status_code == 200
     followup_json = followup_res.json()
     assert "drafts" in followup_json or "followups" in followup_json
@@ -494,7 +497,6 @@ def test_stress_semantic_timeout_fallback(unique_user):
         patch("app.routers.analyze_routes.role_mismatch_analysis") as mock_role_mismatch,
         patch("app.routers.analyze_routes.resume_risk_score") as mock_risk,
         patch("app.services.intelligence_bridge.calculate_experimental_semantic_score") as mock_calc_semantic,
-        patch("app.routers.analyze_routes.gemini_model", None),
     ):
         mock_extract.return_value = "Experienced Software Developer with Python, FastAPI, Docker, PostgreSQL. " * 5
         mock_pipeline.return_value = {

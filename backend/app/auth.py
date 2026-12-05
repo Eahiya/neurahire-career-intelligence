@@ -1,5 +1,4 @@
 # backend/app/auth.py
-import os
 import hmac
 import hashlib
 from datetime import datetime, timedelta, timezone

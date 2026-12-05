@@ -1,7 +1,7 @@
 # backend/app/services/career_insight_service.py
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone
-from app.db.models import CareerInsight, AnalysisHistory, CareerGoal
+from app.db.models import CareerInsight, AnalysisHistory
 from app.services.insight_ranking_service import deduplicate_and_rank_insights, calculate_importance_score, generate_why_this_matters
 
 def get_career_insights(user_id: int, db: Session):

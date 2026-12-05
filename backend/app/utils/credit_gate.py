@@ -9,14 +9,13 @@
 
 import logging
 from datetime import datetime, timezone
-from functools import wraps
 from typing import Optional
 
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db, User
-from app.billing_plans import get_plan, get_credit_cost, is_feature_allowed, is_higher_tier, get_monthly_credits
+from app.billing_plans import get_plan, get_credit_cost, is_higher_tier, get_monthly_credits
 
 logger = logging.getLogger("neurahire.billing")
 

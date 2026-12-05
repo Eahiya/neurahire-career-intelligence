@@ -489,7 +489,7 @@ async def calculate_experimental_semantic_score(resume_text: str, job_descriptio
     else:
         confidence_level = "High"
 
-    reasoning = f"Score based on semantic similarity and skill overlap."
+    reasoning = "Score based on semantic similarity and skill overlap."
     if confidence_penalties:
         reasoning += f" Applied adjustments: {', '.join(confidence_penalties)}."
     elif score >= 71:

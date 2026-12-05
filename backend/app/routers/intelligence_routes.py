@@ -74,7 +74,7 @@ async def get_smart_match_preview(
     }
 
 from pydantic import BaseModel
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 
 class ResumeDataRequest(BaseModel):
     summary: str = ""

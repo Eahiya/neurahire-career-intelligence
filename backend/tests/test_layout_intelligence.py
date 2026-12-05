@@ -3,8 +3,6 @@
 # Layout Intelligence Hardening Tests
 # =========================================
 
-import pytest
-import re
 from app.services.resume_parser import (
     _cluster_and_sort_blocks,
     _extract_and_format_sections,

@@ -1,10 +1,9 @@
 # backend/tests/test_closed_beta.py
 import pytest
-import os
 import uuid
 from fastapi.testclient import TestClient
 from app.main import app
-from app.database import SessionLocal, User
+from app.database import SessionLocal
 from app.db.models import BetaFeedback, AnalysisHistory, OpportunityTracker, CareerGoal
 
 client = TestClient(app)

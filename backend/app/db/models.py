@@ -10,7 +10,6 @@ from sqlalchemy import (
     String,
     Text,
     Float,
-    JSON,
     DateTime,
     ForeignKey,
     Boolean,

@@ -6,7 +6,7 @@ from typing import AsyncGenerator
 from app.services.voice.base_provider import BaseVoiceProvider
 from app.services.voice.persona_registry import get_persona_config
 from app.services.voice.ssml_orchestrator import SSMLOrchestrator
-from app.services.voice.exceptions import VoiceAuthenticationError, VoiceSynthesisError, VoiceProviderNotConfiguredError
+from app.services.voice.exceptions import VoiceAuthenticationError, VoiceSynthesisError
 
 logger = logging.getLogger(__name__)
 

@@ -35,7 +35,6 @@ def sanitize_input(text: str) -> str:
     if not text:
         return ""
 
-    original_length = len(text)
     
     # 1. Truncate long inputs (Token Guard)
     if len(text) > MAX_PROMPT_LENGTH:
@@ -49,7 +48,7 @@ def sanitize_input(text: str) -> str:
     # 3. Detect and neutralize Jailbreak Patterns
     for pattern in COMPILED_PATTERNS:
         if pattern.search(text):
-            logger.warning(f"Detected malicious prompt injection pattern. Neutralizing...")
+            logger.warning("Detected malicious prompt injection pattern. Neutralizing...")
             # Replace matched malicious strings with [REDACTED]
             text = pattern.sub("[REDACTED]", text)
 

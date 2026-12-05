@@ -4,9 +4,7 @@
 # SAFE + Backward Compatible
 # ==========================================================
 
-import os, sys, tempfile, hashlib
-from datetime import datetime, timezone
-from typing import Optional
+import os, sys
 import logging
 
 logging.basicConfig(
@@ -15,12 +13,11 @@ logging.basicConfig(
 )
 logger = logging.getLogger("neurahire")
 
-from fastapi import FastAPI, UploadFile, Form, Depends, Header, HTTPException, Request, Response
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import time
 import uuid
-from sqlalchemy.orm import Session
 from dotenv import load_dotenv
 
 # ==========================================
@@ -40,13 +37,9 @@ if BASE_DIR not in sys.path:
 # ==========================================
 # INTERNAL IMPORTS
 # ==========================================
-from app.database import SessionLocal, init_db, User
-from app.db.models import AnalysisHistory
+from app.database import SessionLocal, init_db
 from app.api.index import api_router
 
-from app.services.resume_scoring import resume_scoring_pipeline
-from app.services.resume_parser import extract_text_from_pdf
-from app.services.role_recommender import recommend_roles
 
 # ==========================================
 # FASTAPI INIT

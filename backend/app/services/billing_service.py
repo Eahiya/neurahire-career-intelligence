@@ -13,7 +13,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 
 from app.database import User
-from app.billing_plans import PLANS, get_plan, get_monthly_credits, TIER_ORDER
+from app.billing_plans import PLANS, get_plan, get_monthly_credits
 
 logger = logging.getLogger("neurahire.billing")
 
@@ -446,9 +446,8 @@ def _log_billing_event(
 
 def get_subscription_info(user: User) -> dict:
     """Returns a safe subscription summary for the /billing/subscription endpoint."""
-    from app.billing_plans import get_plans_safe, get_plan
+    from app.billing_plans import get_plan
     plan_config = get_plan(user.subscription_tier)
-    monthly = plan_config["monthly_credits"]
 
     credits_remaining = user.ai_credits
     credits_max = user.plan_monthly_credits if user.plan_monthly_credits != -1 else -1

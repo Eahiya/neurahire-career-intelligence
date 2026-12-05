@@ -2,17 +2,15 @@
 import json
 import logging
 import re
-from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request
 from app.limiter_config import limiter
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.auth import get_current_user
 from app.services.llm_gateway import llm_gateway
 from app.services.career_progression import build_career_missions_prompt, build_weekly_report_prompt, build_twin_prompt, build_constellation_prompt
-from app.db.models import AnalysisHistory, IntelligenceMetadata, CandidateProfile, CareerMemory
+from app.db.models import AnalysisHistory, IntelligenceMetadata, CandidateProfile
 
 logger = logging.getLogger("neurahire.career_progression")
 

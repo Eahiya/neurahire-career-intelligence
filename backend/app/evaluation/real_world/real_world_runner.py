@@ -16,8 +16,7 @@ from typing import Dict, List, Tuple
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 
 from app.evaluation.real_world.real_world_dataset import REAL_WORLD_DATASET
-from app.services.similarity import calculate_similarity, clean_text, detect_role_from_text, extract_skills_universal
-from app.services.ats_score import calculate_ats_score
+from app.services.similarity import calculate_similarity, detect_role_from_text, extract_skills_universal
 from app.experimental.candidate_profile_builder import build_profile_from_extraction
 from app.services.resume_scoring import resume_scoring_pipeline
 from app.services.performance_monitor import start_transaction, end_transaction, set_transaction_metadata
@@ -284,7 +283,7 @@ Generated: {timestamp}
         expected_roles_str = "/".join(s['expected_roles'])
         md += f"| {s['category']} | `{s['name']}` | {s['f1']*100:.1f}% | {expected_roles_str} | {s['detected_role']} | {s['expected_exp']:.1f} / {s['detected_exp']:.1f} | {s['expected_range']} | {s['ai_score']} | {'✅ Yes' if s['score_consistent'] else '❌ No'} |\n"
         
-    md += f"""
+    md += """
 ---
 
 ## 🔍 Validation Insights & Root Cause Analysis

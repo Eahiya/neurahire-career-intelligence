@@ -9,7 +9,7 @@ from typing import List, Tuple, Set
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from .role_database import ROLE_SKILLS_DATABASE, get_all_roles, search_roles_by_skill
+from .role_database import ROLE_SKILLS_DATABASE
 from .performance_monitor import track_performance
 
 # Keep domain skills for backward compatibility

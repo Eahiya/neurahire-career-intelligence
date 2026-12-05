@@ -1,6 +1,6 @@
 # backend/app/services/adversarial_defense.py
 import re
-from typing import Dict, List, Any
+from typing import Dict, Any
 from collections import Counter
 
 def check_adversarial_patterns(resume_text: str) -> Dict[str, Any]:

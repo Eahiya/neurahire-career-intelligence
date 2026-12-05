@@ -1,6 +1,5 @@
-from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey, MetaData, DateTime, Boolean
+from sqlalchemy import create_engine, Column, Integer, String, Float, ForeignKey, MetaData, DateTime
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
-from app.config import settings
 
 import os
 
@@ -47,7 +46,6 @@ naming_convention = {
     "pk": "pk_%(table_name)s"
 }
 
-from sqlalchemy.engine import Engine
 
 engine = create_engine(DATABASE_URL, **engine_args)
 

@@ -1,7 +1,5 @@
 # backend/app/services/recruiter_simulator.py
-import json
 import logging
-from typing import Dict, Any
 
 logger = logging.getLogger("neurahire.recruiter_simulator")
 

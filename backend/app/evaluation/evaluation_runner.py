@@ -4,13 +4,13 @@ import sys
 import os
 import re
 from datetime import datetime
-from typing import Dict, List, Set, Tuple
+from typing import Dict, List, Tuple
 
 # Ensure app is in path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.evaluation.benchmark_dataset import BENCHMARK_DATASET
-from app.services.similarity import calculate_similarity, clean_text, detect_role_from_text, extract_skills_universal
+from app.services.similarity import calculate_similarity, detect_role_from_text, extract_skills_universal
 from app.services.ats_score import calculate_ats_score
 from app.experimental.candidate_profile_builder import build_profile_from_extraction
 
@@ -88,7 +88,6 @@ def calculate_precision_recall_f1(expected: List[str], detected: List[str]) -> T
     return precision, recall, f1
 
 def run_evaluation() -> Dict:
-    results = {}
     
     total_tp = 0
     total_fp = 0
@@ -106,7 +105,6 @@ def run_evaluation() -> Dict:
         expected_role = data["expected_role"]
         expected_years = data["expected_years_experience"]
         expected_min_score, expected_max_score = data["expected_score_range"]
-        expected_gaps = data["expected_missing_gaps"]
         jd = data["job_description"]
         
         # 1. Run similarity and skill extraction

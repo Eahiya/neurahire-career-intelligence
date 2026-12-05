@@ -1,8 +1,8 @@
 # backend/app/routers/career_intelligence_routes.py
 import json
 import logging
-from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Request
+from typing import List
+from fastapi import APIRouter, Depends, Request
 from app.limiter_config import limiter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel

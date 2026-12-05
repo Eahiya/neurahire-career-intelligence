@@ -1,5 +1,4 @@
 # backend/app/services/career_progression.py
-import json
 
 def build_career_missions_prompt(candidate_skills: list, candidate_role: str, health_score: int, recent_weaknesses: list) -> str:
     """

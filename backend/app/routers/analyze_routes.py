@@ -5,15 +5,14 @@ from typing import Optional
 from fastapi import APIRouter, UploadFile, File, Form, Depends, Header, HTTPException, Request, BackgroundTasks
 from sqlalchemy.orm import Session
 from app.services.llm_gateway import llm_gateway
-gemini_model = None
 
-from app.database import get_db, User
+from app.database import get_db
 from app.auth import get_current_user, resolve_user_from_token
 from app.db.models import AnalysisHistory
 from app.config import settings
 from app.limiter_config import limiter, anon_stricter
 from app.utils.request_limits import read_upload_limited, check_text_length, MAX_LONG_TEXT
-from app.services.resume_scoring import resume_scoring_pipeline, async_resume_scoring_pipeline
+from app.services.resume_scoring import async_resume_scoring_pipeline
 from app.services.intelligence_bridge import get_experimental_semantic_score_safe
 from app.services.resume_parser import extract_text_from_pdf
 from app.services.role_recommender import recommend_roles
@@ -23,7 +22,7 @@ from app.services.role_mismatch import role_mismatch_analysis
 from app.services.resume_risk import resume_risk_score
 from app.services.performance_monitor import start_transaction, end_transaction, set_transaction_metadata, get_stage_durations
 from app.services.logger_service import log_event
-from app.utils.credit_gate import GATE_RESUME_SCAN, GATE_RESUME_TEXT
+from app.utils.credit_gate import GATE_RESUME_SCAN
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger("neurahire.analyze")

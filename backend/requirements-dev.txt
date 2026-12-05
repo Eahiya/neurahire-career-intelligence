@@ -1,0 +1,6 @@
+# Test & lint tooling (not needed in production).
+-r requirements.txt
+pytest>=8,<10
+pytest-asyncio>=0.23
+httpx
+ruff==0.17.6
