@@ -505,9 +505,9 @@ export default function SmartMatchCard({ analysisId }) {
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #818cf8;
-          background: rgba(129, 140, 248, 0.12);
-          border: 1px solid rgba(129, 140, 248, 0.2);
+          color: var(--indigo-400);
+          background: rgb(var(--indigo-400-rgb) / 0.12);
+          border: 1px solid rgb(var(--indigo-400-rgb) / 0.2);
           border-radius: 12px;
           flex-shrink: 0;
         }
@@ -520,13 +520,13 @@ export default function SmartMatchCard({ analysisId }) {
           font-family: 'Inter', sans-serif;
           font-size: 1.15rem;
           font-weight: 700;
-          color: #f4f4f5;
+          color: var(--zinc-100);
           margin: 0 0 0.25rem 0;
         }
 
         .smc__sub {
           font-size: 0.8rem;
-          color: #a1a1aa;
+          color: var(--zinc-400);
           margin: 0;
         }
 
@@ -550,9 +550,9 @@ export default function SmartMatchCard({ analysisId }) {
           margin-top: 1.25rem;
           padding: 0.75rem 1rem;
           border-radius: 10px;
-          background: rgba(16, 185, 129, 0.06);
-          border: 1px solid rgba(16, 185, 129, 0.15);
-          color: #34d399;
+          background: rgb(var(--emerald-500-rgb) / 0.06);
+          border: 1px solid rgb(var(--emerald-500-rgb) / 0.15);
+          color: var(--emerald-400);
           font-size: 0.85rem;
           display: flex;
           align-items: center;
@@ -583,7 +583,7 @@ export default function SmartMatchCard({ analysisId }) {
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.05em;
-          color: #a1a1aa;
+          color: var(--zinc-400);
           margin: 0 0 0.8rem 0;
           text-align: left;
         }
@@ -598,14 +598,14 @@ export default function SmartMatchCard({ analysisId }) {
 
         .smc__empty-desc {
           font-size: 0.825rem;
-          color: #71717a;
+          color: var(--zinc-500);
           margin: 0;
         }
 
         .emerging-badge {
-          background: rgba(129, 140, 248, 0.12) !important;
-          color: #818cf8 !important;
-          border: 1px solid rgba(129, 140, 248, 0.25) !important;
+          background: rgb(var(--indigo-400-rgb) / 0.12) !important;
+          color: var(--indigo-400) !important;
+          border: 1px solid rgb(var(--indigo-400-rgb) / 0.25) !important;
         }
 
         /* Categorized Pill Tags */
@@ -614,7 +614,7 @@ export default function SmartMatchCard({ analysisId }) {
           font-style: normal;
           text-transform: uppercase;
           background: rgba(255, 255, 255, 0.1);
-          color: #e4e4e7;
+          color: var(--zinc-200);
           padding: 1px 4px;
           border-radius: 4px;
           margin-left: 4px;
@@ -622,39 +622,39 @@ export default function SmartMatchCard({ analysisId }) {
         }
 
         .gap-critical {
-          border-color: rgba(239, 68, 68, 0.25) !important;
-          background: rgba(239, 68, 68, 0.08) !important;
-          color: #fca5a5 !important;
+          border-color: rgb(var(--red-500-rgb) / 0.25) !important;
+          background: rgb(var(--red-500-rgb) / 0.08) !important;
+          color: var(--red-300) !important;
         }
         .gap-critical .smc__pill-cat-tag {
-          background: rgba(239, 68, 68, 0.2);
-          color: #fca5a5;
+          background: rgb(var(--red-500-rgb) / 0.2);
+          color: var(--red-300);
         }
 
         .gap-recommended {
-          border-color: rgba(245, 158, 11, 0.25) !important;
-          background: rgba(245, 158, 11, 0.08) !important;
-          color: #fde047 !important;
+          border-color: rgb(var(--amber-500-rgb) / 0.25) !important;
+          background: rgb(var(--amber-500-rgb) / 0.08) !important;
+          color: var(--yellow-300) !important;
         }
         .gap-recommended .smc__pill-cat-tag {
-          background: rgba(245, 158, 11, 0.2);
-          color: #fde047;
+          background: rgb(var(--amber-500-rgb) / 0.2);
+          color: var(--yellow-300);
         }
 
         .gap-optional {
-          border-color: rgba(129, 140, 248, 0.25) !important;
-          background: rgba(129, 140, 248, 0.08) !important;
-          color: #c7d2fe !important;
+          border-color: rgb(var(--indigo-400-rgb) / 0.25) !important;
+          background: rgb(var(--indigo-400-rgb) / 0.08) !important;
+          color: var(--indigo-200) !important;
         }
         .gap-optional .smc__pill-cat-tag {
-          background: rgba(129, 140, 248, 0.2);
-          color: #c7d2fe;
+          background: rgb(var(--indigo-400-rgb) / 0.2);
+          color: var(--indigo-200);
         }
 
         .smc__expand-gaps-btn {
           background: rgba(255, 255, 255, 0.05);
           border: 1px solid rgba(255, 255, 255, 0.08);
-          color: #a1a1aa;
+          color: var(--zinc-400);
           font-size: 0.75rem;
           font-weight: 600;
           padding: 0.35rem 0.65rem;
@@ -680,7 +680,7 @@ export default function SmartMatchCard({ analysisId }) {
           justify-content: space-between;
           background: transparent;
           border: 0;
-          color: #e4e4e7;
+          color: var(--zinc-200);
           cursor: pointer;
           font-size: 0.85rem;
           font-weight: 600;
@@ -702,7 +702,7 @@ export default function SmartMatchCard({ analysisId }) {
         }
 
         .smc__reasoning {
-          color: #d4d4d8;
+          color: var(--zinc-300);
           font-size: 0.85rem;
           line-height: 1.6;
           margin: 0.75rem 0 0 0;
@@ -736,13 +736,13 @@ export default function SmartMatchCard({ analysisId }) {
         }
 
         .smc__loading-sparkle {
-          color: #818cf8;
+          color: var(--indigo-400);
           animation: smc-shimmer-sparkle 2s infinite ease-in-out;
         }
 
         @keyframes smc-shimmer-sparkle {
           0%, 100% { transform: scale(1); opacity: 0.8; }
-          50% { transform: scale(1.2); opacity: 1; filter: drop-shadow(0 0 4px rgba(129, 140, 248, 0.6)); }
+          50% { transform: scale(1.2); opacity: 1; filter: drop-shadow(0 0 4px rgb(var(--indigo-400-rgb) / 0.6)); }
         }
 
         .smc__loading-title {
@@ -754,7 +754,7 @@ export default function SmartMatchCard({ analysisId }) {
 
         .smc__loading-subtitle {
           font-size: 0.8rem;
-          color: #71717a;
+          color: var(--zinc-500);
           margin: 0;
         }
 
@@ -768,7 +768,7 @@ export default function SmartMatchCard({ analysisId }) {
 
         .smc__progress-bar-fill {
           height: 100%;
-          background: linear-gradient(90deg, #6366f1, #10b981);
+          background: linear-gradient(90deg, var(--indigo-500), var(--emerald-500));
           border-radius: 99px;
           transition: width 0.4s ease-out;
         }
@@ -807,11 +807,11 @@ export default function SmartMatchCard({ analysisId }) {
         }
 
         .smc__step-check {
-          color: #34d399;
+          color: var(--emerald-400);
         }
 
         .smc__step-spinner {
-          color: #818cf8;
+          color: var(--indigo-400);
           animation: smc-spinning 1s linear infinite;
         }
 
@@ -821,7 +821,7 @@ export default function SmartMatchCard({ analysisId }) {
 
         .smc__step-label {
           font-size: 0.78rem;
-          color: #d4d4d8;
+          color: var(--zinc-300);
           font-weight: 500;
         }
         
@@ -842,8 +842,8 @@ export default function SmartMatchCard({ analysisId }) {
           max-width: 900px;
           margin: 1.5rem auto;
           padding: 1.5rem;
-          background: rgba(239, 68, 68, 0.04);
-          border: 1px solid rgba(239, 68, 68, 0.15);
+          background: rgb(var(--red-500-rgb) / 0.04);
+          border: 1px solid rgb(var(--red-500-rgb) / 0.15);
           border-radius: 12px;
           display: flex;
           align-items: center;
@@ -860,7 +860,7 @@ export default function SmartMatchCard({ analysisId }) {
         }
 
         .smc__error-icon {
-          color: #ef4444;
+          color: var(--red-500);
           margin-top: 2px;
           flex-shrink: 0;
         }
@@ -874,7 +874,7 @@ export default function SmartMatchCard({ analysisId }) {
 
         .smc__error-desc {
           font-size: 0.8rem;
-          color: #fca5a5;
+          color: var(--red-300);
           margin: 0;
         }
 

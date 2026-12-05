@@ -137,9 +137,9 @@ export default function UploadProgressBar({ active }) {
                             text-transform: uppercase;
                             letter-spacing: 0.05em;
                             font-weight: 700;
-                            color: #818cf8;
-                            background: rgba(129, 140, 248, 0.12);
-                            border: 1px solid rgba(129, 140, 248, 0.2);
+                            color: var(--indigo-400);
+                            background: rgb(var(--indigo-400-rgb) / 0.12);
+                            border: 1px solid rgb(var(--indigo-400-rgb) / 0.2);
                             padding: 0.25rem 0.6rem;
                             border-radius: 99px;
                             display: inline-block;
@@ -169,7 +169,7 @@ export default function UploadProgressBar({ active }) {
                         .upb-counter__unit {
                             font-size: 0.9rem;
                             font-weight: 500;
-                            color: #71717a;
+                            color: var(--zinc-500);
                             margin-left: 2px;
                         }
 
@@ -186,7 +186,7 @@ export default function UploadProgressBar({ active }) {
                         
                         .upb-fill {
                             height: 100%;
-                            background: linear-gradient(90deg, #6366f1, #10b981);
+                            background: linear-gradient(90deg, var(--indigo-500), var(--emerald-500));
                             border-radius: 99px;
                         }
 
@@ -232,7 +232,7 @@ export default function UploadProgressBar({ active }) {
                             width: 100%;
                             height: 100%;
                             border-radius: 50%;
-                            background: #34d399;
+                            background: var(--emerald-400);
                             color: #121214;
                             display: flex;
                             align-items: center;
@@ -249,7 +249,7 @@ export default function UploadProgressBar({ active }) {
                         }
 
                         .upb-spinner {
-                            color: #818cf8;
+                            color: var(--indigo-400);
                             animation: upb-spinning 1s linear infinite;
                         }
 
@@ -267,7 +267,7 @@ export default function UploadProgressBar({ active }) {
                         
                         .upb-step-label {
                             font-size: 0.8rem;
-                            color: #a1a1aa;
+                            color: var(--zinc-400);
                             font-weight: 500;
                             transition: color 0.25s;
                         }

@@ -73,17 +73,17 @@ export default function Footer() {
       <style>{`
         .nh-premium-footer {
           position: relative;
-          background: #020617;
+          background: var(--slate-950);
           border-top: 1px solid rgba(255,255,255,0.03);
           padding-top: 5rem;
-          color: #94a3b8;
+          color: var(--slate-400);
           font-family: 'Inter', sans-serif;
           overflow: hidden;
         }
         
         .nh-footer-glow-line {
           position: absolute; top: 0; left: 0; right: 0; height: 1px;
-          background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.5), transparent);
+          background: linear-gradient(90deg, transparent, rgb(var(--indigo-500-rgb) / 0.5), transparent);
           opacity: 0.5;
         }
 
@@ -121,15 +121,15 @@ export default function Footer() {
         }
         .nh-footer-logo-icon {
           width: 32px; height: 32px; border-radius: 8px;
-          background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.2);
+          background: rgb(var(--indigo-500-rgb) / 0.1); border: 1px solid rgb(var(--indigo-500-rgb) / 0.2);
           display: flex; align-items: center; justify-content: center;
         }
         .nh-footer-logo-text {
           font-family: 'DM Sans', sans-serif; font-size: 1.2rem;
-          font-weight: 700; color: #f8fafc; letter-spacing: -0.02em;
+          font-weight: 700; color: var(--slate-50); letter-spacing: -0.02em;
         }
         .nh-footer-mission {
-          font-size: 0.95rem; line-height: 1.6; color: #94a3b8;
+          font-size: 0.95rem; line-height: 1.6; color: var(--slate-400);
           margin-bottom: 1.5rem; max-width: 320px;
         }
 
@@ -138,17 +138,17 @@ export default function Footer() {
           text-align: left;
         }
         .nh-footer-links-col h4 {
-          font-size: 0.8rem; font-weight: 600; color: #f8fafc;
+          font-size: 0.8rem; font-weight: 600; color: var(--slate-50);
           text-transform: uppercase; letter-spacing: 0.05em;
           margin-bottom: 1.25rem;
         }
         .nh-footer-links-col a {
-          display: block; font-size: 0.9rem; color: #94a3b8;
+          display: block; font-size: 0.9rem; color: var(--slate-400);
           text-decoration: none; margin-bottom: 0.85rem;
           transition: color 0.2s ease;
         }
         .nh-footer-links-col a:hover {
-          color: #f8fafc;
+          color: var(--slate-50);
         }
 
         /* Bottom Bar */
@@ -157,16 +157,16 @@ export default function Footer() {
           padding: 2rem 0; font-size: 0.85rem; flex-wrap: wrap; gap: 1rem;
         }
         .nh-footer-crafted {
-          color: #64748b;
+          color: var(--slate-500);
         }
         .nh-footer-legal-mini {
           display: flex; align-items: center; gap: 0.75rem;
         }
         .nh-footer-legal-mini a {
-          color: #94a3b8; text-decoration: none; transition: color 0.2s;
+          color: var(--slate-400); text-decoration: none; transition: color 0.2s;
         }
-        .nh-footer-legal-mini a:hover { color: #f8fafc; }
-        .nh-footer-legal-mini .dot { color: #475569; }
+        .nh-footer-legal-mini a:hover { color: var(--slate-50); }
+        .nh-footer-legal-mini .dot { color: var(--slate-600); }
         
         @media (max-width: 768px) {
           .nh-footer-grid {

@@ -181,7 +181,7 @@ const DesktopOnlyRoute = ({ element }) => {
           }
           .mob-cta-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 40px rgba(99,102,241,0.5) !important;
+            box-shadow: 0 12px 40px rgb(var(--indigo-500-rgb) / 0.5) !important;
           }
           .mob-cta-btn:active { transform: scale(0.97); }
         `}</style>

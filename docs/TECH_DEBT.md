@@ -9,13 +9,13 @@
 - Market demand signals are static data.
 
 ## Code structure
-- Very large files: `frontend/src/styles/global.css` (~5.6k lines),
-  `studio-v3.css`, `CareerProfile.jsx`, `TargetRoleOptimizer.jsx`, `Navbar.jsx`;
-  `backend/app/services/similarity.py`, `role_database.py`.
-- ~15 stylesheets plus Tailwind with overlapping redesigns.
-- 12 `react-hooks/exhaustive-deps` warnings; fixing them changes when screens
-  refetch, so each needs a test.
-- Heavy bundles (Excalidraw, Monaco, pdf.js) should only load on the pages that use them.
+- Very large files: `frontend/src/global.css` (~5.5k lines), `studio-v3.css`
+  (~5.3k); `backend/app/services/similarity.py`, `role_database.py`.
+- Stylesheets overlap: `global.css`, `design-system.css` and `enhancements.css`
+  each restyle the same elements; AI Interview has two layered redesigns.
+  Colours now come from `tokens.css`, but rules have not been deduplicated.
+- About 40 components still carry CSS in inline `<style>` tags, and many JSX
+  `style` objects use colour literals rather than tokens.
 
 ## Dependencies
 - numpy 1.24 / scipy 1.10 pin Python to 3.11.

@@ -581,18 +581,18 @@ export default function HeroSection() {
             align-items: center;
             justify-content: center;
             border-radius: 10px;
-            background: rgba(99, 102, 241, 0.12);
-            color: #818cf8;
+            background: rgb(var(--indigo-500-rgb) / 0.12);
+            color: var(--indigo-400);
           }
           .nh-hf-title {
             font-size: 0.82rem;
             font-weight: 700;
-            color: #f1f5f9;
+            color: var(--slate-100);
             line-height: 1.2;
           }
           .nh-hf-sub {
             font-size: 0.68rem;
-            color: #94a3b8;
+            color: var(--slate-400);
             line-height: 1.2;
             margin-top: 1px;
           }

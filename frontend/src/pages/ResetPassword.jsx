@@ -152,24 +152,24 @@ export default function ResetPassword() {
       </div>
       <style>{`
                 .nh-auth {
-                    --nh-primary: var(--primary, #6366f1);
-                    --nh-primary-hover: var(--primary-hover, #4f46e5);
+                    --nh-primary: var(--primary, var(--indigo-500));
+                    --nh-primary-hover: var(--primary-hover, var(--indigo-600));
                     --nh-bg: var(--bg-base, #0b0b0d);
                     --nh-surface: var(--bg-card, #111115);
                     --nh-border: var(--border, rgba(255, 255, 255, 0.08));
-                    --nh-text-main: var(--text-1, #f4f4f5);
+                    --nh-text-main: var(--text-1, var(--zinc-100));
                     --nh-text-muted: var(--text-3, #8f8f9e);
                     display: flex; min-height: 100vh; width: 100vw; background: var(--nh-bg); font-family: 'Inter', system-ui, sans-serif;
                 }
                 .nh-auth__brand { position: relative; flex: 1.1; overflow: hidden; background: linear-gradient(145deg, #09090f 0%, #121222 100%); border-right: 1px solid var(--nh-border); padding: 4rem; display: flex; align-items: center; }
                 .nh-auth__brand-inner { position: relative; z-index: 2; max-width: 440px; }
-                .nh-auth__brand-orb { position: absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 60%); top: -10%; left: -10%; filter: blur(20px); animation: pulse-orb 15s ease-in-out infinite alternate; }
-                .nh-auth__brand-orb--2 { background: radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 60%); top: 40%; right: -20%; left: auto; animation-delay: -5s; }
-                .nh-auth__brand-orb--3 { background: radial-gradient(circle, rgba(16,185,129,0.1) 0%, transparent 60%); bottom: -20%; left: 20%; top: auto; animation-delay: -10s; }
+                .nh-auth__brand-orb { position: absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgb(var(--indigo-500-rgb) / 0.15) 0%, transparent 60%); top: -10%; left: -10%; filter: blur(20px); animation: pulse-orb 15s ease-in-out infinite alternate; }
+                .nh-auth__brand-orb--2 { background: radial-gradient(circle, rgb(var(--violet-500-rgb) / 0.15) 0%, transparent 60%); top: 40%; right: -20%; left: auto; animation-delay: -5s; }
+                .nh-auth__brand-orb--3 { background: radial-gradient(circle, rgb(var(--emerald-500-rgb) / 0.1) 0%, transparent 60%); bottom: -20%; left: 20%; top: auto; animation-delay: -10s; }
                 @keyframes pulse-orb { 0% { transform: scale(1) translate(0, 0); opacity: 0.8; } 50% { transform: scale(1.2) translate(5%, 5%); opacity: 1; } 100% { transform: scale(0.9) translate(-5%, -5%); opacity: 0.8; } }
                 .nh-auth__brand-logo { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.15rem; color: var(--nh-text-main); margin-bottom: 4rem; letter-spacing: -0.02em; }
                 .nh-auth__brand-headline { font-size: clamp(2rem, 3.5vw, 2.75rem); font-weight: 800; line-height: 1.15; color: var(--nh-text-main); margin: 0 0 1.5rem 0; letter-spacing: -0.02em; }
-                .nh-auth__brand-accent { background: linear-gradient(135deg, #6366f1, #a855f7); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+                .nh-auth__brand-accent { background: linear-gradient(135deg, var(--indigo-500), var(--purple-500)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
                 .nh-auth__brand-sub { color: var(--nh-text-muted); line-height: 1.6; margin: 0 0 2.5rem 0; font-size: 0.95rem; }
                 .nh-auth__form-panel { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2.5rem; }
                 .nh-auth__form-box { width: 100%; max-width: 380px; }
@@ -181,15 +181,15 @@ export default function ResetPassword() {
                 .ds-label { font-size: 0.75rem; font-weight: 600; color: var(--nh-text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
                 .nh-input-wrapper { position: relative; border-radius: 8px; z-index: 1; }
                 .ds-input { width: 100%; padding: 0.8rem 1rem; background: var(--nh-surface); border: 1px solid var(--nh-border); border-radius: 8px; color: var(--nh-text-main); font-size: 0.9rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box; position: relative; z-index: 2; }
-                .nh-input-glow { position: absolute; inset: -1px; border-radius: 9px; background: linear-gradient(135deg, #6366f1, #a855f7); opacity: 0; z-index: 0; transition: opacity 0.3s; filter: blur(3px); }
-                .ds-input:focus { border-color: rgba(99, 102, 241, 0.6); background: #0a0a0c; }
+                .nh-input-glow { position: absolute; inset: -1px; border-radius: 9px; background: linear-gradient(135deg, var(--indigo-500), var(--purple-500)); opacity: 0; z-index: 0; transition: opacity 0.3s; filter: blur(3px); }
+                .ds-input:focus { border-color: rgb(var(--indigo-500-rgb) / 0.6); background: #0a0a0c; }
                 .ds-input:focus + .nh-input-glow { opacity: 0.4; }
                 .nh-auth__pwd-container { position: relative; }
                 .ds-input--password { padding-right: 2.75rem; }
                 .nh-auth__eye { position: absolute; right: 0.85rem; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--nh-text-muted); padding: 0.25rem; display: flex; align-items: center; justify-content: center; transition: color 0.15s; z-index: 3; }
                 .nh-auth__error-wrapper { overflow: hidden; }
-                .nh-auth__error { font-size: 0.825rem; color: #fca5a5; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 6px; padding: 0.6rem 0.85rem; line-height: 1.4; }
-                .nh-auth__submit { width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: var(--nh-primary); color: #ffffff; font-weight: 600; font-size: 0.9rem; padding: 0.8rem; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s ease; margin-top: 0.5rem; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.25); position: relative; overflow: hidden; }
+                .nh-auth__error { font-size: 0.825rem; color: var(--red-300); background: rgb(var(--red-500-rgb) / 0.08); border: 1px solid rgb(var(--red-500-rgb) / 0.2); border-radius: 6px; padding: 0.6rem 0.85rem; line-height: 1.4; }
+                .nh-auth__submit { width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: var(--nh-primary); color: #ffffff; font-weight: 600; font-size: 0.9rem; padding: 0.8rem; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s ease; margin-top: 0.5rem; box-shadow: 0 4px 15px rgb(var(--indigo-500-rgb) / 0.25); position: relative; overflow: hidden; }
                 .nh-auth__submit:disabled { opacity: 0.7; cursor: not-allowed; }
                 .ds-btn-shimmer { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); animation: shimmer 1.5s infinite linear; display: flex; align-items: center; justify-content: center; }
                 @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }

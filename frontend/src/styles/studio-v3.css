@@ -40,14 +40,14 @@
 
   /* Document (white page) — recruiter-authentic ink hierarchy */
   --doc-bg:             #ffffff;                /* pure crisp white */
-  --doc-text:           #0f172a;                /* elite slate/black, ultra legible */
-  --doc-text-secondary: #334155;                /* secondary but sharp */
-  --doc-text-muted:     #475569;                /* muted metadata */
-  --doc-accent:         #1e293b;                /* sharp slate accent */
-  --doc-divider:        #e2e8f0;                /* clean print separator */
-  --doc-divider-heavy:  #94a3b8;                /* header rule */
-  --doc-section-label:  #0f172a;                /* authoritative section titles */
-  --doc-subtle-bg:      #f8fafc;                /* subtle section shading */
+  --doc-text:           var(--slate-900);                /* elite slate/black, ultra legible */
+  --doc-text-secondary: var(--slate-700);                /* secondary but sharp */
+  --doc-text-muted:     var(--slate-600);                /* muted metadata */
+  --doc-accent:         var(--slate-800);                /* sharp slate accent */
+  --doc-divider:        var(--slate-200);                /* clean print separator */
+  --doc-divider-heavy:  var(--slate-400);                /* header rule */
+  --doc-section-label:  var(--slate-900);                /* authoritative section titles */
+  --doc-subtle-bg:      var(--slate-50);                /* subtle section shading */
 
   /* Radius */
   --v3-r-xs:  4px;
@@ -614,7 +614,7 @@
    ADVANCED SECTION THEMING (INVERTED BACKGROUNDS)
 ══════════════════════════════════════════════════════════ */
 .v3-section-inverted .v3-doc-section {
-  background: var(--canvas-accent, #1e293b) !important;
+  background: var(--canvas-accent, var(--slate-800)) !important;
   color: white !important;
   padding: 24px;
   border-radius: 12px;
@@ -1479,7 +1479,7 @@
   padding: 0;
   margin: 0;
   cursor: pointer;
-  background: var(--doc-divider-heavy, #94a3b8);
+  background: var(--doc-divider-heavy, var(--slate-400));
   opacity: 0.4;
   transition: opacity 120ms var(--v3-ease), background 120ms var(--v3-ease);
 }
@@ -2234,7 +2234,7 @@
   padding-top: 0;
 }
 .v3-document[data-template="executive"] .v3-doc-header {
-  background: var(--canvas-accent, #1e293b);
+  background: var(--canvas-accent, var(--slate-800));
   margin: 0 -72px 32px; /* Pull to bleed */
   padding: 48px 72px 40px;
   color: white;
@@ -2283,7 +2283,7 @@
 .v3-document[data-template="modern"] .v3-doc-header {
   grid-column: 1;
   grid-row: 1;
-  background: var(--canvas-accent, #f1f5f9);
+  background: var(--canvas-accent, var(--slate-100));
   padding: 48px 32px 32px;
   margin: 0;
   height: 100%;
@@ -2335,7 +2335,7 @@
 .v3-document[data-template="modern"] .v3-reorderable-section:has(#section-skills),
 .v3-document[data-template="modern"] .v3-reorderable-section:has(#section-education) {
   grid-column: 1;
-  background: var(--canvas-accent, #f1f5f9);
+  background: var(--canvas-accent, var(--slate-100));
   padding: 0 32px 24px;
 }
 
@@ -2345,7 +2345,7 @@
   position: absolute;
   top: 0; bottom: 0; left: 0;
   width: 34%;
-  background: var(--canvas-accent, #f1f5f9);
+  background: var(--canvas-accent, var(--slate-100));
   z-index: 0;
 }
 .v3-document[data-template="modern"] > * { z-index: 1; }
@@ -2375,7 +2375,7 @@
 .v3-document[data-template="modern"] .v3-reorderable-section:has(#section-skills),
 .v3-document[data-template="modern"] .v3-reorderable-section:has(#section-education) {
   /* We use CSS variables to adapt text color based on lightness, but for now force dark text */
-  color: #1e293b;
+  color: var(--slate-800);
 }
 
 /* Technical Template (Kept for compatibility) */
@@ -3109,7 +3109,7 @@
   box-shadow: none !important;
   outline: none !important;
   resize: none !important;
-  color: #0f172a !important; /* Force black for inputs in PDF */
+  color: var(--slate-900) !important; /* Force black for inputs in PDF */
   width: 100% !important; /* Prevent min-content collapse */
   box-sizing: border-box !important;
   white-space: pre-wrap !important; /* Prevent line-break collapse */
@@ -3129,12 +3129,12 @@
   background: transparent !important;
   border: none !important;
   padding: 0 !important;
-  color: #334155 !important;
+  color: var(--slate-700) !important;
 }
 .pdf-export-mode .v3-skill-chip::after {
   content: " · ";
   margin-left: 5px;
-  color: #cbd5e1;
+  color: var(--slate-300);
 }
 .pdf-export-mode .v3-skill-chip:last-child::after {
   content: "";
@@ -3187,9 +3187,9 @@
 }
 
 .recruiter-panel {
-  background: rgba(15, 23, 42, 0.85) !important;
+  background: rgb(var(--slate-900-rgb) / 0.85) !important;
   backdrop-filter: blur(16px) !important;
-  border-left: 1px solid rgba(99, 102, 241, 0.2) !important;
+  border-left: 1px solid rgb(var(--indigo-500-rgb) / 0.2) !important;
   box-shadow: -10px 0 40px rgba(0, 0, 0, 0.3) !important;
 }
 
@@ -3629,8 +3629,8 @@
 }
 
 .v3-section-drag-handle:hover {
-  background: rgba(99,102,241,0.15);
-  border-color: rgba(99,102,241,0.3);
+  background: rgb(var(--indigo-500-rgb) / 0.15);
+  border-color: rgb(var(--indigo-500-rgb) / 0.3);
   color: hsl(228,54%,63%);
 }
 
@@ -3682,10 +3682,10 @@
 .v3-bullet-block.streaming .v3-bullet-richtext {
   background: linear-gradient(
     90deg,
-    rgba(99,102,241,0) 0%,
-    rgba(99,102,241,0.08) 30%,
-    rgba(167,139,250,0.12) 60%,
-    rgba(99,102,241,0) 100%
+    rgb(var(--indigo-500-rgb) / 0) 0%,
+    rgb(var(--indigo-500-rgb) / 0.08) 30%,
+    rgb(var(--violet-400-rgb) / 0.12) 60%,
+    rgb(var(--indigo-500-rgb) / 0) 100%
   );
   background-size: 200% 100%;
   animation: bulletStreamSweep 1.4s ease-in-out infinite;
@@ -4084,7 +4084,7 @@
 }
 .v3-setup-shell .v3-field-input:focus {
   border-color: var(--v3-accent);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  box-shadow: 0 0 0 3px rgb(var(--indigo-500-rgb) / 0.1);
 }
 .v3-setup-shell textarea.v3-field-input {
   height: auto;
@@ -4232,14 +4232,14 @@
 
 .ob-template-card.active {
   border: 2px solid var(--v3-accent);
-  box-shadow: 0 0 30px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 0 30px rgb(var(--indigo-500-rgb) / 0.15);
 }
 
 /* Template Preview Thumbnail */
 .ob-template-preview {
   aspect-ratio: 3 / 4;
   width: 100%;
-  background: #0f172a;
+  background: var(--slate-900);
   padding: 1rem;
   position: relative;
   overflow: hidden;
@@ -4461,7 +4461,7 @@
 }
 
 .ob-remove-btn:hover {
-  color: #ef4444;
+  color: var(--red-500);
 }
 
 .ob-list-grid {
@@ -4494,7 +4494,7 @@
 .ob-add-btn:hover {
   border-color: var(--v3-accent);
   color: var(--v3-accent);
-  background: rgba(99, 102, 241, 0.05);
+  background: rgb(var(--indigo-500-rgb) / 0.05);
 }
 
 /* Skills Tags */
@@ -4541,7 +4541,7 @@
 }
 
 .ob-skill-chip button:hover {
-  color: #ef4444;
+  color: var(--red-500);
 }
 
 .ob-skill-input {
@@ -4640,7 +4640,7 @@
 
 .ob-next-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 8px 20px rgb(var(--indigo-500-rgb) / 0.3);
   filter: brightness(1.05);
 }
 
@@ -4704,12 +4704,12 @@
   gap: 6px;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 4px 12px rgb(var(--indigo-500-rgb) / 0.3);
 }
 
 .ob-ai-floating-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 8px 20px rgb(var(--indigo-500-rgb) / 0.4);
 }
 
 /* ============================================================
@@ -4841,7 +4841,7 @@
 .v3-topbar-logo-r {
   width: 32px;
   height: 32px;
-  background: linear-gradient(135deg, var(--v3-accent), #4f46e5);
+  background: linear-gradient(135deg, var(--v3-accent), var(--indigo-600));
   color: white;
   display: flex;
   align-items: center;
@@ -4849,7 +4849,7 @@
   border-radius: 8px;
   font-weight: 800;
   font-size: 18px;
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 4px 16px rgb(var(--indigo-500-rgb) / 0.4);
   text-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 
@@ -4908,9 +4908,9 @@
 }
 
 .v3-tab-btn.ai-tab.active {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(139, 92, 246, 0.05));
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  color: #e2e8f0;
+  background: linear-gradient(135deg, rgb(var(--violet-500-rgb) / 0.15), rgb(var(--violet-500-rgb) / 0.05));
+  border: 1px solid rgb(var(--violet-500-rgb) / 0.2);
+  color: var(--slate-200);
 }
 
 .new-badge {
@@ -4962,7 +4962,7 @@
 .v3-progress-text strong {
   font-size: 16px;
   margin-right: 6px;
-  text-shadow: 0 0 12px rgba(244, 63, 94, 0.4);
+  text-shadow: 0 0 12px rgb(var(--rose-500-rgb) / 0.4);
 }
 
 .v3-progress-action {
@@ -4998,9 +4998,9 @@
 
 .v3-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #f43f5e, #fb923c);
+  background: linear-gradient(90deg, var(--rose-500), var(--orange-400));
   border-radius: 4px;
-  box-shadow: 0 0 12px rgba(244, 63, 94, 0.6);
+  box-shadow: 0 0 12px rgb(var(--rose-500-rgb) / 0.6);
 }
 
 .v3-accordion-list {
@@ -5031,7 +5031,7 @@
 .v3-accordion-item.active {
   background: linear-gradient(180deg, rgba(40, 40, 55, 0.9) 0%, rgba(25, 25, 30, 0.8) 100%);
   border-color: var(--v3-accent);
-  box-shadow: 0 8px 32px rgba(99, 102, 241, 0.2), 0 0 0 1px var(--v3-accent);
+  box-shadow: 0 8px 32px rgb(var(--indigo-500-rgb) / 0.2), 0 0 0 1px var(--v3-accent);
 }
 
 .v3-accordion-header {
@@ -5141,7 +5141,7 @@
 .v3-accordion-body .rs-input:focus {
   background: rgba(0, 0, 0, 0.45);
   border-color: var(--v3-accent);
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.3), 0 0 0 4px rgba(99, 102, 241, 0.15);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.3), 0 0 0 4px rgb(var(--indigo-500-rgb) / 0.15);
   outline: none;
 }
 
@@ -5238,9 +5238,9 @@
   transform: scale(1);
 }
 .rs-remove-btn:hover {
-  color: #ef4444;
-  border-color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
+  color: var(--red-500);
+  border-color: var(--red-500);
+  background: rgb(var(--red-500-rgb) / 0.1);
   transform: scale(1.1) !important;
 }
 

@@ -44,3 +44,12 @@ FastAPI (backend/app/main.py)
 - **Frontend.** Every route is lazy-loaded (`src/App.jsx`); auth state lives in
   `src/context/AuthContext.jsx`; Resume Studio state in
   `src/context/ResumeStudioContext.jsx`.
+- **Styling.** `src/styles/tokens.css` loads first and is the single source of
+  design tokens: a Tailwind-named palette (`--indigo-500`, plus `-rgb` channel
+  forms for tints: `rgb(var(--indigo-500-rgb) / 0.25)`) and semantic tokens
+  (`--color-primary`, `--color-danger`, `--text-1`…`--text-5`, `--border`,
+  spacing, type, radius, shadow, motion). Use semantic tokens in new CSS.
+  Page-specific sets (`--dsa-*`, `--rs-*`, `--aii-*`, `--doc-*`) build on them.
+  Component styles live in a stylesheet next to the component, not in
+  `<style>` tags. `var()` works in JSX `style` props but not in SVG
+  attributes, canvas or chart colour props.

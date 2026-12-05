@@ -238,8 +238,8 @@ export default function IntelligenceShowcase() {
       </div>
 
       <style>{`
-        .nh5-intel-link:hover { background: rgba(6,182,212,0.14); border-color: rgba(6,182,212,0.35); }
-        .nh5-intel-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(99,102,241,0.45); }
+        .nh5-intel-link:hover { background: rgb(var(--cyan-500-rgb) / 0.14); border-color: rgb(var(--cyan-500-rgb) / 0.35); }
+        .nh5-intel-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgb(var(--indigo-500-rgb) / 0.45); }
         @media (max-width: 700px) {
           .nh5-intel-grid { grid-template-columns: 1fr !important; }
           .nh5-intel-header { grid-template-columns: 1fr !important; }
