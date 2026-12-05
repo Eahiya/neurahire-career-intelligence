@@ -11,6 +11,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.evaluation.benchmark_dataset import BENCHMARK_DATASET
 from app.services.similarity import calculate_similarity, detect_role_from_text, extract_skills_universal
+from app.evaluation.report_output import save_report
 from app.services.ats_score import calculate_ats_score
 from app.experimental.candidate_profile_builder import build_profile_from_extraction
 
@@ -277,23 +278,7 @@ if __name__ == "__main__":
     
     report_content = generate_markdown_report(metrics)
     
-    # Save the report locally in backend and in workspace root
-    backend_report_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "INTELLIGENCE_BENCHMARK_REPORT.md")
-    workspace_report_path = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "INTELLIGENCE_BENCHMARK_REPORT.md"))
-    
-    try:
-        with open(backend_report_path, "w", encoding="utf-8") as f:
-            f.write(report_content)
-        print(f"[OK] Saved benchmark report to: {backend_report_path}")
-    except Exception as e:
-        print(f"[WARN] Failed to save report to backend: {e}")
-        
-    try:
-        with open(workspace_report_path, "w", encoding="utf-8") as f:
-            f.write(report_content)
-        print(f"[OK] Saved benchmark report to: {workspace_report_path}")
-    except Exception as e:
-        print(f"[WARN] Failed to save report to workspace root: {e}")
+    save_report("INTELLIGENCE_BENCHMARK_REPORT.md", report_content)
 
     # Output to stdout for execution logs
     print("\n" + "="*50)

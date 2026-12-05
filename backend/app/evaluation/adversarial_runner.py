@@ -15,6 +15,7 @@ from typing import Dict
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.services.similarity import calculate_similarity, detect_role_from_text, extract_skills_universal
+from app.evaluation.report_output import save_report
 
 # Adversarial personae dataset
 ADVERSARIAL_DATASET = {
@@ -245,17 +246,7 @@ if __name__ == "__main__":
     metrics = run_adversarial_validation()
     report = generate_adversarial_report(metrics)
     
-    # Save reports
-    backend_path = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    root_path = os.path.dirname(backend_path)
-    
-    with open(os.path.join(root_path, "ADVERSARIAL_INTELLIGENCE_REPORT.md"), "w", encoding="utf-8") as f:
-        f.write(report)
-    with open(os.path.join(backend_path, "ADVERSARIAL_INTELLIGENCE_REPORT.md"), "w", encoding="utf-8") as f:
-        f.write(report)
-        
-    print(f"[OK] Saved adversarial report to: {os.path.join(root_path, 'ADVERSARIAL_INTELLIGENCE_REPORT.md')}")
-    print(f"[OK] Saved adversarial report to: {os.path.join(backend_path, 'ADVERSARIAL_INTELLIGENCE_REPORT.md')}")
+    save_report("ADVERSARIAL_INTELLIGENCE_REPORT.md", report)
     
     print("\n==================================================")
     print("ADVERSARIAL STRESS-TEST RESULTS")
