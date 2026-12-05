@@ -1,5 +1,4 @@
 import json
-import time
 import logging
 import asyncio
 import edge_tts
@@ -49,6 +48,41 @@ def extract_json(text: str) -> dict:
     text_to_parse = re.sub(r',\s*]', ']', text_to_parse)
     
     return json.loads(text_to_parse)
+
+def _condense_resume(resume_data: Any) -> str:
+    """
+    Compact JSON summary of a Studio resume for interview prompts: summary,
+    skills, and the first few roles/projects with two bullets each.
+    Returns "" when there is no usable resume.
+    """
+    if not isinstance(resume_data, dict) or not resume_data:
+        return ""
+
+    def _items(key):
+        value = resume_data.get(key) or []
+        return [x for x in value if isinstance(x, dict)][:3] if isinstance(value, list) else []
+
+    def _bullets(item):
+        bullets = item.get("bullets") or []
+        return [str(b)[:300] for b in bullets[:2]] if isinstance(bullets, list) else []
+
+    skills = resume_data.get("skills") or []
+    condensed = {
+        "summary": str(resume_data.get("summary") or "")[:1000],
+        "skills": [str(x)[:60] for x in skills[:30]] if isinstance(skills, list) else [],
+        "experience": [
+            {"title": e.get("title"), "company": e.get("company"), "bullets": _bullets(e)}
+            for e in _items("experience")
+        ],
+        "projects": [
+            {"name": p.get("name"), "tech": p.get("tech"), "bullets": _bullets(p)}
+            for p in _items("projects")
+        ],
+    }
+    if not any(condensed.values()):
+        return ""
+    return json.dumps(condensed, default=str)[:6000]
+
 
 router = APIRouter()
 logger = logging.getLogger("neurahire.interview_questions")
@@ -215,26 +249,7 @@ async def init_live_interview(
     # Safely truncate inputs to avoid massive token blows if JD is gigantic
     jd_snippet = (payload.job_description[:2000] + '...') if payload.job_description and len(payload.job_description) > 2000 else payload.job_description
     
-    # Condense the resume data string structure
-    resume_str = ""
-    exp = []
-    proj = []
-    skills = []
-    summary = ""
-    
-    if payload.resume_data:
-        # Extract meaningful bits
-        exp = payload.resume_data.get("experience", [])
-        proj = payload.resume_data.get("projects", [])
-        skills = payload.resume_data.get("skills", [])
-        summary = payload.resume_data.get("summary", "")
-        
-    resume_str = json.dumps({
-        "summary": summary,
-        "skills": skills,
-        "experience": [{"title": e.get("title"), "company": e.get("company"), "bullets": e.get("bullets", [])[:2]} for e in exp[:3]],
-        "projects": [{"name": p.get("name"), "tech": p.get("tech"), "bullets": p.get("bullets", [])[:2]} for p in proj[:3]]
-    })
+    resume_str = _condense_resume(payload.resume_data)
 
     round_instructions = ""
     if payload.round == "warmup":
@@ -252,6 +267,7 @@ async def init_live_interview(
     Interview Mode/Intensity: {payload.mode}
     Interview Round: {payload.round.upper() if payload.round else 'TECHNICAL'}
     
+    Candidate Skills: {skills_str}
     Candidate Resume: {resume_str if resume_str else 'Not provided'}
     Job Description: {jd_snippet if jd_snippet else 'Not provided'}
     
@@ -637,20 +653,23 @@ async def websocket_live_interview(websocket: WebSocket):
                 persona = _clip(payload.get("persona") or "default", MAX_SHORT_TEXT)
                 round_type = _clip(payload.get("round") or "technical", MAX_SHORT_TEXT)
 
-                resume_data = payload.get("resume_data", {})
-                skills = [_clip(x, MAX_SHORT_TEXT) for x in (payload.get("skills") or [])[:50]]
+                resume_str = _condense_resume(payload.get("resume_data"))
+                raw_skills = payload.get("skills") or []
+                skills = [_clip(x, MAX_SHORT_TEXT) for x in raw_skills[:50]] if isinstance(raw_skills, list) else []
                 skills_str = ", ".join(skills) if skills else "general skills"
                 jd_context = _clip(payload.get("jd_context"), MAX_LONG_TEXT)
 
                 jd_prompt = f"\nTarget Job Description:\n{jd_context}\n" if jd_context else ""
+                resume_prompt = f"\nCandidate Resume (condensed JSON):\n{resume_str}\n" if resume_str else ""
 
                 prompt = f"""
                 You are an elite AI Recruiter initiating a live interview session.
                 Candidate Role: {role}
                 Interview Mode/Intensity: {mode}
-                Interview Round: {round_type.upper()}{jd_prompt}
+                Interview Round: {round_type.upper()}
+                Candidate Skills: {skills_str}{jd_prompt}{resume_prompt}
 
-                TASK 1: Extract a dense, token-optimized "Recruiter Fact Sheet" (Max 150 words).
+                TASK 1: Extract a dense, token-optimized "Recruiter Fact Sheet" (Max 150 words) from the role, job description and resume above.
                 TASK 2: Generate the opening statement to greet the candidate and ask the VERY FIRST question.
                 - CRITICAL: Keep it conversational, natural, and matching the tone of the mode. Do NOT use placeholders like [Candidate Name]. Just say "Hi there" or start speaking directly.
 
