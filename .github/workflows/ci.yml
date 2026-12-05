@@ -38,6 +38,10 @@ jobs:
       run: ruff check .
     - name: Run Pytest
       run: python -m pytest tests/ -q
+    - name: Migrations match the models
+      run: |
+        python -m alembic upgrade head
+        python -m alembic check
 
   frontend:
     runs-on: ubuntu-latest

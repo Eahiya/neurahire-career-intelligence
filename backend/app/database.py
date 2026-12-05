@@ -4,27 +4,20 @@ from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 import os
 
 def get_database_url() -> str:
+    """DATABASE_URL, with Postgres URLs pointed at the installed psycopg (v3) driver.
+
+    Hosts hand out postgres:// or postgresql:// URLs, which SQLAlchemy would map
+    to psycopg2. Alembic uses this too, so both connect the same way.
+    """
     url = os.getenv("DATABASE_URL")
     if not url:
         raise ValueError("CRITICAL: DATABASE_URL environment variable is missing!")
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
     return url
 
 DATABASE_URL = get_database_url()
-
-# Force SQLAlchemy to use psycopg v3 instead of psycopg2
-if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace(
-        "postgres://",
-        "postgresql+psycopg://",
-        1
-    )
-
-elif DATABASE_URL.startswith("postgresql://"):
-    DATABASE_URL = DATABASE_URL.replace(
-        "postgresql://",
-        "postgresql+psycopg://",
-        1
-    )
 
 import logging
 logging.getLogger("neurahire.database").info(f"Database driver: {DATABASE_URL.split(':')[0]}")
@@ -111,37 +104,6 @@ class Report(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True)
     user = relationship("User", back_populates="reports")
 
-
-# ======================================
-# 🧱 INITIALIZATION FUNCTION
-# ======================================
-def init_db():
-    """Initialize the database and create all tables."""
-    Base.metadata.create_all(bind=engine)
-
-    # Inline migration: add columns if missing (safe for all envs)
-    migration_statements = [
-        "ALTER TABLE users ADD COLUMN profile_picture_url TEXT",
-        "ALTER TABLE users ADD COLUMN stripe_customer_id TEXT",
-        "ALTER TABLE users ADD COLUMN subscription_id TEXT",
-        "ALTER TABLE users ADD COLUMN subscription_status VARCHAR DEFAULT 'free' NOT NULL",
-        "ALTER TABLE users ADD COLUMN subscription_expires_at TIMESTAMP",
-        "ALTER TABLE users ADD COLUMN billing_cycle_start TIMESTAMP",
-        "ALTER TABLE users ADD COLUMN plan_monthly_credits INTEGER DEFAULT 50 NOT NULL",
-        "ALTER TABLE users ADD COLUMN credits_reset_at TIMESTAMP",
-    ]
-    try:
-        from sqlalchemy import text
-        db = SessionLocal()
-        for stmt in migration_statements:
-            try:
-                db.execute(text(stmt))
-                db.commit()
-            except Exception:
-                db.rollback()
-        db.close()
-    except Exception as e:
-        print(f"Skipping database schema migration check: {e}")
 
 # ======================================
 # 🧩 FASTAPI DEPENDENCY

@@ -1,8 +1,18 @@
 # backend/tests/conftest.py
 """Shared test fixtures."""
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
+
+# Build the test database the same way production is built: through the
+# migrations. This runs at collection time, before any test module imports the app.
+_BACKEND_DIR = Path(__file__).resolve().parents[1]
+_alembic_cfg = Config(str(_BACKEND_DIR / "alembic.ini"))
+_alembic_cfg.set_main_option("script_location", str(_BACKEND_DIR / "alembic"))
+command.upgrade(_alembic_cfg, "head")
 
 
 def days_from_today(days: int) -> str:

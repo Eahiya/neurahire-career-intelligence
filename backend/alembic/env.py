@@ -11,20 +11,9 @@ from alembic import context
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Import custom base and models to register target metadata
-from app.database import Base, User, Report
-from app.db.models import (
-    AnalysisHistory,
-    IntelligenceMetadata,
-    CandidateProfile,
-    CareerMemory,
-    CareerGoal,
-    CareerInsight,
-    CareerMission,
-    CareerAchievement,
-    CareerStreak,
-    OpportunityTracker,
-    CommunicationDraft,
-)
+# Import every model module so all tables are registered on Base.metadata.
+from app.database import Base  # noqa: E402
+import app.db.models  # noqa: E402,F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -32,7 +21,7 @@ config = context.config
 
 # Interpret the config file for Python logging.
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # Set dynamically mapped database connection URL from database.py config
 from app.database import get_database_url
