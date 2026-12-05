@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { User, LogOut, LayoutDashboard, FileText, Sparkles, ChevronDown, Menu, X, Bell, Mail, Camera, Trophy, AlertTriangle, Lightbulb, CheckCircle, Check, Trash, CreditCard, Code2, Search, Target, Kanban, Home, UserCircle, Briefcase, Flame } from "lucide-react";
@@ -79,7 +79,7 @@ export default function Navbar() {
     setAvatarModalOpen(false);
   };
 
-  const loadInsights = async () => {
+  const loadInsights = useCallback(async () => {
     if (!user) return;
     if (document.visibilityState !== "visible") return;
     try {
@@ -90,7 +90,7 @@ export default function Navbar() {
     } catch (err) {
       console.warn("Failed to load insights. Is the backend running?");
     }
-  };
+  }, [user]);
 
   useEffect(() => {
     loadInsights();
@@ -111,7 +111,7 @@ export default function Navbar() {
       clearInterval(interval);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [user]);
+  }, [loadInsights]);
 
   useEffect(() => {
     const handler = (e) => {

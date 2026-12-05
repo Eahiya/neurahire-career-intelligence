@@ -6,6 +6,19 @@ import { toast } from "react-hot-toast";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
+function validateFile(file) {
+  if (!file) return false;
+  if (!file.type.startsWith("image/")) {
+    toast.error("Invalid format. Please upload an image (JPG, PNG, WEBP).");
+    return false;
+  }
+  if (file.size > MAX_FILE_SIZE) {
+    toast.error("Image too large. Maximum size is 5MB.");
+    return false;
+  }
+  return true;
+}
+
 export default function ProfilePictureModal({
   isOpen,
   onClose,
@@ -35,25 +48,12 @@ export default function ProfilePictureModal({
     onClose();
   };
 
-  const validateFile = (file) => {
-    if (!file) return false;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Invalid format. Please upload an image (JPG, PNG, WEBP).");
-      return false;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      toast.error("Image too large. Maximum size is 5MB.");
-      return false;
-    }
-    return true;
-  };
-
-  const processFile = (file) => {
+  const processFile = useCallback((file) => {
     if (!validateFile(file)) return;
     const reader = new FileReader();
     reader.addEventListener("load", () => setImageSrc(reader.result));
     reader.readAsDataURL(file);
-  };
+  }, []);
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -77,7 +77,7 @@ export default function ProfilePictureModal({
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       processFile(e.dataTransfer.files[0]);
     }
-  }, []);
+  }, [processFile]);
 
   const handleSave = () => {
     if (!imageSrc || !croppedAreaPixels) return;

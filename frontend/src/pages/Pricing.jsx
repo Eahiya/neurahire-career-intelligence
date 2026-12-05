@@ -113,14 +113,17 @@ const FAQ_ITEMS = [
 
 function AnimatedCounter({ value }) {
   const [displayValue, setDisplayValue] = useState(value);
+  // Latest value on screen, so a new target animates from wherever we are.
+  const shownRef = React.useRef(value);
   const prevValue = React.useRef(value);
-  
+
   React.useEffect(() => {
-    const controls = animate(displayValue, value, {
+    const controls = animate(shownRef.current, value, {
       duration: 0.6,
       ease: [0.22, 1, 0.36, 1],
       onUpdate(v) {
-        setDisplayValue(Math.round(v));
+        shownRef.current = Math.round(v);
+        setDisplayValue(shownRef.current);
       }
     });
     return () => controls.stop();

@@ -147,7 +147,12 @@ export default function GlobalCommandPalette() {
   useEffect(() => { setActive(0); }, [query]);
 
   /* Close palette automatically on route change */
-  useEffect(() => { if (open) close();   }, [location.pathname]);
+  const lastPathRef = useRef(location.pathname);
+  useEffect(() => {
+    if (lastPathRef.current === location.pathname) return;
+    lastPathRef.current = location.pathname;
+    close();
+  }, [location.pathname, close]);
 
   const onKeyDown = (e) => {
     if (e.key === "Escape") { e.preventDefault(); close(); return; }

@@ -1,7 +1,7 @@
 // =========================================
 // StudioTopbarV3.jsx — Minimal 50px Floating Chrome
 // =========================================
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Download,
@@ -454,9 +454,12 @@ export default function StudioTopbarV3({ canvasRef, activeLeftTab, setActiveLeft
     }
   };
 
-  // Let the command palette (⌘K → Export PDF) trigger the real export
+  // Let the command palette (⌘K → Export PDF) trigger the real export.
+  // Go through a ref so it always uses the latest handler (current document name).
+  const handleExportRef = useRef(handleExport);
+  useEffect(() => { handleExportRef.current = handleExport; });
   useEffect(() => {
-    const onExport = () => handleExport();
+    const onExport = () => handleExportRef.current();
     window.addEventListener('nh:studio-export-pdf', onExport);
     return () => window.removeEventListener('nh:studio-export-pdf', onExport);
   }, []);

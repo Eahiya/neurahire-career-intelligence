@@ -210,8 +210,12 @@ export default function DSAPlayground() {
   }, [code, language, user]);
 
   // ── Language Change ──
+  // Runs on language switches only; reads the current problem through a ref so
+  // a refreshed problem object doesn't wipe the results.
+  const problemRef = useRef(problem);
+  problemRef.current = problem;
   useEffect(() => {
-    if (!problem) return;
+    if (!problemRef.current) return;
     // Don't auto-fill code on language switch, just clear test results
     setTestResults(null);
     setOverallStatus(null);

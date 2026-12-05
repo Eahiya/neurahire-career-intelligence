@@ -101,19 +101,21 @@ function humanizeReasoning(value, roleFit) {
 // ============================================
 // PHASE 2: REDESIGN LOADING EXPERIENCE
 // ============================================
+const SKELETON_STEPS = [
+  "Resume Parsed",
+  "Skill Matching",
+  "Role Intelligence",
+  "Career Analysis",
+  "Recommendations",
+];
+
 function SmartMatchSkeleton() {
   const [currentStep, setCurrentStep] = useState(0);
-  const steps = [
-    "Resume Parsed",
-    "Skill Matching",
-    "Role Intelligence",
-    "Career Analysis",
-    "Recommendations"
-  ];
+  const steps = SKELETON_STEPS;
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentStep((prev) => (prev < steps.length - 1 ? prev + 1 : prev));
+      setCurrentStep((prev) => (prev < SKELETON_STEPS.length - 1 ? prev + 1 : prev));
     }, 1200);
     return () => clearInterval(timer);
   }, []);
@@ -271,7 +273,7 @@ export default function SmartMatchCard({ analysisId }) {
       missingSkills: filterSkills(rawGaps),
       reasoning: reasoning || REASONING_FALLBACK,
     };
-  }, [state.data, state.status]);
+  }, [state.data]);
 
   // Group Gaps dynamically
   const groupedGaps = useMemo(() => {

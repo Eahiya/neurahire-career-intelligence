@@ -218,10 +218,10 @@ function ResultCardInner({ data, onReset }) {
   const matched_skills = useMemo(() => filterSkills(result.matched_skills ?? []).slice(0, 10), [result.matched_skills]);
   const raw_missing_skills = useMemo(() => filterSkills(result.missing_skills ?? result.gaps ?? []), [result.missing_skills, result.gaps]);
 
-  const raw_suggestions = result.suggestions ?? [];
-  const parsed_suggestions = useMemo(() => {
-    return raw_suggestions.map(parseSuggestion).slice(0, 5);
-  }, [raw_suggestions]);
+  const parsed_suggestions = useMemo(
+    () => (result.suggestions ?? []).map(parseSuggestion).slice(0, 5),
+    [result.suggestions]
+  );
 
   const [tab, setTab] = useState("candidate");
   const [expandedGaps, setExpandedGaps] = useState(false);
