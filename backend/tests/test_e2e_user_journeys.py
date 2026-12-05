@@ -2,7 +2,6 @@
 import pytest
 import uuid
 import time
-import os
 import asyncio
 import httpx
 from unittest.mock import patch
@@ -24,28 +23,6 @@ from app.db.models import (
 )
 
 client = TestClient(app)
-
-@pytest.fixture(scope="session", autouse=True)
-def prepare_test_db():
-    """Physically recreates the SQLite database file on session start for absolute schema isolation."""
-    from app.database import Base, engine, DATABASE_URL
-    
-    # Force close any connection pools
-    engine.dispose()
-    
-    # Surgically delete the existing SQLite database file if applicable
-    if DATABASE_URL.startswith("sqlite:///"):
-        db_file = DATABASE_URL.replace("sqlite:///", "")
-        if os.path.exists(db_file):
-            try:
-                os.remove(db_file)
-            except Exception as e:
-                print(f"SRE Info: Could not remove SQLite database file: {e}")
-
-    # Recreate pristine schemas
-    Base.metadata.create_all(bind=engine)
-    yield
-
 
 @pytest.fixture
 def anyio_backend():

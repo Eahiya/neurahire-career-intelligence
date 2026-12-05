@@ -33,7 +33,7 @@ FastAPI (backend/app/main.py)
   before the server starts; the app itself never creates or alters tables.
   Revision `a1f0c0de0001` is a consolidated baseline that also repairs databases
   created by the old startup code.
-- **Auth.** Short-lived access tokens plus refresh tokens. Every token carries
+- **Auth.** Access tokens (8 h by default, `ACCESS_TOKEN_EXPIRE_MINUTES`) plus refresh tokens. Every token carries
   a fingerprint of the user's password hash, so changing or resetting the
   password revokes all sessions; reset tokens are single-use.
 - **Abuse and cost control.** Paid AI features require login. Anonymous
