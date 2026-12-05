@@ -3,7 +3,8 @@ import json
 import logging
 import re
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from app.limiter_config import limiter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -117,7 +118,9 @@ async def get_career_health(
 
 
 @router.post("/missions")
+@limiter.limit("5/minute")
 async def generate_career_missions(
+    request: Request,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -173,7 +176,9 @@ async def generate_career_missions(
 
 
 @router.post("/weekly-report")
+@limiter.limit("5/minute")
 async def generate_weekly_report(
+    request: Request,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -226,7 +231,9 @@ async def generate_weekly_report(
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
 @router.get("/twin")
+@limiter.limit("10/minute")
 async def get_career_twin(
+    request: Request,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -269,7 +276,9 @@ async def get_career_twin(
         )
 
 @router.get("/constellation")
+@limiter.limit("10/minute")
 async def get_career_constellation(
+    request: Request,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):

@@ -11,6 +11,8 @@ from app.db.models import BetaFeedback
 from app.auth import get_current_user
 from app.services.feedback_service import submit_beta_feedback
 
+from app.config import settings
+
 router = APIRouter(prefix="/feedback", tags=["Feedback"])
 
 class FeedbackSubmitRequest(BaseModel):
@@ -23,15 +25,9 @@ class FeedbackSubmitRequest(BaseModel):
 
 # Admin validation dependency
 def get_current_admin(current_user: User = Depends(get_current_user)):
-    """Admin authorization check based on configured beta admin emails."""
-    admin_env = os.getenv("BETA_ADMIN_EMAILS", "admin@neurahire.com,eahiya@neurahire.com")
-    admin_emails = {email.strip().lower() for email in admin_env.split(",") if email.strip()}
-    
-    if current_user.email.lower() not in admin_emails:
-        raise HTTPException(
-            status_code=403,
-            detail="Access denied: Admin privileges required for beta feedback audit"
-        )
+    """Admin authorization: the user's email must be listed in ADMIN_EMAILS."""
+    if not settings.is_admin(current_user):
+        raise HTTPException(status_code=403, detail="Admin access required")
     return current_user
 
 

@@ -8,7 +8,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from app.limiter_config import limiter
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -154,7 +155,8 @@ def delete_card(opportunity_id: str, current_user: User = Depends(get_current_us
 
 
 @router.post("/card/{opportunity_id}/tailor")
-async def tailor_card(opportunity_id: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+@limiter.limit("10/minute")
+async def tailor_card(request: Request, opportunity_id: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     card = _get_card(current_user.id, opportunity_id, db)
 
     resume = get_user_resume(current_user.id, db)

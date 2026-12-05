@@ -1,5 +1,7 @@
 # backend/app/config.py
 import os
+import sys
+import secrets
 from pydantic import BaseModel
 from typing import List, Optional
 from dotenv import load_dotenv
@@ -57,7 +59,8 @@ class Settings(BaseModel):
     
     # JWT
     # Note: Use JWT_SECRET_KEY as in auth.py or SECRET_KEY
-    SECRET_KEY: str = os.getenv("JWT_SECRET_KEY") or os.getenv("SECRET_KEY") or "super_secret_key_change_this"
+    # Resolved by _resolve_secret_key() below — never a hardcoded fallback.
+    SECRET_KEY: str = ""
     ALGORITHM: str = os.getenv("ALGORITHM", "HS256")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "480"))
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
@@ -66,6 +69,18 @@ class Settings(BaseModel):
     DEBUG: bool = os.getenv("DEBUG", "False").lower() == "true"
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "production")
     
+    # Admins — comma-separated emails, from env only. There is deliberately
+    # no default: registration does not verify email ownership, so a default
+    # address could be claimed by anyone who registers it first.
+    @property
+    def admin_emails(self) -> set:
+        raw = os.getenv("ADMIN_EMAILS") or os.getenv("BETA_ADMIN_EMAILS") or ""
+        return {e.strip().lower() for e in raw.split(",") if e.strip()}
+
+    def is_admin(self, user) -> bool:
+        email = (getattr(user, "email", "") or "").strip().lower()
+        return bool(email) and email in self.admin_emails
+
     # CORS
     @property
     def cors_origins(self) -> List[str]:
@@ -79,7 +94,49 @@ class Settings(BaseModel):
             "https://ai-resume-analyzer.vercel.app",
         ]
 
+def _is_non_production() -> bool:
+    """True for local dev and test runs, where an ephemeral secret is acceptable."""
+    env = os.getenv("ENVIRONMENT", "production").strip().lower()
+    return (
+        env in {"development", "dev", "local", "test", "testing"}
+        or os.getenv("TESTING") == "true"
+        or "pytest" in sys.modules
+    )
+
+
+_MIN_SECRET_LENGTH = 32
+
+
+def _resolve_secret_key() -> str:
+    """
+    Return the JWT signing secret.
+
+    A hardcoded fallback would let anyone forge a login token for any user
+    whenever the env var is missing, so in production we refuse to start
+    instead. Local dev/test runs get a random per-process secret (tokens
+    simply stop working after a restart).
+    """
+    secret = os.getenv("JWT_SECRET_KEY") or os.getenv("SECRET_KEY")
+    if secret:
+        if len(secret) < _MIN_SECRET_LENGTH and not _is_non_production():
+            logger.warning(
+                f"JWT_SECRET_KEY is shorter than {_MIN_SECRET_LENGTH} characters and may be "
+                "brute-forceable. Rotate it to a long random value."
+            )
+        return secret
+
+    if _is_non_production():
+        logger.warning("JWT_SECRET_KEY not set — using an ephemeral random secret (dev/test only).")
+        return secrets.token_urlsafe(48)
+
+    raise RuntimeError(
+        "JWT_SECRET_KEY is not set. Refusing to start in production without a signing secret. "
+        'Generate one with: python -c "import secrets; print(secrets.token_urlsafe(48))"'
+    )
+
+
 settings = Settings()
+settings.SECRET_KEY = _resolve_secret_key()
 
 # No key material (even prefixes/lengths) in production logs.
 logger.info(f"Settings loaded. LLM_PROVIDER={settings.LLM_PROVIDER}, OPENROUTER_MODEL={settings.OPENROUTER_MODEL}")

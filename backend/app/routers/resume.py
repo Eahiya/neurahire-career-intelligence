@@ -9,25 +9,29 @@ import asyncio
 import logging
 from typing import List, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.services.llm_gateway import llm_gateway
 _model = None
 from app.config import settings
+from app.auth import get_current_user
+from app.limiter_config import limiter
+from app.utils.request_limits import MAX_SHORT_TEXT, MAX_MEDIUM_TEXT, MAX_LONG_TEXT
 
 logger = logging.getLogger("neurahire.resume_router")
-router = APIRouter()
+# Resume Studio is a signed-in feature; every endpoint here calls a paid LLM.
+router = APIRouter(dependencies=[Depends(get_current_user)])
 
 # ─── Request schema ────────────────────────────
 class ResumeInput(BaseModel):
-    name: Optional[str] = None
-    role: Optional[str] = None
-    tone: Optional[str] = "professional"
-    summaryHints: Optional[str] = None
-    mySkills: Optional[str] = None
-    experienceHints: Optional[str] = None
+    name: Optional[str] = Field(None, max_length=MAX_SHORT_TEXT)
+    role: Optional[str] = Field(None, max_length=MAX_SHORT_TEXT)
+    tone: Optional[str] = Field("professional", max_length=MAX_SHORT_TEXT)
+    summaryHints: Optional[str] = Field(None, max_length=MAX_MEDIUM_TEXT)
+    mySkills: Optional[str] = Field(None, max_length=MAX_MEDIUM_TEXT)
+    experienceHints: Optional[str] = Field(None, max_length=MAX_LONG_TEXT)
 
 
 # ─── Prompt builder ────────────────────────────
@@ -84,7 +88,8 @@ def _sanitize(obj: dict) -> dict:
 
 # ─── SSE Streaming Endpoint ────────────────────
 @router.post("/ai-stream")
-async def ai_stream(data: ResumeInput):
+@limiter.limit("10/minute")
+async def ai_stream(request: Request, data: ResumeInput):
     """
     Server-Sent Events endpoint that streams resume AI content
     progressively to the frontend.
@@ -161,7 +166,8 @@ async def ai_stream(data: ResumeInput):
 
 # ─── Non-streaming Endpoint (kept for compatibility) ──
 @router.post("/ai-feedback")
-async def ai_resume_feedback(data: ResumeInput):
+@limiter.limit("10/minute")
+async def ai_resume_feedback(request: Request, data: ResumeInput):
     """Non-streaming endpoint — returns full JSON at once."""
     from app.services.llm_resume_service import generate_resume_content
 
@@ -181,14 +187,15 @@ async def ai_resume_feedback(data: ResumeInput):
 
 # ─── Shared schema for bullet/achievement endpoints ────
 class BulletRewriteInput(BaseModel):
-    bullet: str
-    role: Optional[str] = None
-    tone: Optional[str] = "professional"
+    bullet: str = Field(..., max_length=MAX_MEDIUM_TEXT)
+    role: Optional[str] = Field(None, max_length=MAX_SHORT_TEXT)
+    tone: Optional[str] = Field("professional", max_length=MAX_SHORT_TEXT)
 
 
 # ─── POST /rewrite-bullet (SSE Streaming) ─────────────
 @router.post("/rewrite-bullet")
-async def rewrite_bullet(data: BulletRewriteInput):
+@limiter.limit("30/minute")
+async def rewrite_bullet(request: Request, data: BulletRewriteInput):
     """
     SSE streaming endpoint that rewrites a resume bullet into
     a recruiter-grade, impactful statement using a powerful
@@ -237,7 +244,8 @@ async def rewrite_bullet(data: BulletRewriteInput):
 
 # ─── POST /enhance-achievement (Non-streaming) ─────────
 @router.post("/enhance-achievement")
-async def enhance_achievement(data: BulletRewriteInput):
+@limiter.limit("30/minute")
+async def enhance_achievement(request: Request, data: BulletRewriteInput):
     """
     Non-streaming endpoint that transforms a raw achievement
     into a powerful, quantified, single-sentence statement
@@ -274,14 +282,15 @@ _TONE_DESCRIPTIONS: dict = {
 
 # ─── Shared schema for tone-rewrite endpoint ──────────
 class ToneRewriteInput(BaseModel):
-    content: str
-    target_tone: str = "professional"
-    role: Optional[str] = None
+    content: str = Field(..., max_length=MAX_LONG_TEXT)
+    target_tone: str = Field("professional", max_length=MAX_SHORT_TEXT)
+    role: Optional[str] = Field(None, max_length=MAX_SHORT_TEXT)
 
 
 # ─── POST /rewrite-tone (SSE Streaming) ───────────────
 @router.post("/rewrite-tone")
-async def rewrite_tone(data: ToneRewriteInput):
+@limiter.limit("20/minute")
+async def rewrite_tone(request: Request, data: ToneRewriteInput):
     """
     SSE streaming endpoint that rewrites resume content with
     a specified tone (executive, technical, minimal, startup,

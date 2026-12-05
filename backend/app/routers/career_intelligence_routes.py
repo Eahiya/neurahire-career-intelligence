@@ -2,7 +2,8 @@
 import json
 import logging
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from app.limiter_config import limiter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -39,7 +40,9 @@ class AskRequest(BaseModel):
     match_score: int
 
 @router.post("/opportunity-insight")
+@limiter.limit("10/minute")
 async def generate_opportunity_insight(
+    request: Request,
     req: InsightRequest,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
@@ -129,7 +132,9 @@ async def generate_opportunity_insight(
 
 
 @router.post("/career-trajectory")
+@limiter.limit("5/minute")
 async def generate_career_trajectory(
+    request: Request,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -200,7 +205,9 @@ class RecruiterSimRequest(BaseModel):
     persona: str = "startup"
 
 @router.post("/recruiter-simulation")
+@limiter.limit("10/minute")
 async def generate_recruiter_simulation(
+    request: Request,
     req: RecruiterSimRequest,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
@@ -250,7 +257,9 @@ async def generate_recruiter_simulation(
 
 
 @router.post("/ask")
+@limiter.limit("20/minute")
 async def ask_career_intelligence(
+    request: Request,
     req: AskRequest,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)

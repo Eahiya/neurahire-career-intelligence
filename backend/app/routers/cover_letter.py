@@ -3,18 +3,21 @@ import logging
 import json
 from fastapi import APIRouter, HTTPException, Form, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
-from app.limiter_config import limiter
+from pydantic import BaseModel, Field
+from app.limiter_config import limiter, anon_stricter
+from app.utils.request_limits import (
+    MAX_SHORT_TEXT, MAX_MEDIUM_TEXT, MAX_LONG_TEXT, check_text_length,
+)
 from app.services.llm_gateway import llm_gateway
 
 router = APIRouter()
 logger = logging.getLogger("neurahire.cover_letter")
 
 class RewriteRequest(BaseModel):
-    text: str
-    instruction: str
-    role: str
-    company: str
+    text: str = Field(..., max_length=MAX_LONG_TEXT)
+    instruction: str = Field(..., max_length=MAX_MEDIUM_TEXT)
+    role: str = Field(..., max_length=MAX_SHORT_TEXT)
+    company: str = Field(..., max_length=MAX_SHORT_TEXT)
 
 def _safe_json_extract(text: str) -> dict:
     import re
@@ -25,7 +28,8 @@ def _safe_json_extract(text: str) -> dict:
         return None
 
 @router.post("/cover-letter")
-@limiter.limit("3/minute")
+# Available on the public homepage, so anonymous callers get a tighter budget.
+@limiter.limit(anon_stricter("5/minute", "3/minute;15/day"))
 async def generate_cover_letter(
     request: Request,
     resume_text: str = Form(...),
@@ -34,6 +38,9 @@ async def generate_cover_letter(
 ):
     if not resume_text.strip():
         raise HTTPException(status_code=400, detail="Resume text is required")
+    check_text_length(resume_text, MAX_LONG_TEXT, "resume_text")
+    check_text_length(role, MAX_SHORT_TEXT, "role")
+    check_text_length(company, MAX_SHORT_TEXT, "company")
     prompt = f"Generate a cover letter for {role} at {company} based on: {resume_text[:2000]}"
     try:
         text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
@@ -47,7 +54,7 @@ async def generate_cover_letter(
         )
 
 @router.post("/cover-letter/stream")
-@limiter.limit("5/minute")
+@limiter.limit(anon_stricter("5/minute", "3/minute;15/day"))
 async def stream_cover_letter(
     request: Request,
     resume_text: str = Form(...),
@@ -57,6 +64,9 @@ async def stream_cover_letter(
 ):
     if not resume_text.strip():
         raise HTTPException(status_code=400, detail="Resume text is required")
+    check_text_length(resume_text, MAX_LONG_TEXT, "resume_text")
+    check_text_length(role, MAX_SHORT_TEXT, "role")
+    check_text_length(company, MAX_SHORT_TEXT, "company")
 
     prompt = f"""
     You are an elite executive career coach and professional copywriter.
@@ -94,7 +104,7 @@ async def stream_cover_letter(
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
 @router.post("/cover-letter/rewrite")
-@limiter.limit("10/minute")
+@limiter.limit(anon_stricter("10/minute", "5/minute;30/day"))
 async def rewrite_cover_letter(
     request: Request,
     payload: RewriteRequest

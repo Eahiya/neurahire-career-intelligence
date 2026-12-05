@@ -41,7 +41,6 @@ if BASE_DIR not in sys.path:
 # INTERNAL IMPORTS
 # ==========================================
 from app.database import SessionLocal, init_db, User
-from app.auth import decode_access_token
 from app.db.models import AnalysisHistory
 from app.api.index import api_router
 

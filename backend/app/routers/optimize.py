@@ -9,8 +9,10 @@ import re
 import uuid
 import logging
 from datetime import datetime
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, Field
+from app.limiter_config import limiter, anon_stricter
+from app.utils.request_limits import MAX_SHORT_TEXT
 from app.services.llm_gateway import llm_gateway
 from app.utils.heuristics import ROLE_BUCKETS
 
@@ -19,7 +21,7 @@ router = APIRouter()
 
 
 class OptimizeRequest(BaseModel):
-    role: str
+    role: str = Field(..., max_length=MAX_SHORT_TEXT)
 
 
 
@@ -163,7 +165,9 @@ Rules:
 
 
 @router.post("/optimize-role")
-async def optimize_role(payload: OptimizeRequest):
+# Available on the public homepage, so anonymous callers get a tighter budget.
+@limiter.limit(anon_stricter("10/minute", "3/minute;20/day"))
+async def optimize_role(request: Request, payload: OptimizeRequest):
     """
     AI Role Optimizer — routes through LLMGateway (OpenRouter).
     Falls back to heuristic ROLE_BUCKETS only when LLM is unavailable.

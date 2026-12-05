@@ -1,10 +1,12 @@
 # backend/app/routers/intelligence_routes.py
 import logging
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.db.models import IntelligenceMetadata, AnalysisHistory
 from app.auth import get_current_user
+from app.limiter_config import limiter
+from app.utils.request_limits import read_upload_limited
 
 logger = logging.getLogger("neurahire.internal")
 
@@ -87,8 +89,11 @@ from app.services.llm_gateway import llm_gateway
 import json
 
 @router.post("/recruiter-critique")
+@limiter.limit("10/minute")
 async def get_recruiter_critique(
-    resume: ResumeDataRequest
+    request: Request,
+    resume: ResumeDataRequest,
+    current_user=Depends(get_current_user),
 ):
     """
     Simulate a 6-second recruiter skim using Claude 3 Haiku via OpenRouter.
@@ -154,17 +159,22 @@ import tempfile
 import os
 
 @router.post("/studio/import-resume")
-async def studio_import_resume(file: UploadFile = File(...)):
+@limiter.limit("5/minute")
+async def studio_import_resume(
+    request: Request,
+    file: UploadFile = File(...),
+    current_user=Depends(get_current_user),
+):
     """
     Accepts a PDF, extracts text, and strictly maps it to the Studio JSON format.
     """
-    if not file.filename.endswith(".pdf"):
+    if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
         
     try:
         # 1. Save to temp file
+        content = await read_upload_limited(file)
         with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
-            content = await file.read()
             tmp.write(content)
             tmp_path = tmp.name
 
@@ -279,13 +289,9 @@ RAW RESUME TEXT:
         parsed_json = json.loads(text)
         return parsed_json
 
+    except HTTPException:
+        raise
     except Exception as e:
-        import traceback
-        logger.error(f"Error importing resume: {e}")
-        try:
-            with open("error_log.txt", "w", encoding="utf-8") as f:
-                f.write(traceback.format_exc())
-                f.write("\n\n" + (text if 'text' in locals() else "text variable not created"))
-        except Exception:
-            pass
+        # Don't persist resume text anywhere: it is personal data.
+        logger.error(f"Error importing resume: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail="Failed to parse resume.")
