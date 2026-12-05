@@ -1,28 +1,46 @@
-# NeuraHire Architecture
+# Architecture
 
-## Overview
-NeuraHire is an AI-powered resume analyzer built with a React frontend and a FastAPI backend. It uses AI services (Gemini, OpenRouter) to provide ATS scoring, feedback, and optimization suggestions.
+## Request flow
 
-## Tech Stack
-- **Frontend**: React, Vite, Framer Motion, CSS.
-- **Backend**: Python, FastAPI.
-- **Database**: SQLite (current), preparing for PostgreSQL.
-- **AI**: Gemini API, OpenRouter.
+```
+Browser (React SPA, frontend/)
+  │  fetch / SSE via src/utils/apiClient.js (Bearer token, auto-refresh on 401)
+  │  WebSocket /api/interview/live (token sent in the first message)
+  ▼
+FastAPI (backend/app/main.py)
+  ├─ middleware: request id + structured logging, slowapi rate limits, CORS
+  ├─ routers/ (mounted under /api by app/api/index.py)
+  │    auth → JWT access/refresh/reset tokens bound to the password hash (app/auth.py)
+  │    credit_gate → per-feature AI credit charge by plan (app/utils/credit_gate.py)
+  ├─ services/
+  │    resume_parser → PDF text (PyMuPDF / PyPDF2)
+  │    similarity, ats_score, resume_scoring → deterministic scores (TF-IDF + heuristics)
+  │    llm_gateway → OpenRouter / NVIDIA / Gemini with fallback; streaming support
+  │    voice/ → ElevenLabs TTS for the interview
+  │    opportunity_service → JSearch (OpenWebNinja) live job search
+  │    billing_service → Stripe checkout + webhooks
+  │    dsa_execution_service → remote code sandboxes (Wandbox/Piston)
+  └─ SQLAlchemy (app/database.py, app/db/models.py) → PostgreSQL / SQLite
+```
 
-## Project Structure
-- `frontend/`: React application.
-- `backend/`: Python API service.
+## Key decisions
 
-## Key Components
-### Frontend
-- `src/App.jsx`: Main entry point and routing.
-- `src/context/AuthContext.jsx`: Authentication state management.
-- `src/pages/ResumeFeedback.jsx`: Analysis results display.
-- `src/components/UploadForm.jsx`: Resume upload logic.
-
-### Backend
-- `app/main.py`: API entry point.
-- `app/auth.py`: Authentication logic (JWT).
-- `app/database.py`: Database connection and session management.
-- `app/routers/`: API route definitions.
-- `app/services/`: Business logic and AI integrations.
+- **Scores are deterministic, prose is generated.** The numbers a user sees
+  (ATS, match, readability) come from `services/similarity.py` and friends, so
+  they are repeatable and cheap. LLMs write feedback, rewrite bullets, tailor
+  resumes and run the interview.
+- **Schema changes only through Alembic.** `start.sh` runs `alembic upgrade head`
+  before the server starts; the app itself never creates or alters tables.
+  Revision `a1f0c0de0001` is a consolidated baseline that also repairs databases
+  created by the old startup code.
+- **Auth.** Short-lived access tokens plus refresh tokens. Every token carries
+  a fingerprint of the user's password hash, so changing or resetting the
+  password revokes all sessions; reset tokens are single-use.
+- **Abuse and cost control.** Paid AI features require login. Anonymous
+  endpoints (homepage analysis, role optimizer, cover letter) have stricter
+  per-IP limits. Uploads and text fields have size caps
+  (`utils/request_limits.py`). Rate-limit keys use the real client IP behind
+  the configured number of proxy hops (`limiter_config.py`).
+- **Frontend.** Every route is lazy-loaded (`src/App.jsx`); auth state lives in
+  `src/context/AuthContext.jsx`; Resume Studio state in
+  `src/context/ResumeStudioContext.jsx`.
