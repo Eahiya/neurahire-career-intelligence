@@ -21,13 +21,14 @@ const PLACEHOLDERS = [
   "Cloud Architect", "Data Analyst",
 ];
 
+// Progress copy for the single AI request behind the guide. It describes what
+// the guide contains; nothing here is measured against the user's resume.
 const LOADING_STAGES = [
-  { id: "profile",   label: "Profile Signal Extraction",       delay: 0,    desc: "Ingesting candidate data points" },
-  { id: "behavior",  label: "Behavioral Pattern Mapping",      delay: 800,  desc: "Analyzing historical trajectory" },
-  { id: "recruiter", label: "Recruiter Alignment Analysis",    delay: 1600, desc: "Simulating hiring manager review" },
-  { id: "market",    label: "Market Position Calibration",     delay: 2400, desc: "Benchmarking against top 5% talent" },
-  { id: "ats",       label: "ATS Optimization Intelligence",   delay: 3200, desc: "Validating keyword density" },
-  { id: "vector",    label: "Opportunity Vector Synthesis",    delay: 4000, desc: "Finalizing strategic roadmap" },
+  { id: "role",      label: "Reading the target role",       delay: 0,    desc: "Working out what the role involves" },
+  { id: "recruiter", label: "Recruiter expectations",        delay: 900,  desc: "What hiring managers screen for" },
+  { id: "changes",   label: "Resume improvements",           delay: 1800, desc: "Drafting specific changes to make" },
+  { id: "ats",       label: "ATS keywords",                  delay: 2700, desc: "Terms applicant-tracking systems look for" },
+  { id: "plan",      label: "Action plan",                   delay: 3600, desc: "Ordering changes by impact" },
 ];
 
 const IMPACT_STYLE = {
@@ -43,30 +44,6 @@ const KW_PALETTES = [
   { bg: "rgba(236,72,153,0.08)", bd: "rgba(236,72,153,0.2)",  tx: "#f9a8d4" },
   { bg: "rgba(14,165,233,0.08)", bd: "rgba(14,165,233,0.2)",  tx: "#7dd3fc" },
 ];
-
-// ─── Score Ring Component ───────────────────────────────────
-function ScoreRing({ score }) {
-  const r = 40, circ = 2 * Math.PI * r;
-  const arc = (score / 100) * circ;
-
-  return (
-    <div className="ars-ring-wrap">
-      <svg width={96} height={96} style={{ transform: "rotate(-90deg)" }} viewBox="0 0 96 96">
-        <circle cx={48} cy={48} r={r} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={6} />
-        <circle cx={48} cy={48} r={r} fill="none"
-          stroke="#ededed" strokeWidth={6}
-          strokeDasharray={`${arc} ${circ - arc}`}
-          strokeLinecap="round"
-          style={{ transition: "stroke-dasharray 1s ease" }}
-        />
-      </svg>
-      <div className="ars-ring-inner">
-        <span className="ars-ring-score">{score}%</span>
-        <span className="ars-ring-conf" style={{ color: "#a1a1aa" }}>MATCH</span>
-      </div>
-    </div>
-  );
-}
 
 // ─── Main Component ──────────────────────────────────────────
 export default function TargetRoleOptimizer({ data }) {
@@ -136,7 +113,7 @@ export default function TargetRoleOptimizer({ data }) {
       setShowMoreRecruiter(false);
       
       res.ai_fallback
-        ? toast("Using strategic fallback intelligence", { icon: "⚡", duration: 4000 })
+        ? toast("AI unavailable: showing the built-in guide", { icon: "⚡", duration: 4000 })
         : toast.success("AI analysis complete 🚀");
     } catch (err) {
       clearTimers();
@@ -162,7 +139,7 @@ export default function TargetRoleOptimizer({ data }) {
               AI Role Strategist
             </div>
             <p className="ars-hero-sub">
-              Recruiter-grade intelligence powered by live market signals
+              What recruiters look for in a role, and how to tailor your resume for it
             </p>
           </div>
         </div>
@@ -206,8 +183,8 @@ export default function TargetRoleOptimizer({ data }) {
               <div className="ai-pipeline-header">
                 <div className="ai-pipeline-core-glow" />
                 <div className="ai-pipeline-title-wrap">
-                  <div className="ai-pipeline-title">Initializing Strategist Intelligence</div>
-                  <div className="ai-pipeline-subtitle">Live market synthesis in progress...</div>
+                  <div className="ai-pipeline-title">Building your role guide</div>
+                  <div className="ai-pipeline-subtitle">This takes a few seconds</div>
                 </div>
                 <div className="ai-pipeline-badge">
                   <div className="ai-badge-pulse" />
@@ -269,18 +246,6 @@ export default function TargetRoleOptimizer({ data }) {
                         </AnimatePresence>
                       </div>
                       
-                      {active && (
-                        <div className="ai-stage-metrics">
-                           <motion.div 
-                             initial={{ opacity: 0, x: 10 }} 
-                             animate={{ opacity: 1, x: 0 }} 
-                             className="ai-metric-box"
-                           >
-                              <span className="ai-metric-val">{Math.floor(Math.random() * 89) + 10}</span>
-                              <span className="ai-metric-lbl">ms</span>
-                           </motion.div>
-                        </div>
-                      )}
                     </div>
                   );
                 })}
@@ -304,7 +269,7 @@ export default function TargetRoleOptimizer({ data }) {
               {/* Fallback alert banner */}
               {result.ai_fallback && (
                 <div className="ars-fallback">
-                  ⚡ AI service limited — applying smart pathway heuristics
+                  ⚡ AI service unavailable — showing the built-in guide for this kind of role
                 </div>
               )}
 
@@ -315,7 +280,7 @@ export default function TargetRoleOptimizer({ data }) {
                   onClick={() => setActiveStep(1)}
                 >
                   <span className="step-num">01</span>
-                  <span className="step-lbl">Understand Fit</span>
+                  <span className="step-lbl">The Role</span>
                 </button>
                 <div className="ars-step-line" />
                 <button
@@ -338,7 +303,7 @@ export default function TargetRoleOptimizer({ data }) {
               {/* ─── Step Content Panel ─── */}
               <div className="ars-step-content-panel">
                 
-                {/* ── SECTION 1: UNDERSTAND YOUR FIT ── */}
+                {/* ── SECTION 1: THE ROLE ── */}
                 {activeStep === 1 && (
                   <motion.div
                     key="step-1"
@@ -348,29 +313,20 @@ export default function TargetRoleOptimizer({ data }) {
                     className="ars-step-panel-inner"
                   >
                     <div className="ars-hero-fit-card">
-                      <div className="ars-hero-fit-left">
-                        <ScoreRing score={result.score || 88} />
-                      </div>
                       <div className="ars-hero-fit-right">
-                        <div className="ars-fit-match-tag">
-                          {result.score >= 80 ? "GOOD MATCH" : result.score >= 60 ? "COMPETITIVE MATCH" : "DEVELOPING FIT"}
-                        </div>
+                        <div className="ars-fit-match-tag">ROLE GUIDE</div>
                         <h3 className="ars-fit-role-title">{result.title || targetRole}</h3>
-                        <div className="ars-fit-overlap-label">Strong overlap detected</div>
-                        <div className="ars-fit-gain-label">+8–15% estimated gain</div>
+                        {result.impact && <div className="ars-fit-overlap-label">{result.impact}</div>}
                         <div className="ars-fit-confidence-row">
-                          <span className="ars-fit-conf-key">Recruiter confidence:</span>
-                          <span className="ars-fit-conf-val">
-                            {result.confidence ? result.confidence.charAt(0).toUpperCase() + result.confidence.slice(1) : "High"}
+                          <span className="ars-fit-conf-key">
+                            General guidance for this role. It is not a score of your resume.
                           </span>
                         </div>
                       </div>
                     </div>
 
                     <div className="ars-badges-row">
-                      <span className="ars-small-badge">ATS Ready</span>
-                      <span className="ars-small-badge">AI Generated</span>
-                      <span className="ars-small-badge">Market Aligned</span>
+                      <span className="ars-small-badge">{result.ai_fallback ? "Built-in guide" : "AI generated"}</span>
                     </div>
 
                     <div className="ars-step-footer">
@@ -551,7 +507,7 @@ export default function TargetRoleOptimizer({ data }) {
 
                       {/* Timeline Roadmap */}
                       <div className="ars-adv-section">
-                        <div className="ars-adv-label">Optimization Roadmap</div>
+                        <div className="ars-adv-label">Suggested 4-week plan</div>
                         <div className="ars-roadmap-stepper">
                           <div className="ars-rm-step">
                             <div className="ars-rm-step-dot">1</div>
@@ -581,23 +537,10 @@ export default function TargetRoleOptimizer({ data }) {
 
                       {/* ATS opportunities */}
                       <div className="ars-adv-section">
-                        <div className="ars-adv-label">ATS Opportunity Summary</div>
-                        <div className="ars-ats-summary-row">
-                          <div className="ars-ats-summary-col">
-                            <span className="ars-ats-sum-val">Strong</span>
-                            <span className="ars-ats-sum-key">Coverage</span>
-                          </div>
-                          <div className="ars-ats-summary-col bg-amber">
-                            <span className="ars-ats-sum-val orange">
-                              {(result.keywords || []).slice(0, 3).join(", ") || "None"}
-                            </span>
-                            <span className="ars-ats-sum-key">Missing Signals</span>
-                          </div>
-                        </div>
-
+                        <div className="ars-adv-label">Keywords to include</div>
                         {result.keywords && result.keywords.length > 0 && (
                           <div className="ars-ats-chips-wrapper">
-                            {result.keywords.slice(0, 5).map((kw, idx) => {
+                            {result.keywords.slice(0, 12).map((kw, idx) => {
                               const palette = KW_PALETTES[idx % KW_PALETTES.length];
                               return (
                                 <span
@@ -609,11 +552,6 @@ export default function TargetRoleOptimizer({ data }) {
                                 </span>
                               );
                             })}
-                            {result.keywords.length > 5 && (
-                              <span className="ars-ats-kw-chip-more">
-                                +{result.keywords.length - 5} more
-                              </span>
-                            )}
                           </div>
                         )}
                       </div>
@@ -621,7 +559,7 @@ export default function TargetRoleOptimizer({ data }) {
                       {/* AI Recruiter Perspective */}
                       {result.reasoning && (
                         <div className="ars-adv-section">
-                          <div className="ars-adv-label">AI Recruiter Perspective</div>
+                          <div className="ars-adv-label">What recruiters look for</div>
                           <div className="ars-rec-pov-card">
                             <span className="ars-rec-pov-quote">“</span>
                             <p className={`ars-rec-pov-text ${showMoreRecruiter ? "expanded" : "truncated"}`}>
@@ -634,30 +572,25 @@ export default function TargetRoleOptimizer({ data }) {
                               >
                                 {showMoreRecruiter ? "Read Less" : "Read More"}
                               </button>
-                              <span className="ars-rec-pov-author">NeuraHire Strategic Recruiter</span>
+                              <span className="ars-rec-pov-author">{result.ai_fallback ? "Built-in summary" : "AI-generated summary"}</span>
                             </div>
                           </div>
                         </div>
                       )}
 
-                      {/* Market trends */}
-                      <div className="ars-adv-section">
-                        <div className="ars-adv-label">Hiring Trend Snapshot</div>
-                        <div className="ars-market-trends-grid">
-                          <div className="ars-trend-pill-card">
-                            <span className="ars-trend-pill-text">Python</span>
-                            <span className="ars-trend-pill-pct">↑ +14%</span>
-                          </div>
-                          <div className="ars-trend-pill-card">
-                            <span className="ars-trend-pill-text">MLOps</span>
-                            <span className="ars-trend-pill-pct">↑ +18%</span>
-                          </div>
-                          <div className="ars-trend-pill-card">
-                            <span className="ars-trend-pill-text">Projects</span>
-                            <span className="ars-trend-pill-pct">↑ +22%</span>
+                      {/* Hiring trends: model-written, so labelled as such */}
+                      {Array.isArray(result.market_signals) && result.market_signals.length > 0 && (
+                        <div className="ars-adv-section">
+                          <div className="ars-adv-label">Hiring trends ({result.ai_fallback ? "built-in" : "AI-generated"}, not live data)</div>
+                          <div className="ars-market-trends-grid">
+                            {result.market_signals.slice(0, 6).map((signal) => (
+                              <div key={signal} className="ars-trend-pill-card">
+                                <span className="ars-trend-pill-text">{signal}</span>
+                              </div>
+                            ))}
                           </div>
                         </div>
-                      </div>
+                      )}
 
                     </motion.div>
                   )}

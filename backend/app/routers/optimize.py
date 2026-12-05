@@ -46,7 +46,7 @@ def _build_fallback_response(role: str) -> dict:
         "improvements": bucket["improvements"],
         "keywords": bucket["keywords_list"],
         "reasoning": bucket["reasoning"],
-        "impact": f"Applying these optimizations can improve your profile match for {role} roles by 8–15%.",
+        "impact": f"Changes that make a resume a closer match for {role} roles.",
         "market_signals": bucket.get("market_signals", []),
         "ai_fallback": True,
         "engine": "heuristic-fallback-v3",
