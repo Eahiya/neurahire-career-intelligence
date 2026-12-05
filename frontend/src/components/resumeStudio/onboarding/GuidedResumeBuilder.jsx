@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { toast } from 'react-hot-toast';
 import { 
   ArrowRight, ArrowLeft, Wand2, Plus, Trash2, 
   Bold, Italic, Underline, Heading1, Heading2, List

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     Sparkles, Briefcase, Building2, Zap, Target,
@@ -48,7 +48,6 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
 
         setIsGenerating(true);
         setContent("");
-        setAtsData(null);
         setRewriteBox({ active: false, streaming: false, text: "", instruction: "" });
 
         try {
