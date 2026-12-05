@@ -27,9 +27,12 @@ similarity plus keyword and skill overlap**, adjusted by heuristics for
 resume density, experience and role fit (`backend/app/services/similarity.py`).
 Skills come from a hand-maintained role/skill dictionary
 (`backend/app/services/role_database.py`). Market "demand" signals are static
-data. An embeddings-based matcher exists in `backend/app/experimental/` but is
-not wired in. LLMs are used for written feedback, rewriting and the interview,
-not for the core scores.
+data. When an LLM is configured, resume analysis asks the model for the scores
+and uses the heuristic pipeline above only as a fallback. LLMs also write the
+feedback, rewrites and interview. Ranking quality of the heuristic pipeline is
+measured in [`docs/EVALUATION.md`](docs/EVALUATION.md). An embeddings-based
+matcher exists in `backend/app/experimental/` but is not wired in; local
+embeddings were evaluated and did not beat TF-IDF.
 
 ## Repository layout
 

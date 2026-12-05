@@ -1,12 +1,24 @@
 # Known issues and planned work
 
 ## Scoring
+See `docs/EVALUATION.md` for measurements.
+- The heuristic pipeline ranks worse than plain TF-IDF (pairwise 0.889 vs 0.937):
+  the rules layered on TF-IDF cost accuracy.
+- A keyword list with no experience outscores genuine junior candidates, because
+  the ATS keyword component ignores the role-evidence check.
+- The tone component is constant in practice; 10% of the score carries no signal.
+- Role detection from job-description text is unreliable (used only when
+  detection from the resume fails).
+- The LLM scoring path (used whenever an LLM is configured) is not evaluated.
 - The short-job-description penalty in `calculate_similarity` has no effect:
   later score floors lift short and full JDs to the same value
   (`tests/test_scoring_accuracy.py::test_short_jd_penalty_applied` is xfail).
-- Matching is TF-IDF + keyword overlap; the embeddings matcher in
-  `app/experimental/` is not wired in, and there is no labelled evaluation set.
-- Market demand signals are static data.
+- `app/experimental/semantic_matcher.py` (Gemini embeddings) is not wired in.
+  Local embeddings were evaluated and did not beat TF-IDF on ranking.
+- Market demand data (`market_intelligence_service.py`) is a hand-maintained
+  snapshot, labelled as such in the UI.
+- The Role Optimizer only sees the role title. Sending the resume would let it
+  give a real, personal fit.
 
 ## Code structure
 - Very large files: `frontend/src/global.css` (~5.5k lines), `studio-v3.css`

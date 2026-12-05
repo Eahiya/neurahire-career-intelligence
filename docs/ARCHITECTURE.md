@@ -25,10 +25,16 @@ FastAPI (backend/app/main.py)
 
 ## Key decisions
 
-- **Scores are deterministic, prose is generated.** The numbers a user sees
-  (ATS, match, readability) come from `services/similarity.py` and friends, so
-  they are repeatable and cheap. LLMs write feedback, rewrite bullets, tailor
-  resumes and run the interview.
+- **Scoring has two paths.** When an LLM is configured, resume analysis
+  (`async_resume_scoring_pipeline`) asks the model for the scores. If the model
+  is unavailable or fails, the deterministic heuristic pipeline
+  (`resume_scoring_pipeline`, built on `services/similarity.py`) produces them.
+  The heuristic path is measured by the matching evaluation (`docs/EVALUATION.md`)
+  and gated in CI. The LLM path is not measured yet. The Role Optimizer is a
+  role guide: it sees only the role title, never the resume, so it shows no fit
+  score.
+  LLMs also write feedback, rewrite bullets, tailor resumes and run the
+  interview.
 - **Schema changes only through Alembic.** `start.sh` runs `alembic upgrade head`
   before the server starts; the app itself never creates or alters tables.
   Revision `a1f0c0de0001` is a consolidated baseline that also repairs databases
