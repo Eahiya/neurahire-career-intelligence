@@ -34,7 +34,6 @@ const PLAN_COLORS = {
 
 export default function PlanGate({
   requiredPlan = "pro",
-  feature = "",
   featureLabel = "This Feature",
   children,
 }) {
@@ -53,7 +52,6 @@ export default function PlanGate({
   }
 
   const colors = PLAN_COLORS[requiredPlan] || PLAN_COLORS.pro;
-  const icon = PLAN_ICONS[requiredPlan] || "⚡";
   const planLabel =
     requiredPlan.charAt(0).toUpperCase() + requiredPlan.slice(1);
 

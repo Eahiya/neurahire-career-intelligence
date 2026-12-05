@@ -24,9 +24,6 @@ export default function Navbar() {
   const [bellOpen, setBellOpen] = useState(false);
   const bellRef = useRef(null);
 
-  // Task 1: Intelligence Inbox Tab Filtering
-  const [activeInboxTab, setActiveInboxTab] = useState("all");
-
   // Task 6: Easy Crop Modal State
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
   const [avatarLoading, setAvatarLoading] = useState(false);
@@ -36,28 +33,6 @@ export default function Navbar() {
     triggerDevelopmentModal();
     setDropOpen(false);
     setMenuOpen(false);
-  };
-
-  const onFileChange = async (e) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      
-      // Validation: Size < 5MB
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("⚠️ Image file is too large! Maximum limit is 5MB.");
-        return;
-      }
-      // Validation: Allowed types
-      const allowedTypes = ["image/jpeg", "image/png", "image/jpg", "image/webp"];
-      if (!allowedTypes.includes(file.type)) {
-        toast.error("⚠️ Invalid image format! Allowed formats: JPG, JPEG, PNG, WEBP.");
-        return;
-      }
-      
-      const reader = new FileReader();
-      reader.addEventListener("load", () => setImageSrc(reader.result));
-      reader.readAsDataURL(file);
-    }
   };
 
   const handleSaveAvatar = async (src, pixels) => {
@@ -458,7 +433,7 @@ export default function Navbar() {
                               </div>
                             </div>
                           ) : (
-                            slicedInsights.map((ins, idx) => {
+                            slicedInsights.map((ins) => {
                               let Icon = Sparkles;
                               let iconColor = "#38bdf8";
                               let iconBg = "#18181b";

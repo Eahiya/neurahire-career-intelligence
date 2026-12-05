@@ -90,9 +90,8 @@ export default function ScoreHistoryChart({ records = [] }) {
     const lastAts = data[data.length - 1]?.["ATS Relevance"] ?? 0;
     const deltaATS = lastAts - firstAts;
 
-    const firstMatch = data[0]?.["Job-Match Accuracy"] ?? 0;
     const lastMatch = data[data.length - 1]?.["Job-Match Accuracy"] ?? 0;
-    const deltaMatch = lastMatch - firstMatch;
+
 
     return (
         <div className="sch-wrap" style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>

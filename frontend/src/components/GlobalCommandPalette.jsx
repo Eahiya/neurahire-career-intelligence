@@ -147,7 +147,7 @@ export default function GlobalCommandPalette() {
   useEffect(() => { setActive(0); }, [query]);
 
   /* Close palette automatically on route change */
-  useEffect(() => { if (open) close(); /* eslint-disable-next-line */ }, [location.pathname]);
+  useEffect(() => { if (open) close();   }, [location.pathname]);
 
   const onKeyDown = (e) => {
     if (e.key === "Escape") { e.preventDefault(); close(); return; }

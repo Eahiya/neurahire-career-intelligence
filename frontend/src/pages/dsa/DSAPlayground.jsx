@@ -467,7 +467,7 @@ export default function DSAPlayground() {
     setSessionStarted(false);
     try {
       if (document.fullscreenElement) {
-        document.exitFullscreen().catch(err => {});
+        document.exitFullscreen().catch(() => {});
       }
     } catch (e) {}
   };

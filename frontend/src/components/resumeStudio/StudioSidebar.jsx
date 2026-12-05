@@ -175,7 +175,7 @@ function VersionHistoryPanel({ versions, onRestore, onSave }) {
         {versions.length === 0 && (
           <div className="version-empty">No saved versions yet.</div>
         )}
-        {[...versions].reverse().map((v, i) => (
+        {[...versions].reverse().map((v) => (
           <div className="version-item" key={v.id}>
             <div className="version-item-info">
               <span className="version-item-label">{v.label}</span>

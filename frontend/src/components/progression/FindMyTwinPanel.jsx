@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Users, Zap, Target } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
 import { fetchTwinData } from '../../services/careerProgressionAiService';
 
 export default function FindMyTwinPanel() {
-  const { user } = useAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 

@@ -234,7 +234,6 @@ export default function SmartScoreDashboard({ analysis = {} }) {
   const data = analysis?.data || analysis;
 
   const similarity_score = data.similarity_score ?? data.keyword_match ?? 0;
-  const atsReadabilityInfo = data.ats_readability_explanation || "Resume structural health evaluated against modern parsing patterns.";
   const parsingFriction = data.potential_parsing_friction || [];
   const adversarialWarnings = data.warnings ? data.warnings.filter(w => w.includes("Optimization Notice") || w.includes("Parser Anomaly")) : [];
   const hasAdversarialFlags = adversarialWarnings.length > 0;

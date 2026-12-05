@@ -27,7 +27,7 @@ const extractExperienceFit = (opportunity) => {
  * @param {Object} userProfile - The user's parsed profile data (optional)
  * @returns {Object} Comprehensive intelligence profile
  */
-export const calculateOpportunityIntelligence = (opportunity, userProfile = null) => {
+export const calculateOpportunityIntelligence = (opportunity, _userProfile = null) => {
   // 1. Component Scores
   const skillsScore = extractSkillOverlap(opportunity) * 0.40;
   const experienceScore = extractExperienceFit(opportunity) * 0.30;

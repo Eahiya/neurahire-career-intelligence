@@ -265,39 +265,6 @@ function ResultCardInner({ data, onReset }) {
   const displayedGaps = expandedGaps ? flatGapsList : flatGapsList.slice(0, 6);
   const hiddenGapsCount = flatGapsList.length - 6;
 
-  const verdict = useMemo(() => {
-    if (raw_missing_skills.length >= 5) {
-      return { text: "Needs Stronger Alignment", cls: "rc-verdict--bad" };
-    }
-    if (confidence_score >= 60 && raw_missing_skills.length < 4) {
-      return { text: "Worth a Closer Look", cls: "rc-verdict--warn" };
-    }
-    if (ats_score >= 80 && confidence_score >= 70 && raw_missing_skills.length < 2) {
-      return { text: "Strong First Impression", cls: "rc-verdict--good" };
-    }
-    if (ats_score >= 80) {
-      return { text: "Strong First Impression", cls: "rc-verdict--good" };
-    } else if (ats_score >= 58) {
-      return { text: "Worth a Closer Look", cls: "rc-verdict--warn" };
-    } else {
-      return { text: "Likely to Be Skipped", cls: "rc-verdict--bad" };
-    }
-  }, [ats_score, confidence_score, raw_missing_skills]);
-
-  const frictionSignals = useMemo(() => {
-    const r = [];
-    if (ats_score < 55) r.push({ text: "Estimated ATS readability is low; standardized formatting may improve parser retention.", sev: "high" });
-    if (similarity_score < 35) r.push({ text: "Limited semantic overlap detected with core job description terminology.", sev: "high" });
-    if (raw_missing_skills.length >= 5) {
-      r.push({ text: "A significant number of core technical expectations are currently missing.", sev: "high" });
-    } else if (raw_missing_skills.length >= 3) {
-      r.push({ text: "Several expected skills are missing from standard guidelines.", sev: "medium" });
-    }
-    if (readability_score < 45) r.push({ text: "Dense layout structure detected; this can create visual friction during a 6-second skim.", sev: "medium" });
-    if (!r.length) r.push({ text: "No immediate structural friction points detected.", sev: "low" });
-    return r;
-  }, [ats_score, similarity_score, readability_score, raw_missing_skills]);
-
   const strategicGuidance = useMemo(() => {
     const suggestions = data.suggestions || [];
     if (suggestions.length > 0) {

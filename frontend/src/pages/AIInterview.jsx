@@ -38,7 +38,7 @@ export default function AIInterview() {
   
   // Session State
   const [chatHistory, setChatHistory] = useState([]);
-  const [evaluations, setEvaluations] = useState([]); // eslint-disable-line no-unused-vars
+  const [evaluations, setEvaluations] = useState([]);  
   const [recruiterFactSheet, setRecruiterFactSheet] = useState("");
   const [userAnswer, setUserAnswer] = useState("");
   const [sessionTime, setSessionTime] = useState(0);
@@ -141,7 +141,7 @@ export default function AIInterview() {
       if (u && u.token) {
         return { "Authorization": `Bearer ${u.token}`, "Content-Type": "application/json" };
       }
-    } catch (e) { // eslint-disable-line no-unused-vars
+    } catch (e) {  
       console.warn("Failed to get auth user");
     }
     return { "Content-Type": "application/json" };
@@ -402,7 +402,7 @@ export default function AIInterview() {
         setReportError(detail);
         toast.error(detail);
       }
-    } catch (err) { // eslint-disable-line no-unused-vars
+    } catch (err) {  
       setReportError("Couldn't generate your interview report (network error). Please try again.");
       toast.error("Failed to generate complete report.");
     }

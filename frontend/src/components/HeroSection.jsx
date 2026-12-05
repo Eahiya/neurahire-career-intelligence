@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import { motion, useScroll, useTransform, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
+import { motion, useTransform, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ArrowRight, Play, CheckCircle2, Target, Brain, ShieldCheck, Sparkles, Home, FileText, Layers, Link as LinkIcon, Settings } from "lucide-react";

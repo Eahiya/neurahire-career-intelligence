@@ -11,7 +11,7 @@ export default function AutoWriteModal({ isOpen, onClose }) {
   const [targetRole, setTargetRole] = useState(resumeData.targetRole || '');
   const [skillsStr, setSkillsStr] = useState((resumeData.skills || []).join(', '));
   const [expHints, setExpHints] = useState('');
-  const [summaryHints, setSummaryHints] = useState('');
+  const [summaryHints] = useState('');
   
   const [isGenerating, setIsGenerating] = useState(false);
   const [streamingText, setStreamingText] = useState('');

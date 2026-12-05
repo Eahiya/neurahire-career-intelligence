@@ -15,7 +15,7 @@ const SECTIONS = [
 ];
 
 export default function ResumeEditorPanel() {
-  const { activeSection, setActiveSection, resumeData, liveScore, isScoring } = useResumeStudio();
+  const { activeSection, setActiveSection, liveScore, isScoring } = useResumeStudio();
 
   // Real, debounced ATS score from the backend (null until first computed)
   const score = liveScore ? Math.round(liveScore.ats_score ?? liveScore.final_score ?? 0) : null;

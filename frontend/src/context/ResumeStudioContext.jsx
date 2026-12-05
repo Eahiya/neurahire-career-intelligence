@@ -91,7 +91,6 @@ export function ResumeStudioProvider({ children }) {
   // 'entry' → 'personal' → 'template' → 'guided' → 'studio'
   const [onboardingPhase, setOnboardingPhase] = useState(() => {
     try {
-      const saved = localStorage.getItem(ONBOARDING_PHASE_KEY);
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
@@ -217,10 +216,6 @@ export function ResumeStudioProvider({ children }) {
 
   const updateResumeData = useCallback((newData) => {
     setResumeData(newData);
-  }, []);
-
-  const setContactField = useCallback((field, value) => {
-    setResumeData(prev => ({ ...prev, contact: { ...prev.contact, [field]: value } }));
   }, []);
 
   const importData = useCallback((parsedJson) => {

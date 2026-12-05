@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   fetchOpportunities,
   fetchTrackedOpportunities,
-  saveOpportunity,
   changeOpportunityStatus,
   fetchOpportunitiesFeedback,
   fetchOpportunitiesFollowups,
@@ -65,7 +64,7 @@ export default function Opportunities() {
   const [activeTab, setActiveTab] = useState("matches"); // matches, tracker, feedback, followups
   const [filterType, setFilterType] = useState("Best Matches");
   const [searchQuery, setSearchQuery] = useState("");
-  const [savingId, setSavingId] = useState(null);
+  const [, setSavingId] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [notesText, setNotesText] = useState({});
   const [emailTemplate, setEmailTemplate] = useState({ id: null, text: "" });
@@ -295,12 +294,6 @@ export default function Opportunities() {
   const isOpportunitySaved = (opp) => {
     const oppId = `opp_${opp.company.replace(/\s+/g, "_").toLowerCase()}_${opp.title.replace(/\s+/g, "_").toLowerCase()}`;
     return trackedOpps.some(item => item.opportunity_id === oppId);
-  };
-
-  const getSavedStatus = (opp) => {
-    const oppId = `opp_${opp.company.replace(/\s+/g, "_").toLowerCase()}_${opp.title.replace(/\s+/g, "_").toLowerCase()}`;
-    const tracked = trackedOpps.find(item => item.opportunity_id === oppId);
-    return tracked ? tracked.status : null;
   };
 
   const currentDataset = activeTab === "matches" ? opportunities : trackedOpps;

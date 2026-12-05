@@ -156,13 +156,10 @@ function DropdownMenu({ items, active, onSelect, onClose }) {
 export default function StudioTopbarV3({ canvasRef, activeLeftTab, setActiveLeftTab }) {
   const {
     resumeData,
-    updateSection,
     autoSaved,
     liveScore,
     isScoring,
     focusMode,
-    activeTemplate,
-    setActiveTemplate,
     resetWorkspace,
     setShowCommandPalette,
     activeDocument,
@@ -170,12 +167,8 @@ export default function StudioTopbarV3({ canvasRef, activeLeftTab, setActiveLeft
     isRecruiterMode,
     setIsRecruiterMode,
     importData,
-    isDesignPanelOpen,
-    setIsDesignPanelOpen,
     design,
     setDesign,
-    isTailoringPanelOpen,
-    setIsTailoringPanelOpen,
     isHeatmapActive,
     setIsHeatmapActive,
   } = useResumeStudio();
@@ -192,8 +185,6 @@ export default function StudioTopbarV3({ canvasRef, activeLeftTab, setActiveLeft
   const docName = [resumeData.contact?.name, resumeData.targetRole]
     .filter(Boolean)
     .join(' — ') || 'Untitled Resume';
-
-  const activeTone = resumeData.tone || 'professional';
 
   const handleMagicFit = async () => {
     if (!canvasRef?.current) return;

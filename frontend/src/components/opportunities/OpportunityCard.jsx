@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Briefcase, MapPin, DollarSign, ChevronDown, CheckCircle2, AlertTriangle, Lightbulb, BookmarkPlus, Check, Loader2, MessageSquare, ArrowRight, ExternalLink, Mic, FileText } from 'lucide-react';
@@ -38,7 +38,7 @@ export default function OpportunityCard({ opportunity, intelligence, isSaved, on
       (finalData) => {
         setChatState(prev => ({ ...prev, status: 'complete', answerStream: finalData }));
       },
-      (err) => {
+      () => {
         setChatState(prev => ({ ...prev, status: 'error', answerStream: 'Could not fetch response.' }));
       }
     );

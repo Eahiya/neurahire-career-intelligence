@@ -3,7 +3,7 @@
 // ============================================
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, ArrowRight, EyeOff, Eye } from "lucide-react";
 import logo from "../assets/neurahire-logo.png";
 import SEO from "../components/SEO";
@@ -35,7 +35,6 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
-  const navigate = useNavigate();
 
   useEffect(() => {
     if (!token) {

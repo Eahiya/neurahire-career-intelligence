@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ArrowLeft, Camera, User } from 'lucide-react';
 import { useResumeStudio } from '../../../context/ResumeStudioContext';

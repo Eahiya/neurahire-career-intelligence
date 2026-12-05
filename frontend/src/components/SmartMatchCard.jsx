@@ -163,7 +163,7 @@ function SmartMatchSkeleton() {
   );
 }
 
-export default function SmartMatchCard({ analysisId, onRetry }) {
+export default function SmartMatchCard({ analysisId }) {
   const [state, setState] = useState({ status: "idle", data: null });
   const [expanded, setExpanded] = useState(false);
   const [expandedGaps, setExpandedGaps] = useState(false);

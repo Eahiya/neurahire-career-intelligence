@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -78,7 +78,7 @@ export default function CareerProfile() {
 
   // Adaptive Learning Signals State (Day 26 Feature)
   const [adaptiveSignals, setAdaptiveSignals] = useState(null);
-  const [adaptiveLoading, setAdaptiveLoading] = useState(false);
+  const [, setAdaptiveLoading] = useState(false);
 
   // Career Achievements State (Day 27 Feature)
   const [achievements, setAchievements] = useState([]);
@@ -101,7 +101,7 @@ export default function CareerProfile() {
 
   // AI Daily Brief State (Day 30 Feature)
   const [dailyBrief, setDailyBrief] = useState(null);
-  const [briefLoading, setBriefLoading] = useState(false);
+  const [, setBriefLoading] = useState(false);
 
   const loadDailyBrief = async () => {
     setBriefLoading(true);
@@ -411,7 +411,7 @@ export default function CareerProfile() {
     }
   };
 
-  const { snapshot, skills_intelligence, resume_timeline, learning_recommendations, user_info, growth_insights, career_journey } = safeData;
+  const { snapshot, skills_intelligence, resume_timeline, user_info, growth_insights, career_journey } = safeData;
 
   const getConsistencyAdvice = (currentStreak) => {
     if (currentStreak === 0) {

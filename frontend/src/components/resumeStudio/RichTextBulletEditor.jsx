@@ -1,6 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Bold, Italic, Link2, Sparkles } from 'lucide-react';
-import { analyzeBullet } from '../../utils/WritingQualityEngine';
 
 const WEAK_VERBS = [
   'helped with', 'responsible for', 'worked on', 'did', 'made', 'managed', 'assisted'

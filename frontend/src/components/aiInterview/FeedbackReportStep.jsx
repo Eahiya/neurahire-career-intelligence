@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion'; // eslint-disable-line no-unused-vars
+import { motion } from 'framer-motion';  
 import { Download, ArrowRight, UserCheck, Code2, MessageSquare, Target, Eye, Activity, Smile } from 'lucide-react';
 
-const MetricDial = ({ value, label, icon: Icon, color }) => { // eslint-disable-line no-unused-vars
+const MetricDial = ({ value, label, icon: Icon, color }) => {  
   const radius = 30;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (value / 100) * circumference;

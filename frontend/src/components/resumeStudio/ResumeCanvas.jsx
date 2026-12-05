@@ -3,7 +3,7 @@
 // Premium inline editing directly on the resume page
 // =========================================
 
-import React, { useRef, useEffect, useCallback, useState } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import {
   Plus, Trash2, Mail, Phone, MapPin, Globe, Linkedin, GripVertical, Camera, X, Paintbrush,
   User, Briefcase, LayoutGrid, GraduationCap, FolderGit, Award
@@ -72,7 +72,7 @@ function AutoInput({ value, onChange, placeholder, className, ...rest }) {
   );
 }
 
-export function ContactSection({ contact, onChange, template }) {
+export function ContactSection({ contact, onChange }) {
   const set = (key, val) => onChange({ ...contact, [key]: val });
   const fileInputRef = useRef(null);
 
@@ -729,14 +729,6 @@ export default function ResumeCanvas({ resumeData, onUpdate, canvasRef, template
     padding:    'var(--canvas-margins)',
     fontFamily: 'var(--canvas-font-family)',
   } : {};
-
-  // Utility to handle reordering of main layout blocks
-  const handleLayoutReorder = (newLayout) => {
-    onUpdate({ ...resumeData, layout: newLayout });
-  };
-
-  // Safe fallback if layout is somehow missing
-  const layout = resumeData.layout || ['summary', 'experience', 'skills', 'education', 'projects', 'certifications'];
 
   // Pagination — one Letter page ≈ 1122px of the 850px-wide document (matches the PDF export)
   const PAGE_HEIGHT = 1122;

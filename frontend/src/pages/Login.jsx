@@ -38,11 +38,6 @@ const fadeUp = {
   show: { opacity: 1, y: 0, transition: { type: "spring", bounce: 0.1, duration: 0.65 } },
 };
 
-const slideLeft = {
-  hidden: { opacity: 0, x: -30 },
-  show: { opacity: 1, x: 0, transition: { type: "spring", bounce: 0.1, duration: 0.7 } },
-};
-
 export default function Login() {
   const { handleLogin } = useAuth();
   const [email, setEmail] = useState("");

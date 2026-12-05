@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion'; // eslint-disable-line no-unused-vars
+import { motion } from 'framer-motion';  
 import { FileUp, Mic, Video, Settings, Play, ArrowLeft, ShieldAlert, Loader } from 'lucide-react';
 import { useResume } from '../../context/ResumeContext';
 import { toast } from 'react-hot-toast';

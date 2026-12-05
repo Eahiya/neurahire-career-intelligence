@@ -142,8 +142,6 @@ export default function BulletBlock({ bullet, index, role, tone, onUpdate, onRem
   };
 
   const isHidden = text.startsWith('[HIDDEN] ');
-  const rawDisplayText = streaming ? streamedText : text;
-  const displayText = isHidden ? rawDisplayText.replace(/^\[HIDDEN\] /, '') : rawDisplayText;
 
   const handleToggleVisibility = () => {
     const newText = isHidden ? text.replace(/^\[HIDDEN\] /, '') : '[HIDDEN] ' + text;

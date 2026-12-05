@@ -1,5 +1,4 @@
 import React from "react";
-import { motion } from "framer-motion";
 import { 
   SiMeta, SiGoogle, SiStripe, SiAmazon, SiNotion, SiNetflix, SiSpotify, SiAirbnb, SiUber, SiTesla,
   SiNvidia, SiSalesforce, SiIntel, SiAdobe, SiPaypal, SiOracle, SiTiktok 

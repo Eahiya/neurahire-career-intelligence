@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Code2, Zap, Target, Flame, CheckCircle2,
@@ -14,7 +13,6 @@ import "../../styles/dsa.css";
 const DIFFICULTY_ORDER = { Easy: 1, Medium: 2, Hard: 3 };
 
 export default function DSADashboard() {
-  const navigate = useNavigate();
   const { user } = useAuth();
 
   const [filterDifficulty, setFilterDifficulty] = useState("All");

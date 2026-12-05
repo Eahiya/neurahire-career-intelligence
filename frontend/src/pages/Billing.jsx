@@ -59,7 +59,7 @@ function CreditBar({ remaining, max, isUnlimited }) {
 }
 
 export default function Billing() {
-  const { plan, credits, creditsMax, subscriptionStatus, expiresAt, isLoading, refreshSubscription, planConfig } = useSubscription();
+  const { plan, credits, creditsMax, subscriptionStatus, expiresAt, isLoading, refreshSubscription } = useSubscription();
   const [usageHistory, setUsageHistory] = useState([]);
   const [usagePage, setUsagePage] = useState(1);
   const [usageTotal, setUsageTotal] = useState(0);

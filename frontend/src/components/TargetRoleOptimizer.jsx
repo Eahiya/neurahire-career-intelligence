@@ -44,10 +44,9 @@ const KW_PALETTES = [
 ];
 
 // ─── Score Ring Component ───────────────────────────────────
-function ScoreRing({ score, confidence }) {
+function ScoreRing({ score }) {
   const r = 40, circ = 2 * Math.PI * r;
   const arc = (score / 100) * circ;
-  const confColor = confidence === "high" ? "#10b981" : confidence === "medium" ? "#f59e0b" : "#94a3b8";
 
   return (
     <div className="ars-ring-wrap">
@@ -349,7 +348,7 @@ export default function TargetRoleOptimizer({ data }) {
                   >
                     <div className="ars-hero-fit-card">
                       <div className="ars-hero-fit-left">
-                        <ScoreRing score={result.score || 88} confidence={result.confidence || "high"} />
+                        <ScoreRing score={result.score || 88} />
                       </div>
                       <div className="ars-hero-fit-right">
                         <div className="ars-fit-match-tag">
