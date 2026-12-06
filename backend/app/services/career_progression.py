@@ -39,62 +39,66 @@ Return ONLY valid JSON in the exact format below, with no markdown formatting or
 """
     return prompt
 
-def build_weekly_report_prompt(candidate_role: str, health_score: int | None, unlocked_roles: list) -> str:
+def build_weekly_report_prompt(candidate_role: str, health_score: int | None, ats_history: list) -> str:
     """
-    Constructs a prompt for a concise weekly career progression report.
+    Prompt for a short progress report. ats_history is the user's real ATS
+    scores, oldest first; the model must describe only what they show.
     """
-    prompt = f"""You are an elite AI Career Strategist.
-Generate a professional, concise weekly career progression report for the candidate.
+    if len(ats_history) >= 2:
+        history = ", ".join(str(round(v)) for v in ats_history)
+        history_line = f"ATS scores of their resume checks, oldest to newest: {history}"
+    elif ats_history:
+        history_line = f"One resume check so far, ATS score {round(ats_history[0])}. No change can be measured yet."
+    else:
+        history_line = "No resume checks yet."
+    prompt = f"""You are a career coach.
+Write a short progress report for this candidate.
 
 CANDIDATE CONTEXT:
-- Target Role: {candidate_role}
-- Current Career Health: {_health_text(health_score)}
-- Newly Unlocked Opportunity Types: {', '.join(unlocked_roles) if unlocked_roles else 'None specifically tracked yet'}
+- Target role: {candidate_role}
+- Career health: {_health_text(health_score)}
+- {history_line}
 
 INSTRUCTIONS:
-1. Write a 3-4 sentence professional summary of their momentum.
-2. Highlight 3 bullet points of "Key Improvements" or "Unlocks".
-3. Provide a 1-sentence "Next Strategic Focus".
-4. Tone must be recruiter-grade, strategic, avoiding generic motivational fluff.
+1. 'summary': 2-3 sentences on where they stand, using only the facts above.
+2. 'highlights': up to 3 short points. Only state a change if the scores above show it. Do not claim
+   new opportunities, unlocked roles, or improvements that the data does not show.
+3. 'next_focus': one sentence on the single most useful thing to do next.
+4. Be plain and specific; no motivational filler.
 
-Return ONLY valid JSON in the exact format below, with no markdown formatting or backticks:
+Return ONLY valid JSON, with no markdown formatting or backticks:
 {{
-  "summary": "Your profile alignment for ML Engineering has strengthened this week, unlocking enterprise-tier analytics opportunities. Market readiness is growing.",
-  "highlights": [
-    "ATS readability improved by restructuring technical skills.",
-    "Unlocked Mid-Level Data Analyst opportunities.",
-    "Python integration experience recognized as a core strength."
-  ],
-  "next_focus": "Focus on deploying a containerized API to resolve the biggest deployment blocker."
+  "summary": "Your latest resume scores 73 for ATS, up from 63 on your first check. The skills section is now the strongest part.",
+  "highlights": ["ATS score rose from 63 to 73 across two checks."],
+  "next_focus": "Add numbers to your experience bullets, then check again."
 }}
 """
     return prompt
 
 def build_twin_prompt(candidate_role: str, candidate_skills: list, target_role: str) -> str:
-    prompt = f"""You are an elite AI Career Pathing Engine.
-Based on the candidate's current profile, predict the career trajectory by analyzing similar 'twins' in the industry.
+    """Ask for a suggested path to the next role. No statistics: the model has no
+    data about real people, so counts, percentages and salaries would be invented."""
+    target = target_role if target_role else "Senior " + candidate_role
+    prompt = f"""You are a career coach.
+Suggest how this candidate could move from their current role to the target role.
 
 CANDIDATE CONTEXT:
-- Current Base Role: {candidate_role}
-- Target Next Role: {target_role if target_role else 'Senior ' + candidate_role}
-- Core Skills: {', '.join(candidate_skills)[:200] if candidate_skills else 'General'}
+- Current role: {candidate_role}
+- Target role: {target}
+- Skills found in their resume: {', '.join(candidate_skills)[:200] if candidate_skills else 'not known'}
 
 INSTRUCTIONS:
-1. Come up with a realistic 'twinsCount' (e.g. 500-1500).
-2. Suggest the top 3 'topSkillsAcquired' that helped these twins transition to the target role.
-3. Suggest a realistic 'averageSalaryIncrease' (e.g., "$25,000" or "20%").
-4. Provide exactly 2 'insights' (1-2 sentences each) about what these twins did to succeed (e.g., certifications, interview prep, specific projects).
+1. 'skills': the 3 skills most worth adding for the target role that are not already listed above.
+2. 'steps': exactly 2 concrete steps (one sentence each), such as a project to build or a topic to prepare for interviews.
+3. Do NOT include numbers of people, percentages, salaries, response rates or any other statistic,
+   and do not claim what other people did. You have no such data.
 
-Return ONLY valid JSON in the exact format below, with no markdown formatting or backticks:
+Return ONLY valid JSON, with no markdown formatting or backticks:
 {{
-  "twinsCount": 784,
-  "baseRole": "{candidate_role}",
-  "targetRole": "{target_role if target_role else 'Senior ' + candidate_role}",
-  "topSkillsAcquired": ["Next.js", "System Design", "GraphQL"],
-  "averageSalaryIncrease": "$28,500",
-  "insights": [
-    "82% of your twins completed a System Design mock interview before receiving an offer.",
-    "Twins who added 'Next.js' to their skills section saw a 45% higher recruiter response rate."
+  "skills": ["System Design", "Kubernetes", "GraphQL"],
+  "steps": [
+    "Build and deploy a small service end to end, then write up the design decisions.",
+    "Practise explaining one past project's trade-offs in under two minutes."
   ]
 }}
 """
