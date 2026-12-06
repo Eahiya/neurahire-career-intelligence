@@ -77,11 +77,14 @@ async def get_career_health(
     40% ATS, 30% Profile Completeness, 30% Skill Market Relevance (approximated)
     """
     user_id = current_user.id
-    
-    # 1. ATS Score
+
+    # 1. ATS Score. Without a checked resume there is nothing to score: say so
+    # instead of inventing a baseline.
     latest_analysis = db.query(AnalysisHistory).filter(AnalysisHistory.user_id == user_id).order_by(AnalysisHistory.created_at.desc()).first()
-    ats_score = latest_analysis.ats_score if latest_analysis and latest_analysis.ats_score else 50
-    
+    if latest_analysis is None or latest_analysis.ats_score is None:
+        return {"health_score": None, "breakdown": None, "needs_analysis": True}
+    ats_score = latest_analysis.ats_score
+
     # 2. Profile Completeness
     profile = db.query(CandidateProfile).filter(CandidateProfile.user_id == user_id).first()
     completeness = 0
@@ -90,8 +93,6 @@ async def get_career_health(
         if profile.career_interests: completeness += 30
         if profile.target_roles: completeness += 25
         if profile.skills_summary: completeness += 25
-    else:
-        completeness = 40 # Default baseline
         
     # 3. Market Skill Relevancy (Approximation using metadata insights)
     market_score = 60
@@ -107,6 +108,7 @@ async def get_career_health(
     
     return {
         "health_score": min(composite, 100),
+        "needs_analysis": False,
         "breakdown": {
             "ats": ats_score,
             "completeness": completeness,

@@ -120,7 +120,7 @@ export default function Dashboard() {
   );
 
   return (
-    <div className="nh2-dashboard">
+    <div className="db-page nh2-dashboard">
       <SEO title="Dashboard" noindex={true} />
       {/* Background */}
       <div className="db-bg" aria-hidden>

@@ -138,6 +138,7 @@
 }
 
 @media (max-width:640px) {
+  .db-table { min-width: 0; }
   .db-table__head, .db-table__row { grid-template-columns:1fr 80px 80px; }
   .db-table__head span:last-child, .db-table__row .db-table__date { display:none; }
   .db-page { padding-top: 5rem; padding-bottom: 3rem; }

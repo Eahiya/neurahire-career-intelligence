@@ -1,6 +1,10 @@
 # backend/app/services/career_progression.py
 
-def build_career_missions_prompt(candidate_skills: list, candidate_role: str, health_score: int, recent_weaknesses: list) -> str:
+def _health_text(health_score) -> str:
+    return f"{health_score}/100" if health_score is not None else "not measured yet (no resume checked)"
+
+
+def build_career_missions_prompt(candidate_skills: list, candidate_role: str, health_score: int | None, recent_weaknesses: list) -> str:
     """
     Constructs a prompt to generate 3 highly targeted career missions.
     Missions must be actionable, professional, and not generic.
@@ -12,7 +16,7 @@ Generate 3 highly personalized, actionable "Career Missions" for this candidate 
 CANDIDATE:
 - Target Role: {candidate_role}
 - Skills: {', '.join(candidate_skills) if candidate_skills else 'None explicitly parsed'}
-- Career Health Score: {health_score}/100
+- Career Health Score: {_health_text(health_score)}
 - Recent Weaknesses Identified: {', '.join(recent_weaknesses) if recent_weaknesses else 'None'}
 
 INSTRUCTIONS:
@@ -35,7 +39,7 @@ Return ONLY valid JSON in the exact format below, with no markdown formatting or
 """
     return prompt
 
-def build_weekly_report_prompt(candidate_role: str, health_score: int, unlocked_roles: list) -> str:
+def build_weekly_report_prompt(candidate_role: str, health_score: int | None, unlocked_roles: list) -> str:
     """
     Constructs a prompt for a concise weekly career progression report.
     """
@@ -44,7 +48,7 @@ Generate a professional, concise weekly career progression report for the candid
 
 CANDIDATE CONTEXT:
 - Target Role: {candidate_role}
-- Current Career Health: {health_score}/100
+- Current Career Health: {_health_text(health_score)}
 - Newly Unlocked Opportunity Types: {', '.join(unlocked_roles) if unlocked_roles else 'None specifically tracked yet'}
 
 INSTRUCTIONS:
