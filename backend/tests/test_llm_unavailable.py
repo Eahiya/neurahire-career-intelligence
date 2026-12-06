@@ -19,13 +19,30 @@ def providers_down(monkeypatch):
     monkeypatch.setattr(llm_gateway, "providers", [_DeadProvider()])
 
 
-def test_gateway_still_returns_canned_text_by_default(providers_down):
-    assert asyncio.run(llm_gateway.generate("hello"))
-
-
-def test_gateway_raises_when_mock_is_refused(providers_down):
+def test_gateway_raises_by_default(providers_down):
     with pytest.raises(LLMUnavailableError):
-        asyncio.run(llm_gateway.generate("hello", allow_mock=False))
+        asyncio.run(llm_gateway.generate("hello"))
+
+
+def test_stream_raises_by_default(providers_down):
+    async def consume():
+        return [c async for c in llm_gateway.generate_stream("hello")]
+
+    with pytest.raises(LLMUnavailableError):
+        asyncio.run(consume())
+
+
+def test_canned_text_only_when_allowed(providers_down):
+    assert asyncio.run(llm_gateway.generate("hello", allow_mock=True))
+
+
+def test_dsa_code_review_does_not_show_canned_text(providers_down):
+    # Its prompt contains "summary", which used to return the resume-coach mock.
+    from app.services.dsa_intelligence_service import generate_inline_code_review
+
+    with pytest.raises(LLMUnavailableError):
+        asyncio.run(generate_inline_code_review(code="print(1)", language="python",
+                                                problem_title="t", problem_description="d"))
 
 
 def test_scoring_falls_back_to_heuristics_not_a_zero(providers_down):

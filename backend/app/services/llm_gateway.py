@@ -73,7 +73,10 @@ class AsyncLRUCache:
             self.cache.popitem(last=False)
 
 class LLMUnavailableError(RuntimeError):
-    """No real LLM provider answered."""
+    """No real LLM provider answered. The message is safe to show to users."""
+
+    def __init__(self, message: str = "AI is temporarily unavailable. Please try again in a moment."):
+        super().__init__(message)
 
 
 class LLMGateway:
@@ -92,6 +95,10 @@ class LLMGateway:
         elif provider_name == "gemini":
             self.providers.append(GeminiProvider(api_key=settings.GEMINI_API_KEY, default_model=settings.GEMINI_MODEL))
             self.providers.append(OpenRouterProvider(api_key=settings.OPENROUTER_API_KEY, default_model=settings.OPENROUTER_MODEL))
+        elif provider_name == "mock":
+            # Explicit offline mode for local development and demos: the canned
+            # replies are the chosen provider, not a silent substitute.
+            self.providers.append(MockProvider())
         elif provider_name == "nvidia":
             self.providers.append(NvidiaProvider(api_key=settings.NVIDIA_API_KEY, default_model=settings.NVIDIA_MODEL))
             self.providers.append(OpenRouterProvider(api_key=settings.OPENROUTER_API_KEY, default_model=settings.OPENROUTER_MODEL))
@@ -133,14 +140,14 @@ class LLMGateway:
         temperature: float = 0.7,
         model: Optional[str] = None,
         use_cache: bool = False,
-        allow_mock: bool = True,
+        allow_mock: bool = False,
     ) -> str:
         """Centralized synchronous text generation routing with fallback and sanitization.
 
-        When every provider fails, the canned MockProvider text is returned so
-        conversational features keep working. Callers that parse the reply as
-        real output (scores, structured advice) pass ``allow_mock=False`` to get
-        an exception instead and run their own fallback.
+        When every provider fails this raises LLMUnavailableError, so callers
+        show an honest "unavailable" state or run their own fallback. Only
+        callers whose canned MockProvider reply is acceptable to show (the
+        interview chat, which labels it as offline) pass ``allow_mock=True``.
         """
         request_id = str(uuid.uuid4())
         prompt = sanitize_input(prompt)
@@ -195,7 +202,7 @@ class LLMGateway:
         if not provider_succeeded:
             logger.warning(f"LLM REQ [{request_id}] - All external providers failed or circuit breakers open.")
             if not allow_mock:
-                raise LLMUnavailableError("All LLM providers failed")
+                raise LLMUnavailableError()
 
         # Local Fallback
         latency = time.time() - start_time
@@ -212,9 +219,12 @@ class LLMGateway:
         prompt: str,
         system_instruction: Optional[str] = None,
         temperature: float = 0.7,
-        model: Optional[str] = None
+        model: Optional[str] = None,
+        allow_mock: bool = False,
     ) -> AsyncGenerator[str, None]:
-        """Centralized streaming text generation routing with fallback protection."""
+        """Centralized streaming text generation routing with fallback protection.
+        Like ``generate``, raises LLMUnavailableError when no provider answers
+        unless ``allow_mock`` is set."""
         request_id = str(uuid.uuid4())
         prompt = sanitize_input(prompt)
         system_instruction = sanitize_input(system_instruction) if system_instruction else None
@@ -298,6 +308,8 @@ class LLMGateway:
                 
         if not provider_succeeded:
             logger.warning(f"LLM STREAM REQ [{request_id}] - All external providers failed or circuit breakers open.")
+            if not allow_mock:
+                raise LLMUnavailableError()
 
         # Local Fallback
         logger.warning(f"LLM STREAM FALLBACK [{request_id}] - Using MockProvider.")

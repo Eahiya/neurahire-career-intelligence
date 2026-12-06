@@ -328,7 +328,6 @@ Return only the JSON object as specified."""
             prompt=user_prompt,
             system_instruction=system,
             temperature=0.6,
-            allow_mock=False,
         )
 
         parsed = _safe_parse_llm_json(raw)

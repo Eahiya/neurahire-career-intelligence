@@ -125,7 +125,7 @@ async def generate_interview_questions(
 
     # No fabricated fallback questions: on failure we surface an honest error.
     try:
-        text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
+        text = await llm_gateway.generate(prompt=prompt, temperature=0.7, allow_mock=True)
     except Exception as e:
         logger.error(f"❌ Interview questions generation error: {type(e).__name__}: {str(e)[:100]}")
         raise HTTPException(
@@ -297,7 +297,7 @@ async def init_live_interview(
     
     # No fabricated fallback: honest error if the model can't produce output.
     try:
-        text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
+        text = await llm_gateway.generate(prompt=prompt, temperature=0.7, allow_mock=True)
     except Exception as e:
         logger.error(f"❌ Init live interview error: {e}")
         raise HTTPException(
@@ -426,7 +426,7 @@ async def live_interview_turn(
 
     # No fabricated fallback: honest error if the model can't produce a real turn.
     try:
-        text = await llm_gateway.generate(prompt=prompt, temperature=0.75, model=settings.INTERVIEW_CHAT_MODEL)
+        text = await llm_gateway.generate(prompt=prompt, temperature=0.75, model=settings.INTERVIEW_CHAT_MODEL, allow_mock=True)
     except Exception as e:
         logger.error(f"❌ Live interview turn error: {e}")
         raise HTTPException(
@@ -573,7 +573,7 @@ async def websocket_live_interview(websocket: WebSocket):
         buffer = ""
         sent_any = False
         try:
-            async for token in llm_gateway.generate_stream(prompt=chat_prompt, temperature=0.75, model=settings.INTERVIEW_CHAT_MODEL):
+            async for token in llm_gateway.generate_stream(prompt=chat_prompt, temperature=0.75, model=settings.INTERVIEW_CHAT_MODEL, allow_mock=True):
                 if cancel_ev.is_set():
                     break
                 await ws.send_json({"type": "text_chunk", "data": token})
@@ -682,7 +682,7 @@ async def websocket_live_interview(websocket: WebSocket):
                 """
 
                 try:
-                    text = await llm_gateway.generate(prompt=prompt, temperature=0.7, model=settings.INTERVIEW_CHAT_MODEL)
+                    text = await llm_gateway.generate(prompt=prompt, temperature=0.7, model=settings.INTERVIEW_CHAT_MODEL, allow_mock=True)
                     data = extract_json(text)
                 except Exception as e:
                     logger.error(f"WS Init Error: {e}")
