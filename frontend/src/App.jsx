@@ -24,7 +24,6 @@ import {
 // === COMPONENTS ===
 import Navbar from "./components/Navbar";
 import HeroSection from "./components/HeroSection";
-import CompanyLogos from "./components/CompanyLogos";
 import HowItWorks from "./components/HowItWorks";
 import UploadForm from "./components/UploadForm";
 import FAQSection from "./components/FAQSection";
@@ -406,23 +405,9 @@ function AnimatedRoutes({
                           {/* === ACT 1: HERO — The Vision Hook === */}
                           <section id="hero">
                             <HeroSection />
-                            <CompanyLogos />
                           </section>
 
-                          {/* === ACT 2: TRUST — Immediate Credibility === */}
-                          <TrustSection />
-
-                          {/* === ACT 3: PROBLEM — Why Tools Fail === */}
-                          <ProblemNarrative />
-
-                          {/* === ACT 4: RESUME STUDIO SHOWCASE === */}
-                          <StudioShowcase />
-
-                          {/* === ACT 6: ANALYZER — Direct Access Tool === */}
-                          <section id="how-it-works" style={{ borderTop: "none" }}>
-                            <HowItWorks />
-                          </section>
-
+                          {/* === The analyzer comes straight after the hero: it is the product === */}
                           <section id="analyzer" className="analyzer-section">
                             <Motion.div
                               initial={{ opacity: 0, scale: 0.97 }}
@@ -455,6 +440,20 @@ function AnimatedRoutes({
                               </Motion.div>
                             )}
                           </section>
+
+                          {/* === ACT 2: TRUST — Immediate Credibility === */}
+                          <TrustSection />
+
+                          {/* === ACT 3: PROBLEM — Why Tools Fail === */}
+                          <ProblemNarrative />
+
+                          {/* === ACT 4: RESUME STUDIO SHOWCASE === */}
+                          <StudioShowcase />
+
+                          <section id="how-it-works" style={{ borderTop: "none" }}>
+                            <HowItWorks />
+                          </section>
+
 
                           {/* === ACT 7: CONVERSION === */}
                           {/* <ConversionSection /> */ }
