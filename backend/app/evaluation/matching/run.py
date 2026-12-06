@@ -66,6 +66,7 @@ def _llm(resume, job, *, rpm=8, cache_path="llm_scores.json"):
     global _LLM_CACHE
     if _LLM_CACHE is None:
         _LLM_CACHE = json.load(open(cache_path)) if os.path.exists(cache_path) else {}
+        _LLM_CACHE = {k: v for k, v in _LLM_CACHE.items() if v is not None}
     key = hashlib.sha256(f"{resume}\x00{job}".encode()).hexdigest()
     if key in _LLM_CACHE:
         return _LLM_CACHE[key]
@@ -78,9 +79,10 @@ def _llm(resume, job, *, rpm=8, cache_path="llm_scores.json"):
         except Exception as e:  # rate limits and bad JSON: back off and retry
             print(f"  llm call failed (attempt {attempt + 1}): {str(e)[:120]}")
             time.sleep(15 * (attempt + 1))
-    _LLM_CACHE[key] = score
-    with open(cache_path, "w") as f:
-        json.dump(_LLM_CACHE, f)
+    if score is not None:  # a failure is not cached, so a resumed run retries it
+        _LLM_CACHE[key] = score
+        with open(cache_path, "w") as f:
+            json.dump(_LLM_CACHE, f)
     return score
 
 
@@ -92,14 +94,14 @@ SCORERS = {
 }
 
 
-def evaluate(scorer_name, raw=False):
+def evaluate(scorer_name, raw=False, jobs=None):
     """Score the full matrix. Resumes go through PDF extraction first, as an
     upload would, unless ``raw`` is set."""
     from app.evaluation.matching.as_pdf import extract_via_pdf
 
     fn = SCORERS[scorer_name][1]
     rows = []
-    pairs = list(all_pairs())
+    pairs = [p for p in all_pairs() if jobs is None or p[1] in jobs]
     for i, (resume_id, job_id, grade) in enumerate(pairs, 1):
         text = RESUMES[resume_id][2]
         score = fn(text if raw else extract_via_pdf(text), JOBS[job_id])
@@ -118,15 +120,19 @@ def main():
     ap.add_argument("--json", help="write the full results here")
     ap.add_argument("--inversions", type=int, default=5)
     ap.add_argument("--raw", action="store_true", help="score resume text directly, skipping PDF extraction")
+    ap.add_argument("--jobs", help="comma-separated job ids to limit the run to (every resume is still scored against each)")
     args = ap.parse_args()
+    jobs = set(args.jobs.split(",")) if args.jobs else None
+    if jobs and not jobs <= set(JOBS):
+        ap.error(f"unknown job ids: {sorted(jobs - set(JOBS))}; known: {sorted(JOBS)}")
     logging.disable(logging.CRITICAL)
 
     report = {}
     for name in args.scorers.split(","):
         t0 = time.perf_counter()
-        rows = evaluate(name, raw=args.raw)
+        rows = evaluate(name, raw=args.raw, jobs=jobs)
         summary = summarize(rows)
-        summary["pairs_skipped"] = sum(1 for _ in all_pairs()) - len(rows)
+        summary["pairs_skipped"] = sum(1 for p in all_pairs() if jobs is None or p[1] in jobs) - len(rows)
         summary["seconds"] = round(time.perf_counter() - t0, 1)
         report[name] = {"summary": summary, "rows": rows}
         print(f"\n{name}: {SCORERS[name][0]}")

@@ -8,7 +8,7 @@ from typing import AsyncGenerator, Optional
 from app.providers.base_provider import BaseLLMProvider
 
 class GeminiProvider(BaseLLMProvider):
-    def __init__(self, api_key: Optional[str] = None, default_model: str = "gemini-2.0-flash"):
+    def __init__(self, api_key: Optional[str] = None, default_model: str = "gemini-3.5-flash"):
         self.api_key = api_key or os.getenv("GEMINI_API_KEY")
         self.default_model = default_model
         self._initialized = False
