@@ -9,7 +9,13 @@ Code: `backend/app/evaluation/matching/`. CI gate: `backend/tests/test_matching_
 cd backend
 ENVIRONMENT=development DATABASE_URL=sqlite:///./eval.db python -m app.evaluation.matching.run
 python -m app.evaluation.matching.run --scorers pipeline,tfidf,embedding --json results.json
+python -m app.evaluation.matching.run --scorers llm   # needs an LLM key (e.g. GEMINI_API_KEY + LLM_PROVIDER=gemini)
 ```
+
+The `llm` scorer calls the production LLM scorer directly, paced for free-tier
+rate limits (about 45 minutes for 312 pairs), and caches replies in
+`llm_scores.json` so an interrupted run resumes. Failed calls are left out and
+counted as `pairs_skipped`, never replaced by heuristic scores.
 
 ## Method
 

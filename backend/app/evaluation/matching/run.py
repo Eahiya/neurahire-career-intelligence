@@ -2,6 +2,7 @@
 
     python -m app.evaluation.matching.run                     # default scorers
     python -m app.evaluation.matching.run --scorers pipeline,embedding --json out.json
+    python -m app.evaluation.matching.run --scorers llm      # needs an LLM key; ~45 min at 8 requests/minute
 """
 
 import argparse
@@ -48,10 +49,46 @@ def _embedding(resume, job):
     return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b))) * 100
 
 
+_LLM_CACHE = None
+
+
+def _llm(resume, job, *, rpm=8, cache_path="llm_scores.json"):
+    """The production LLM scorer (`analyze_resume_with_llm`), called directly so a
+    failure is recorded as missing instead of silently becoming a heuristic score.
+    Needs a working LLM key. Replies are cached in ``cache_path`` so an interrupted
+    run resumes; delete it to measure again. Requests are paced to ``rpm``."""
+    import asyncio
+    import hashlib
+    import os
+
+    from app.services.llm_scoring_engine import analyze_resume_with_llm
+
+    global _LLM_CACHE
+    if _LLM_CACHE is None:
+        _LLM_CACHE = json.load(open(cache_path)) if os.path.exists(cache_path) else {}
+    key = hashlib.sha256(f"{resume}\x00{job}".encode()).hexdigest()
+    if key in _LLM_CACHE:
+        return _LLM_CACHE[key]
+    score = None
+    for attempt in range(4):
+        time.sleep(60 / rpm)
+        try:
+            score = float(asyncio.run(analyze_resume_with_llm(resume, job))["final_score"])
+            break
+        except Exception as e:  # rate limits and bad JSON: back off and retry
+            print(f"  llm call failed (attempt {attempt + 1}): {str(e)[:120]}")
+            time.sleep(15 * (attempt + 1))
+    _LLM_CACHE[key] = score
+    with open(cache_path, "w") as f:
+        json.dump(_LLM_CACHE, f)
+    return score
+
+
 SCORERS = {
     "pipeline": ("Heuristic pipeline final_score (shown to users when no LLM is configured)", _pipeline),
     "tfidf": ("Plain TF-IDF cosine (reference baseline)", _tfidf),
     "embedding": ("Sentence-embedding cosine, all-MiniLM-L6-v2 (optional; needs fastembed)", _embedding),
+    "llm": ("Production LLM scorer final_score (needs a working LLM key; slow, paced)", _llm),
 }
 
 
@@ -62,9 +99,16 @@ def evaluate(scorer_name, raw=False):
 
     fn = SCORERS[scorer_name][1]
     rows = []
-    for resume_id, job_id, grade in all_pairs():
+    pairs = list(all_pairs())
+    for i, (resume_id, job_id, grade) in enumerate(pairs, 1):
         text = RESUMES[resume_id][2]
-        rows.append((resume_id, job_id, grade, fn(text if raw else extract_via_pdf(text), JOBS[job_id])))
+        score = fn(text if raw else extract_via_pdf(text), JOBS[job_id])
+        if score is None:  # the scorer could not answer; leave the pair out
+            print(f"  skipped {resume_id} x {job_id}")
+            continue
+        rows.append((resume_id, job_id, grade, score))
+        if scorer_name == "llm" and i % 25 == 0:
+            print(f"  {i}/{len(pairs)}")
     return rows
 
 
@@ -82,6 +126,7 @@ def main():
         t0 = time.perf_counter()
         rows = evaluate(name, raw=args.raw)
         summary = summarize(rows)
+        summary["pairs_skipped"] = sum(1 for _ in all_pairs()) - len(rows)
         summary["seconds"] = round(time.perf_counter() - t0, 1)
         report[name] = {"summary": summary, "rows": rows}
         print(f"\n{name}: {SCORERS[name][0]}")

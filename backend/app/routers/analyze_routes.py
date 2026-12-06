@@ -179,7 +179,8 @@ async def analyze_v2(
         try:
             ai_feedback = await llm_gateway.generate(
                 prompt=f"Give 3 concise resume improvement tips:\n{resume_text[:3000]}",
-                temperature=0.7
+                temperature=0.7,
+                allow_mock=False,
             )
         except Exception:
             ai_feedback = "AI feedback unavailable."

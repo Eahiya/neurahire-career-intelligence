@@ -72,6 +72,10 @@ class AsyncLRUCache:
         if len(self.cache) > self.capacity:
             self.cache.popitem(last=False)
 
+class LLMUnavailableError(RuntimeError):
+    """No real LLM provider answered."""
+
+
 class LLMGateway:
     def __init__(self):
         self.circuit_breaker = CircuitBreaker()
@@ -128,9 +132,16 @@ class LLMGateway:
         system_instruction: Optional[str] = None,
         temperature: float = 0.7,
         model: Optional[str] = None,
-        use_cache: bool = False
+        use_cache: bool = False,
+        allow_mock: bool = True,
     ) -> str:
-        """Centralized synchronous text generation routing with fallback and sanitization."""
+        """Centralized synchronous text generation routing with fallback and sanitization.
+
+        When every provider fails, the canned MockProvider text is returned so
+        conversational features keep working. Callers that parse the reply as
+        real output (scores, structured advice) pass ``allow_mock=False`` to get
+        an exception instead and run their own fallback.
+        """
         request_id = str(uuid.uuid4())
         prompt = sanitize_input(prompt)
         system_instruction = sanitize_input(system_instruction) if system_instruction else None
@@ -183,6 +194,8 @@ class LLMGateway:
                 
         if not provider_succeeded:
             logger.warning(f"LLM REQ [{request_id}] - All external providers failed or circuit breakers open.")
+            if not allow_mock:
+                raise LLMUnavailableError("All LLM providers failed")
 
         # Local Fallback
         latency = time.time() - start_time
