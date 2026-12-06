@@ -62,6 +62,34 @@ Two other embedding models (bge-small-en-v1.5, bge-base-en-v1.5) and a
 requirement-by-requirement matching variant scored in the same range
 (0.91–0.95).
 
+### The LLM scoring path (gemini-3.5-flash-lite, 4 of 12 jobs)
+
+When an LLM key is configured, users see the model's scores, not the heuristic
+pipeline's. Measured on the backend, data analyst, registered nurse and digital
+marketing jobs (26 resumes each, 104 pairs; a free-tier key could not cover all
+312 pairs in a day):
+
+| Scorer (same 104 pairs) | Pairwise | Top-1 | AUC | Mean score by grade (0 / 1 / 2 / 3) | Unrelated pairs scored 60+ |
+|---|---|---|---|---|---|
+| **LLM** (`analyze_resume_with_llm`) | 0.905 | 1.00 | 0.952 | 44 / 63 / 62 / 92 | 7 of 83 |
+| Heuristic pipeline | 0.944 | 1.00 | 0.977 | 17 / 29 / 32 / 60 | 0 of 83 |
+| Plain TF-IDF cosine | 0.940 | 1.00 | 0.991 | 2 / 9 / 12 / 40 | 0 of 83 |
+
+LLM − pipeline pairwise accuracy: −0.039 (95% interval −0.098 to +0.018,
+bootstrap over resumes), so on this sample the model **ranks** about as well as
+the pipeline. Its **scale** is the problem:
+
+- Unrelated resumes average 44 and sometimes score in the 60s (a junior backend
+  developer got 67 for the marketing job; ML engineers got 58–64 for the
+  backend job, above a sysadmin whose skills transfer).
+- Adjacent (grade 1) and partial (grade 2) fits average the same (63 vs 62), so
+  the score doesn't separate "could move into this" from "partly qualified".
+- A strong fit averages 92, so most of the range sits above 60.
+
+A user reading "64" from the LLM and "64" from the pipeline is told different
+things. Until the model's scores are calibrated (or shown as bands rather than
+numbers), the heuristic pipeline's numbers are the more trustworthy of the two.
+
 ## What this showed
 
 1. **The pipeline puts the strong candidate first for every job,** but it orders
@@ -100,7 +128,7 @@ requirement-by-requirement matching variant scored in the same range
 - Don't tune weights until the numbers go up: with 26 resumes that just fits the
   scorer to these examples. Add resumes (ideally real, anonymised ones with
   independent grades) before tuning.
-- **The LLM scoring path is not covered.** When an LLM key is configured,
-  `async_resume_scoring_pipeline` asks the model for the scores and only falls
-  back to the heuristic pipeline on failure. Measure that path the same way
-  before relying on it.
+- **The LLM path is measured on 4 of the 12 jobs only**, with one model
+  (gemini-3.5-flash-lite) and one run; model replies vary between runs. Re-run
+  with `--scorers llm` on all jobs (over two days on a free key) before
+  drawing firmer conclusions.
