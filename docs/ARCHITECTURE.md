@@ -30,9 +30,11 @@ FastAPI (backend/app/main.py)
   is unavailable or fails, the deterministic heuristic pipeline
   (`resume_scoring_pipeline`, built on `services/similarity.py`) produces them.
   The heuristic path is measured by the matching evaluation (`docs/EVALUATION.md`)
-  and gated in CI. The LLM path is not measured yet. The Role Optimizer is a
-  role guide: it sees only the role title, never the resume, so it shows no fit
-  score.
+  and gated in CI. The LLM path is not measured yet. The Role Optimizer tailors
+  its guide to the user's resume: the stored resume text for signed-in users,
+  otherwise the skills the client's analysis found. Which keywords the resume
+  already has is checked in code, not taken from the model. It gives advice,
+  not a fit score.
   LLMs also write feedback, rewrite bullets, tailor resumes and run the
   interview.
 - **Schema changes only through Alembic.** `start.sh` runs `alembic upgrade head`

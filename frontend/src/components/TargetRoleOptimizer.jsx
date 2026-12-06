@@ -8,6 +8,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { optimizeForRole } from "../utils/apiClient";
+import { profileFromAnalysis } from "../utils/roleProfile";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Check } from "lucide-react";
@@ -22,9 +23,9 @@ const PLACEHOLDERS = [
 ];
 
 // Progress copy for the single AI request behind the guide. It describes what
-// the guide contains; nothing here is measured against the user's resume.
+// the guide contains; the stages are not timed against real work.
 const LOADING_STAGES = [
-  { id: "role",      label: "Reading the target role",       delay: 0,    desc: "Working out what the role involves" },
+  { id: "role",      label: "Reading the target role",       delay: 0,    desc: "Comparing the role with your resume" },
   { id: "recruiter", label: "Recruiter expectations",        delay: 900,  desc: "What hiring managers screen for" },
   { id: "changes",   label: "Resume improvements",           delay: 1800, desc: "Drafting specific changes to make" },
   { id: "ats",       label: "ATS keywords",                  delay: 2700, desc: "Terms applicant-tracking systems look for" },
@@ -99,7 +100,7 @@ export default function TargetRoleOptimizer({ data }) {
     startLoading();
 
     try {
-      const res = await optimizeForRole(targetRole.trim());
+      const res = await optimizeForRole(targetRole.trim(), profileFromAnalysis(data));
       clearTimers();
       setStagesDone(LOADING_STAGES.map(s => s.id));
       setActiveStage(null);
@@ -139,7 +140,7 @@ export default function TargetRoleOptimizer({ data }) {
               AI Role Strategist
             </div>
             <p className="ars-hero-sub">
-              What recruiters look for in a role, and how to tailor your resume for it
+              Pick a role: see what your resume already shows for it, and what to change
             </p>
           </div>
         </div>
@@ -314,19 +315,50 @@ export default function TargetRoleOptimizer({ data }) {
                   >
                     <div className="ars-hero-fit-card">
                       <div className="ars-hero-fit-right">
-                        <div className="ars-fit-match-tag">ROLE GUIDE</div>
+                        <div className="ars-fit-match-tag">{result.personalized ? "YOUR RESUME VS THIS ROLE" : "ROLE GUIDE"}</div>
                         <h3 className="ars-fit-role-title">{result.title || targetRole}</h3>
                         {result.impact && <div className="ars-fit-overlap-label">{result.impact}</div>}
                         <div className="ars-fit-confidence-row">
                           <span className="ars-fit-conf-key">
-                            General guidance for this role. It is not a score of your resume.
+                            {result.based_on === "resume"
+                              ? "Based on the resume you last uploaded. It is advice, not a score."
+                              : result.based_on === "analysis"
+                                ? "Based on the skills found in your resume analysis. It is advice, not a score."
+                                : "General guidance for this role. Upload a resume for advice about yours."}
                           </span>
                         </div>
                       </div>
                     </div>
 
+                    {result.personalized && (
+                      <div className="ars-fit-compare">
+                        {Array.isArray(result.strengths) && result.strengths.length > 0 && (
+                          <div className="ars-fit-compare-col">
+                            <div className="ars-adv-label">Already in your resume</div>
+                            <ul className="ars-fit-list">
+                              {result.strengths.map((s) => <li key={s}>{s}</li>)}
+                            </ul>
+                          </div>
+                        )}
+                        {(result.keywords_present?.length > 0 || result.keywords_missing?.length > 0) && (
+                          <div className="ars-fit-compare-col">
+                            <div className="ars-adv-label">Role keywords</div>
+                            <div className="ars-ats-chips-wrapper">
+                              {(result.keywords_present || []).map((kw) => (
+                                <span key={`p-${kw}`} className="ars-ats-kw-chip ars-kw-present" title="In your resume">✓ {kw}</span>
+                              ))}
+                              {(result.keywords_missing || []).map((kw) => (
+                                <span key={`m-${kw}`} className="ars-ats-kw-chip ars-kw-missing" title="Not in your resume">+ {kw}</span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     <div className="ars-badges-row">
                       <span className="ars-small-badge">{result.ai_fallback ? "Built-in guide" : "AI generated"}</span>
+                      {result.personalized && <span className="ars-small-badge">Tailored to your resume</span>}
                     </div>
 
                     <div className="ars-step-footer">
@@ -537,7 +569,7 @@ export default function TargetRoleOptimizer({ data }) {
 
                       {/* ATS opportunities */}
                       <div className="ars-adv-section">
-                        <div className="ars-adv-label">Keywords to include</div>
+                        <div className="ars-adv-label">{result.personalized ? "All keywords for this role" : "Keywords to include"}</div>
                         {result.keywords && result.keywords.length > 0 && (
                           <div className="ars-ats-chips-wrapper">
                             {result.keywords.slice(0, 12).map((kw, idx) => {

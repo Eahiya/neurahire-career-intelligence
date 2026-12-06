@@ -766,6 +766,36 @@
   padding: 3px 8px;
   border-radius: 6px;
 }
+.ars-kw-present {
+  background: rgb(var(--emerald-500-rgb) / 0.08);
+  border: 1px solid rgb(var(--emerald-500-rgb) / 0.2);
+  color: var(--emerald-300);
+}
+.ars-kw-missing {
+  background: rgb(var(--amber-500-rgb) / 0.08);
+  border: 1px solid rgb(var(--amber-500-rgb) / 0.2);
+  color: var(--amber-300);
+}
+.ars-fit-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  max-width: 650px;
+  margin: 14px auto 0;
+  text-align: left;
+}
+.ars-fit-compare-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ars-fit-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--text-2);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
 .ars-ats-kw-chip-more {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.06);

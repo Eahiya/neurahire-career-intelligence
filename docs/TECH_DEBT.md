@@ -17,8 +17,10 @@ See `docs/EVALUATION.md` for measurements.
   Local embeddings were evaluated and did not beat TF-IDF on ranking.
 - Market demand data (`market_intelligence_service.py`) is a hand-maintained
   snapshot, labelled as such in the UI.
-- The Role Optimizer only sees the role title. Sending the resume would let it
-  give a real, personal fit.
+- The Role Optimizer reads a signed-in user's latest stored resume. It only
+  appears right after an upload, so that is the resume on screen, except when
+  two tabs upload different resumes. Its LLM advice is not measured by the
+  evaluation set.
 
 ## Code structure
 - Very large files: `frontend/src/global.css` (~5.5k lines), `studio-v3.css`

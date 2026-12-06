@@ -789,7 +789,9 @@ export async function deleteProfilePicture() {
 // -----------------------------------------
 // 🎯 ROLE OPTIMIZER
 // -----------------------------------------
-export async function optimizeForRole(role) {
+// `profile` (optional) is what the resume analysis found: { detected_role,
+// matched_skills, missing_skills }. With it the guide is tailored to the resume.
+export async function optimizeForRole(role, profile = null) {
   if (!role || typeof role !== 'string' || !role.trim()) {
     throw new Error("Role must be a non-empty string");
   }
@@ -800,7 +802,7 @@ export async function optimizeForRole(role) {
       ...getAuthHeaderOptional(),
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ role: role.trim() })
+    body: JSON.stringify(profile ? { role: role.trim(), profile } : { role: role.trim() })
   });
 
   if (!res.ok) {
