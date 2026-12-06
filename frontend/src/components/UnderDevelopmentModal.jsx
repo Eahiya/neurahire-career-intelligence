@@ -7,9 +7,9 @@ export const triggerDevelopmentModal = () => {
 };
 
 const FEATURES = [
-  { icon: Brain,   label: "Intelligent Layout Engine",  sub: "Auto-formats to beat any ATS" },
-  { icon: Zap,     label: "AI Contextual Rewriting",    sub: "Rewrites bullets with impact" },
-  { icon: Target,  label: "ATS Precision Scoring",      sub: "Score 90+ on every job scan"  },
+  { icon: Brain,   label: "ATS-friendly layouts",       sub: "Clean templates applicant systems can read" },
+  { icon: Zap,     label: "AI bullet rewriting",        sub: "Suggestions you approve, never invented facts" },
+  { icon: Target,  label: "Live job matching",          sub: "See your score against a job as you edit" },
 ];
 
 const UnderDevelopmentModal = () => {
@@ -82,14 +82,14 @@ const UnderDevelopmentModal = () => {
 
             {/* Heading */}
             <h3 className="ud-title">
-              We're Crafting<br />Something Special
+              Resume Studio<br />is being rebuilt
             </h3>
 
             {/* Shimmer divider */}
             <div className="ud-divider" />
 
             <p className="ud-desc">
-              <strong>Resume Studio V3</strong> is undergoing a massive upgrade. Our team is building a revolutionary experience that will change how you create resumes forever.
+              It isn&apos;t available yet. Until it is, you can check your resume, tailor it to a role with the Role Optimizer, and practise interviews.
             </p>
 
             {/* Features list */}

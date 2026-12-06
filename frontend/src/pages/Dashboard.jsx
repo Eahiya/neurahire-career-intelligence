@@ -229,9 +229,9 @@ export default function Dashboard() {
         {/* Quick links */}
         <motion.div className="db-quicklinks" {...fade(0.24)}>
           {[
-            { to: "/resume-feedback", label: "AI Feedback", icon: <BarChart2 size={16} />, desc: "Deep-dive profile critique" },
-            { to: "/resume-studio", label: "AI Career Studio", icon: <TrendingUp size={16} />, desc: "Build a smarter career profile" },
-            { to: "/my-reports", label: "My Reports", icon: <FileText size={16} />, desc: "History & downloads" },
+            { to: "/ai-interview", label: "Practice interview", icon: <BarChart2 size={16} />, desc: "Answer real questions, get a report" },
+            { to: "/opportunities", label: "Job matches", icon: <TrendingUp size={16} />, desc: "Live jobs scored against your skills" },
+            { to: "/my-reports", label: "My reports", icon: <FileText size={16} />, desc: "Every analysis, with downloads" },
           ].map(({ to, label, icon, desc }) => (
             <Link key={to} to={to} className="db-quicklink">
               <div className="db-quicklink__icon">{icon}</div>
