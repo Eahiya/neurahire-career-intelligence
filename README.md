@@ -135,9 +135,9 @@ CI (`.github/workflows/ci.yml`) runs all of the above on pushes to `main` and on
 
 ## Deployment
 
-- **Backend:** any host that can run `bash start.sh` from `backend/` with
-  Python 3.11. Configs exist for Render (`backend/render.yaml`), Railway
-  (`railway.json` + `backend/nixpacks.toml`) and Procfile-based hosts.
+- **Backend:** deployed on Render (`backend/render.yaml`). Any host that can
+  run `bash start.sh` from `backend/` with Python 3.11 works; `backend/Procfile`
+  covers Procfile-based hosts.
   Set `ENVIRONMENT=production`, `JWT_SECRET_KEY`, `DATABASE_URL`,
   `ALLOWED_ORIGINS`/`FRONTEND_URL` and the API keys you use.
 - **Frontend:** a static Vite build (`npm run build` → `dist/`) with SPA

@@ -9,7 +9,7 @@ Keys
 
 Client IP behind a proxy
 ------------------------
-On Render/Railway/Vercel the TCP peer is the platform's load balancer, so
+On Render or Vercel the TCP peer is the platform's load balancer, so
 ``request.client.host`` is the same for every visitor and per-IP limits
 would be global. We therefore read ``X-Forwarded-For``.
 
