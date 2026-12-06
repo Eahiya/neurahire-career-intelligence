@@ -92,7 +92,8 @@ export default function OpportunityCard({ opportunity, intelligence, isSaved, on
   const salary = rawSalary > 0 ? `$${Math.round(rawSalary / 1000)}k` : null;
   const location = opportunity.location || "Remote";
   const applyUrl = opportunity.apply_url || opportunity.job_url || "";
-  const scoreColor = intelligence.composedMatchScore > 80 ? "#34d399" : intelligence.composedMatchScore > 65 ? "#fbbf24" : "#f87171";
+  const score = intelligence.composedMatchScore;
+  const scoreColor = score === null ? "#71717a" : score >= 80 ? "#34d399" : score >= 60 ? "#fbbf24" : "#f87171";
 
   return (
     <motion.article
@@ -164,7 +165,7 @@ export default function OpportunityCard({ opportunity, intelligence, isSaved, on
           
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexShrink: 0 }}>
             <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
-              <span style={{ fontSize: "1.1rem", fontWeight: "800", color: scoreColor, lineHeight: 1.1 }}>{intelligence.composedMatchScore}%</span>
+              <span style={{ fontSize: "1.1rem", fontWeight: "800", color: scoreColor, lineHeight: 1.1 }}>{score === null ? "—" : `${score}%`}</span>
               <span style={{ fontSize: "0.62rem", color: "#71717a", textTransform: "uppercase", fontWeight: "600" }}>Match</span>
             </div>
             <button
@@ -197,7 +198,7 @@ export default function OpportunityCard({ opportunity, intelligence, isSaved, on
               {opportunity.type}
             </span>
             <span style={{ fontSize: "0.75rem", background: "rgba(99, 102, 241, 0.1)", border: "1px solid rgba(99, 102, 241, 0.2)", color: "#818cf8", padding: "0.2rem 0.5rem", borderRadius: "6px" }}>
-              Recruiter Interest: {intelligence.recruiterInterest}
+              Skill match: {intelligence.matchLabel}
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>

@@ -1,7 +1,7 @@
 # backend/app/routers/career_intelligence_routes.py
 import json
 import logging
-from typing import List
+from typing import List, Optional
 from fastapi import APIRouter, Depends, Request
 from app.limiter_config import limiter
 from fastapi.responses import StreamingResponse
@@ -37,7 +37,7 @@ class InsightRequest(BaseModel):
 class AskRequest(BaseModel):
     opportunity: OpportunityContext
     question: str
-    match_score: int
+    match_score: Optional[int] = None  # None when the job lists no skills to compare
 
 @router.post("/opportunity-insight")
 @limiter.limit("10/minute")
@@ -295,7 +295,7 @@ async def ask_career_intelligence(
 Candidate Context:
 - Skills: {', '.join(candidate_skills) if candidate_skills else 'None parsed'}
 - Bio/Background: {candidate_bio}
-- Current Match Score for this role: {req.match_score}%
+- Current Match Score for this role: {f'{req.match_score}%' if req.match_score is not None else 'unknown (the listing names no skills to compare)'}
 
 Opportunity:
 - Role: {req.opportunity.title} at {req.opportunity.company}
