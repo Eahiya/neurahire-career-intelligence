@@ -162,6 +162,7 @@ def test_journey_b_resume_pipeline(unique_user):
         latest = history_json[0]
         assert latest["id"] == analysis_id
         assert latest["final_score"] == 86
+        assert latest["missing_skills"] == ["Kubernetes"]
 
         # 3. Verify sidecar persistence and telemetry directly in db (with background safety retry loop)
         db = SessionLocal()

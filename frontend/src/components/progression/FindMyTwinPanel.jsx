@@ -25,12 +25,9 @@ export default function FindMyTwinPanel() {
 
   if (!data) {
     return (
-      <div style={{ background: "rgba(15, 23, 42, 0.6)", borderRadius: "16px", padding: "1.5rem", border: "1px solid rgba(255,255,255,0.05)", minHeight: "200px", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: "0.75rem", textAlign: "center" }}>
-        <Users size={20} color="#64748b" />
-        <p style={{ fontSize: "0.85rem", color: "var(--text-3)", margin: 0, lineHeight: 1.5 }}>
-          Career twin analysis is unavailable right now.<br />Refresh to try again.
-        </p>
-      </div>
+      <p className="db-notice" role="status">
+        <Users size={14} aria-hidden /> Career twin comparison is unavailable right now. Refresh to try again.
+      </p>
     );
   }
 

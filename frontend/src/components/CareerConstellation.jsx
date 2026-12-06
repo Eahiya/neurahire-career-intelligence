@@ -63,6 +63,14 @@ export default function CareerConstellation() {
     ctx.fillText(label, node.x, node.y + node.val / 2 + 2 + bckgDimensions[1] / 2);
   }, []);
 
+  if (!loading && !data) {
+    return (
+      <p className="db-notice" role="status">
+        <Target size={14} aria-hidden /> Skill map is unavailable right now. Refresh to try again.
+      </p>
+    );
+  }
+
   return (
     <motion.div 
       initial={{ opacity: 0, scale: 0.95 }}
@@ -88,13 +96,6 @@ export default function CareerConstellation() {
       {loading ? (
         <div style={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
           <div className="ds-spinner" style={{ width: 32, height: 32 }} />
-        </div>
-      ) : !data ? (
-        <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '0.75rem', textAlign: 'center' }}>
-          <Target size={22} color="#64748b" />
-          <p style={{ fontSize: '0.85rem', color: '#94a3b8', margin: 0, lineHeight: 1.5 }}>
-            Skill constellation is unavailable right now.<br />Refresh to try again.
-          </p>
         </div>
       ) : (
         <ForceGraph2D

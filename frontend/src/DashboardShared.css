@@ -273,3 +273,25 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Latest result + next step ── */
+.db-latest { display:grid; grid-template-columns:minmax(180px,240px) 1fr; gap:2rem; align-items:start; }
+.db-latest:has(> :only-child) { grid-template-columns:1fr; }
+.db-latest__score { display:flex; flex-direction:column; gap:0.35rem; padding-right:2rem; border-right:1px solid var(--border); }
+.db-latest__label { color:var(--text-4); font-size:0.7rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; }
+.db-latest__num { color:var(--text-1); font-family:var(--font-display); font-size:3rem; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
+.db-latest__num span { margin-left:0.2rem; color:var(--text-4); font-size:0.9rem; font-weight:500; }
+.db-latest__meta { color:var(--text-3); font-size:0.8rem; overflow-wrap:anywhere; }
+.db-latest__next { display:flex; flex-direction:column; align-items:flex-start; gap:0.5rem; }
+.db-latest__title { margin:0; color:var(--text-1); font-size:1.25rem; font-weight:700; line-height:1.3; }
+.db-latest__body { margin:0 0 0.5rem; max-width:560px; color:var(--text-3); font-size:0.9rem; line-height:1.55; }
+.db-latest__cta { display:inline-flex; align-items:center; gap:0.4rem; }
+
+/* One-line status note: used instead of large empty boxes */
+.db-notice { display:flex; align-items:center; gap:0.5rem; margin:0; padding:0.75rem 1rem; border:1px solid var(--border); border-radius:var(--radius-lg, 12px); background:rgb(255 255 255 / 0.02); color:var(--text-3); font-size:0.85rem; line-height:1.4; }
+.db-notice svg { flex-shrink:0; color:var(--text-4); }
+
+@media (max-width: 720px) {
+  .db-latest { grid-template-columns:1fr; gap:1.25rem; }
+  .db-latest__score { padding-right:0; padding-bottom:1.25rem; border-right:0; border-bottom:1px solid var(--border); }
+}
