@@ -66,12 +66,14 @@ cd backend
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env   # then fill in at least DATABASE_URL and one LLM key
+cp .env.example .env   # then add an AI key, e.g. GEMINI_API_KEY (free)
 alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-For a quick local database, `DATABASE_URL=sqlite:///./neurahire.db` is enough.
+The example settings run locally as they are: a SQLite database file in
+`backend/`, development mode, billing off. On Windows (cmd), use `py -3.11 -m venv .venv`,
+`.venv\Scripts\activate`, `copy .env.example .env` and `python -m uvicorn app.main:app --reload`.
 The API runs on <http://127.0.0.1:8000> (interactive docs at `/docs`).
 
 ### Frontend
