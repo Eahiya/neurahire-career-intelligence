@@ -1,6 +1,5 @@
 import logging
 import json
-from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Form, Request
 from sqlalchemy.orm import Session
 from fastapi.responses import StreamingResponse
