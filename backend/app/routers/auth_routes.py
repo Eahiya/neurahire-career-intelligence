@@ -10,7 +10,9 @@ from app.auth import (
     create_refresh_token,
     create_reset_token,
     resolve_user_from_token,
+    get_current_user,
 )
+from app.services.account_deletion import delete_account
 from app.limiter_config import limiter
 from app.services.logger_service import log_event
 from app.services.email_service import send_password_reset, send_contact_message
@@ -157,6 +159,34 @@ def reset_password(
     log_event("auth_event", f"Password reset successful for user {user.id}", route="/reset-password", user_id=str(user.id))
     
     return {"message": "Password has been updated successfully."}
+
+
+@router.post("/account/delete")
+@limiter.limit("5/minute")
+def delete_my_account(
+    request: Request,
+    password: str = Form(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Delete the signed-in user's account and all data stored for them.
+
+    The password is asked again so a stolen or forgotten-open session can't
+    wipe the account. Tokens stop working at once because the user is gone.
+    """
+    if not verify_password(password, current_user.password):
+        raise HTTPException(status_code=403, detail="Password is incorrect.")
+
+    user_id = current_user.id
+    counts = delete_account(db, user_id)
+    log_event(
+        "auth_event",
+        f"Account deleted for user {user_id}",
+        route="/account/delete",
+        user_id=str(user_id),
+        tables=sorted(counts),
+    )
+    return {"message": "Your account and its data have been deleted."}
 
 
 @router.post("/contact")

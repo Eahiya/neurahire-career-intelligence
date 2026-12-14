@@ -856,3 +856,21 @@ export async function fetchRecruiterSimulation(payload) {
   }
   return { result };
 }
+
+// Deletes the signed-in user's account and every record stored for them.
+// The password is asked again on the server.
+export async function deleteAccount(password) {
+  const form = new FormData();
+  form.append("password", password);
+  const res = await authFetch(`${API_BASE}/api/auth/account/delete`, {
+    method: "POST",
+    headers: { ...getAuthHeaderOptional() },
+    body: form,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Could not delete your account. Please try again.");
+  }
+  invalidateApiCache();
+  return res.json();
+}

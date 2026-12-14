@@ -174,7 +174,7 @@ export default function PrivacyPolicy() {
           <section id="rights" style={{ marginBottom: "5rem" }}>
             <h2 style={{ fontSize: "1.8rem", fontWeight: "700", color: "#f8fafc", marginBottom: "1.5rem" }}>Your Rights</h2>
             <div style={{ color: "#cbd5e1", lineHeight: 1.8, fontSize: "1.05rem" }}>
-              <p>You have the absolute right to access, correct, or delete your personal data at any time. You can delete your account directly from your dashboard settings, which will instantly purge your data from our active databases.</p>
+              <p>You have the absolute right to access, correct, or delete your personal data at any time. You can delete your account yourself at the bottom of your Career Profile page. This immediately deletes your account, your stored resume and every other record kept for you from our database. Payment records are kept for accounting, with your account removed from them.</p>
             </div>
           </section>
 

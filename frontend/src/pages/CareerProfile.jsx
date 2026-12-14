@@ -33,6 +33,7 @@ import DsaProgress from "../components/careerProfile/DsaProgress";
 import ConnectedAccounts from "../components/careerProfile/ConnectedAccounts";
 import NextBestActions from "../components/careerProfile/NextBestActions";
 import SkillsLearning from "../components/careerProfile/SkillsLearning";
+import DeleteAccount from "../components/careerProfile/DeleteAccount";
 
 export default function CareerProfile() {
   const { user } = useAuth();
@@ -499,10 +500,25 @@ export default function CareerProfile() {
 
         <SkillsLearning mainRole={mainRole} safeData={safeData} skills_intelligence={skills_intelligence} />
 
+        <DeleteAccount />
+
       </div>
       <style>{`
+        .cp-danger { border: 1px solid rgba(239,68,68,0.35); border-radius: 24px; padding: 2rem; margin-bottom: 2.5rem; }
+        .cp-danger h2 { display: flex; align-items: center; gap: 0.5rem; color: #fff; font-size: 1.25rem; font-weight: 600; margin: 0 0 0.5rem; }
+        .cp-danger h2 svg { color: #f87171; }
+        .cp-danger p { color: #a1a1aa; font-size: 0.9rem; margin: 0 0 1.25rem; max-width: 60ch; }
+        .cp-danger-form { display: flex; flex-direction: column; gap: 0.5rem; max-width: 360px; }
+        .cp-danger-form label { color: #d4d4d8; font-size: 0.85rem; }
+        .cp-danger-form input { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; color: #fff; padding: 0.6rem 0.75rem; font-size: 0.95rem; }
+        .cp-danger .cp-danger-error { color: #fca5a5; margin: 0; }
+        .cp-danger-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+        .cp-danger-btn { background: #dc2626; color: #fff; border: none; border-radius: 10px; padding: 0.6rem 1rem; font-weight: 600; cursor: pointer; }
+        .cp-danger-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .cp-danger-cancel { background: transparent; color: #d4d4d8; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 0.6rem 1rem; cursor: pointer; }
         @media (max-width: 768px) {
           .cp-page { padding: 80px 0.75rem 2rem !important; }
+          .cp-danger-actions { flex-direction: column; }
           .cp-page h1 { font-size: 1.5rem !important; }
           .cp-page section { padding: 1.5rem 1rem !important; }
           .cp-dsa-grid { grid-template-columns: repeat(2, 1fr) !important; }
