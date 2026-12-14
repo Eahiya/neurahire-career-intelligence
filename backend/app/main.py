@@ -4,9 +4,7 @@
 # SAFE + Backward Compatible
 # ==========================================================
 
-import os, sys, tempfile, hashlib
-from datetime import datetime, timezone
-from typing import Optional
+import os, sys
 import logging
 
 logging.basicConfig(
@@ -15,12 +13,11 @@ logging.basicConfig(
 )
 logger = logging.getLogger("neurahire")
 
-from fastapi import FastAPI, UploadFile, Form, Depends, Header, HTTPException, Request, Response
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import time
 import uuid
-from sqlalchemy.orm import Session
 from dotenv import load_dotenv
 
 # ==========================================
@@ -40,77 +37,15 @@ if BASE_DIR not in sys.path:
 # ==========================================
 # INTERNAL IMPORTS
 # ==========================================
-from app.database import SessionLocal, init_db, User
-from app.auth import decode_access_token
-from app.db.models import AnalysisHistory
+from app.database import SessionLocal
 from app.api.index import api_router
 
-from app.services.resume_scoring import resume_scoring_pipeline
-from app.services.resume_parser import extract_text_from_pdf
-from app.services.role_recommender import recommend_roles
 
 # ==========================================
 # FASTAPI INIT
 # ==========================================
-init_db()
-
-def run_auto_migrations():
-    from app.database import engine
-    from sqlalchemy import text
-    import logging
-    log = logging.getLogger("neurahire")
-    
-    commands = [
-        "ALTER TABLE users ADD COLUMN subscription_tier VARCHAR DEFAULT 'free' NOT NULL",
-        "ALTER TABLE users ADD COLUMN ai_credits INTEGER DEFAULT 100 NOT NULL",
-        "ALTER TABLE career_memories ADD COLUMN target_companies JSON",
-        "ALTER TABLE career_memories ADD COLUMN recurring_weaknesses JSON",
-        "ALTER TABLE users ADD COLUMN stripe_customer_id VARCHAR",
-        "ALTER TABLE users ADD COLUMN subscription_id VARCHAR",
-        "ALTER TABLE users ADD COLUMN subscription_status VARCHAR",
-        "ALTER TABLE users ADD COLUMN subscription_expires_at TIMESTAMP",
-        "ALTER TABLE users ADD COLUMN billing_cycle_start TIMESTAMP",
-        "ALTER TABLE users ADD COLUMN plan_monthly_credits INTEGER DEFAULT 100",
-        "ALTER TABLE users ADD COLUMN credits_reset_at TIMESTAMP",
-        # Application pipeline (Kanban) + auto-tailoring
-        "ALTER TABLE opportunity_trackers ADD COLUMN job_url VARCHAR",
-        "ALTER TABLE opportunity_trackers ADD COLUMN job_description TEXT",
-        "ALTER TABLE opportunity_trackers ADD COLUMN tailored JSON",
-        # DSA checklist sync
-        "ALTER TABLE dsa_profiles ADD COLUMN checklist_solved JSON",
-        # Connected accounts
-        "ALTER TABLE candidate_profiles ADD COLUMN github_username VARCHAR",
-        "ALTER TABLE candidate_profiles ADD COLUMN leetcode_username VARCHAR",
-    ]
-    try:
-        for cmd in commands:
-            try:
-                with engine.connect() as conn:
-                    conn.execute(text(cmd))
-                    conn.commit()
-            except Exception as e:
-                log.info(f"Migration stmt skipped (likely already exists): {e}")
-    except Exception as e:
-        log.warning(f"Auto-migration skipped: {e}")
-
-run_auto_migrations()
-
-# DSA Playground — ensure tables exist and seed canonical problems
-try:
-    from app.db.models import Base
-    from app.database import engine as _engine
-    Base.metadata.create_all(bind=_engine)
-    logger.info("✅ DSA tables created/verified.")
-
-    from app.database import SessionLocal as _SL
-    from app.services.dsa_seed_service import seed_problems
-    _db = _SL()
-    try:
-        seed_problems(_db)
-    finally:
-        _db.close()
-except Exception as e:
-    logger.warning(f"DSA startup setup warning: {e}")
+# The schema is managed only by Alembic: run `alembic upgrade head` before
+# starting the server (start.sh does this).
 
 
 from slowapi.errors import RateLimitExceeded
@@ -118,14 +53,42 @@ from slowapi.middleware import SlowAPIMiddleware
 from app.limiter_config import limiter
 from slowapi import _rate_limit_exceeded_handler
 
-app = FastAPI(title="NeuraHire AI Backend", version="4.4")
+from contextlib import asynccontextmanager
+
+
+def seed_reference_data():
+    """Insert the canonical DSA problems if they are missing (idempotent)."""
+    from app.services.dsa_seed_service import seed_problems
+
+    db = SessionLocal()
+    try:
+        seed_problems(db)
+    except Exception as e:
+        logger.error(f"DSA seed skipped ({e}). Has `alembic upgrade head` been run?")
+    finally:
+        db.close()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    seed_reference_data()
+    yield
+
+
+app = FastAPI(title="NeuraHire AI Backend", version="4.4", lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
 
+
 # ==========================================
 # GLOBAL ERROR HANDLER & TRACING MIDDLEWARE
 # ==========================================
+from app.limiter_config import rate_limit_key
+from app.services.llm_gateway import AIQuotaExceededError, LLMUnavailableError
+from app.services.ai_quota import set_caller as ai_quota_set_caller
+
+
 @app.middleware("http")
 async def structured_logging_middleware(request: Request, call_next):
     request_id = str(uuid.uuid4())
@@ -133,6 +96,8 @@ async def structured_logging_middleware(request: Request, call_next):
     
     # Attach to request state for downstream use
     request.state.request_id = request_id
+    # Who any AI calls in this request count against (see ai_quota).
+    ai_quota_set_caller(rate_limit_key(request))
     
     logger.info(f"API REQ [{request_id}] - {request.method} {request.url.path}")
     
@@ -146,6 +111,14 @@ async def structured_logging_middleware(request: Request, call_next):
         process_time = time.time() - start_time
         logger.error(f"API EXCEPTION [{request_id}] - {request.method} {request.url.path} - Failed in {process_time:.3f}s: {exc}", exc_info=True)
         raise
+
+@app.exception_handler(LLMUnavailableError)
+async def llm_unavailable_handler(request: Request, exc: LLMUnavailableError):
+    # The message is written for users ("AI is temporarily unavailable" or
+    # "You've reached today's AI limit"), so show it rather than a 500.
+    code = 429 if isinstance(exc, AIQuotaExceededError) else 503
+    return JSONResponse(status_code=code, content={"detail": str(exc)})
+
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
@@ -201,6 +174,16 @@ def root():
 @app.get("/health")
 def health_check():
     return {"status": "healthy"}
+
+
+@app.get("/health/ai")
+def ai_health_check():
+    """Whether the AI provider has been answering. Built from recent real calls
+    only (no model is called here, so it costs no quota). 'failing' means the
+    most recent call to every configured provider failed; 'unknown' means no
+    AI call has happened since the last restart."""
+    from app.services.llm_gateway import llm_gateway
+    return llm_gateway.status()
 
 # ==========================================
 # DB SESSION

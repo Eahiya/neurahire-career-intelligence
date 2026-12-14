@@ -1,12 +1,10 @@
 # backend/app/experimental/test_experimental.py
-import pytest
 import asyncio
-import time
 import app.experimental.intelligence_extractor as extractor_module
 from app.experimental.intelligence_extractor import extract_career_intelligence, safe_json_parse
-from app.experimental.semantic_matcher import calculate_experimental_semantic_score, get_skill_gap_intelligence, cosine_similarity
+from app.experimental.semantic_matcher import calculate_experimental_semantic_score, cosine_similarity
 from app.experimental.embedding_cache import experimental_cache
-from app.experimental.candidate_profile_builder import build_profile_from_extraction, CandidateProfilePrototype
+from app.experimental.candidate_profile_builder import build_profile_from_extraction
 
 def test_extractor_shape(monkeypatch):
     """Verify the extractor returns the expected schema even with mock data."""

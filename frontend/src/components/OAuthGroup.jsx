@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Github, Linkedin } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -89,14 +89,14 @@ export default function OAuthGroup() {
                     align-items: center;
                     justify-content: center;
                     gap: 0.5rem;
-                    color: var(--text-2, #a1a1aa);
+                    color: var(--text-2, var(--zinc-400));
                     font-size: 0.85rem;
                     font-weight: 500;
                     cursor: pointer;
                     transition: border-color 0.2s;
                 }
                 .nh-oauth__btn:hover {
-                    color: var(--text-1, #f4f4f5);
+                    color: var(--text-1, var(--zinc-100));
                     border-color: rgba(255,255,255,0.15);
                 }
                 .nh-oauth__btn:disabled {
@@ -116,7 +116,7 @@ export default function OAuthGroup() {
                 }
                 .nh-oauth__text {
                     font-size: 0.75rem;
-                    color: var(--text-3, #71717a);
+                    color: var(--text-3, var(--zinc-500));
                     font-weight: 500;
                     text-transform: uppercase;
                     letter-spacing: 0.05em;

@@ -1,4 +1,3 @@
-import React from 'react';
 import { LayoutGrid, Trash2, Plus, Star, Camera, Book, Music, Code, Coffee, Plane, Heart, Gamepad2, PenTool, Dumbbell } from 'lucide-react';
 
 const ICON_MAP = {

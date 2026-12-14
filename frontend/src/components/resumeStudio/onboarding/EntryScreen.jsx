@@ -1,6 +1,6 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, UploadCloud, Wand2, FileText, CheckCircle2, ArrowRight, Brain } from 'lucide-react';
+import { Sparkles, UploadCloud, Wand2, CheckCircle2, ArrowRight, Brain } from 'lucide-react';
 import { useResumeStudio } from '../../../context/ResumeStudioContext';
 import { toast } from 'react-hot-toast';
 import { parseResumeDocument } from '../../../utils/SemanticParserEngine';

@@ -5,8 +5,8 @@
 
 from fastapi import Header, Depends
 from sqlalchemy.orm import Session
-from app.database import SessionLocal, User
-from app.auth import decode_access_token
+from app.database import SessionLocal
+from app.auth import resolve_user_from_token
 
 def get_db_session():
     db = SessionLocal()
@@ -22,11 +22,5 @@ def get_user_from_auth_header(
     """Extract user from Bearer token in Authorization header."""
     if not authorization or not authorization.lower().startswith("bearer "):
         return None
-    token = authorization.split(" ", 1)[1]
-    payload = decode_access_token(token)
-    if not payload:
-        return None
-    user_id = payload.get("sub")
-    if not user_id:
-        return None
-    return db.query(User).filter(User.id == int(user_id)).first()
+    token = authorization.split(" ", 1)[1].strip()
+    return resolve_user_from_token(token, db)

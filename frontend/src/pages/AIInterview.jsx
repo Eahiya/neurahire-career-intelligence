@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Toaster, toast } from "react-hot-toast";
 
 import { API_BASE } from "../config/api";
+import { authFetch, getFreshAccessToken } from "../utils/apiClient";
 
 import RoleSelectionStep from "../components/aiInterview/RoleSelectionStep";
 import ConfigurationStep from "../components/aiInterview/ConfigurationStep";
@@ -37,7 +38,7 @@ export default function AIInterview() {
   
   // Session State
   const [chatHistory, setChatHistory] = useState([]);
-  const [evaluations, setEvaluations] = useState([]); // eslint-disable-line no-unused-vars
+  const [evaluations, setEvaluations] = useState([]);  
   const [recruiterFactSheet, setRecruiterFactSheet] = useState("");
   const [userAnswer, setUserAnswer] = useState("");
   const [sessionTime, setSessionTime] = useState(0);
@@ -140,7 +141,7 @@ export default function AIInterview() {
       if (u && u.token) {
         return { "Authorization": `Bearer ${u.token}`, "Content-Type": "application/json" };
       }
-    } catch (e) { // eslint-disable-line no-unused-vars
+    } catch (e) {  
       console.warn("Failed to get auth user");
     }
     return { "Content-Type": "application/json" };
@@ -182,6 +183,16 @@ export default function AIInterview() {
     setTypedMessage("Analyzing candidate profile...");
     
     try {
+      // The socket can't retry on 401, so make sure the token is fresh first.
+      const accessToken = await getFreshAccessToken();
+      if (!accessToken) {
+        setIsTyping(false);
+        setTypedMessage("");
+        toast.error("Your session has expired. Please log in again.");
+        window.location.href = "/login";
+        return;
+      }
+
       const wsUrl = API_BASE.replace('http', 'ws') + '/api/interview/live';
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
@@ -191,6 +202,7 @@ export default function AIInterview() {
       ws.onopen = () => {
         ws.send(JSON.stringify({
           type: "init",
+          token: accessToken,
           payload: {
             role: selectedRole.title,
             jd_context: selectedRole.jdContext || null,
@@ -366,7 +378,7 @@ export default function AIInterview() {
     }
 
     try {
-      const res = await fetch(`${API_BASE}/api/interview/report`, {
+      const res = await authFetch(`${API_BASE}/api/interview/report`, {
         method: "POST",
         headers: getAuthHeader(),
         body: JSON.stringify({
@@ -390,7 +402,7 @@ export default function AIInterview() {
         setReportError(detail);
         toast.error(detail);
       }
-    } catch (err) { // eslint-disable-line no-unused-vars
+    } catch (err) {  
       setReportError("Couldn't generate your interview report (network error). Please try again.");
       toast.error("Failed to generate complete report.");
     }

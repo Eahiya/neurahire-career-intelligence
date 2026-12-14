@@ -4,11 +4,18 @@
 // Post-session flagship differentiator
 // =====================================================
 
-import React from "react";
 import { motion } from "framer-motion";
 import {
-  X, Brain, Zap, TrendingUp, AlertTriangle, CheckCircle2,
-  ChevronRight, Target, Award, Lightbulb, BarChart2
+  X,
+  Brain,
+  Zap,
+  TrendingUp,
+  AlertTriangle,
+  CheckCircle2,
+  ChevronRight,
+  Target,
+  Award,
+  Lightbulb,
 } from "lucide-react";
 
 export default function CodingReportModal({ report, problemTitle, language, onClose }) {

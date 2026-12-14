@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { CheckCircle2 } from 'lucide-react';
 import { motion } from 'framer-motion';

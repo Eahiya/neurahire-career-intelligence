@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Target, TrendingUp, AlertTriangle, Activity, Loader2, Compass } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Target, AlertTriangle, Loader2, Compass } from 'lucide-react';
 import { calculateGlobalIntelligence } from '../../utils/careerIntelligence';
 import { fetchCareerTrajectoryStream, safeExtractArray } from '../../services/careerIntelligenceAiService';
 
@@ -63,35 +63,19 @@ export default function IntelligenceSidebar({ opportunities }) {
             <Target size={14} />
             <span>Avg Match Rate</span>
           </div>
-          <span style={{ color: "#fff", fontWeight: "700", fontSize: "0.95rem" }}>{intel.averageMatch}%</span>
-        </div>
-
-        {/* Metric: Market Heat */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#a1a1aa", fontSize: "0.85rem" }}>
-            <Activity size={14} />
-            <span>Market Demand</span>
-          </div>
-          <span style={{ 
-            color: intel.marketHeat === "Hot" ? "#fbbf24" : "#34d399", 
-            fontWeight: "700", 
-            fontSize: "0.85rem",
-            background: intel.marketHeat === "Hot" ? "rgba(251, 191, 36, 0.1)" : "rgba(52, 211, 153, 0.1)",
-            padding: "0.15rem 0.5rem",
-            borderRadius: "6px"
-          }}>
-            {intel.marketHeat}
-          </span>
+          <span style={{ color: "#fff", fontWeight: "700", fontSize: "0.95rem" }}>{intel.averageMatch === null ? "—" : `${intel.averageMatch}%`}</span>
         </div>
 
         {/* Metric: Primary Gap */}
         <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#a1a1aa", fontSize: "0.85rem" }}>
             <AlertTriangle size={14} />
-            <span>Top Improvement</span>
+            <span>Most common missing skill</span>
           </div>
-          <div style={{ color: "#f87171", fontSize: "0.8rem", fontWeight: "500", lineHeight: "1.4" }}>
-            Skill Gap: {intel.primaryGap}
+          <div style={{ color: intel.primaryGap ? "var(--text-1)" : "var(--text-3)", fontSize: "0.8rem", fontWeight: "500", lineHeight: "1.4" }}>
+            {intel.primaryGap
+              ? `${intel.primaryGap}, missing in ${intel.gapCount} of ${intel.totalTracked} jobs`
+              : "None of these jobs list a skill you're missing."}
           </div>
         </div>
       </div>

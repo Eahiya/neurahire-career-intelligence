@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Target, Brain, CheckCircle2, AlertCircle, Plus, Wand2 } from 'lucide-react';
+import { Target, Brain, CheckCircle2, AlertCircle, Plus, Wand2 } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
-import { analyzeResumeText, serializeResume, enhanceAchievement, genId } from '../../utils/studioAPI';
+import { analyzeResumeText, serializeResume, enhanceAchievement } from '../../utils/studioAPI';
 import { toast } from 'react-hot-toast';
 
 export default function JDTailoringPanel() {

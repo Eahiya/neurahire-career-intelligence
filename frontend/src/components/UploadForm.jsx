@@ -2,14 +2,17 @@
 // UploadForm.jsx — Industry-Grade v2.0
 // Drag-and-drop zone, animated border, states
 // ============================================
-import React, { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
 import { analyzeResume } from "../utils/apiClient";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { UploadCloud, X, FileText, ArrowRight, Sparkles, Lock } from "lucide-react";
+import { UploadCloud, X, FileText, ArrowRight, Lock } from "lucide-react";
 import UploadProgressBar from "./UploadProgressBar";
+
+// Must match the backend limit (MAX_UPLOAD_MB, default 5).
+const MAX_UPLOAD_MB = 5;
 
 export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading }) {
   const [file, setFile] = useState(null);
@@ -24,7 +27,7 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
   const handleFile = (f) => {
     if (!f) return;
     if (f.type !== "application/pdf") { toast.error("Please upload a PDF file."); return; }
-    if (f.size > 10 * 1024 * 1024) { toast.error("File must be under 10 MB."); return; }
+    if (f.size > MAX_UPLOAD_MB * 1024 * 1024) { toast.error(`File must be under ${MAX_UPLOAD_MB} MB.`); return; }
     setFile(f);
   };
 
@@ -59,6 +62,10 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
       const msg = err.message || "";
       if (msg.includes("IMAGE_BASED_RESUME")) {
         toast.error("This PDF appears to be image-based or scanned. Please upload a text-based PDF where you can select and copy text.");
+      } else if (msg.includes("insufficient_credits")) {
+        // Already explained by the "out of AI credits" toast from authFetch.
+      } else if (msg.includes("File too large")) {
+        toast.error(`File must be under ${MAX_UPLOAD_MB} MB.`);
       } else {
         toast.error("Analysis failed. Please try again.");
       }
@@ -141,7 +148,7 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
                 <p className="uf-drop-label">
                   {dragging ? "Drop it here!" : <><strong>Click to upload</strong> or drag & drop</>}
                 </p>
-                <p className="uf-drop-hint">PDF only · Max 10 MB</p>
+                <p className="uf-drop-hint">PDF only · Max {MAX_UPLOAD_MB} MB</p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -235,11 +242,11 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
           font-family: 'Inter', sans-serif;
           font-size: 1.25rem;
           font-weight: 600;
-          color: #f3f4f6;
+          color: var(--gray-100);
           margin-bottom: 0.4rem;
         }
         .uf-card-sub {
-          color: #9ca3af;
+          color: var(--gray-400);
           font-size: 0.9rem;
           line-height: 1.5;
           margin: 0 auto;
@@ -252,23 +259,23 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
           transition: all 0.2s ease; display: flex; align-items: center; justify-content: center;
           min-height: 130px;
         }
-        .uf-dropzone:hover { border-color: rgba(99,102,241,0.4); background: rgba(99,102,241,0.03); }
-        .uf-dropzone--active { border-color: var(--primary) !important; background: rgba(99,102,241,0.06) !important; border-style: solid !important; }
-        .uf-dropzone--filled { cursor: default; border-style: solid; border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.04); }
+        .uf-dropzone:hover { border-color: rgb(var(--indigo-500-rgb) / 0.4); background: rgb(var(--indigo-500-rgb) / 0.03); }
+        .uf-dropzone--active { border-color: var(--primary) !important; background: rgb(var(--indigo-500-rgb) / 0.06) !important; border-style: solid !important; }
+        .uf-dropzone--filled { cursor: default; border-style: solid; border-color: rgb(var(--emerald-500-rgb) / 0.3); background: rgb(var(--emerald-500-rgb) / 0.04); }
         .uf-drop-inner { display:flex; flex-direction:column; align-items:center; gap:0.6rem; }
         .uf-drop-icon { width:52px; height:52px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.05); border-radius:14px; transition:all 0.2s ease; }
-        .uf-drop-icon--drag { background:rgba(99,102,241,0.12); }
+        .uf-drop-icon--drag { background:rgb(var(--indigo-500-rgb) / 0.12); }
         .uf-drop-label { font-size:0.9rem; color:var(--text-2); }
         .uf-drop-label strong { color:var(--text-1); }
         .uf-drop-hint { font-size:0.78rem; color:var(--text-3); }
         /* File filled state */
         .uf-file-info { display:flex; align-items:center; gap:1rem; width:100%; }
-        .uf-file-icon { width:44px; height:44px; display:flex; align-items:center; justify-content:center; background:rgba(99,102,241,0.1); border-radius:10px; flex-shrink:0; }
+        .uf-file-icon { width:44px; height:44px; display:flex; align-items:center; justify-content:center; background:rgb(var(--indigo-500-rgb) / 0.1); border-radius:10px; flex-shrink:0; }
         .uf-file-meta { flex:1; overflow:hidden; }
         .uf-file-name { display:block; font-size:0.9rem; font-weight:500; color:var(--text-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .uf-file-size { font-size:0.78rem; color:var(--text-3); }
-        .uf-file-remove { background:rgba(239,68,68,0.1); border:none; border-radius:8px; padding:6px; cursor:pointer; color:#f87171; display:flex; align-items:center; transition:all 0.15s; }
-        .uf-file-remove:hover { background:rgba(239,68,68,0.2); }
+        .uf-file-remove { background:rgb(var(--red-500-rgb) / 0.1); border:none; border-radius:8px; padding:6px; cursor:pointer; color:var(--red-400); display:flex; align-items:center; transition:all 0.15s; }
+        .uf-file-remove:hover { background:rgb(var(--red-500-rgb) / 0.2); }
         /* JD */
         .uf-field { display:flex; flex-direction:column; gap:0.5rem; }
         .uf-optional { margin-left:6px; font-size:0.75rem; font-weight:400; color:var(--text-3); }
@@ -278,7 +285,7 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
         /* Guest notice */
         .uf-guest-notice {
           display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;
-          padding:0.8rem 1rem; background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.15); border-radius:10px;
+          padding:0.8rem 1rem; background:rgb(var(--amber-500-rgb) / 0.06); border:1px solid rgb(var(--amber-500-rgb) / 0.15); border-radius:10px;
           font-size:0.85rem; color:var(--text-2);
         }
         .uf-guest-login { background:none; border:none; color:var(--primary); font-weight:600; cursor:pointer; font-size:0.85rem; }
@@ -287,35 +294,35 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
           width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
           background:var(--primary); color:#fff; font-weight:600; font-size:1rem;
           padding:0.9rem; border-radius:12px; border:none; cursor:pointer;
-          box-shadow:0 4px 16px rgba(99,102,241,0.3); transition:all 0.2s ease;
+          box-shadow:0 4px 16px rgb(var(--indigo-500-rgb) / 0.3); transition:all 0.2s ease;
         }
-        .uf-submit:hover:not(:disabled) { background:var(--primary-hover); box-shadow:0 8px 24px rgba(99,102,241,0.35); }
+        .uf-submit:hover:not(:disabled) { background:var(--primary-hover); box-shadow:0 8px 24px rgb(var(--indigo-500-rgb) / 0.35); }
         .uf-submit:disabled { opacity:0.65; cursor:not-allowed; }
         
         /* Limit Reached UI */
         .uf-limit-reached {
-          background: var(--bg-card); border: 1px solid rgba(245,158,11,0.3);
+          background: var(--bg-card); border: 1px solid rgb(var(--amber-500-rgb) / 0.3);
           border-radius: var(--radius-xl); padding: 3rem 2rem;
           text-align: center; display: flex; flex-direction: column; align-items: center;
           box-shadow: 0 10px 30px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.05);
         }
         .uf-limit-icon {
-          width: 64px; height: 64px; background: rgba(245,158,11,0.1);
+          width: 64px; height: 64px; background: rgb(var(--amber-500-rgb) / 0.1);
           border-radius: 50%; display: flex; align-items: center; justify-content: center;
-          margin-bottom: 1.25rem; border: 1px solid rgba(245,158,11,0.2);
+          margin-bottom: 1.25rem; border: 1px solid rgb(var(--amber-500-rgb) / 0.2);
         }
         .uf-limit-title {
           font-family: 'Inter', sans-serif; font-size: 1.5rem; font-weight: 600;
-          color: #f3f4f6; margin-bottom: 0.75rem;
+          color: var(--gray-100); margin-bottom: 0.75rem;
         }
         .uf-limit-desc {
-          color: #9ca3af; font-size: 0.95rem; line-height: 1.6; max-width: 400px;
+          color: var(--gray-400); font-size: 0.95rem; line-height: 1.6; max-width: 400px;
           margin-bottom: 1.25rem;
         }
         .uf-limit-date {
           display: inline-block; background: rgba(255,255,255,0.05);
           padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem;
-          color: #d1d5db; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 2rem;
+          color: var(--gray-300); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 2rem;
         }
         .uf-limit-actions {
           display: flex; gap: 1rem; justify-content: center; width: 100%;
@@ -392,10 +399,10 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
 
         /* ─── Monthly Limit Graceful Fallback ─── */
         .uf-limit-reached {
-          background: rgba(15, 23, 42, 0.4);
+          background: rgb(var(--slate-900-rgb) / 0.4);
           backdrop-filter: blur(16px);
           -webkit-backdrop-filter: blur(16px);
-          border: 1px solid rgba(245, 158, 11, 0.2);
+          border: 1px solid rgb(var(--amber-500-rgb) / 0.2);
           border-radius: var(--radius-xl);
           padding: 3.5rem 2rem;
           text-align: center;
@@ -411,35 +418,35 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
           content: "";
           position: absolute;
           top: 0; left: 0; width: 100%; height: 4px;
-          background: linear-gradient(90deg, transparent, #f59e0b, transparent);
+          background: linear-gradient(90deg, transparent, var(--amber-500), transparent);
         }
         .uf-limit-icon {
           width: 64px; height: 64px;
           border-radius: 50%;
-          background: rgba(245, 158, 11, 0.1);
+          background: rgb(var(--amber-500-rgb) / 0.1);
           display: flex; align-items: center; justify-content: center;
-          box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+          box-shadow: 0 0 20px rgb(var(--amber-500-rgb) / 0.2);
           margin-bottom: 0.5rem;
         }
         .uf-limit-title {
           font-size: 1.5rem;
           font-weight: 700;
-          color: #f3f4f6;
+          color: var(--gray-100);
           margin: 0;
           font-family: 'Inter', sans-serif;
         }
         .uf-limit-desc {
           font-size: 0.95rem;
-          color: #9ca3af;
+          color: var(--gray-400);
           max-width: 480px;
           line-height: 1.6;
           margin: 0;
         }
         .uf-limit-date {
           font-size: 0.85rem;
-          color: #f59e0b;
+          color: var(--amber-500);
           font-weight: 600;
-          background: rgba(245, 158, 11, 0.08);
+          background: rgb(var(--amber-500-rgb) / 0.08);
           padding: 6px 12px;
           border-radius: 6px;
         }

@@ -1,8 +1,8 @@
 // =========================================
 // StudioWorkspaceV3.jsx — Split Screen Layout
 // =========================================
-import React, { useRef, useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useRef, useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import StudioTopbarV3 from './StudioTopbarV3';
 import ResumeCanvas from './ResumeCanvas';

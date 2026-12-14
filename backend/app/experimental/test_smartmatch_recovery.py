@@ -1,6 +1,5 @@
 # backend/app/experimental/test_smartmatch_recovery.py
 import pytest
-import asyncio
 from app.experimental.semantic_matcher import calculate_experimental_semantic_score
 
 @pytest.fixture

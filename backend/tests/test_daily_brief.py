@@ -1,11 +1,11 @@
 # backend/tests/test_daily_brief.py
 import pytest
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 from app.main import app
 from app.database import SessionLocal
-from app.db.models import CareerGoal, CareerMission, AnalysisHistory, IntelligenceMetadata, CareerStreak, CareerInsight
+from app.db.models import CareerMission, AnalysisHistory, IntelligenceMetadata, CareerStreak, CareerInsight
 
 client = TestClient(app)
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { Brain, CheckCircle2, RotateCcw } from 'lucide-react';
 

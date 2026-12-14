@@ -1,12 +1,11 @@
 import json
-import time
 import logging
 import asyncio
 import edge_tts
 import re
 from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Dict, Any, Optional
 from sqlalchemy.orm import Session
 from app.limiter_config import limiter
@@ -15,6 +14,12 @@ from app.database import get_db
 from app.auth import get_current_user
 from app.db.models import InterviewReport
 from app.config import settings
+from app.auth import resolve_user_from_token
+from app.database import SessionLocal
+from app.limiter_config import SlidingWindowLimiter
+from app.utils.request_limits import (
+    MAX_SHORT_TEXT, MAX_MEDIUM_TEXT, MAX_LONG_TEXT, MAX_TTS_TEXT, MAX_HISTORY_MESSAGES,
+)
 
 def extract_json(text: str) -> dict:
     if not text:
@@ -44,18 +49,54 @@ def extract_json(text: str) -> dict:
     
     return json.loads(text_to_parse)
 
+def _condense_resume(resume_data: Any) -> str:
+    """
+    Compact JSON summary of a Studio resume for interview prompts: summary,
+    skills, and the first few roles/projects with two bullets each.
+    Returns "" when there is no usable resume.
+    """
+    if not isinstance(resume_data, dict) or not resume_data:
+        return ""
+
+    def _items(key):
+        value = resume_data.get(key) or []
+        return [x for x in value if isinstance(x, dict)][:3] if isinstance(value, list) else []
+
+    def _bullets(item):
+        bullets = item.get("bullets") or []
+        return [str(b)[:300] for b in bullets[:2]] if isinstance(bullets, list) else []
+
+    skills = resume_data.get("skills") or []
+    condensed = {
+        "summary": str(resume_data.get("summary") or "")[:1000],
+        "skills": [str(x)[:60] for x in skills[:30]] if isinstance(skills, list) else [],
+        "experience": [
+            {"title": e.get("title"), "company": e.get("company"), "bullets": _bullets(e)}
+            for e in _items("experience")
+        ],
+        "projects": [
+            {"name": p.get("name"), "tech": p.get("tech"), "bullets": _bullets(p)}
+            for p in _items("projects")
+        ],
+    }
+    if not any(condensed.values()):
+        return ""
+    return json.dumps(condensed, default=str)[:6000]
+
+
 router = APIRouter()
 logger = logging.getLogger("neurahire.interview_questions")
 
 class InterviewRequest(BaseModel):
-    role: str
-    skills: List[str]
+    role: str = Field(..., max_length=MAX_SHORT_TEXT)
+    skills: List[str] = Field(..., max_length=50)
 
 @router.post("/interview-questions")
 @limiter.limit("5/minute")
 async def generate_interview_questions(
     request: Request,
-    payload: InterviewRequest
+    payload: InterviewRequest,
+    user=Depends(get_current_user),
 ):
     role = payload.role.strip()
     skills_str = ", ".join(payload.skills) if payload.skills else "general professional skills"
@@ -84,7 +125,7 @@ async def generate_interview_questions(
 
     # No fabricated fallback questions: on failure we surface an honest error.
     try:
-        text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
+        text = await llm_gateway.generate(prompt=prompt, temperature=0.7, allow_mock=True)
     except Exception as e:
         logger.error(f"❌ Interview questions generation error: {type(e).__name__}: {str(e)[:100]}")
         raise HTTPException(
@@ -115,15 +156,16 @@ async def generate_interview_questions(
     return {"status": "success", "questions": questions[:5]}
 
 class EvaluationRequest(BaseModel):
-    question: str
-    answer: str
-    role: str
+    question: str = Field(..., max_length=MAX_MEDIUM_TEXT)
+    answer: str = Field(..., max_length=MAX_MEDIUM_TEXT)
+    role: str = Field(..., max_length=MAX_SHORT_TEXT)
 
 @router.post("/evaluate-interview-answer")
 @limiter.limit("10/minute")
 async def evaluate_interview_answer(
     request: Request,
-    payload: EvaluationRequest
+    payload: EvaluationRequest,
+    user=Depends(get_current_user),
 ):
     question = payload.question.strip()
     answer = payload.answer.strip()
@@ -186,19 +228,20 @@ async def evaluate_interview_answer(
     return {"status": "success", "evaluation": evaluation}
 
 class LiveInitRequest(BaseModel):
-    role: str
-    skills: List[str]
-    mode: str
-    persona: str
-    round: Optional[str] = "technical"
+    role: str = Field(..., max_length=MAX_SHORT_TEXT)
+    skills: List[str] = Field(..., max_length=50)
+    mode: str = Field(..., max_length=MAX_SHORT_TEXT)
+    persona: str = Field(..., max_length=MAX_SHORT_TEXT)
+    round: Optional[str] = Field("technical", max_length=MAX_SHORT_TEXT)
     resume_data: Optional[Dict[str, Any]] = None
-    job_description: Optional[str] = None
+    job_description: Optional[str] = Field(None, max_length=MAX_LONG_TEXT)
 
 @router.post("/interview/init")
 @limiter.limit("5/minute")
 async def init_live_interview(
     request: Request,
-    payload: LiveInitRequest
+    payload: LiveInitRequest,
+    user=Depends(get_current_user),
 ):
     role = payload.role.strip()
     skills_str = ", ".join(payload.skills) if payload.skills else "general skills"
@@ -206,26 +249,7 @@ async def init_live_interview(
     # Safely truncate inputs to avoid massive token blows if JD is gigantic
     jd_snippet = (payload.job_description[:2000] + '...') if payload.job_description and len(payload.job_description) > 2000 else payload.job_description
     
-    # Condense the resume data string structure
-    resume_str = ""
-    exp = []
-    proj = []
-    skills = []
-    summary = ""
-    
-    if payload.resume_data:
-        # Extract meaningful bits
-        exp = payload.resume_data.get("experience", [])
-        proj = payload.resume_data.get("projects", [])
-        skills = payload.resume_data.get("skills", [])
-        summary = payload.resume_data.get("summary", "")
-        
-    resume_str = json.dumps({
-        "summary": summary,
-        "skills": skills,
-        "experience": [{"title": e.get("title"), "company": e.get("company"), "bullets": e.get("bullets", [])[:2]} for e in exp[:3]],
-        "projects": [{"name": p.get("name"), "tech": p.get("tech"), "bullets": p.get("bullets", [])[:2]} for p in proj[:3]]
-    })
+    resume_str = _condense_resume(payload.resume_data)
 
     round_instructions = ""
     if payload.round == "warmup":
@@ -243,6 +267,7 @@ async def init_live_interview(
     Interview Mode/Intensity: {payload.mode}
     Interview Round: {payload.round.upper() if payload.round else 'TECHNICAL'}
     
+    Candidate Skills: {skills_str}
     Candidate Resume: {resume_str if resume_str else 'Not provided'}
     Job Description: {jd_snippet if jd_snippet else 'Not provided'}
     
@@ -272,7 +297,7 @@ async def init_live_interview(
     
     # No fabricated fallback: honest error if the model can't produce output.
     try:
-        text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
+        text = await llm_gateway.generate(prompt=prompt, temperature=0.7, allow_mock=True)
     except Exception as e:
         logger.error(f"❌ Init live interview error: {e}")
         raise HTTPException(
@@ -321,24 +346,25 @@ async def init_live_interview(
     return {"status": "success", "data": data}
 
 class ChatMessage(BaseModel):
-    role: str # "ai" or "user"
-    content: str
+    role: str = Field(..., max_length=20)  # "ai" or "user"
+    content: str = Field(..., max_length=MAX_MEDIUM_TEXT)
 
 class LiveTurnRequest(BaseModel):
-    history: List[ChatMessage]
-    user_answer: str
-    role: str
-    skills: List[str]
-    mode: str
-    persona: str
-    round: Optional[str] = "technical"
-    recruiter_fact_sheet: Optional[str] = None
+    history: List[ChatMessage] = Field(..., max_length=MAX_HISTORY_MESSAGES)
+    user_answer: str = Field(..., max_length=MAX_MEDIUM_TEXT)
+    role: str = Field(..., max_length=MAX_SHORT_TEXT)
+    skills: List[str] = Field(..., max_length=50)
+    mode: str = Field(..., max_length=MAX_SHORT_TEXT)
+    persona: str = Field(..., max_length=MAX_SHORT_TEXT)
+    round: Optional[str] = Field("technical", max_length=MAX_SHORT_TEXT)
+    recruiter_fact_sheet: Optional[str] = Field(None, max_length=MAX_MEDIUM_TEXT)
 
 @router.post("/interview/turn")
 @limiter.limit("15/minute")
 async def live_interview_turn(
     request: Request,
-    payload: LiveTurnRequest
+    payload: LiveTurnRequest,
+    user=Depends(get_current_user),
 ):
     # Construct history string
     history_text = ""
@@ -400,7 +426,7 @@ async def live_interview_turn(
 
     # No fabricated fallback: honest error if the model can't produce a real turn.
     try:
-        text = await llm_gateway.generate(prompt=prompt, temperature=0.75, model=settings.INTERVIEW_CHAT_MODEL)
+        text = await llm_gateway.generate(prompt=prompt, temperature=0.75, model=settings.INTERVIEW_CHAT_MODEL, allow_mock=True)
     except Exception as e:
         logger.error(f"❌ Live interview turn error: {e}")
         raise HTTPException(
@@ -458,10 +484,57 @@ async def live_interview_turn(
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
+# --- Live interview WebSocket guards -------------------------------------
+# Browsers can't set an Authorization header on a WebSocket, so the client
+# sends its access token in the first message ({"type": "init", "token": ...}).
+# Nothing reaches the LLM/TTS until that token checks out.
+_WS_MAX_MESSAGE_CHARS = 64_000
+_WS_INIT_LIMIT = SlidingWindowLimiter(max_events=5, window_seconds=60)
+_WS_TURN_LIMIT = SlidingWindowLimiter(max_events=20, window_seconds=60)
+
+
+def _authenticate_ws_token(token: Optional[str]) -> Optional[int]:
+    if not token or not isinstance(token, str):
+        return None
+    db = SessionLocal()
+    try:
+        user = resolve_user_from_token(token, db)
+        return user.id if user else None
+    finally:
+        db.close()
+
+
+def _clip(value: Any, max_chars: int) -> str:
+    return str(value or "")[:max_chars]
+
+
+from app.services.ai_quota import set_caller as set_ai_caller
+from app.utils.credit_gate import GATE_INTERVIEW
+
+
+def _charge_interview(user_id: int) -> Optional[str]:
+    """Charge one interview session. Returns a message for the user if they
+    can't be charged (out of credits), else None."""
+    db = SessionLocal()
+    try:
+        from app.database import User
+        user = db.query(User).filter(User.id == user_id).first()
+        if user is None:
+            return "Your session has expired. Please sign in again to start the interview."
+        GATE_INTERVIEW.check(user, db)
+        return None
+    except HTTPException as e:
+        detail = e.detail if isinstance(e.detail, dict) else {}
+        return detail.get("message") or "You don't have enough AI credits to start an interview."
+    finally:
+        db.close()
+
+
 @router.websocket("/interview/live")
 async def websocket_live_interview(websocket: WebSocket):
     await websocket.accept()
     logger.info("WebSocket connection established for live interview.")
+    ws_user_id: Optional[int] = None
 
     import base64
     from app.services.voice.provider_factory import get_voice_provider
@@ -522,7 +595,7 @@ async def websocket_live_interview(websocket: WebSocket):
         buffer = ""
         sent_any = False
         try:
-            async for token in llm_gateway.generate_stream(prompt=chat_prompt, temperature=0.75, model=settings.INTERVIEW_CHAT_MODEL):
+            async for token in llm_gateway.generate_stream(prompt=chat_prompt, temperature=0.75, model=settings.INTERVIEW_CHAT_MODEL, allow_mock=True):
                 if cancel_ev.is_set():
                     break
                 await ws.send_json({"type": "text_chunk", "data": token})
@@ -555,38 +628,72 @@ async def websocket_live_interview(websocket: WebSocket):
         while True:
             raw_data = await websocket.receive_text()
 
+            if len(raw_data) > _WS_MAX_MESSAGE_CHARS:
+                await websocket.send_json({"type": "error", "message": "Message too large."})
+                continue
+
             try:
                 msg = json.loads(raw_data)
             except json.JSONDecodeError:
                 continue
+            if not isinstance(msg, dict):
+                continue
 
             msg_type = msg.get("type")
-            payload = msg.get("payload", {})
+            payload = msg.get("payload") or {}
+            if not isinstance(payload, dict):
+                payload = {}
+
+            if ws_user_id is None:
+                ws_user_id = _authenticate_ws_token(msg.get("token"))
+                if ws_user_id is not None:
+                    set_ai_caller(f"user:{ws_user_id}")
+                if ws_user_id is None:
+                    await websocket.send_json({
+                        "type": "error",
+                        "code": "unauthorized",
+                        "message": "Your session has expired. Please sign in again to start the interview.",
+                    })
+                    await websocket.close(code=4401)
+                    return
+
+            if msg_type in ("init", "turn"):
+                bucket = _WS_INIT_LIMIT if msg_type == "init" else _WS_TURN_LIMIT
+                if not bucket.hit(f"user:{ws_user_id}"):
+                    await websocket.send_json({
+                        "type": "error",
+                        "code": "rate_limited",
+                        "message": "You're going a bit fast. Please wait a moment and try again.",
+                    })
+                    continue
 
             if msg_type == "interrupt":
                 await _cancel_active_turn()
                 continue
 
             if msg_type == "init":
-                role = payload.get("role", "Candidate")
-                mode = payload.get("mode", "standard")
-                persona = payload.get("persona", "default")
-                round_type = payload.get("round", "technical")
+                role = _clip(payload.get("role") or "Candidate", MAX_SHORT_TEXT)
+                mode = _clip(payload.get("mode") or "standard", MAX_SHORT_TEXT)
+                persona = _clip(payload.get("persona") or "default", MAX_SHORT_TEXT)
+                round_type = _clip(payload.get("round") or "technical", MAX_SHORT_TEXT)
 
-                resume_data = payload.get("resume_data", {})
-                skills = payload.get("skills", [])
+                resume_str = _condense_resume(payload.get("resume_data"))
+                raw_skills = payload.get("skills") or []
+                skills = [_clip(x, MAX_SHORT_TEXT) for x in raw_skills[:50]] if isinstance(raw_skills, list) else []
                 skills_str = ", ".join(skills) if skills else "general skills"
-                jd_context = payload.get("jd_context", "")
+                jd_context = _clip(payload.get("jd_context"), MAX_LONG_TEXT)
 
                 jd_prompt = f"\nTarget Job Description:\n{jd_context}\n" if jd_context else ""
+                resume_prompt = f"\nCandidate Resume (condensed JSON):\n{resume_str}\n" if resume_str else ""
 
                 prompt = f"""
                 You are an elite AI Recruiter initiating a live interview session.
                 Candidate Role: {role}
                 Interview Mode/Intensity: {mode}
-                Interview Round: {round_type.upper()}{jd_prompt}
+                Interview Round: {round_type.upper()}
+                Candidate Skills: {skills_str}{jd_prompt}{resume_prompt}
 
-                TASK 1: Extract a dense, token-optimized "Recruiter Fact Sheet" (Max 150 words).
+                TASK 1: Extract a dense, token-optimized "Recruiter Fact Sheet" (Max 150 words) from the role, job description and resume above.
                 TASK 2: Generate the opening statement to greet the candidate and ask the VERY FIRST question.
                 - CRITICAL: Keep it conversational, natural, and matching the tone of the mode. Do NOT use placeholders like [Candidate Name]. Just say "Hi there" or start speaking directly.
 
@@ -598,11 +705,25 @@ async def websocket_live_interview(websocket: WebSocket):
                 }}
                 """
 
+                # One interview session costs credits once, at the start.
+                credit_error = _charge_interview(ws_user_id)
+                if credit_error:
+                    await websocket.send_json({
+                        "type": "error",
+                        "code": "insufficient_credits",
+                        "message": credit_error,
+                    })
+                    continue
+
                 try:
-                    text = await llm_gateway.generate(prompt=prompt, temperature=0.7, model=settings.INTERVIEW_CHAT_MODEL)
+                    text = await llm_gateway.generate(prompt=prompt, temperature=0.7, model=settings.INTERVIEW_CHAT_MODEL, allow_mock=True)
                     data = extract_json(text)
+                    # Offline (canned) replies aren't the session that was paid for.
+                    if isinstance(data, dict) and (data.get("_metadata") or {}).get("degraded_mode"):
+                        GATE_INTERVIEW.refund(ws_user_id)
                 except Exception as e:
                     logger.error(f"WS Init Error: {e}")
+                    GATE_INTERVIEW.refund(ws_user_id)
                     await websocket.send_json({
                         "type": "error",
                         "message": "The interviewer couldn't start the session right now. Please try again.",
@@ -631,19 +752,23 @@ async def websocket_live_interview(websocket: WebSocket):
                 await _cancel_active_turn()
                 cancel_event = asyncio.Event()
 
-                history = payload.get("history", [])
-                user_answer = payload.get("user_answer", "")
-                role = payload.get("role", "Candidate")
-                mode = payload.get("mode", "standard")
-                persona = payload.get("persona", "default")
-                fact_sheet = payload.get("recruiter_fact_sheet", "")
-                jd_context = payload.get("jd_context", "")
+                history = payload.get("history") or []
+                if not isinstance(history, list):
+                    history = []
+                user_answer = _clip(payload.get("user_answer"), MAX_MEDIUM_TEXT)
+                role = _clip(payload.get("role") or "Candidate", MAX_SHORT_TEXT)
+                mode = _clip(payload.get("mode") or "standard", MAX_SHORT_TEXT)
+                persona = _clip(payload.get("persona") or "default", MAX_SHORT_TEXT)
+                fact_sheet = _clip(payload.get("recruiter_fact_sheet"), MAX_MEDIUM_TEXT)
+                jd_context = _clip(payload.get("jd_context"), MAX_LONG_TEXT)
 
                 jd_prompt = f"\nTarget Job Description:\n{jd_context}\n" if jd_context else ""
 
                 history_text = ""
                 for m in history[-6:]:
-                    history_text += f"{m.get('role', 'unknown').upper()}: {m.get('content', '')}\n"
+                    if not isinstance(m, dict):
+                        continue
+                    history_text += f"{_clip(m.get('role') or 'unknown', 20).upper()}: {_clip(m.get('content'), MAX_MEDIUM_TEXT)}\n"
 
                 eval_prompt = f"""
                 You are an elite AI Recruiter. Evaluate the candidate's answer.
@@ -702,8 +827,8 @@ async def websocket_live_interview(websocket: WebSocket):
             pass
 
 class TTSRequest(BaseModel):
-    text: str
-    voice: str
+    text: str = Field(..., min_length=1, max_length=MAX_TTS_TEXT)
+    voice: str = Field(..., max_length=100)
 
 async def tts_generator(text: str, voice: str):
     communicate = edge_tts.Communicate(text, voice)
@@ -712,17 +837,18 @@ async def tts_generator(text: str, voice: str):
             yield chunk["data"]
 
 @router.post("/tts")
-async def generate_tts(payload: TTSRequest):
+@limiter.limit("30/minute")
+async def generate_tts(request: Request, payload: TTSRequest, user=Depends(get_current_user)):
     return StreamingResponse(
         tts_generator(payload.text, payload.voice), 
         media_type="audio/mpeg"
     )
 
 class ReportRequest(BaseModel):
-    history: List[ChatMessage]
-    role: str
-    mode: str
-    recruiter_fact_sheet: Optional[str] = None
+    history: List[ChatMessage] = Field(..., max_length=MAX_HISTORY_MESSAGES)
+    role: str = Field(..., max_length=MAX_SHORT_TEXT)
+    mode: str = Field(..., max_length=MAX_SHORT_TEXT)
+    recruiter_fact_sheet: Optional[str] = Field(None, max_length=MAX_MEDIUM_TEXT)
     total_filler_words: Optional[int] = 0
     cv_telemetry: Optional[Dict[str, Any]] = None
 
@@ -732,6 +858,7 @@ async def generate_interview_report(
     request: Request,
     payload: ReportRequest,
     db: Session = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     history_text = ""
     for msg in payload.history:
@@ -801,33 +928,26 @@ async def generate_interview_report(
             detail="The interviewer returned an incomplete report. Please try again.",
         )
 
-    # Persist to DB if the caller is authenticated (best-effort, don't block response)
+    # Persist to DB (best-effort, don't block the response)
     report_id = None
     try:
-        from app.auth import decode_access_token
-        auth_header = request.headers.get("authorization", "")
-        if auth_header.lower().startswith("bearer "):
-            token = auth_header.split(" ", 1)[1].strip()
-            token_data = decode_access_token(token)
-            if token_data and token_data.get("sub"):
-                user_id = int(token_data["sub"])
-                row = InterviewReport(
-                    user_id=user_id,
-                    role=payload.role,
-                    mode=payload.mode,
-                    overall_readiness_score=data.get("overall_readiness_score", 0),
-                    star_method_score=data.get("star_method_score"),
-                    technical_depth_score=data.get("technical_depth_score"),
-                    communication_score=data.get("communication_score"),
-                    report_data=data,
-                    transcript=history_text,
-                    cv_telemetry=payload.cv_telemetry,
-                )
-                db.add(row)
-                db.commit()
-                db.refresh(row)
-                report_id = row.id
-                logger.info(f"Interview report #{row.id} saved for user {user_id}")
+        row = InterviewReport(
+            user_id=user.id,
+            role=payload.role,
+            mode=payload.mode,
+            overall_readiness_score=data.get("overall_readiness_score", 0),
+            star_method_score=data.get("star_method_score"),
+            technical_depth_score=data.get("technical_depth_score"),
+            communication_score=data.get("communication_score"),
+            report_data=data,
+            transcript=history_text,
+            cv_telemetry=payload.cv_telemetry,
+        )
+        db.add(row)
+        db.commit()
+        db.refresh(row)
+        report_id = row.id
+        logger.info(f"Interview report #{row.id} saved for user {user.id}")
     except Exception as e:
         logger.warning(f"Could not persist interview report: {e}")
 

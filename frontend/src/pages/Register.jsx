@@ -2,7 +2,7 @@
 // Register.jsx — Premium v3.0 — Animated Edition
 // Split-panel: vibrant brand left, glass form right
 // ============================================
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext.jsx";
 import { Link, useNavigate } from "react-router-dom";
@@ -326,8 +326,8 @@ export default function Register() {
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
         .nh-auth {
-          --nh-primary: #6366f1;
-          --nh-primary-hover: #4f46e5;
+          --nh-primary: var(--indigo-500);
+          --nh-primary-hover: var(--indigo-600);
           --nh-bg: #0b0b0f;
           --nh-surface: rgba(255,255,255,0.04);
           --nh-border: rgba(255,255,255,0.1);
@@ -347,7 +347,7 @@ export default function Register() {
           flex: 1.15;
           overflow: hidden;
           background: linear-gradient(145deg, #0e0e1a 0%, #141430 45%, #1a1640 100%);
-          border-right: 1px solid rgba(99,102,241,0.15);
+          border-right: 1px solid rgb(var(--indigo-500-rgb) / 0.15);
           padding: 4rem;
           display: flex;
           align-items: center;
@@ -365,24 +365,24 @@ export default function Register() {
         }
         .nh-orb--1 {
           width: 550px; height: 550px;
-          background: radial-gradient(circle, rgba(16,185,129,0.2) 0%, transparent 65%);
+          background: radial-gradient(circle, rgb(var(--emerald-500-rgb) / 0.2) 0%, transparent 65%);
           top: -12%; left: -10%;
         }
         .nh-orb--2 {
           width: 500px; height: 500px;
-          background: radial-gradient(circle, rgba(99,102,241,0.22) 0%, transparent 65%);
+          background: radial-gradient(circle, rgb(var(--indigo-500-rgb) / 0.22) 0%, transparent 65%);
           top: 35%; right: -15%; left: auto;
           animation-delay: -6s;
         }
         .nh-orb--3 {
           width: 400px; height: 400px;
-          background: radial-gradient(circle, rgba(139,92,246,0.18) 0%, transparent 65%);
+          background: radial-gradient(circle, rgb(var(--violet-500-rgb) / 0.18) 0%, transparent 65%);
           bottom: -15%; left: 15%; top: auto;
           animation-delay: -12s;
         }
         .nh-orb--4 {
           width: 280px; height: 280px;
-          background: radial-gradient(circle, rgba(245,158,11,0.1) 0%, transparent 65%);
+          background: radial-gradient(circle, rgb(var(--amber-500-rgb) / 0.1) 0%, transparent 65%);
           top: 55%; left: 35%;
           animation-delay: -9s;
         }
@@ -422,7 +422,7 @@ export default function Register() {
           letter-spacing: -0.03em;
         }
         .nh-auth__brand-accent {
-          background: linear-gradient(135deg, #34d399 0%, #6366f1 50%, #a78bfa 100%);
+          background: linear-gradient(135deg, var(--emerald-400) 0%, var(--indigo-500) 50%, var(--violet-400) 100%);
           -webkit-background-clip: text;
           background-clip: text;
           -webkit-text-fill-color: transparent;
@@ -475,13 +475,13 @@ export default function Register() {
           display: inline-flex;
           align-items: center;
           gap: 0.45rem;
-          background: rgba(99,102,241,0.12);
-          border: 1px solid rgba(99,102,241,0.25);
+          background: rgb(var(--indigo-500-rgb) / 0.12);
+          border: 1px solid rgb(var(--indigo-500-rgb) / 0.25);
           border-radius: 100px;
           padding: 0.4rem 0.9rem;
           font-size: 0.78rem;
           font-weight: 600;
-          color: #a5b4fc;
+          color: var(--indigo-300);
           backdrop-filter: blur(4px);
         }
 
@@ -507,8 +507,8 @@ export default function Register() {
           position: absolute;
           inset: 0;
           background:
-            radial-gradient(ellipse 80% 60% at 50% 0%, rgba(99,102,241,0.08) 0%, transparent 60%),
-            radial-gradient(ellipse 60% 40% at 80% 100%, rgba(139,92,246,0.07) 0%, transparent 60%),
+            radial-gradient(ellipse 80% 60% at 50% 0%, rgb(var(--indigo-500-rgb) / 0.08) 0%, transparent 60%),
+            radial-gradient(ellipse 60% 40% at 80% 100%, rgb(var(--violet-500-rgb) / 0.07) 0%, transparent 60%),
             linear-gradient(180deg, #0d0d14 0%, #0b0b0f 50%, #0d0a16 100%);
         }
         .nh-form-bg__grid {
@@ -528,12 +528,12 @@ export default function Register() {
         }
         .nh-form-bg__glow--1 {
           width: 400px; height: 400px;
-          background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+          background: radial-gradient(circle, rgb(var(--indigo-500-rgb) / 0.12) 0%, transparent 70%);
           top: -10%; right: -10%;
         }
         .nh-form-bg__glow--2 {
           width: 350px; height: 350px;
-          background: radial-gradient(circle, rgba(16,185,129,0.09) 0%, transparent 70%);
+          background: radial-gradient(circle, rgb(var(--emerald-500-rgb) / 0.09) 0%, transparent 70%);
           bottom: -10%; left: -5%;
           animation-delay: -8s;
         }
@@ -546,7 +546,7 @@ export default function Register() {
         .nh-particle {
           position: absolute;
           border-radius: 50%;
-          background: radial-gradient(circle, rgba(99,102,241,0.6), rgba(139,92,246,0.3));
+          background: radial-gradient(circle, rgb(var(--indigo-500-rgb) / 0.6), rgb(var(--violet-500-rgb) / 0.3));
           pointer-events: none;
         }
 
@@ -600,16 +600,16 @@ export default function Register() {
           position: absolute;
           inset: -1px;
           border-radius: 11px;
-          background: linear-gradient(135deg, #6366f1, #a855f7);
+          background: linear-gradient(135deg, var(--indigo-500), var(--purple-500));
           opacity: 0;
           z-index: 0;
           transition: opacity 0.3s;
           filter: blur(4px);
         }
         .ds-input:focus {
-          border-color: rgba(99,102,241,0.65);
-          background: rgba(99,102,241,0.05);
-          box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+          border-color: rgb(var(--indigo-500-rgb) / 0.65);
+          background: rgb(var(--indigo-500-rgb) / 0.05);
+          box-shadow: 0 0 0 3px rgb(var(--indigo-500-rgb) / 0.1);
         }
         .ds-input:focus + .nh-input-glow { opacity: 0.35; }
         .ds-input::placeholder { color: rgba(255,255,255,0.18); }
@@ -640,9 +640,9 @@ export default function Register() {
         .nh-auth__error-wrapper { overflow: hidden; }
         .nh-auth__error {
           font-size: 0.825rem;
-          color: #fca5a5;
-          background: rgba(239,68,68,0.08);
-          border: 1px solid rgba(239,68,68,0.25);
+          color: var(--red-300);
+          background: rgb(var(--red-500-rgb) / 0.08);
+          border: 1px solid rgb(var(--red-500-rgb) / 0.25);
           border-radius: 8px;
           padding: 0.65rem 0.9rem;
           line-height: 1.45;
@@ -654,7 +654,7 @@ export default function Register() {
           align-items: center;
           justify-content: center;
           gap: 0.5rem;
-          background: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
+          background: linear-gradient(135deg, var(--indigo-500) 0%, var(--violet-600) 100%);
           color: #ffffff;
           font-weight: 700;
           font-size: 0.92rem;
@@ -664,7 +664,7 @@ export default function Register() {
           cursor: pointer;
           transition: all 0.3s ease;
           margin-top: 0.35rem;
-          box-shadow: 0 4px 20px rgba(99,102,241,0.35);
+          box-shadow: 0 4px 20px rgb(var(--indigo-500-rgb) / 0.35);
           position: relative;
           overflow: hidden;
           font-family: 'Inter', system-ui, sans-serif;
@@ -679,11 +679,11 @@ export default function Register() {
         }
         .nh-auth__submit:hover:not(:disabled)::before { opacity: 1; }
         .nh-auth__submit:hover:not(:disabled) {
-          box-shadow: 0 8px 28px rgba(99,102,241,0.45);
+          box-shadow: 0 8px 28px rgb(var(--indigo-500-rgb) / 0.45);
         }
         .nh-auth__submit.is-success {
-          background: linear-gradient(135deg, #10b981, #059669);
-          box-shadow: 0 4px 20px rgba(16,185,129,0.35);
+          background: linear-gradient(135deg, var(--emerald-500), var(--emerald-600));
+          box-shadow: 0 4px 20px rgb(var(--emerald-500-rgb) / 0.35);
         }
         .nh-auth__submit:disabled:not(.is-success) { opacity: 0.6; cursor: not-allowed; }
 
@@ -730,7 +730,7 @@ export default function Register() {
           font-weight: 600;
           transition: color 0.2s;
         }
-        .nh-auth__switch-link:hover { color: #818cf8; }
+        .nh-auth__switch-link:hover { color: var(--indigo-400); }
 
         .nh-auth__trust {
           margin-top: 1.5rem;

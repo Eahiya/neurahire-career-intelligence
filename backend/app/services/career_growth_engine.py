@@ -10,7 +10,7 @@ def generate_career_growth_insights(timeline, skill_gaps, target_roles, current_
         for gap in skill_gaps[:3]: # Take top 3 gaps
             next_best_actions.append({
                 "action": f"Master {gap}",
-                "reasoning": f"Critical missing skill for your target roles.",
+                "reasoning": "Critical missing skill for your target roles.",
                 "impact": "High"
             })
             

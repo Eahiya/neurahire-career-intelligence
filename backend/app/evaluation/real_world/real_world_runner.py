@@ -16,8 +16,8 @@ from typing import Dict, List, Tuple
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 
 from app.evaluation.real_world.real_world_dataset import REAL_WORLD_DATASET
-from app.services.similarity import calculate_similarity, clean_text, detect_role_from_text, extract_skills_universal
-from app.services.ats_score import calculate_ats_score
+from app.services.similarity import calculate_similarity, detect_role_from_text, extract_skills_universal
+from app.evaluation.report_output import save_report
 from app.experimental.candidate_profile_builder import build_profile_from_extraction
 from app.services.resume_scoring import resume_scoring_pipeline
 from app.services.performance_monitor import start_transaction, end_transaction, set_transaction_metadata
@@ -284,7 +284,7 @@ Generated: {timestamp}
         expected_roles_str = "/".join(s['expected_roles'])
         md += f"| {s['category']} | `{s['name']}` | {s['f1']*100:.1f}% | {expected_roles_str} | {s['detected_role']} | {s['expected_exp']:.1f} / {s['detected_exp']:.1f} | {s['expected_range']} | {s['ai_score']} | {'✅ Yes' if s['score_consistent'] else '❌ No'} |\n"
         
-    md += f"""
+    md += """
 ---
 
 ## 🔍 Validation Insights & Root Cause Analysis
@@ -389,35 +389,13 @@ Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 ---
 *Report compiled by NeuraHire Performance Engineering & Observability Framework.*
 """
-    # Save PERFORMANCE_REPORT.md
-    report_path_1 = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "PERFORMANCE_REPORT.md")
-    report_path_2 = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "PERFORMANCE_REPORT.md")
-    
-    with open(report_path_1, "w", encoding="utf-8") as f:
-        f.write(report_md)
-        
-    with open(report_path_2, "w", encoding="utf-8") as f:
-        f.write(report_md)
-        
-    print(f"[OK] Saved performance report to: {report_path_1}")
-    print(f"[OK] Saved performance report to: {report_path_2}")
+    save_report("PERFORMANCE_REPORT.md", report_md)
 
 if __name__ == "__main__":
     metrics = run_real_world_validation()
     report = generate_real_world_report(metrics)
     
-    # Save reports
-    report_path_1 = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))), "REAL_WORLD_VALIDATION_REPORT.md")
-    report_path_2 = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "REAL_WORLD_VALIDATION_REPORT.md")
-    
-    with open(report_path_1, "w", encoding="utf-8") as f:
-        f.write(report)
-        
-    with open(report_path_2, "w", encoding="utf-8") as f:
-        f.write(report)
-        
-    print(f"[OK] Saved real-world validation report to: {report_path_1}")
-    print(f"[OK] Saved real-world validation report to: {report_path_2}")
+    save_report("REAL_WORLD_VALIDATION_REPORT.md", report)
     
     # Generate dynamic performance report
     generate_performance_report()

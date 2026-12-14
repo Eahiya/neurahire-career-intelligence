@@ -2,7 +2,7 @@
 // src/components/DashboardRecentList.jsx — ✅ Final API-Synced Version
 // =========================================
 
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchRecentHistory } from "../utils/apiClient";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
@@ -29,7 +29,7 @@ export default function DashboardRecentList() {
     marginTop: "2rem",
   };
 
-  const loadRecent = async () => {
+  const loadRecent = useCallback(async () => {
     try {
       if (!user || !user.token) {
         navigate("/login");
@@ -49,11 +49,11 @@ export default function DashboardRecentList() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [navigate, user]);
 
   useEffect(() => {
     loadRecent();
-  }, []);
+  }, [loadRecent]);
 
   if (loading)
     return (

@@ -4,21 +4,14 @@
 // =========================================
 
 import { API_BASE } from '../config/api';
+import { apiErrorMessage } from "./apiError";
+import { getFreshAccessToken } from './apiClient';
 
-/** Read the real auth token — the app stores it under neura_user.token. */
-const getToken = () => {
-  try {
-    const raw = localStorage.getItem('neura_user');
-    if (raw) {
-      const u = JSON.parse(raw);
-      if (u?.token) return u.token;
-    }
-  } catch (e) { /* ignore */ }
-  return localStorage.getItem('token') || null; // legacy fallback
-};
+/** A valid access token (refreshed first if it is about to expire). */
+const getToken = () => getFreshAccessToken();
 
-const getHeaders = () => {
-  const token = getToken();
+const getHeaders = async () => {
+  const token = await getToken();
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -32,12 +25,12 @@ const getHeaders = () => {
 export async function streamPost(path, body, onChunk, onDone) {
   const response = await fetch(`${API_BASE}${path}`, {
     method: 'POST',
-    headers: getHeaders(),
+    headers: await getHeaders(),
     body: JSON.stringify(body),
   });
 
   if (!response.ok) {
-    throw new Error(`API error: ${response.status}`);
+    throw new Error(await apiErrorMessage(response, `API error: ${response.status}`));
   }
 
   const reader = response.body.getReader();
@@ -54,16 +47,18 @@ export async function streamPost(path, body, onChunk, onDone) {
 
     for (const part of parts) {
       if (!part.startsWith('data: ')) continue;
+      let data;
       try {
-        const data = JSON.parse(part.slice(6));
-        if (data.chunk && onChunk) onChunk(data.chunk);
-        if (data.done) {
-          if (onDone) onDone(data.result ?? null);
-          return;
-        }
-        if (data.error) throw new Error(data.error);
-      } catch (e) {
-        // Ignore JSON parse errors on partial chunks
+        data = JSON.parse(part.slice(6));
+      } catch {
+        continue; // partial chunk
+      }
+      // The server reports AI failures in-stream; surface them to the caller.
+      if (data.error) throw new Error(data.error);
+      if (data.chunk && onChunk) onChunk(data.chunk);
+      if (data.done) {
+        if (onDone) onDone(data.result ?? null);
+        return;
       }
     }
   }
@@ -76,10 +71,10 @@ export async function streamPost(path, body, onChunk, onDone) {
 export async function apiPost(path, body) {
   const response = await fetch(`${API_BASE}${path}`, {
     method: 'POST',
-    headers: getHeaders(),
+    headers: await getHeaders(),
     body: JSON.stringify(body),
   });
-  if (!response.ok) throw new Error(`API error: ${response.status}`);
+  if (!response.ok) throw new Error(await apiErrorMessage(response, `API error: ${response.status}`));
   return response.json();
 }
 
@@ -136,7 +131,7 @@ export const importResumeFromPDF = async (file) => {
   const formData = new FormData();
   formData.append("file", file);
 
-  const token = getToken();
+  const token = await getToken();
   const headers = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
@@ -224,7 +219,7 @@ export const scoreResume = async (resumeData, jobDescription = '', { timeoutMs =
   try {
     const res = await fetch(`${API_BASE}/api/analyze-text-studio`, {
       method: 'POST',
-      headers: getHeaders(),
+      headers: await getHeaders(),
       body: JSON.stringify({ text, job_description: jobDescription || '' }),
       signal: controller.signal,
     });
@@ -258,12 +253,12 @@ export const generateCoverLetter = async (resumeText, role, company, tone = 'Pro
   form.append('company', company || '');
   form.append('tone', tone);
 
-  const token = getToken();
+  const token = await getToken();
   const headers = {};
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   const res = await fetch(`${API_BASE}/api/cover-letter`, { method: 'POST', headers, body: form });
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  if (!res.ok) throw new Error(await apiErrorMessage(res, `API error: ${res.status}`));
   const json = await res.json();
   return json.cover_letter || '';
 };

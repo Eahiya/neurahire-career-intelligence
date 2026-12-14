@@ -1,10 +1,9 @@
 # backend/tests/test_closed_beta.py
 import pytest
-import os
 import uuid
 from fastapi.testclient import TestClient
 from app.main import app
-from app.database import SessionLocal, User
+from app.database import SessionLocal
 from app.db.models import BetaFeedback, AnalysisHistory, OpportunityTracker, CareerGoal
 
 client = TestClient(app)
@@ -85,7 +84,9 @@ def test_feedback_submission_pii_scrubbing(auth_headers):
 # =====================================================================
 # 🔒 TEST 2: ADMIN AUTHORIZATION & AUDITING
 # =====================================================================
-def test_admin_feedback_auditing(unique_beta_user):
+def test_admin_feedback_auditing(unique_beta_user, monkeypatch):
+    # Admins come only from the ADMIN_EMAILS env var (no hardcoded defaults).
+    monkeypatch.setenv("ADMIN_EMAILS", "eahiya@neurahire.com")
     # 1. Register a standard non-admin user
     client.post("/api/auth/register", data=unique_beta_user)
     login_res = client.post("/api/auth/login", data={"email": unique_beta_user["email"], "password": unique_beta_user["password"]})

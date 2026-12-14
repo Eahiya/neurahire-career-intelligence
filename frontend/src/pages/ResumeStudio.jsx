@@ -1,8 +1,6 @@
 // =========================================
 // ResumeStudio.jsx — V3 Page Root
 // =========================================
-import React from 'react';
-import { Toaster } from 'react-hot-toast';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ResumeStudioProvider, useResumeStudio } from '../context/ResumeStudioContext';
 import EntryScreen from '../components/resumeStudio/onboarding/EntryScreen';

@@ -44,7 +44,7 @@ def _cluster_and_sort_blocks(blocks) -> Tuple[List[Any], bool]:
         crossing = []
         
         for b in text_blocks:
-            x0, y0, x1, y1 = b[0], b[1], b[2], b[3]
+            x0, x1 = b[0], b[2]
             # If block entirely to the left or right of the split line
             if x1 <= test_x:
                 left.append(b)
@@ -74,7 +74,7 @@ def _cluster_and_sort_blocks(blocks) -> Tuple[List[Any], bool]:
         left_blocks = []
         right_blocks = []
         for b in text_blocks:
-            x0, y0, x1, y1 = b[0], b[1], b[2], b[3]
+            x0, x1 = b[0], b[2]
             if x1 <= best_x:
                 left_blocks.append(b)
             elif x0 >= best_x:

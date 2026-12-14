@@ -1,31 +1,25 @@
 // =========================================
 // StudioTopbarV3.jsx — Minimal 50px Floating Chrome
 // =========================================
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Download, RotateCcw, Command, ChevronDown, Check, Zap, FileText, Eye, Paintbrush, Link, Wand2, Target, Briefcase
+  Download,
+  RotateCcw,
+  Command,
+  ChevronDown,
+  Check,
+  Zap,
+  FileText,
+  Eye,
+  Paintbrush,
+  Wand2,
+  Target,
+  Briefcase,
 } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { toast } from 'react-hot-toast';
 import ATSInsightsModal from './ATSInsightsModal';
-
-const TONES = [
-  { id: 'professional', label: 'Professional' },
-  { id: 'technical',    label: 'Technical' },
-  { id: 'executive',    label: 'Executive' },
-  { id: 'startup',      label: 'Startup' },
-  { id: 'leadership',   label: 'Leadership' },
-  { id: 'product',      label: 'Product' },
-];
-
-const TEMPLATES = [
-  { id: 'classic',   label: 'Classic' },
-  { id: 'minimal',   label: 'Minimal ATS' },
-  { id: 'technical', label: 'Technical' },
-  { id: 'executive', label: 'Executive' },
-  { id: 'modern',    label: 'Modern' },
-];
 
 const escHtml = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -156,13 +150,10 @@ function DropdownMenu({ items, active, onSelect, onClose }) {
 export default function StudioTopbarV3({ canvasRef, activeLeftTab, setActiveLeftTab }) {
   const {
     resumeData,
-    updateSection,
     autoSaved,
     liveScore,
     isScoring,
     focusMode,
-    activeTemplate,
-    setActiveTemplate,
     resetWorkspace,
     setShowCommandPalette,
     activeDocument,
@@ -170,12 +161,8 @@ export default function StudioTopbarV3({ canvasRef, activeLeftTab, setActiveLeft
     isRecruiterMode,
     setIsRecruiterMode,
     importData,
-    isDesignPanelOpen,
-    setIsDesignPanelOpen,
     design,
     setDesign,
-    isTailoringPanelOpen,
-    setIsTailoringPanelOpen,
     isHeatmapActive,
     setIsHeatmapActive,
   } = useResumeStudio();
@@ -192,8 +179,6 @@ export default function StudioTopbarV3({ canvasRef, activeLeftTab, setActiveLeft
   const docName = [resumeData.contact?.name, resumeData.targetRole]
     .filter(Boolean)
     .join(' — ') || 'Untitled Resume';
-
-  const activeTone = resumeData.tone || 'professional';
 
   const handleMagicFit = async () => {
     if (!canvasRef?.current) return;
@@ -469,9 +454,12 @@ export default function StudioTopbarV3({ canvasRef, activeLeftTab, setActiveLeft
     }
   };
 
-  // Let the command palette (⌘K → Export PDF) trigger the real export
+  // Let the command palette (⌘K → Export PDF) trigger the real export.
+  // Go through a ref so it always uses the latest handler (current document name).
+  const handleExportRef = useRef(handleExport);
+  useEffect(() => { handleExportRef.current = handleExport; });
   useEffect(() => {
-    const onExport = () => handleExport();
+    const onExport = () => handleExportRef.current();
     window.addEventListener('nh:studio-export-pdf', onExport);
     return () => window.removeEventListener('nh:studio-export-pdf', onExport);
   }, []);

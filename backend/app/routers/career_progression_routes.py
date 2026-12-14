@@ -2,16 +2,15 @@
 import json
 import logging
 import re
-from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
+from app.limiter_config import limiter
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.auth import get_current_user
 from app.services.llm_gateway import llm_gateway
 from app.services.career_progression import build_career_missions_prompt, build_weekly_report_prompt, build_twin_prompt, build_constellation_prompt
-from app.db.models import AnalysisHistory, IntelligenceMetadata, CandidateProfile, CareerMemory
+from app.db.models import AnalysisHistory, IntelligenceMetadata, CandidateProfile
 
 logger = logging.getLogger("neurahire.career_progression")
 
@@ -78,11 +77,14 @@ async def get_career_health(
     40% ATS, 30% Profile Completeness, 30% Skill Market Relevance (approximated)
     """
     user_id = current_user.id
-    
-    # 1. ATS Score
+
+    # 1. ATS Score. Without a checked resume there is nothing to score: say so
+    # instead of inventing a baseline.
     latest_analysis = db.query(AnalysisHistory).filter(AnalysisHistory.user_id == user_id).order_by(AnalysisHistory.created_at.desc()).first()
-    ats_score = latest_analysis.ats_score if latest_analysis and latest_analysis.ats_score else 50
-    
+    if latest_analysis is None or latest_analysis.ats_score is None:
+        return {"health_score": None, "breakdown": None, "needs_analysis": True}
+    ats_score = latest_analysis.ats_score
+
     # 2. Profile Completeness
     profile = db.query(CandidateProfile).filter(CandidateProfile.user_id == user_id).first()
     completeness = 0
@@ -91,8 +93,6 @@ async def get_career_health(
         if profile.career_interests: completeness += 30
         if profile.target_roles: completeness += 25
         if profile.skills_summary: completeness += 25
-    else:
-        completeness = 40 # Default baseline
         
     # 3. Market Skill Relevancy (Approximation using metadata insights)
     market_score = 60
@@ -108,6 +108,7 @@ async def get_career_health(
     
     return {
         "health_score": min(composite, 100),
+        "needs_analysis": False,
         "breakdown": {
             "ats": ats_score,
             "completeness": completeness,
@@ -117,7 +118,9 @@ async def get_career_health(
 
 
 @router.post("/missions")
+@limiter.limit("5/minute")
 async def generate_career_missions(
+    request: Request,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -144,7 +147,7 @@ async def generate_career_missions(
         candidate_skills=candidate_skills,
         candidate_role=candidate_role,
         health_score=health_score,
-        recent_weaknesses=["Missing specific achievements", "Lacks quantifiable metrics"]
+        recent_weaknesses=_missing_skills(latest_analysis),
     )
 
     async def event_generator():
@@ -173,7 +176,9 @@ async def generate_career_missions(
 
 
 @router.post("/weekly-report")
+@limiter.limit("5/minute")
 async def generate_weekly_report(
+    request: Request,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
@@ -191,14 +196,19 @@ async def generate_weekly_report(
     health_res = await get_career_health(db=db, current_user=current_user)
     health_score = health_res["health_score"]
     
-    # In a fully scaled system, unlocked roles would come from opportunity trackers.
-    # We will pass a heuristic fallback.
-    unlocked_roles = [candidate_role, f"Mid-Level {candidate_role}"]
-    
+    recent_scores = (
+        db.query(AnalysisHistory.ats_score)
+        .filter(AnalysisHistory.user_id == user_id, AnalysisHistory.ats_score.isnot(None))
+        .order_by(AnalysisHistory.created_at.desc())
+        .limit(6)
+        .all()
+    )
+    ats_history = [row[0] for row in reversed(recent_scores)]
+
     prompt = build_weekly_report_prompt(
         candidate_role=candidate_role,
         health_score=health_score,
-        unlocked_roles=unlocked_roles
+        ats_history=ats_history,
     )
 
     async def event_generator():
@@ -225,17 +235,58 @@ async def generate_weekly_report(
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 
+def _missing_skills(analysis) -> list:
+    """Skills the latest check found missing, as stored on the analysis row."""
+    raw = getattr(analysis, "missing_skills", None) if analysis else None
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            return []
+    if not isinstance(raw, list):
+        return []
+    return [f"Resume does not show {s}" for s in raw if isinstance(s, str) and s.strip()][:8]
+
+
+_STAT_PATTERN = re.compile(r"\d\s*%|[$€£]\s*\d|\b\d[\d,]*\s+(?:people|professionals|candidates|twins|users)\b", re.I)
+
+
+def _clean_path(raw: dict, candidate_role: str, target_role: str) -> dict:
+    """Keep only short text suggestions; drop anything that reads as a statistic."""
+    def texts(value, limit):
+        items = value if isinstance(value, list) else []
+        out = [str(v).strip() for v in items if isinstance(v, (str, int, float)) and str(v).strip()]
+        return [t[:200] for t in out if not _STAT_PATTERN.search(t)][:limit]
+
+    skills = texts(raw.get("skills"), 3)
+    steps = texts(raw.get("steps"), 2)
+    if not skills and not steps:
+        raise ValueError("No usable suggestions in the model reply")
+    return {
+        "needs_analysis": False,
+        "baseRole": candidate_role,
+        "targetRole": target_role or f"Senior {candidate_role}",
+        "skills": skills,
+        "steps": steps,
+    }
+
+
 @router.get("/twin")
+@limiter.limit("10/minute")
 async def get_career_twin(
+    request: Request,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
     """
-    Predicts career pathing based on 'twins' in the industry.
+    Suggests skills and steps toward the user's next role. These are AI
+    suggestions, not statistics about other people.
     """
     user_id = current_user.id
     latest_analysis = db.query(AnalysisHistory).filter(AnalysisHistory.user_id == user_id).order_by(AnalysisHistory.created_at.desc()).first()
-    
+    if latest_analysis is None:
+        return {"needs_analysis": True}
+
     candidate_role = "Professional"
     target_role = ""
     candidate_skills = []
@@ -259,17 +310,19 @@ async def get_career_twin(
     
     try:
         response_text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
-        return _extract_json(response_text)
+        return _clean_path(_extract_json(response_text), candidate_role, target_role)
     except Exception as e:
-        # No fabricated statistics: surface an honest error instead of fake twins data.
+        # No fabricated statistics: surface an honest error instead of fake data.
         logger.error(f"Error generating twin: {e}")
         raise HTTPException(
             status_code=503,
-            detail="Couldn't generate your career twin analysis right now. Please try again.",
+            detail="Couldn't generate suggestions for your next role right now. Please try again.",
         )
 
 @router.get("/constellation")
+@limiter.limit("10/minute")
 async def get_career_constellation(
+    request: Request,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_user)
 ):

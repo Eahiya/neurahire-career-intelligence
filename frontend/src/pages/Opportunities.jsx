@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   fetchOpportunities,
   fetchTrackedOpportunities,
-  saveOpportunity,
   changeOpportunityStatus,
   fetchOpportunitiesFeedback,
   fetchOpportunitiesFollowups,
@@ -12,23 +11,15 @@ import {
 import { trackOpportunity } from "../services/opportunityService";
 import SkeletonLoader from "../components/SkeletonLoader";
 import { useAuth } from "../context/AuthContext";
-import { 
-  TrendingUp, 
-  Briefcase, 
-  ExternalLink, 
-  Calendar,
+import {
+  Briefcase,
   AlertCircle,
-  Plus,
   CheckCircle2,
-  Lock,
   Trophy,
   Flame,
   Zap,
-  Rocket,
-  Shield,
   Star,
   Search,
-  Filter,
   ArrowRight,
   ClipboardList,
   Save,
@@ -36,15 +27,12 @@ import {
   History,
   Check,
   ChevronDown,
-  LineChart,
   Lightbulb,
-  CheckSquare,
   AlertTriangle,
   Mail,
   Copy,
-  FolderOpen
 } from "lucide-react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 import { calculateOpportunityIntelligence } from "../utils/careerIntelligence";
 import OpportunityCard from "../components/opportunities/OpportunityCard";
@@ -65,7 +53,7 @@ export default function Opportunities() {
   const [activeTab, setActiveTab] = useState("matches"); // matches, tracker, feedback, followups
   const [filterType, setFilterType] = useState("Best Matches");
   const [searchQuery, setSearchQuery] = useState("");
-  const [savingId, setSavingId] = useState(null);
+  const [, setSavingId] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [notesText, setNotesText] = useState({});
   const [emailTemplate, setEmailTemplate] = useState({ id: null, text: "" });
@@ -295,12 +283,6 @@ export default function Opportunities() {
   const isOpportunitySaved = (opp) => {
     const oppId = `opp_${opp.company.replace(/\s+/g, "_").toLowerCase()}_${opp.title.replace(/\s+/g, "_").toLowerCase()}`;
     return trackedOpps.some(item => item.opportunity_id === oppId);
-  };
-
-  const getSavedStatus = (opp) => {
-    const oppId = `opp_${opp.company.replace(/\s+/g, "_").toLowerCase()}_${opp.title.replace(/\s+/g, "_").toLowerCase()}`;
-    const tracked = trackedOpps.find(item => item.opportunity_id === oppId);
-    return tracked ? tracked.status : null;
   };
 
   const currentDataset = activeTab === "matches" ? opportunities : trackedOpps;
@@ -1337,22 +1319,22 @@ ${user?.name || "NeuraHire Candidate"}`;
           background: rgba(255,255,255,0.03);
           border: 1px solid rgba(255,255,255,0.08);
           border-radius: 14px;
-          color: #94a3b8;
+          color: var(--slate-400);
           font-size: 0.9rem;
           font-weight: 700;
           cursor: pointer;
           transition: all 0.2s ease;
           text-align: left;
         }
-        .opps-tab:hover { border-color: rgba(129,140,248,0.4); color: #e2e8f0; }
+        .opps-tab:hover { border-color: rgb(var(--indigo-400-rgb) / 0.4); color: var(--slate-200); }
         .opps-tab.active {
-          background: rgba(99,102,241,0.15);
-          border-color: #6366f1;
+          background: rgb(var(--indigo-500-rgb) / 0.15);
+          border-color: var(--indigo-500);
           color: #fff;
-          box-shadow: 0 6px 18px -8px rgba(99,102,241,0.5);
+          box-shadow: 0 6px 18px -8px rgb(var(--indigo-500-rgb) / 0.5);
         }
-        .opps-tab-icon { flex-shrink: 0; color: #71717a; transition: color 0.2s ease; }
-        .opps-tab.active .opps-tab-icon { color: #818cf8; }
+        .opps-tab-icon { flex-shrink: 0; color: var(--zinc-500); transition: color 0.2s ease; }
+        .opps-tab.active .opps-tab-icon { color: var(--indigo-400); }
         .opps-tab-label { line-height: 1.25; }
         .opps-tab-badge {
           margin-left: auto;
@@ -1362,8 +1344,8 @@ ${user?.name || "NeuraHire Candidate"}`;
           border-radius: 999px;
           font-weight: 700;
         }
-        .opps-tab-badge.indigo { background: rgba(129,140,248,0.15); color: #c7d2fe; border: 1px solid rgba(129,140,248,0.3); }
-        .opps-tab-badge.red { background: linear-gradient(135deg,#ef4444,#f87171); color: #fff; }
+        .opps-tab-badge.indigo { background: rgb(var(--indigo-400-rgb) / 0.15); color: var(--indigo-200); border: 1px solid rgb(var(--indigo-400-rgb) / 0.3); }
+        .opps-tab-badge.red { background: linear-gradient(135deg,var(--red-500),var(--red-400)); color: #fff; }
         @media (max-width: 768px) {
           .opps-tabs-grid { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-bottom: 1.75rem; }
           .opps-tab { padding: 0.75rem 0.8rem; font-size: 0.8rem; gap: 0.5rem; }

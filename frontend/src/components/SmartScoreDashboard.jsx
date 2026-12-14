@@ -2,11 +2,21 @@
 // SmartScoreDashboard.jsx — Industry-Grade v3.0
 // Desktop-balanced Career Intelligence Dashboard View
 // ============================================
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { 
-  TrendingUp, Cpu, BarChart2, AlertTriangle, CheckCircle2, Zap, 
-  ChevronDown, ChevronUp, Award, Code, Sparkles, User, FileText, Info, ShieldCheck
+import { useState } from "react";
+import { motion } from "framer-motion";
+import {
+  TrendingUp,
+  Cpu,
+  AlertTriangle,
+  CheckCircle2,
+  Zap,
+  Award,
+  Code,
+  Sparkles,
+  User,
+  FileText,
+  Info,
+  ShieldCheck,
 } from "lucide-react";
 import AnimatedCounter from "./AnimatedCounter";
 import AIFallbackState from "./AIFallbackState";
@@ -234,7 +244,6 @@ export default function SmartScoreDashboard({ analysis = {} }) {
   const data = analysis?.data || analysis;
 
   const similarity_score = data.similarity_score ?? data.keyword_match ?? 0;
-  const atsReadabilityInfo = data.ats_readability_explanation || "Resume structural health evaluated against modern parsing patterns.";
   const parsingFriction = data.potential_parsing_friction || [];
   const adversarialWarnings = data.warnings ? data.warnings.filter(w => w.includes("Optimization Notice") || w.includes("Parser Anomaly")) : [];
   const hasAdversarialFlags = adversarialWarnings.length > 0;
@@ -296,7 +305,7 @@ export default function SmartScoreDashboard({ analysis = {} }) {
           delay={0.1} 
         />
         <ScoreBar icon={<TrendingUp size={18} color="#10b981" />} label="Semantic Alignment" description="Estimated semantic overlap with provided role expectations" value={similarity_score} delay={0.08} />
-        <ScoreBar icon={<Cpu size={18} color="#f59e0b" />} label="Strategic Relevance Estimate" description="Calculated contextual fit based on skill coverage and trajectory" value={ai_score} delay={0.16} />
+        <ScoreBar icon={<Cpu size={18} color="#f59e0b" />} label="Job relevance" description="How closely your resume matches the role: wording, skills and experience" value={ai_score} delay={0.16} />
         <IntegrityCard score={authenticity_score} flags={adversarialWarnings} delay={0.24} />
       </div>
 
@@ -539,9 +548,9 @@ export default function SmartScoreDashboard({ analysis = {} }) {
           padding:1rem 1.4rem; border-radius:var(--radius-md);
           font-size:0.9rem; font-weight:500;
         }
-        .ssd-banner--green { background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.2); color:#34d399; }
-        .ssd-banner--blue  { background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.2); color:#818cf8; }
-        .ssd-banner--amber { background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); color:#fbbf24; }
+        .ssd-banner--green { background:rgb(var(--emerald-500-rgb) / 0.08); border:1px solid rgb(var(--emerald-500-rgb) / 0.2); color:var(--emerald-400); }
+        .ssd-banner--blue  { background:rgb(var(--indigo-500-rgb) / 0.08); border:1px solid rgb(var(--indigo-500-rgb) / 0.2); color:var(--indigo-400); }
+        .ssd-banner--amber { background:rgb(var(--amber-500-rgb) / 0.08); border:1px solid rgb(var(--amber-500-rgb) / 0.2); color:var(--amber-400); }
         
         /* Redesigned Lower Section - Desktop 2-Column Grid */
         .ssd__lower { 
@@ -635,10 +644,10 @@ export default function SmartScoreDashboard({ analysis = {} }) {
           letter-spacing: 0.05em;
         }
         
-        .ssd-group-tag.core { color: #34d399; }
-        .ssd-group-tag.secondary { color: #818cf8; }
-        .ssd-group-tag.soft { color: #c084fc; }
-        .ssd-group-tag.gap { color: #fbbf24; }
+        .ssd-group-tag.core { color: var(--emerald-400); }
+        .ssd-group-tag.secondary { color: var(--indigo-400); }
+        .ssd-group-tag.soft { color: var(--purple-400); }
+        .ssd-group-tag.gap { color: var(--amber-400); }
         
         .ssd-toggle-btn {
           background: none;
@@ -683,10 +692,10 @@ export default function SmartScoreDashboard({ analysis = {} }) {
           height: 5px;
           border-radius: 50%;
         }
-        .ssd-chip-dot.core { background: #34d399; }
-        .ssd-chip-dot.secondary { background: #818cf8; }
-        .ssd-chip-dot.soft { background: #c084fc; }
-        .ssd-chip-dot.gap { background: #fbbf24; }
+        .ssd-chip-dot.core { background: var(--emerald-400); }
+        .ssd-chip-dot.secondary { background: var(--indigo-400); }
+        .ssd-chip-dot.soft { background: var(--purple-400); }
+        .ssd-chip-dot.gap { background: var(--amber-400); }
         
         .ssd-chip-conf {
           font-size: 0.6rem;
@@ -697,42 +706,42 @@ export default function SmartScoreDashboard({ analysis = {} }) {
         }
         
         .ssd-chip.core {
-          border-color: rgba(16, 185, 129, 0.15);
-          color: #34d399;
+          border-color: rgb(var(--emerald-500-rgb) / 0.15);
+          color: var(--emerald-400);
         }
         .ssd-chip.core:hover {
-          border-color: rgba(16, 185, 129, 0.35);
-          box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+          border-color: rgb(var(--emerald-500-rgb) / 0.35);
+          box-shadow: 0 4px 12px rgb(var(--emerald-500-rgb) / 0.1);
         }
         
         .ssd-chip.secondary {
-          border-color: rgba(99, 102, 241, 0.15);
-          color: #818cf8;
+          border-color: rgb(var(--indigo-500-rgb) / 0.15);
+          color: var(--indigo-400);
         }
         .ssd-chip.secondary:hover {
-          border-color: rgba(99, 102, 241, 0.35);
-          box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1);
+          border-color: rgb(var(--indigo-500-rgb) / 0.35);
+          box-shadow: 0 4px 12px rgb(var(--indigo-500-rgb) / 0.1);
         }
         
         .ssd-chip.soft {
-          border-color: rgba(168, 85, 247, 0.15);
-          color: #c084fc;
+          border-color: rgb(var(--purple-500-rgb) / 0.15);
+          color: var(--purple-400);
         }
         .ssd-chip.soft:hover {
-          border-color: rgba(168, 85, 247, 0.35);
-          box-shadow: 0 4px 12px rgba(168, 85, 247, 0.1);
+          border-color: rgb(var(--purple-500-rgb) / 0.35);
+          box-shadow: 0 4px 12px rgb(var(--purple-500-rgb) / 0.1);
         }
         
         .ssd-chip.gap {
-          border-color: rgba(245, 158, 11, 0.15);
-          color: #fbbf24;
+          border-color: rgb(var(--amber-500-rgb) / 0.15);
+          color: var(--amber-400);
         }
         .ssd-chip.gap:hover {
-          border-color: rgba(245, 158, 11, 0.35);
-          box-shadow: 0 4px 12px rgba(245, 158, 11, 0.1);
+          border-color: rgb(var(--amber-500-rgb) / 0.35);
+          box-shadow: 0 4px 12px rgb(var(--amber-500-rgb) / 0.1);
         }
         
-        .ssd__ok { display:flex; align-items:center; gap:8px; font-size:0.875rem; color:#34d399; padding: 1rem 0; }
+        .ssd__ok { display:flex; align-items:center; gap:8px; font-size:0.875rem; color:var(--emerald-400); padding: 1rem 0; }
         
         /* Career Roadmap (AI Action Plan) Cards Grid */
         .roadmap-grid {
@@ -778,8 +787,8 @@ export default function SmartScoreDashboard({ analysis = {} }) {
           width: 18px;
           height: 18px;
           border-radius: 4px;
-          background: rgba(99, 102, 241, 0.15);
-          color: #818cf8;
+          background: rgb(var(--indigo-500-rgb) / 0.15);
+          color: var(--indigo-400);
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -797,21 +806,21 @@ export default function SmartScoreDashboard({ analysis = {} }) {
         }
         
         .roadmap-badge.high {
-          background: rgba(16, 185, 129, 0.08);
-          border: 1px solid rgba(16, 185, 129, 0.2);
-          color: #34d399;
+          background: rgb(var(--emerald-500-rgb) / 0.08);
+          border: 1px solid rgb(var(--emerald-500-rgb) / 0.2);
+          color: var(--emerald-400);
         }
         
         .roadmap-badge.medium {
-          background: rgba(99, 102, 241, 0.08);
-          border: 1px solid rgba(99, 102, 241, 0.2);
-          color: #818cf8;
+          background: rgb(var(--indigo-500-rgb) / 0.08);
+          border: 1px solid rgb(var(--indigo-500-rgb) / 0.2);
+          color: var(--indigo-400);
         }
         
         .roadmap-badge.low {
-          background: rgba(245, 158, 11, 0.08);
-          border: 1px solid rgba(245, 158, 11, 0.2);
-          color: #fbbf24;
+          background: rgb(var(--amber-500-rgb) / 0.08);
+          border: 1px solid rgb(var(--amber-500-rgb) / 0.2);
+          color: var(--amber-400);
         }
         
         .roadmap-card-desc {

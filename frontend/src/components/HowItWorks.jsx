@@ -2,9 +2,8 @@
 // HowItWorks.jsx — Premium Enhanced v3.0
 // Interactive timeline with advanced animations
 // ============================================
-import React from "react";
 import { motion } from "framer-motion";
-import { UploadCloud, ScanSearch, Lightbulb, Rocket, ArrowRight, Sparkles } from "lucide-react";
+import { UploadCloud, ScanSearch, Lightbulb, Rocket } from "lucide-react";
 
 const STEPS = [
   {
@@ -107,14 +106,14 @@ export default function HowItWorks() {
         }
         
         .hiw__title-gradient {
-          background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+          background: linear-gradient(135deg, var(--indigo-500) 0%, var(--violet-500) 100%);
           -webkit-background-clip: text;
           background-clip: text;
           -webkit-text-fill-color: transparent;
         }
         
         .hiw__sub {
-          color: #9ca3af;
+          color: var(--gray-400);
           font-size: 1rem;
           margin: 0;
         }
@@ -178,7 +177,7 @@ export default function HowItWorks() {
         }
         
         .hiw__step-desc {
-          color: #9ca3af;
+          color: var(--gray-400);
           font-size: 0.875rem;
           margin: 0;
           line-height: 1.4;

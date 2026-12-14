@@ -1,7 +1,6 @@
 # backend/app/services/market_intelligence_service.py
 from sqlalchemy.orm import Session
 from app.db.models import AnalysisHistory, IntelligenceMetadata, CandidateProfile
-import re
 
 MARKET_DEMAND_DB = {
     "AI Engineer": {
@@ -94,7 +93,6 @@ def get_market_intelligence(user_id: int, db: Session) -> dict:
     # 3. Match comparison
     trend_skills = demand["trending_skills"]
     emerg_techs = demand["emerging_technologies"]
-    all_market_skills = set([s.lower() for s in trend_skills + emerg_techs])
 
     strong_in = []
     market_gaps = []

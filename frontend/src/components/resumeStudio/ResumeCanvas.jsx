@@ -3,16 +3,29 @@
 // Premium inline editing directly on the resume page
 // =========================================
 
-import React, { useRef, useEffect, useCallback, useState } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import {
-  Plus, Trash2, Mail, Phone, MapPin, Globe, Linkedin, GripVertical, Camera, X, Paintbrush,
-  User, Briefcase, LayoutGrid, GraduationCap, FolderGit, Award
+  Plus,
+  Trash2,
+  Mail,
+  Phone,
+  MapPin,
+  Linkedin,
+  GripVertical,
+  Camera,
+  X,
+  Paintbrush,
+  User,
+  Briefcase,
+  LayoutGrid,
+  GraduationCap,
+  FolderGit,
+  Award,
 } from 'lucide-react';
 import { Reorder, useDragControls } from 'framer-motion';
 import BulletBlock from './BulletBlock';
 import { genId } from '../../utils/studioAPI';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
-import RecruiterPerspectiveLayer from './RecruiterPerspectiveLayer';
 import PieChartSection from './PieChartSection';
 import IconGridSection from './IconGridSection';
 
@@ -38,41 +51,8 @@ function AutoTextarea({ value, onChange, placeholder, className, minRows = 1, ..
   );
 }
 
-// ─── Auto-resize input (grows with content) ───────────────
-function AutoInput({ value, onChange, placeholder, className, ...rest }) {
-  const spanRef = useRef(null);
-  const inputRef = useRef(null);
-  useEffect(() => {
-    if (spanRef.current && inputRef.current) {
-      inputRef.current.style.width = (spanRef.current.offsetWidth + 4) + 'px';
-    }
-  }, [value]);
-  return (
-    <span style={{ position: 'relative', display: 'inline-block', minWidth: 40 }}>
-      <span
-        ref={spanRef}
-        style={{
-          position: 'absolute', visibility: 'hidden', whiteSpace: 'pre',
-          fontSize: 'inherit', fontWeight: 'inherit', fontFamily: 'inherit',
-          letterSpacing: 'inherit',
-        }}
-      >
-        {value || placeholder || ' '}
-      </span>
-      <input
-        ref={inputRef}
-        className={className}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        {...rest}
-        style={{ width: '80px', ...(rest.style || {}) }}
-      />
-    </span>
-  );
-}
 
-export function ContactSection({ contact, onChange, template }) {
+export function ContactSection({ contact, onChange }) {
   const set = (key, val) => onChange({ ...contact, [key]: val });
   const fileInputRef = useRef(null);
 
@@ -729,14 +709,6 @@ export default function ResumeCanvas({ resumeData, onUpdate, canvasRef, template
     padding:    'var(--canvas-margins)',
     fontFamily: 'var(--canvas-font-family)',
   } : {};
-
-  // Utility to handle reordering of main layout blocks
-  const handleLayoutReorder = (newLayout) => {
-    onUpdate({ ...resumeData, layout: newLayout });
-  };
-
-  // Safe fallback if layout is somehow missing
-  const layout = resumeData.layout || ['summary', 'experience', 'skills', 'education', 'projects', 'certifications'];
 
   // Pagination — one Letter page ≈ 1122px of the 850px-wide document (matches the PDF export)
   const PAGE_HEIGHT = 1122;

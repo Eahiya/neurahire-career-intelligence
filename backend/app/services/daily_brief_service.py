@@ -1,9 +1,7 @@
 # backend/app/services/daily_brief_service.py
 from sqlalchemy.orm import Session
-from datetime import datetime, timezone
-import json
 
-from app.db.models import AnalysisHistory, IntelligenceMetadata, CandidateProfile, CareerGoal, CareerMission, CareerInsight, CareerAchievement, CareerStreak
+from app.db.models import AnalysisHistory
 from app.database import User
 from app.services.career_goal_service import get_career_goals
 from app.services.career_mission_service import get_weekly_missions
@@ -65,7 +63,6 @@ def get_daily_brief(user_id: int, db: Session, local_time_str: str = None) -> di
     target_role = market_intel.get("target_role", "General Engineering")
 
     # Achievements
-    achievements = db.query(CareerAchievement).filter(CareerAchievement.user_id == user_id).all()
 
     # Momentum
     latest_analysis = db.query(AnalysisHistory).filter(

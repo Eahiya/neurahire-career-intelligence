@@ -3,9 +3,8 @@
 // Narrative section: why keyword-first resume tools fail.
 // Cinematic, editorial, emotionally progressive.
 // ============================================================
-import React from "react";
 import { motion } from "framer-motion";
-import { X, Check, Quote } from "lucide-react";
+import { X, Check } from "lucide-react";
 
 const EASE_SMOOTH = [0.22, 1, 0.36, 1];
 

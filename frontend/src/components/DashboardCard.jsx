@@ -2,7 +2,7 @@
 // src/components/DashboardCard.jsx — ✅ Final Synced Version (Accurate Tone + Roles)
 // =========================================
 
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { fetchHistoryStats, fetchHistoryTrend, clearHistory } from "../utils/apiClient";
 import { BarChart, Bar, LineChart, Line, YAxis, CartesianGrid, ResponsiveContainer, XAxis, Tooltip } from "recharts";
@@ -76,7 +76,7 @@ export default function DashboardCard() {
   };
 
   // 🧠 Load Stats
-  const loadStats = async () => {
+  const loadStats = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -110,11 +110,11 @@ export default function DashboardCard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [navigate, user]);
 
   useEffect(() => {
     loadStats();
-  }, []);
+  }, [loadStats]);
 
   // 🧹 Clear History
   const handleClear = async () => {

@@ -1,6 +1,7 @@
 # backend/app/auth.py
-import os
-from datetime import datetime, timedelta
+import hmac
+import hashlib
+from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, Any
 
 from jose import jwt, JWTError
@@ -45,54 +46,92 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 # -------------------------
 # JWT Helpers
 # -------------------------
-def create_access_token(data: Dict[str, Any], expires_minutes: Optional[int] = None) -> str:
-    to_encode = data.copy()
-    expire = datetime.utcnow() + timedelta(minutes=(expires_minutes or ACCESS_TOKEN_EXPIRE_MINUTES))
-    to_encode.update({"exp": expire, "type": "access"})
-    token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return token
+# Every token carries a "pwv" (password version) claim: a short fingerprint
+# of the user's current password hash. Changing the password changes the
+# fingerprint, which (a) makes a password-reset link single-use and
+# (b) revokes every access/refresh token issued before the change.
 
-def create_refresh_token(data: Dict[str, Any]) -> str:
-    to_encode = data.copy()
-    expire = datetime.utcnow() + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
-    to_encode.update({"exp": expire, "type": "refresh"})
-    token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return token
+def password_fingerprint(hashed_password: str) -> str:
+    return hashlib.sha256((hashed_password or "").encode("utf-8")).hexdigest()[:16]
+
+
+def _encode(user, token_type: str, expires_delta: timedelta, extra: Optional[Dict[str, Any]] = None) -> str:
+    to_encode: Dict[str, Any] = dict(extra or {})
+    to_encode.update({
+        "sub": str(user.id),
+        "pwv": password_fingerprint(user.password),
+        "type": token_type,
+        "exp": datetime.now(timezone.utc) + expires_delta,
+    })
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def create_access_token(user, expires_minutes: Optional[int] = None) -> str:
+    return _encode(user, "access", timedelta(minutes=(expires_minutes or ACCESS_TOKEN_EXPIRE_MINUTES)))
+
+
+def create_refresh_token(user) -> str:
+    return _encode(user, "refresh", timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS))
+
+
+def create_reset_token(user) -> str:
+    return _encode(user, "reset", timedelta(minutes=15))
+
+
+def _decode(token: str, expected_type: str) -> Optional[Dict[str, Any]]:
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except JWTError:
+        return None
+    if payload.get("type") != expected_type or not payload.get("sub"):
+        return None
+    return payload
+
 
 def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        # Optional: check if token is of type 'access'
-        if payload.get("type") == "refresh":
-            return None
-        return payload
-    except JWTError:
-        return None
+    """Signature/expiry/type check only. Use resolve_user_from_token() to
+    also verify the token has not been revoked by a password change."""
+    return _decode(token, "access")
+
 
 def verify_refresh_token(token: str) -> Optional[Dict[str, Any]]:
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        if payload.get("type") != "refresh":
-            return None
-        return payload
-    except JWTError:
-        return None
+    return _decode(token, "refresh")
 
-def create_reset_token(data: Dict[str, Any]) -> str:
-    to_encode = data.copy()
-    expire = datetime.utcnow() + timedelta(minutes=15) # 15 minutes validity
-    to_encode.update({"exp": expire, "type": "reset"})
-    token = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return token
 
 def verify_reset_token(token: str) -> Optional[Dict[str, Any]]:
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        if payload.get("type") != "reset":
-            return None
-        return payload
-    except JWTError:
+    return _decode(token, "reset")
+
+
+def _user_for_payload(payload: Optional[Dict[str, Any]], db: Session):
+    """Load the user a verified payload refers to, enforcing the pwv claim."""
+    if not payload:
         return None
+    try:
+        user = db.query(User).filter(User.id == int(payload["sub"])).first()
+    except (ValueError, TypeError):
+        return None
+    if not user:
+        return None
+    if not hmac.compare_digest(str(payload.get("pwv", "")), password_fingerprint(user.password)):
+        return None
+    return user
+
+
+def resolve_user_from_token(token: str, db: Session, token_type: str = "access"):
+    """Return the User for a valid, unrevoked token of the given type, else None."""
+    if not token:
+        return None
+    return _user_for_payload(_decode(token, token_type), db)
+
+
+def get_optional_user(
+    authorization: Optional[str] = Header(None),
+    db: Session = Depends(get_db),
+):
+    """Like get_current_user, but returns None for anonymous callers."""
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return None
+    return resolve_user_from_token(authorization.split(" ", 1)[1].strip(), db)
 
 # -------------------------
 # FastAPI dependency: unified get_current_user
@@ -108,7 +147,7 @@ def get_current_user(
     Extracts and validates the user from the Authorization header.
     Accepts header:
         Authorization: Bearer <token>
-    Raises 401 if missing/invalid; 404 if user not found.
+    Raises 401 if missing, invalid, expired, revoked, or the user no longer exists.
     """
     if not authorization or not authorization.lower().startswith("bearer "):
         auth_logger.warning("AUTH FAILED: Missing or malformed Authorization header.")
@@ -120,34 +159,19 @@ def get_current_user(
 
     token = authorization.split(" ", 1)[1].strip()
     
-    payload = decode_access_token(token)
-    if not payload:
-        auth_logger.warning("AUTH FAILED: Invalid or expired token (decode_access_token returned None).")
+    try:
+        user = resolve_user_from_token(token, db)
+    except Exception as e:
+        auth_logger.error(f"AUTH ERROR: user lookup failed: {e}")
+        user = None
+
+    if not user:
+        auth_logger.warning("AUTH FAILED: invalid, expired or revoked token.")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token",
             headers={"WWW-Authenticate": "Bearer"},
         )
-
-    user_id = payload.get("sub")
-    if not user_id:
-        auth_logger.warning("AUTH FAILED: Invalid token payload (missing 'sub').")
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid token payload",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    
-    try:
-        user = db.query(User).filter(User.id == int(user_id)).first()
-    except Exception as e:
-        auth_logger.error(f"AUTH ERROR: DB query failed: {e}")
-        user = None
-
-    if not user:
-        auth_logger.warning(f"AUTH FAILED: User {user_id} not found in database.")
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     auth_logger.debug(f"Authenticated user_id={user.id}")
     return user

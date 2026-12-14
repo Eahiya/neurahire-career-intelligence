@@ -1,0 +1,291 @@
+/* =====================================================================
+   NeuraHire design tokens — the single source of truth.
+
+   Loaded before every other stylesheet (src/index.jsx). Two layers:
+
+   1. Primitives — the raw palette, named after the Tailwind scale the
+      UI was designed with (`--indigo-500`). Each colour that is used
+      with transparency also has an `-rgb` channel form, so a tint reads
+      `rgb(var(--indigo-500-rgb) / 0.25)` instead of a bare rgba().
+   2. Semantic tokens — what a colour *means* (`--color-primary`,
+      `--color-danger`, `--text-2`, `--border`). Prefer these in new code
+      so a re-brand is a change here, not a search-and-replace.
+
+   Page-specific sets (`--dsa-*` in dsa.css, `--rs-*` in resumeStudio.css,
+   `--aii-*` in aiInterviewStudio.css, `--doc-*` in studio-v3.css) build
+   on these and alias the semantic tokens where they mean the same thing.
+
+   In JSX inline styles, `var(--token)` works for CSS properties, but not
+   in SVG attributes, canvas or chart-library colour props: keep literals
+   there.
+   ===================================================================== */
+
+/* ── 1. Primitives ───────────────────────────────────────────────────── */
+:root {
+  --brand-500: #7b61ff;
+  --brand-500-rgb: 123 97 255;
+
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-400-rgb: 148 163 184;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-800-rgb: 30 41 59;
+  --slate-900: #0f172a;
+  --slate-900-rgb: 15 23 42;
+  --slate-950: #020617;
+
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-900: #111827;
+  --gray-900-rgb: 17 24 39;
+  --gray-950: #030712;
+
+  --zinc-100: #f4f4f5;
+  --zinc-200: #e4e4e7;
+  --zinc-300: #d4d4d8;
+  --zinc-400: #a1a1aa;
+  --zinc-500: #71717a;
+  --zinc-600: #52525b;
+  --zinc-700: #3f3f46;
+  --zinc-950: #09090b;
+  --zinc-950-rgb: 9 9 11;
+
+  --neutral-300: #d4d4d4;
+  --neutral-400: #a3a3a3;
+  --neutral-500: #737373;
+  --neutral-700: #404040;
+  --neutral-800: #262626;
+  --neutral-900: #171717;
+  --neutral-900-rgb: 23 23 23;
+  --neutral-950: #0a0a0a;
+  --neutral-950-rgb: 10 10 10;
+
+  --red-200: #fecaca;
+  --red-300: #fca5a5;
+  --red-400: #f87171;
+  --red-400-rgb: 248 113 113;
+  --red-500: #ef4444;
+  --red-500-rgb: 239 68 68;
+  --red-600: #dc2626;
+  --red-600-rgb: 220 38 38;
+  --red-700: #b91c1c;
+
+  --orange-400: #fb923c;
+
+  --amber-100: #fef3c7;
+  --amber-200: #fde68a;
+  --amber-300: #fcd34d;
+  --amber-400: #fbbf24;
+  --amber-400-rgb: 251 191 36;
+  --amber-500: #f59e0b;
+  --amber-500-rgb: 245 158 11;
+  --amber-600: #d97706;
+
+  --yellow-300: #fde047;
+  --yellow-400: #facc15;
+  --yellow-400-rgb: 250 204 21;
+  --yellow-500: #eab308;
+
+  --green-300: #86efac;
+  --green-400: #4ade80;
+  --green-500: #22c55e;
+  --green-500-rgb: 34 197 94;
+
+  --emerald-100: #d1fae5;
+  --emerald-300: #6ee7b7;
+  --emerald-400: #34d399;
+  --emerald-400-rgb: 52 211 153;
+  --emerald-500: #10b981;
+  --emerald-500-rgb: 16 185 129;
+  --emerald-600: #059669;
+
+  --cyan-500: #06b6d4;
+  --cyan-500-rgb: 6 182 212;
+
+  --sky-400: #38bdf8;
+
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-300: #93c5fd;
+  --blue-400: #60a5fa;
+  --blue-400-rgb: 96 165 250;
+  --blue-500: #3b82f6;
+  --blue-500-rgb: 59 130 246;
+  --blue-600: #2563eb;
+  --blue-600-rgb: 37 99 235;
+  --blue-800: #1e40af;
+
+  --indigo-50: #eef2ff;
+  --indigo-200: #c7d2fe;
+  --indigo-300: #a5b4fc;
+  --indigo-300-rgb: 165 180 252;
+  --indigo-400: #818cf8;
+  --indigo-400-rgb: 129 140 248;
+  --indigo-500: #6366f1;
+  --indigo-500-rgb: 99 102 241;
+  --indigo-600: #4f46e5;
+
+  --violet-300: #c4b5fd;
+  --violet-400: #a78bfa;
+  --violet-400-rgb: 167 139 250;
+  --violet-500: #8b5cf6;
+  --violet-500-rgb: 139 92 246;
+  --violet-600: #7c3aed;
+  --violet-600-rgb: 124 58 237;
+  --violet-700: #6d28d9;
+
+  --purple-400: #c084fc;
+  --purple-400-rgb: 192 132 252;
+  --purple-500: #a855f7;
+  --purple-500-rgb: 168 85 247;
+  --purple-600: #9333ea;
+
+  --pink-500: #ec4899;
+  --pink-500-rgb: 236 72 153;
+
+  --rose-500: #f43f5e;
+  --rose-500-rgb: 244 63 94;
+}
+
+/* ── 2. Semantic tokens ──────────────────────────────────────────────── */
+:root {
+  /* Brand & status */
+  --color-brand:         var(--brand-500);
+  --color-primary:       var(--indigo-500);
+  --color-primary-hover: #4f52d9;
+  --color-primary-glow:  rgb(var(--indigo-500-rgb) / 0.25);
+  --color-success:       var(--emerald-500);
+  --color-warning:       var(--amber-500);
+  --color-danger:        var(--red-500);
+  --color-info:          var(--blue-500);
+
+  /* Earlier names for the same tokens (widely used; keep) */
+  --primary:       var(--color-primary);
+  --primary-hover: var(--color-primary-hover);
+  --primary-glow:  var(--color-primary-glow);
+  --accent:        var(--color-success);
+  --accent-amber:  var(--color-warning);
+  --danger:        var(--color-danger);
+
+  /* Surfaces */
+  --bg-base:     #08090a;
+  --bg-surface:  #111117;
+  --bg-elevated: #18181f;
+  --bg-card:     rgba(255, 255, 255, 0.035);
+  --bg:          var(--neutral-950);
+  --bg-solid:    #0b0b0f;
+  --card:        rgba(255, 255, 255, 0.07);
+  --card-border: rgba(255, 255, 255, 0.12);
+
+  /* Text, brightest to dimmest */
+  --text-1: var(--zinc-100);
+  --text-2: var(--zinc-400);
+  --text-3: var(--zinc-500);
+  --text-4: var(--gray-500);
+  --text-5: var(--gray-600);
+  --text:   var(--gray-100);
+  --muted:  var(--gray-400);
+
+  /* Borders */
+  --border:       rgba(255, 255, 255, 0.07);
+  --border-hover: rgb(var(--indigo-500-rgb) / 0.4);
+
+  /* Typography */
+  --font-display: 'DM Sans', 'Inter', sans-serif;
+  --font-body:    'Inter', sans-serif;
+  --text-xs:   clamp(0.7rem, 1vw, 0.72rem);
+  --text-sm:   clamp(0.75rem, 1.2vw, 0.82rem);
+  --text-base: clamp(0.85rem, 1.5vw, 0.95rem);
+  --text-md:   clamp(0.95rem, 1.8vw, 1rem);
+  --text-lg:   clamp(1rem, 2vw, 1.1rem);
+  --text-xl:   clamp(1.15rem, 2.5vw, 1.25rem);
+  --text-2xl:  clamp(1.3rem, 3vw, 1.5rem);
+  --text-3xl:  clamp(1.6rem, 4vw, 1.875rem);
+  --text-4xl:  clamp(2rem, 5vw, 2.25rem);
+  --fluid-1: clamp(0.78rem, 0.72rem + 0.3vw, 0.9rem);
+  --fluid-2: clamp(0.9rem, 0.82rem + 0.4vw, 1.05rem);
+  --fluid-3: clamp(1.1rem, 0.95rem + 0.8vw, 1.4rem);
+  --fluid-4: clamp(1.5rem, 1.2rem + 1.6vw, 2.4rem);
+  --fluid-5: clamp(2rem, 1.4rem + 3vw, 3.6rem);
+
+  /* Spacing — 4px base unit */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  24px;
+  --sp-6:  32px;
+  --sp-7:  48px;
+  --sp-8:  64px;
+  --sp-9:  96px;
+  --sp-10: 128px;
+  --section-py:    6rem;   /* standard section vertical padding */
+  --section-py-lg: 8rem;   /* hero / showcase sections */
+  --section-py-sm: 4rem;   /* compact sections */
+  --section-px:    1.5rem; /* horizontal side padding */
+  --tap-min: 44px;         /* WCAG touch target */
+
+  /* Layout */
+  --container-xs: 480px;
+  --container-sm: 640px;
+  --container-md: 800px;
+  --container-lg: 1100px;
+  --container-xl: 1160px;
+  --navbar-h: 76px;        /* keep in sync with Navbar */
+
+  /* Radius */
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   18px;
+  --radius-xl:   24px;
+  --radius-full: 9999px;
+
+  /* Elevation */
+  --shadow-sm:   0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md:   0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-lg:   0 12px 40px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 40px var(--primary-glow);
+
+  /* Motion */
+  --ease-smooth:   cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out:      cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition:    0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* react-hot-toast / react-toastify theme */
+  --toastify-color-success:    var(--color-brand);
+  --toastify-color-error:      var(--color-danger);
+  --toastify-text-color-light: #fff;
+  --toastify-font-family:      "Poppins", sans-serif;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --section-py:    4rem;
+    --section-py-lg: 5rem;
+    --section-py-sm: 2.5rem;
+    --section-px:    1rem;
+  }
+}
+
+/* Light theme overrides */
+html.light {
+  --bg:          #f7f7fb;
+  --bg-solid:    #ffffff;
+  --text:        #0b0b0f;
+  --muted:       var(--gray-600);
+  --card:        rgba(0, 0, 0, 0.03);
+  --card-border: rgba(0, 0, 0, 0.08);
+}

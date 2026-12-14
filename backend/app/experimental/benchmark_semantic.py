@@ -1,6 +1,5 @@
 # backend/app/experimental/benchmark_semantic.py
 import asyncio
-import time
 from app.services.similarity import calculate_similarity as prod_similarity
 from app.experimental.semantic_matcher import calculate_experimental_semantic_score
 

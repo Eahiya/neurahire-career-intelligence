@@ -2,14 +2,12 @@
 import pytest
 import uuid
 import time
-import os
 import asyncio
 import httpx
-from concurrent.futures import ThreadPoolExecutor
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from fastapi.testclient import TestClient
 from app.main import app
-from app.database import SessionLocal, User, get_db
+from app.database import SessionLocal, User
 from app.db.models import (
     AnalysisHistory,
     IntelligenceMetadata,
@@ -25,28 +23,6 @@ from app.db.models import (
 )
 
 client = TestClient(app)
-
-@pytest.fixture(scope="session", autouse=True)
-def prepare_test_db():
-    """Physically recreates the SQLite database file on session start for absolute schema isolation."""
-    from app.database import Base, engine, DATABASE_URL
-    
-    # Force close any connection pools
-    engine.dispose()
-    
-    # Surgically delete the existing SQLite database file if applicable
-    if DATABASE_URL.startswith("sqlite:///"):
-        db_file = DATABASE_URL.replace("sqlite:///", "")
-        if os.path.exists(db_file):
-            try:
-                os.remove(db_file)
-            except Exception as e:
-                print(f"SRE Info: Could not remove SQLite database file: {e}")
-
-    # Recreate pristine schemas
-    Base.metadata.create_all(bind=engine)
-    yield
-
 
 @pytest.fixture
 def anyio_backend():
@@ -102,7 +78,12 @@ def test_journey_a_auth_lifecycle(unique_user):
     
     rotated_token = refresh_json["token"]
     rotated_refresh = refresh_json["refresh_token"]
-    assert rotated_token is not None
+
+    # Every issued token pair is usable.
+    for access in (first_token, token, rotated_token):
+        assert client.get("/api/profile", headers={"Authorization": f"Bearer {access}"}).status_code == 200
+    for refresh_tok in (first_refresh, rotated_refresh):
+        assert client.post("/api/auth/refresh", data={"refresh_token": refresh_tok}).status_code == 200
 
     # 4. Simulate Stateless Logout (Client drops token)
     # An authenticated call with no token must fail
@@ -139,7 +120,6 @@ def test_journey_b_resume_pipeline(unique_user):
         patch("app.routers.analyze_routes.recruiter_rejection_analysis") as mock_rejection,
         patch("app.routers.analyze_routes.role_mismatch_analysis") as mock_role_mismatch,
         patch("app.routers.analyze_routes.resume_risk_score") as mock_risk,
-        patch("app.routers.analyze_routes.gemini_model", None),
         patch("app.services.intelligence_bridge.calculate_experimental_semantic_score") as mock_calc_semantic,
     ):
         # Must be > 100 characters to pass validation
@@ -182,6 +162,7 @@ def test_journey_b_resume_pipeline(unique_user):
         latest = history_json[0]
         assert latest["id"] == analysis_id
         assert latest["final_score"] == 86
+        assert latest["missing_skills"] == ["Kubernetes"]
 
         # 3. Verify sidecar persistence and telemetry directly in db (with background safety retry loop)
         db = SessionLocal()
@@ -204,7 +185,7 @@ def test_journey_b_resume_pipeline(unique_user):
 # =====================================================================
 # 📈 JOURNEY C: CAREER GROWTH ENGINE & DAILY BRIEF
 # =====================================================================
-def test_journey_c_career_growth(unique_user):
+def test_journey_c_career_growth(unique_user, future_deadline):
     # Register/Login
     client.post("/api/auth/register", data=unique_user)
     login_res = client.post("/api/auth/login", data={"email": unique_user["email"], "password": unique_user["password"]})
@@ -222,7 +203,7 @@ def test_journey_c_career_growth(unique_user):
     goal_data = {
         "target_role": "AI Solutions Architect",
         "target_score": 90.0,
-        "deadline": "2026-12-31"
+        "deadline": future_deadline,
     }
     add_goal_res = client.post("/api/profile/goals", json=goal_data, headers=headers)
     assert add_goal_res.status_code == 200
@@ -231,7 +212,7 @@ def test_journey_c_career_growth(unique_user):
     
     goal = res_data["goal"]
     assert goal["status"] == "On Track"
-    goal_id = goal["id"]
+    assert isinstance(goal["id"], int)
 
     # 3. Complete a Mission
     # Fetch auto-generated missions list
@@ -272,7 +253,7 @@ def test_journey_c_career_growth(unique_user):
 # =====================================================================
 # 💼 JOURNEY D: OPPORTUNITY LIFECYCLE & COMMUNICATIONS
 # =====================================================================
-def test_journey_d_opportunity_lifecycle(unique_user):
+def test_journey_d_opportunity_lifecycle(unique_user, fake_job_search):
     # Register/Login
     client.post("/api/auth/register", data=unique_user)
     login_res = client.post("/api/auth/login", data={"email": unique_user["email"], "password": unique_user["password"]})
@@ -280,7 +261,7 @@ def test_journey_d_opportunity_lifecycle(unique_user):
     headers = {"Authorization": f"Bearer {token}"}
 
     # 1. Fetch recommended opportunities
-    opps_res = client.get("/api/opportunities", headers=headers)
+    opps_res = client.get("/api/opportunities", params={"query": "Backend Developer"}, headers=headers)
     assert opps_res.status_code == 200
     opps = opps_res.json().get("opportunities", [])
     assert len(opps) > 0
@@ -329,7 +310,7 @@ def test_journey_d_opportunity_lifecycle(unique_user):
     assert len(saved_opp["status_history"]) > 0
 
     # 4. Generate follow-up draft
-    followup_res = client.get(f"/api/opportunities/followups", headers=headers)
+    followup_res = client.get("/api/opportunities/followups", headers=headers)
     assert followup_res.status_code == 200
     followup_json = followup_res.json()
     assert "drafts" in followup_json or "followups" in followup_json
@@ -494,7 +475,6 @@ def test_stress_semantic_timeout_fallback(unique_user):
         patch("app.routers.analyze_routes.role_mismatch_analysis") as mock_role_mismatch,
         patch("app.routers.analyze_routes.resume_risk_score") as mock_risk,
         patch("app.services.intelligence_bridge.calculate_experimental_semantic_score") as mock_calc_semantic,
-        patch("app.routers.analyze_routes.gemini_model", None),
     ):
         mock_extract.return_value = "Experienced Software Developer with Python, FastAPI, Docker, PostgreSQL. " * 5
         mock_pipeline.return_value = {

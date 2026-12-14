@@ -5,14 +5,14 @@ from typing import Optional
 from fastapi import APIRouter, UploadFile, File, Form, Depends, Header, HTTPException, Request, BackgroundTasks
 from sqlalchemy.orm import Session
 from app.services.llm_gateway import llm_gateway
-gemini_model = None
 
-from app.database import get_db, User
-from app.auth import decode_access_token, get_current_user
+from app.database import get_db
+from app.auth import get_current_user, resolve_user_from_token
 from app.db.models import AnalysisHistory
 from app.config import settings
-from app.limiter_config import limiter
-from app.services.resume_scoring import resume_scoring_pipeline, async_resume_scoring_pipeline
+from app.limiter_config import limiter, anon_stricter
+from app.utils.request_limits import read_upload_limited, check_text_length, MAX_LONG_TEXT
+from app.services.resume_scoring import async_resume_scoring_pipeline
 from app.services.intelligence_bridge import get_experimental_semantic_score_safe
 from app.services.resume_parser import extract_text_from_pdf
 from app.services.role_recommender import recommend_roles
@@ -22,24 +22,24 @@ from app.services.role_mismatch import role_mismatch_analysis
 from app.services.resume_risk import resume_risk_score
 from app.services.performance_monitor import start_transaction, end_transaction, set_transaction_metadata, get_stage_durations
 from app.services.logger_service import log_event
-from app.utils.credit_gate import GATE_RESUME_SCAN, GATE_RESUME_TEXT
-from pydantic import BaseModel
+from app.utils.credit_gate import GATE_RESUME_SCAN
+from pydantic import BaseModel, Field
 
 logger = logging.getLogger("neurahire.analyze")
 
 router = APIRouter(tags=["Analysis"])
 
 class AnalyzeTextRequest(BaseModel):
-    text: str
-    job_description: str = ""
+    text: str = Field(..., max_length=MAX_LONG_TEXT)
+    job_description: str = Field("", max_length=MAX_LONG_TEXT)
 
 # Centralized LLM Gateway active
 
 def check_monthly_analysis_limit(user, db: Session):
     if not user:
         return
-    # Admin bypass
-    if user.email and user.email.lower() == "eahiyaazad@gmail.com":
+    # Admin bypass (ADMIN_EMAILS env var)
+    if settings.is_admin(user):
         return
         
     now = datetime.now(timezone.utc)
@@ -57,7 +57,9 @@ def check_monthly_analysis_limit(user, db: Session):
         )
 
 @router.post("/analyze_v2")
-@limiter.limit("5/minute")
+# Signed-in users are also capped by their monthly analysis allowance;
+# anonymous visitors have no allowance, so they get a daily IP budget.
+@limiter.limit(anon_stricter("5/minute", "3/minute;10/day"))
 async def analyze_v2(
     request: Request,
     background_tasks: BackgroundTasks,
@@ -73,10 +75,9 @@ async def analyze_v2(
         start_transaction(resume_id=resume.filename)
         # -------- Optional Auth --------
         if authorization and authorization.lower().startswith("bearer "):
-            token = authorization.split(" ", 1)[1]
-            payload = decode_access_token(token)
-            if payload and payload.get("sub"):
-                user = db.query(User).filter(User.id == int(payload["sub"])).first()
+            user = resolve_user_from_token(authorization.split(" ", 1)[1].strip(), db)
+
+        check_text_length(job_description, MAX_LONG_TEXT, "job_description")
 
         log_event(
             event_type="analysis_started",
@@ -91,9 +92,10 @@ async def analyze_v2(
             check_monthly_analysis_limit(user, db)
 
         # -------- Save temp resume --------
-        suffix = os.path.splitext(resume.filename)[-1] or ".pdf"
+        content = await read_upload_limited(resume)
+        suffix = os.path.splitext(resume.filename or "")[-1] or ".pdf"
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-            tmp.write(await resume.read())
+            tmp.write(content)
             tmp_path = tmp.name
 
         resume_text = extract_text_from_pdf(tmp_path)
@@ -177,7 +179,7 @@ async def analyze_v2(
         try:
             ai_feedback = await llm_gateway.generate(
                 prompt=f"Give 3 concise resume improvement tips:\n{resume_text[:3000]}",
-                temperature=0.7
+                temperature=0.7,
             )
         except Exception:
             ai_feedback = "AI feedback unavailable."
@@ -299,12 +301,14 @@ async def analyze_v2(
             os.unlink(tmp_path)
 
 @router.post("/recruiter-pov")
-async def recruiter_pov(resume: UploadFile = File(...)):
+@limiter.limit(anon_stricter("20/minute", "5/minute"))
+async def recruiter_pov(request: Request, resume: UploadFile = File(...)):
     tmp_path = None
     try:
-        suffix = os.path.splitext(resume.filename)[-1] or ".pdf"
+        content = await read_upload_limited(resume)
+        suffix = os.path.splitext(resume.filename or "")[-1] or ".pdf"
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-            tmp.write(await resume.read())
+            tmp.write(content)
             tmp_path = tmp.name
 
         text = extract_text_from_pdf(tmp_path)

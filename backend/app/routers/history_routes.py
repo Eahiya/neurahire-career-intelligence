@@ -48,6 +48,7 @@ def get_user_history(
             "final_score": r.final_score,
             "recommended_roles": _safe_json(r.recommended_roles, list_field=True),
             "confidence_scores": _safe_json(r.confidence_scores, list_field=True),
+            "missing_skills": _safe_json(r.missing_skills, list_field=True),
             "created_at": r.created_at.isoformat() if r.created_at else None,
         }
         for r in records

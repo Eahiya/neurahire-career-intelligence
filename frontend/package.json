@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "vitest run",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -20,7 +21,6 @@
     "force-graph": "^1.51.4",
     "framer-motion": "^12.23.24",
     "html2canvas": "^1.4.1",
-    "html2pdf.js": "^0.12.1",
     "jspdf": "^3.0.3",
     "lucide-react": "^0.545.0",
     "monaco-vim": "^0.4.4",
@@ -42,7 +42,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",
-    "@tailwindcss/vite": "^4.2.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@types/react": "^19.1.16",
@@ -50,12 +49,12 @@
     "@vitejs/plugin-react": "^5.0.4",
     "autoprefixer": "^10.4.27",
     "eslint": "^9.36.0",
+    "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.22",
     "globals": "^16.4.0",
     "jsdom": "^29.1.1",
     "postcss": "^8.5.8",
-    "tailwindcss": "^4.2.1",
     "vite": "^7.1.7",
     "vitest": "^4.1.10"
   }

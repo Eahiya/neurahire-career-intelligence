@@ -6,17 +6,15 @@ Universal role detection using hybrid AI + heuristic approach.
 Supports 100+ predefined roles plus dynamic AI-powered role detection.
 """
 
-import os
 import re
 import json
 import time
 import logging
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from collections import Counter
-from typing import Dict, List, Tuple, Optional
+from typing import Dict, List, Tuple
 
-from .role_database import ROLE_SKILLS_DATABASE, get_all_roles, get_role_skills
+from .role_database import ROLE_SKILLS_DATABASE
 from .performance_monitor import track_performance
 from app.services.llm_gateway import llm_gateway
 

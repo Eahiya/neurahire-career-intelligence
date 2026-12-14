@@ -3,7 +3,6 @@
 // Reusable plan badge — Pro / Premium
 // =========================================
 
-import React from "react";
 
 const BADGE_STYLES = {
   pro: {

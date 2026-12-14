@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { FilesetResolver, FaceLandmarker } from '@mediapipe/tasks-vision';
 import { motion } from 'framer-motion';
-import { Mic, StopCircle, LogOut, FileText, Wifi, Activity, Sparkles, Send, Lock, List, Code } from 'lucide-react';
+import { Mic, StopCircle, FileText, Wifi, Activity, Sparkles, Send, Lock, List, Code } from 'lucide-react';
 import Editor from '@monaco-editor/react';
 import { getInterviewer } from '../../data/interviewers';
 

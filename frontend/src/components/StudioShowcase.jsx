@@ -2,7 +2,7 @@
 // StudioShowcase.jsx — Track 5
 // Cinematic Resume Studio reveal. Apple product showcase energy.
 // ============================================================
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -341,8 +341,8 @@ export default function StudioShowcase() {
 
       <style>{`
         .nh5-studio-link:hover {
-          background: rgba(99,102,241,0.16);
-          border-color: rgba(99,102,241,0.35);
+          background: rgb(var(--indigo-500-rgb) / 0.16);
+          border-color: rgb(var(--indigo-500-rgb) / 0.35);
         }
         @media (max-width: 900px) {
           .nh5-studio-grid { grid-template-columns: 1fr !important; }

@@ -1,10 +1,23 @@
-import React, { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Cropper from "react-easy-crop";
-import { X, Upload, Camera, Trash2, ZoomIn, CheckCircle2, Image as ImageIcon } from "lucide-react";
+import { X, Upload, Trash2, ZoomIn, Image as ImageIcon } from "lucide-react";
 import { toast } from "react-hot-toast";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+
+function validateFile(file) {
+  if (!file) return false;
+  if (!file.type.startsWith("image/")) {
+    toast.error("Invalid format. Please upload an image (JPG, PNG, WEBP).");
+    return false;
+  }
+  if (file.size > MAX_FILE_SIZE) {
+    toast.error("Image too large. Maximum size is 5MB.");
+    return false;
+  }
+  return true;
+}
 
 export default function ProfilePictureModal({
   isOpen,
@@ -35,25 +48,12 @@ export default function ProfilePictureModal({
     onClose();
   };
 
-  const validateFile = (file) => {
-    if (!file) return false;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Invalid format. Please upload an image (JPG, PNG, WEBP).");
-      return false;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      toast.error("Image too large. Maximum size is 5MB.");
-      return false;
-    }
-    return true;
-  };
-
-  const processFile = (file) => {
+  const processFile = useCallback((file) => {
     if (!validateFile(file)) return;
     const reader = new FileReader();
     reader.addEventListener("load", () => setImageSrc(reader.result));
     reader.readAsDataURL(file);
-  };
+  }, []);
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -77,7 +77,7 @@ export default function ProfilePictureModal({
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       processFile(e.dataTransfer.files[0]);
     }
-  }, []);
+  }, [processFile]);
 
   const handleSave = () => {
     if (!imageSrc || !croppedAreaPixels) return;
@@ -289,18 +289,18 @@ export default function ProfilePictureModal({
           margin: 0 0 0.25rem 0;
           font-size: 1.25rem;
           font-weight: 700;
-          color: #f8fafc;
+          color: var(--slate-50);
           letter-spacing: -0.02em;
         }
         .nh-modal-subtitle {
           margin: 0;
           font-size: 0.85rem;
-          color: #94a3b8;
+          color: var(--slate-400);
         }
         .nh-modal-close {
           background: rgba(255,255,255,0.03);
           border: 1px solid rgba(255,255,255,0.06);
-          color: #94a3b8;
+          color: var(--slate-400);
           width: 32px;
           height: 32px;
           border-radius: 50%;
@@ -312,7 +312,7 @@ export default function ProfilePictureModal({
         }
         .nh-modal-close:hover {
           background: rgba(255,255,255,0.08);
-          color: #f8fafc;
+          color: var(--slate-50);
           transform: scale(1.05);
         }
 
@@ -338,8 +338,8 @@ export default function ProfilePictureModal({
           position: relative;
         }
         .nh-dropzone:hover, .nh-dropzone.is-dragging {
-          border-color: rgba(99, 102, 241, 0.5);
-          background: rgba(99, 102, 241, 0.05);
+          border-color: rgb(var(--indigo-500-rgb) / 0.5);
+          background: rgb(var(--indigo-500-rgb) / 0.05);
         }
         
         .nh-dropzone-inner {
@@ -350,25 +350,25 @@ export default function ProfilePictureModal({
           pointer-events: none;
         }
         .nh-dropzone-icon {
-          color: #6366f1;
-          background: rgba(99, 102, 241, 0.15);
+          color: var(--indigo-500);
+          background: rgb(var(--indigo-500-rgb) / 0.15);
           padding: 1rem;
           border-radius: 50%;
           margin-bottom: 0.5rem;
-          box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+          box-shadow: 0 0 20px rgb(var(--indigo-500-rgb) / 0.15);
         }
         .nh-dropzone-text {
           font-size: 0.95rem;
           font-weight: 500;
-          color: #cbd5e1;
+          color: var(--slate-300);
         }
         .nh-dropzone-highlight {
-          color: #818cf8;
+          color: var(--indigo-400);
           font-weight: 600;
         }
         .nh-dropzone-hint {
           font-size: 0.8rem;
-          color: #64748b;
+          color: var(--slate-500);
         }
 
         .nh-hidden-input {
@@ -404,7 +404,7 @@ export default function ProfilePictureModal({
           border: 1px solid rgba(255,255,255,0.06);
         }
         .nh-zoom-icon {
-          color: #94a3b8;
+          color: var(--slate-400);
         }
         .nh-zoom-slider {
           flex: 1;
@@ -419,7 +419,7 @@ export default function ProfilePictureModal({
           width: 14px;
           height: 14px;
           border-radius: 50%;
-          background: #6366f1;
+          background: var(--indigo-500);
           cursor: pointer;
           transition: transform 0.1s;
         }
@@ -430,7 +430,7 @@ export default function ProfilePictureModal({
         .nh-replace-btn {
           background: none;
           border: none;
-          color: #818cf8;
+          color: var(--indigo-400);
           font-size: 0.85rem;
           font-weight: 600;
           cursor: pointer;
@@ -441,7 +441,7 @@ export default function ProfilePictureModal({
           transition: color 0.2s;
         }
         .nh-replace-btn:hover {
-          color: #a5b4fc;
+          color: var(--indigo-300);
         }
 
         /* ────────────────────────────────────
@@ -466,9 +466,9 @@ export default function ProfilePictureModal({
 
         /* Buttons */
         .nh-btn-danger {
-          background: rgba(239, 68, 68, 0.1);
-          border: 1px solid rgba(239, 68, 68, 0.2);
-          color: #ef4444;
+          background: rgb(var(--red-500-rgb) / 0.1);
+          border: 1px solid rgb(var(--red-500-rgb) / 0.2);
+          color: var(--red-500);
           padding: 0.6rem 1rem;
           border-radius: 10px;
           font-size: 0.85rem;
@@ -480,14 +480,14 @@ export default function ProfilePictureModal({
           transition: all 0.2s;
         }
         .nh-btn-danger:hover:not(:disabled) {
-          background: rgba(239, 68, 68, 0.15);
-          border-color: rgba(239, 68, 68, 0.3);
+          background: rgb(var(--red-500-rgb) / 0.15);
+          border-color: rgb(var(--red-500-rgb) / 0.3);
         }
 
         .nh-btn-secondary {
           background: rgba(255, 255, 255, 0.04);
           border: 1px solid rgba(255, 255, 255, 0.08);
-          color: #e2e8f0;
+          color: var(--slate-200);
           padding: 0.6rem 1.25rem;
           border-radius: 10px;
           font-size: 0.85rem;
@@ -500,7 +500,7 @@ export default function ProfilePictureModal({
         }
 
         .nh-btn-primary {
-          background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+          background: linear-gradient(135deg, var(--indigo-500) 0%, var(--violet-500) 100%);
           border: none;
           color: #fff;
           padding: 0.6rem 1.5rem;
@@ -513,11 +513,11 @@ export default function ProfilePictureModal({
           align-items: center;
           justify-content: center;
           min-width: 110px;
-          box-shadow: 0 4px 15px rgba(99,102,241,0.25);
+          box-shadow: 0 4px 15px rgb(var(--indigo-500-rgb) / 0.25);
         }
         .nh-btn-primary:hover:not(:disabled) {
           filter: brightness(1.1);
-          box-shadow: 0 6px 20px rgba(99,102,241,0.4);
+          box-shadow: 0 6px 20px rgb(var(--indigo-500-rgb) / 0.4);
           transform: translateY(-1px);
         }
         .nh-btn-primary:disabled {

@@ -15,13 +15,23 @@ export default defineConfig({
         // independently and never bloat the shared/page bundles. Keeps the
         // main chunk small and lets the browser load big libs only on the
         // pages that actually use them (DSA, AI Interview, Dashboard).
-        manualChunks(id) {
+        manualChunks(rawId) {
+          // Rollup marks virtual modules with a \0 prefix; CommonJS wrappers
+          // around a library carry that library's path, so route them with it.
+          const id = rawId.replace(/^\0/, '')
+          // Tiny helpers shared by many libraries (Vite's preload helper,
+          // Rollup's commonjs shims, tslib, Babel runtime). Without this rule
+          // Rollup puts them inside whichever manual chunk pulls them in first,
+          // e.g. tslib landed in vendor-excalidraw, and then every page had
+          // to download that whole chunk to get a 2 KB helper.
+          if (rawId.startsWith('\0') && !id.includes('node_modules')) return 'vendor-shared'
+          if (id.match(/[\\/]node_modules[\\/](tslib|@babel[\\/]runtime)[\\/]/)) return 'vendor-shared'
           if (!id.includes('node_modules')) return
           if (id.match(/excalidraw|mermaid|cytoscape|@braintree|dagre|katex|khroma/)) return 'vendor-excalidraw'
           if (id.match(/monaco-editor|@monaco-editor|monaco-vim/)) return 'vendor-monaco'
           if (id.includes('@mediapipe')) return 'vendor-mediapipe'
           if (id.match(/force-graph|d3-/)) return 'vendor-graph'
-          if (id.match(/pdfjs-dist|jspdf|html2canvas|html2pdf/)) return 'vendor-pdf'
+          if (id.match(/pdfjs-dist|jspdf|html2canvas/)) return 'vendor-pdf'
           if (id.includes('recharts')) return 'vendor-recharts'
           if (id.includes('framer-motion')) return 'vendor-framer'
           if (id.includes('@sentry')) return 'vendor-sentry'
