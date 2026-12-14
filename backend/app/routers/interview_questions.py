@@ -509,6 +509,25 @@ def _clip(value: Any, max_chars: int) -> str:
 
 
 from app.services.ai_quota import set_caller as set_ai_caller
+from app.utils.credit_gate import GATE_INTERVIEW
+
+
+def _charge_interview(user_id: int) -> Optional[str]:
+    """Charge one interview session. Returns a message for the user if they
+    can't be charged (out of credits), else None."""
+    db = SessionLocal()
+    try:
+        from app.database import User
+        user = db.query(User).filter(User.id == user_id).first()
+        if user is None:
+            return "Your session has expired. Please sign in again to start the interview."
+        GATE_INTERVIEW.check(user, db)
+        return None
+    except HTTPException as e:
+        detail = e.detail if isinstance(e.detail, dict) else {}
+        return detail.get("message") or "You don't have enough AI credits to start an interview."
+    finally:
+        db.close()
 
 
 @router.websocket("/interview/live")
@@ -686,11 +705,25 @@ async def websocket_live_interview(websocket: WebSocket):
                 }}
                 """
 
+                # One interview session costs credits once, at the start.
+                credit_error = _charge_interview(ws_user_id)
+                if credit_error:
+                    await websocket.send_json({
+                        "type": "error",
+                        "code": "insufficient_credits",
+                        "message": credit_error,
+                    })
+                    continue
+
                 try:
                     text = await llm_gateway.generate(prompt=prompt, temperature=0.7, model=settings.INTERVIEW_CHAT_MODEL, allow_mock=True)
                     data = extract_json(text)
+                    # Offline (canned) replies aren't the session that was paid for.
+                    if isinstance(data, dict) and (data.get("_metadata") or {}).get("degraded_mode"):
+                        GATE_INTERVIEW.refund(ws_user_id)
                 except Exception as e:
                     logger.error(f"WS Init Error: {e}")
+                    GATE_INTERVIEW.refund(ws_user_id)
                     await websocket.send_json({
                         "type": "error",
                         "message": "The interviewer couldn't start the session right now. Please try again.",

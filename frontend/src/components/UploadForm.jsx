@@ -62,6 +62,8 @@ export default function UploadForm({ onAnalyze, onStartLoading, onStopLoading })
       const msg = err.message || "";
       if (msg.includes("IMAGE_BASED_RESUME")) {
         toast.error("This PDF appears to be image-based or scanned. Please upload a text-based PDF where you can select and copy text.");
+      } else if (msg.includes("insufficient_credits")) {
+        // Already explained by the "out of AI credits" toast from authFetch.
       } else if (msg.includes("File too large")) {
         toast.error(`File must be under ${MAX_UPLOAD_MB} MB.`);
       } else {

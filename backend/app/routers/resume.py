@@ -17,6 +17,9 @@ from app.services.llm_gateway import llm_gateway
 _model = None
 from app.auth import get_current_user
 from app.limiter_config import limiter
+from sqlalchemy.orm import Session
+from app.database import get_db
+from app.utils.credit_gate import GATE_AI_REWRITE
 from app.utils.request_limits import MAX_SHORT_TEXT, MAX_MEDIUM_TEXT, MAX_LONG_TEXT
 
 logger = logging.getLogger("neurahire.resume_router")
@@ -194,12 +197,19 @@ class BulletRewriteInput(BaseModel):
 # ─── POST /rewrite-bullet (SSE Streaming) ─────────────
 @router.post("/rewrite-bullet")
 @limiter.limit("30/minute")
-async def rewrite_bullet(request: Request, data: BulletRewriteInput):
+async def rewrite_bullet(
+    request: Request,
+    data: BulletRewriteInput,
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """
     SSE streaming endpoint that rewrites a resume bullet into
     a recruiter-grade, impactful statement using a powerful
     action verb and quantified metrics where possible.
     """
+    GATE_AI_REWRITE.check(user, db)
+    user_id = user.id
 
     async def event_generator():
         prompt = (
@@ -228,6 +238,7 @@ async def rewrite_bullet(request: Request, data: BulletRewriteInput):
 
         except Exception as e:
             logger.error(f"\u274c rewrite-bullet streaming error: {e}")
+            GATE_AI_REWRITE.refund(user_id)
             yield f"data: {json.dumps({'error': str(e), 'done': True})}\n\n"
 
     return StreamingResponse(
@@ -244,7 +255,12 @@ async def rewrite_bullet(request: Request, data: BulletRewriteInput):
 # ─── POST /enhance-achievement (Non-streaming) ─────────
 @router.post("/enhance-achievement")
 @limiter.limit("30/minute")
-async def enhance_achievement(request: Request, data: BulletRewriteInput):
+async def enhance_achievement(
+    request: Request,
+    data: BulletRewriteInput,
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """
     Non-streaming endpoint that transforms a raw achievement
     into a powerful, quantified, single-sentence statement
@@ -260,11 +276,13 @@ async def enhance_achievement(request: Request, data: BulletRewriteInput):
         f"Return ONLY the enhanced achievement sentence. No explanations."
     )
 
+    GATE_AI_REWRITE.check(user, db)
     try:
         result = await llm_gateway.generate(prompt=prompt, temperature=0.7)
         return {"enhanced": result.strip()}
     except Exception as e:
         logger.error(f"\u274c enhance-achievement error: {e}")
+        GATE_AI_REWRITE.refund(user.id)
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -289,7 +307,12 @@ class ToneRewriteInput(BaseModel):
 # ─── POST /rewrite-tone (SSE Streaming) ───────────────
 @router.post("/rewrite-tone")
 @limiter.limit("20/minute")
-async def rewrite_tone(request: Request, data: ToneRewriteInput):
+async def rewrite_tone(
+    request: Request,
+    data: ToneRewriteInput,
+    user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """
     SSE streaming endpoint that rewrites resume content with
     a specified tone (executive, technical, minimal, startup,
@@ -297,6 +320,8 @@ async def rewrite_tone(request: Request, data: ToneRewriteInput):
     object containing the rewritten content once the stream
     is complete.
     """
+    GATE_AI_REWRITE.check(user, db)
+    user_id = user.id
 
     async def event_generator():
         tone_desc = _TONE_DESCRIPTIONS.get(
@@ -336,6 +361,7 @@ async def rewrite_tone(request: Request, data: ToneRewriteInput):
 
         except Exception as e:
             logger.error(f"\u274c rewrite-tone streaming error: {e}")
+            GATE_AI_REWRITE.refund(user_id)
             yield f"data: {json.dumps({'error': str(e), 'done': True})}\n\n"
 
     return StreamingResponse(

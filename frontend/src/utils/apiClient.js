@@ -120,6 +120,12 @@ export async function authFetch(url, options = {}) {
     return res;
   }
 
+  if (res.status === 402) {
+    // Out of AI credits: the server says why and what to do.
+    const body = await res.clone().json().catch(() => null);
+    toast.error(body?.detail?.message || "You've used all your AI credits for this month.", { id: "no-credits" });
+  }
+
   if (res.status === 429) {
     // The daily AI limit sends its own reason; plain rate limits don't.
     const body = await res.clone().json().catch(() => null);
@@ -816,8 +822,10 @@ export async function optimizeForRole(role, profile = null) {
     
     try {
       const parsed = JSON.parse(text);
-      if (parsed.detail) {
+      if (typeof parsed.detail === "string") {
         errorMessage = parsed.detail;
+      } else if (parsed.detail?.message) {
+        errorMessage = parsed.detail.message;
       }
     } catch (e) {
       if (text) errorMessage = text;

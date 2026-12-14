@@ -2,6 +2,7 @@
 // BulletBlock.jsx — V3 Inline Bullet with Floating AI Pill
 // =========================================
 import { useState, useRef, useEffect } from 'react';
+import { toast } from 'react-hot-toast';
 import { Sparkles, Scissors, TrendingUp, Briefcase, RotateCcw, Lightbulb, Eye, EyeOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { rewriteBulletStream } from '../../utils/studioAPI';
@@ -118,6 +119,7 @@ export default function BulletBlock({ bullet, index, role, tone, onUpdate, onRem
       );
     } catch (err) {
       console.error('Bullet AI error:', err);
+      toast.error(err.message || 'Rewrite failed. Please try again.');
       setStreaming(false);
       setStreamedText('');
     }

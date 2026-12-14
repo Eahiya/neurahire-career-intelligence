@@ -4,6 +4,7 @@
 // =========================================
 
 import { API_BASE } from '../config/api';
+import { apiErrorMessage } from "./apiError";
 import { getFreshAccessToken } from './apiClient';
 
 /** A valid access token (refreshed first if it is about to expire). */
@@ -29,7 +30,7 @@ export async function streamPost(path, body, onChunk, onDone) {
   });
 
   if (!response.ok) {
-    throw new Error(`API error: ${response.status}`);
+    throw new Error(await apiErrorMessage(response, `API error: ${response.status}`));
   }
 
   const reader = response.body.getReader();
@@ -46,16 +47,18 @@ export async function streamPost(path, body, onChunk, onDone) {
 
     for (const part of parts) {
       if (!part.startsWith('data: ')) continue;
+      let data;
       try {
-        const data = JSON.parse(part.slice(6));
-        if (data.chunk && onChunk) onChunk(data.chunk);
-        if (data.done) {
-          if (onDone) onDone(data.result ?? null);
-          return;
-        }
-        if (data.error) throw new Error(data.error);
-      } catch (e) {
-        // Ignore JSON parse errors on partial chunks
+        data = JSON.parse(part.slice(6));
+      } catch {
+        continue; // partial chunk
+      }
+      // The server reports AI failures in-stream; surface them to the caller.
+      if (data.error) throw new Error(data.error);
+      if (data.chunk && onChunk) onChunk(data.chunk);
+      if (data.done) {
+        if (onDone) onDone(data.result ?? null);
+        return;
       }
     }
   }
@@ -71,7 +74,7 @@ export async function apiPost(path, body) {
     headers: await getHeaders(),
     body: JSON.stringify(body),
   });
-  if (!response.ok) throw new Error(`API error: ${response.status}`);
+  if (!response.ok) throw new Error(await apiErrorMessage(response, `API error: ${response.status}`));
   return response.json();
 }
 
@@ -255,7 +258,7 @@ export const generateCoverLetter = async (resumeText, role, company, tone = 'Pro
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   const res = await fetch(`${API_BASE}/api/cover-letter`, { method: 'POST', headers, body: form });
-  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  if (!res.ok) throw new Error(await apiErrorMessage(res, `API error: ${res.status}`));
   const json = await res.json();
   return json.cover_letter || '';
 };

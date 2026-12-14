@@ -1,6 +1,8 @@
 import logging
 import json
-from fastapi import APIRouter, HTTPException, Form, Request
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, Form, Request
+from sqlalchemy.orm import Session
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from app.limiter_config import limiter, anon_stricter
@@ -8,6 +10,9 @@ from app.utils.request_limits import (
     MAX_SHORT_TEXT, MAX_MEDIUM_TEXT, MAX_LONG_TEXT, check_text_length,
 )
 from app.services.llm_gateway import llm_gateway
+from app.auth import get_optional_user
+from app.database import get_db
+from app.utils.credit_gate import GATE_AI_REWRITE, GATE_COVER_LETTER, charge_if_signed_in
 
 router = APIRouter()
 logger = logging.getLogger("neurahire.cover_letter")
@@ -33,7 +38,9 @@ async def generate_cover_letter(
     request: Request,
     resume_text: str = Form(...),
     role: str = Form(...),
-    company: str = Form(...)
+    company: str = Form(...),
+    user=Depends(get_optional_user),
+    db: Session = Depends(get_db),
 ):
     if not resume_text.strip():
         raise HTTPException(status_code=400, detail="Resume text is required")
@@ -41,10 +48,13 @@ async def generate_cover_letter(
     check_text_length(role, MAX_SHORT_TEXT, "role")
     check_text_length(company, MAX_SHORT_TEXT, "company")
     prompt = f"Generate a cover letter for {role} at {company} based on: {resume_text[:2000]}"
+    charged = charge_if_signed_in(GATE_COVER_LETTER, user, db)
     try:
         text = await llm_gateway.generate(prompt=prompt, temperature=0.7)
         return {"status": "success", "cover_letter": text.strip()}
     except Exception as e:
+        if charged:
+            GATE_COVER_LETTER.refund(charged)
         # No fabricated success: surface an honest error the frontend can handle.
         logger.error(f"Cover letter generation failed: {e}")
         raise HTTPException(
@@ -59,7 +69,9 @@ async def stream_cover_letter(
     resume_text: str = Form(...),
     role: str = Form(...),
     company: str = Form(...),
-    tone: str = Form("Professional")
+    tone: str = Form("Professional"),
+    user=Depends(get_optional_user),
+    db: Session = Depends(get_db),
 ):
     if not resume_text.strip():
         raise HTTPException(status_code=400, detail="Resume text is required")
@@ -85,6 +97,7 @@ async def stream_cover_letter(
     4. End with a confident, strong call to action.
     5. Return ONLY the cover letter text. No preamble, no markdown fences.
     """
+    charged = charge_if_signed_in(GATE_COVER_LETTER, user, db)
 
     async def event_generator():
         try:
@@ -98,6 +111,8 @@ async def stream_cover_letter(
             yield f"data: {json.dumps({'done': True})}\n\n"
         except Exception as e:
             logger.error(f"Stream error: {e}")
+            if charged:
+                GATE_COVER_LETTER.refund(charged)
             yield f"data: {json.dumps({'error': str(e), 'done': True})}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
@@ -106,7 +121,9 @@ async def stream_cover_letter(
 @limiter.limit(anon_stricter("10/minute", "5/minute;30/day"))
 async def rewrite_cover_letter(
     request: Request,
-    payload: RewriteRequest
+    payload: RewriteRequest,
+    user=Depends(get_optional_user),
+    db: Session = Depends(get_db),
 ):
     prompt = f"""
     Rewrite the following cover letter segment according to this instruction: "{payload.instruction}"
@@ -121,6 +138,7 @@ async def rewrite_cover_letter(
     2. Maintain the surrounding context flow.
     3. No preamble or markdown blocks.
     """
+    charged = charge_if_signed_in(GATE_AI_REWRITE, user, db)
 
     async def event_generator():
         try:
@@ -128,6 +146,8 @@ async def rewrite_cover_letter(
                 yield f"data: {json.dumps({'chunk': chunk})}\n\n"
             yield f"data: {json.dumps({'done': True})}\n\n"
         except Exception as e:
+            if charged:
+                GATE_AI_REWRITE.refund(charged)
             yield f"data: {json.dumps({'error': str(e), 'done': True})}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")

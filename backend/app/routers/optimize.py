@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from app.auth import get_optional_user
+from app.utils.credit_gate import GATE_ROLE_OPTIMIZER, charge_if_signed_in
 from app.database import get_db
 from app.limiter_config import limiter, anon_stricter
 from app.utils.request_limits import MAX_SHORT_TEXT
@@ -320,7 +321,12 @@ Generate 4-6 specific, actionable improvements a candidate should make to their 
 Return only the JSON object as specified."""
         system = SYSTEM_PROMPT
 
+    charged = charge_if_signed_in(GATE_ROLE_OPTIMIZER, user, db)
+
     def fallback():
+        # The built-in guide isn't the AI result that was paid for.
+        if charged:
+            GATE_ROLE_OPTIMIZER.refund(charged)
         return _build_fallback_response(role, resume_text, profile, based_on)
 
     try:

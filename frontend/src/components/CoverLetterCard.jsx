@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { apiErrorMessage } from "../utils/apiError";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Sparkles,
@@ -75,7 +76,7 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                 body: formData,
             });
 
-            if (!res.ok) throw new Error("Failed to initialize AI stream.");
+            if (!res.ok) throw new Error(await apiErrorMessage(res, "Failed to initialize AI stream."));
 
             const reader = res.body.getReader();
             const decoder = new TextDecoder("utf-8");
@@ -146,7 +147,7 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                 }),
             });
 
-            if (!res.ok) throw new Error("Rewrite failed.");
+            if (!res.ok) throw new Error(await apiErrorMessage(res, "Rewrite failed."));
 
             const reader = res.body.getReader();
             const decoder = new TextDecoder("utf-8");

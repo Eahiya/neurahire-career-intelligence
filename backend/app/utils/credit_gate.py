@@ -163,6 +163,31 @@ class CreditGate:
         logger.info(f"User {user.id} [{tier}] used {cost} credits for '{self.feature}'. Remaining: {credits_after}")
         return credits_after
 
+    def refund(self, user_id: int) -> None:
+        """Give back what check() took when the AI then failed to deliver.
+
+        Uses its own session, so it also works inside a streaming response,
+        after the request's session has closed. Never raises.
+        """
+        from app.database import SessionLocal
+        db = SessionLocal()
+        try:
+            user = db.query(User).filter(User.id == user_id).first()
+            if not user or get_monthly_credits(user.subscription_tier) == -1:
+                return
+            tier = user.subscription_tier or "free"
+            cost = self.override_cost if self.override_cost is not None else get_credit_cost(tier, self.feature)
+            before = user.ai_credits or 0
+            user.ai_credits = before + cost
+            db.commit()
+            self._log_usage(user, db, cost=-cost, before=before, after=user.ai_credits)
+            logger.info(f"Refunded {cost} credits to user {user_id} for failed '{self.feature}'")
+        except Exception as e:
+            db.rollback()
+            logger.error(f"Credit refund failed for user {user_id}: {e}")
+        finally:
+            db.close()
+
     def _log_usage(self, user: User, db: Session, cost: int, before: int, after: int):
         """Log usage to UsageLog table for analytics."""
         try:
@@ -180,6 +205,16 @@ class CreditGate:
         except Exception as e:
             logger.warning(f"UsageLog write failed (non-critical): {e}")
             db.rollback()
+
+
+def charge_if_signed_in(gate: "CreditGate", user: Optional[User], db: Session) -> Optional[int]:
+    """Charge signed-in callers; anonymous ones (public homepage tools) are
+    held back by rate limits and the daily AI cap instead. Returns the user
+    id to refund if the AI then fails, or None when nothing was charged."""
+    if user is None:
+        return None
+    gate.check(user, db)
+    return user.id
 
 
 # ----------------------------------------------------------

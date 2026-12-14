@@ -29,7 +29,7 @@ export default function CoverLetterCanvas() {
       setCoverLetterData({ ...coverLetterData, content: html, generated: true });
       toast.success("Cover letter generated.");
     } catch (err) {
-      toast.error("Failed to generate cover letter.");
+      toast.error(err.message || "Failed to generate cover letter.");
     } finally {
       setIsGenerating(false);
     }
@@ -57,7 +57,7 @@ export default function CoverLetterCanvas() {
         toast.error("No changes returned.", { id: toastId });
       }
     } catch (err) {
-      toast.error("Rewrite failed. Please try again.", { id: toastId });
+      toast.error(err.message || "Rewrite failed. Please try again.", { id: toastId });
     }
   };
 

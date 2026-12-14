@@ -117,6 +117,17 @@ describe('authFetch token refresh', () => {
     expect((await res.json()).detail).toBe(reason);
   });
 
+  it('explains an out-of-credits 402', async () => {
+    storeUser({ token: 'access', refresh_token: 'refresh' });
+    const message = "You've used all your AI credits for this month. Upgrade for more.";
+    globalThis.fetch = vi.fn(async () => json(402, { detail: { error: 'insufficient_credits', message } }));
+
+    const res = await authFetch('http://api/data');
+
+    expect(res.status).toBe(402);
+    expect(toast.error).toHaveBeenCalledWith(message, expect.anything());
+  });
+
   it('returns a 503-shaped response when the backend is unreachable', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     globalThis.fetch = vi.fn(async () => { throw new TypeError('Failed to fetch'); });
