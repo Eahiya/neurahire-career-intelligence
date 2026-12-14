@@ -22,7 +22,9 @@ function storedUser() {
 }
 
 function json(status, body) {
-  return { ok: status >= 200 && status < 300, status, json: async () => body };
+  const res = { ok: status >= 200 && status < 300, status, json: async () => body };
+  res.clone = () => json(status, body);
+  return res;
 }
 
 /**
@@ -100,6 +102,19 @@ describe('authFetch token refresh', () => {
     expect(res.status).toBe(429);
     expect(storedUser().token).toBe('access');
     expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/too quickly/i), expect.anything());
+  });
+
+  it('shows the reason when the daily AI limit is reached', async () => {
+    storeUser({ token: 'access', refresh_token: 'refresh' });
+    const reason = "You've reached today's AI limit. It resets at midnight Pacific time.";
+    globalThis.fetch = vi.fn(async () => json(429, { detail: reason }));
+
+    const res = await authFetch('http://api/data');
+
+    expect(res.status).toBe(429);
+    expect(toast.error).toHaveBeenCalledWith(reason, expect.anything());
+    // The caller can still read the body.
+    expect((await res.json()).detail).toBe(reason);
   });
 
   it('returns a 503-shaped response when the backend is unreachable', async () => {

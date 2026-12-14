@@ -508,6 +508,9 @@ def _clip(value: Any, max_chars: int) -> str:
     return str(value or "")[:max_chars]
 
 
+from app.services.ai_quota import set_caller as set_ai_caller
+
+
 @router.websocket("/interview/live")
 async def websocket_live_interview(websocket: WebSocket):
     await websocket.accept()
@@ -624,6 +627,8 @@ async def websocket_live_interview(websocket: WebSocket):
 
             if ws_user_id is None:
                 ws_user_id = _authenticate_ws_token(msg.get("token"))
+                if ws_user_id is not None:
+                    set_ai_caller(f"user:{ws_user_id}")
                 if ws_user_id is None:
                     await websocket.send_json({
                         "type": "error",

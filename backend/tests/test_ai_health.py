@@ -61,6 +61,6 @@ def test_a_provider_without_a_key_is_not_configured():
 
 def test_endpoint_shape():
     body = client.get("/health/ai").json()
-    assert set(body) == {"status", "provider", "providers"}
+    assert set(body) == {"status", "provider", "providers", "daily_limits"}
     for p in body["providers"]:
         assert "api_key" not in p

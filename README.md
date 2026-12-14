@@ -95,6 +95,7 @@ All backend settings are environment variables, documented in
 | `DATABASE_URL` | Required. `postgres://`/`postgresql://` URLs are used with psycopg 3 automatically. |
 | `JWT_SECRET_KEY` | Required when `ENVIRONMENT=production`; the server refuses to start without it. |
 | `LLM_PROVIDER` | `openrouter` (default), `gemini` or `nvidia`, with `OPENROUTER_API_KEY` / `GEMINI_API_KEY` / `NVIDIA_API_KEY`. Gemini is the fallback provider. `mock` gives canned offline replies for local development. When no provider answers, AI features say they are unavailable (only the interview chat continues in a labelled offline mode). |
+| `AI_DAILY_LIMIT_PER_USER` / `AI_DAILY_LIMIT_PER_GUEST` | Real AI calls one signed-in user (default 100) or one anonymous IP (default 20) may make per day, so nobody can use up a shared free quota alone. Resets at midnight Pacific; cached replies don't count; `0` turns the limit off. Over the limit, AI features answer 429 with the reason and resume scores still work. Current limits show at `/health/ai`. |
 | `ELEVENLABS_API_KEY` | Interview voice. |
 | `OPENWEBNINJA_API_KEY` | Live job search. Without it, opportunity search returns a clear "not configured" error. |
 | `ADMIN_EMAILS` | Comma-separated admin accounts (beta feedback dashboard, limit bypass). |

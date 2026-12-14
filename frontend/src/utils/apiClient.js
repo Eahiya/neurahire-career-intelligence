@@ -121,7 +121,12 @@ export async function authFetch(url, options = {}) {
   }
 
   if (res.status === 429) {
-    toast.error("You're making requests too quickly. Please wait a minute and try again.", { id: "rate-limited" });
+    // The daily AI limit sends its own reason; plain rate limits don't.
+    const body = await res.clone().json().catch(() => null);
+    const reason = typeof body?.detail === "string" && body.detail.includes("AI limit")
+      ? body.detail
+      : "You're making requests too quickly. Please wait a minute and try again.";
+    toast.error(reason, { id: "rate-limited" });
   }
 
   return res;

@@ -14,6 +14,7 @@ from app.providers.openrouter_provider import OpenRouterProvider
 from app.providers.mock_provider import MockProvider
 from app.providers.nvidia_provider import NvidiaProvider
 from app.utils.prompt_sanitizer import sanitize_input
+from app.services.ai_quota import ai_quota
 
 logger = logging.getLogger("neurahire.llm_gateway")
 
@@ -104,6 +105,14 @@ class LLMUnavailableError(RuntimeError):
         super().__init__(message)
 
 
+class AIQuotaExceededError(LLMUnavailableError):
+    """This caller has used today's share of AI calls. Subclasses
+    LLMUnavailableError so every existing fallback path still applies."""
+
+    def __init__(self):
+        super().__init__("You've reached today's AI limit. It resets at midnight Pacific time.")
+
+
 class LLMGateway:
     def __init__(self):
         self.circuit_breaker = CircuitBreaker()
@@ -174,7 +183,16 @@ class LLMGateway:
             overall = "unknown"
         else:
             overall = "not_configured"
-        return {"status": overall, "provider": self.provider_name, "providers": providers}
+        return {
+            "status": overall,
+            "provider": self.provider_name,
+            "providers": providers,
+            "daily_limits": {
+                "per_user": settings.AI_DAILY_LIMIT_PER_USER,
+                "per_guest": settings.AI_DAILY_LIMIT_PER_GUEST,
+                "resets": "midnight America/Los_Angeles",
+            },
+        }
 
     def _inject_metadata(self, response_text: str, provider_name: str, request_id: str, degraded: bool) -> str:
         """Attempts to inject response metadata if the output is JSON."""
@@ -200,6 +218,15 @@ class LLMGateway:
         except Exception:
             pass # Not valid JSON or parsing failed, return as is
         return response_text
+
+    def _quota_allows(self, request_id: str, allow_mock: bool) -> bool:
+        if ai_quota.consume():
+            return True
+        logger.warning(
+            f"LLM REQ [{request_id}] - Daily AI limit reached for this caller"
+            + ("; using offline replies." if allow_mock else ".")
+        )
+        return False
 
     async def generate(
         self,
@@ -231,6 +258,12 @@ class LLMGateway:
                     logger.info(f"LLM CACHE HIT [{request_id}] - Returning memoized response.")
                     return cached
         
+        if not self._quota_allows(request_id, allow_mock):
+            if not allow_mock:
+                raise AIQuotaExceededError()
+            result = await self.mock_provider.generate(prompt, system_instruction, temperature, model)
+            return self._inject_metadata(result, "fallback-local", request_id, degraded=True)
+
         prompt_size = len(prompt) + (len(system_instruction) if system_instruction else 0)
         start_time = time.time()
         
@@ -299,8 +332,12 @@ class LLMGateway:
         
         logger.info(f"LLM STREAM REQ [{request_id}] - Initiated.")
 
+        quota_ok = self._quota_allows(request_id, allow_mock)
+        if not quota_ok and not allow_mock:
+            raise AIQuotaExceededError()
+
         provider_succeeded = False
-        for idx, provider in enumerate(self.providers):
+        for idx, provider in enumerate(self.providers if quota_ok else []):
             provider_name = provider.__class__.__name__
             if not self.circuit_breaker.can_execute(provider_name):
                 logger.warning(f"LLM STREAM REQ [{request_id}] - Skipping {provider_name}, circuit breaker is open.")

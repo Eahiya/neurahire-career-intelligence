@@ -36,6 +36,11 @@ class Settings(BaseModel):
 
     LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "openrouter")
 
+    # Real AI calls allowed per person per day (resets at midnight Pacific,
+    # with Google's free-tier quota). 0 turns the limit off.
+    AI_DAILY_LIMIT_PER_USER: int = int(os.getenv("AI_DAILY_LIMIT_PER_USER", "100"))
+    AI_DAILY_LIMIT_PER_GUEST: int = int(os.getenv("AI_DAILY_LIMIT_PER_GUEST", "20"))
+
     # ElevenLabs TTS — premium interviewer voices (falls back to edge-tts)
     ELEVENLABS_API_KEY: Optional[str] = os.getenv("ELEVENLABS_API_KEY")
     ELEVENLABS_MODEL: str = os.getenv("ELEVENLABS_MODEL", "eleven_flash_v2_5")

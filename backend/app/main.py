@@ -84,6 +84,11 @@ app.add_middleware(SlowAPIMiddleware)
 # ==========================================
 # GLOBAL ERROR HANDLER & TRACING MIDDLEWARE
 # ==========================================
+from app.limiter_config import rate_limit_key
+from app.services.llm_gateway import AIQuotaExceededError, LLMUnavailableError
+from app.services.ai_quota import set_caller as ai_quota_set_caller
+
+
 @app.middleware("http")
 async def structured_logging_middleware(request: Request, call_next):
     request_id = str(uuid.uuid4())
@@ -91,6 +96,8 @@ async def structured_logging_middleware(request: Request, call_next):
     
     # Attach to request state for downstream use
     request.state.request_id = request_id
+    # Who any AI calls in this request count against (see ai_quota).
+    ai_quota_set_caller(rate_limit_key(request))
     
     logger.info(f"API REQ [{request_id}] - {request.method} {request.url.path}")
     
@@ -104,6 +111,14 @@ async def structured_logging_middleware(request: Request, call_next):
         process_time = time.time() - start_time
         logger.error(f"API EXCEPTION [{request_id}] - {request.method} {request.url.path} - Failed in {process_time:.3f}s: {exc}", exc_info=True)
         raise
+
+@app.exception_handler(LLMUnavailableError)
+async def llm_unavailable_handler(request: Request, exc: LLMUnavailableError):
+    # The message is written for users ("AI is temporarily unavailable" or
+    # "You've reached today's AI limit"), so show it rather than a 500.
+    code = 429 if isinstance(exc, AIQuotaExceededError) else 503
+    return JSONResponse(status_code=code, content={"detail": str(exc)})
+
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
