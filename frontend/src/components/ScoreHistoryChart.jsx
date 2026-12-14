@@ -39,7 +39,7 @@ function CustomTooltip({ active, payload, label }) {
 }
 
 export default function ScoreHistoryChart({ records = [] }) {
-    const [range, setRange] = useState("Weekly");
+    const [range, setRange] = useState("Last 5");
     // Render the chart only after mount so ResponsiveContainer measures a
     // laid-out (non-zero) container — avoids recharts' width(-1)/height(-1) warning.
     const [mounted, setMounted] = useState(false);
@@ -50,29 +50,25 @@ export default function ScoreHistoryChart({ records = [] }) {
     const baseData = records.map((r, i) => {
         const atsVal = Math.round(Number(r.ats_score) || 0);
         const matchVal = Math.round(Number(r.ai_score) || 0);
-        const relVal = Math.round((atsVal + matchVal) / 2);
         
         return {
             name: r.resume_name
                 ? r.resume_name.replace(".pdf", "").slice(0, 12)
                 : `#${i + 1}`,
-            "ATS Relevance": atsVal,
-            "Job-Match Accuracy": matchVal,
-            "AI Relevance": relVal,
+            "ATS score": atsVal,
+            "Job relevance": matchVal,
             date: r.created_at
                 ? new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
                 : "",
         };
     });
 
-    // Simulated/Real range filtering
-    let data = [...baseData];
-    if (range === "Weekly") {
+    // How many of the most recent checks to show.
+    let data = baseData;
+    if (range === "Last 5") {
         data = baseData.slice(-5);
-    } else if (range === "Monthly") {
+    } else if (range === "Last 10") {
         data = baseData.slice(-10);
-    } else {
-        data = baseData; // All-Time
     }
 
     // Not enough data — show empty state
@@ -86,11 +82,11 @@ export default function ScoreHistoryChart({ records = [] }) {
     }
 
     // Delta calculations for narrative — real values, no invented baselines.
-    const firstAts = data[0]?.["ATS Relevance"] ?? 0;
-    const lastAts = data[data.length - 1]?.["ATS Relevance"] ?? 0;
+    const firstAts = data[0]?.["ATS score"] ?? 0;
+    const lastAts = data[data.length - 1]?.["ATS score"] ?? 0;
     const deltaATS = lastAts - firstAts;
 
-    const lastMatch = data[data.length - 1]?.["Job-Match Accuracy"] ?? 0;
+    const lastMatch = data[data.length - 1]?.["Job relevance"] ?? 0;
 
 
     return (
@@ -104,14 +100,14 @@ export default function ScoreHistoryChart({ records = [] }) {
                         <strong style={{ fontSize: "1.25rem", color: "#6366f1", fontWeight: "800" }}>{lastAts}%</strong>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column" }}>
-                        <span style={{ fontSize: "0.68rem", textTransform: "uppercase", color: "#71717a", fontWeight: "600" }}>Job-Match</span>
+                        <span style={{ fontSize: "0.68rem", textTransform: "uppercase", color: "#71717a", fontWeight: "600" }}>Job relevance</span>
                         <strong style={{ fontSize: "1.25rem", color: "#10b981", fontWeight: "800" }}>{lastMatch}%</strong>
                     </div>
                 </div>
 
                 {/* Range selectors */}
                 <div style={{ display: "flex", gap: "4px", background: "rgba(255,255,255,0.02)", padding: "2px", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.05)" }}>
-                    {["Weekly", "Monthly", "All-Time"].map((r) => (
+                    {["Last 5", "Last 10", "All"].map((r) => (
                         <button
                           key={r}
                           onClick={() => setRange(r)}
@@ -146,10 +142,6 @@ export default function ScoreHistoryChart({ records = [] }) {
                                 <stop offset="5%" stopColor="#10b981" stopOpacity={0.1}/>
                                 <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
                             </linearGradient>
-                            <linearGradient id="aiGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#a855f7" stopOpacity={0.1}/>
-                                <stop offset="95%" stopColor="#a855f7" stopOpacity={0}/>
-                            </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" vertical={false} />
                         <XAxis 
@@ -175,7 +167,7 @@ export default function ScoreHistoryChart({ records = [] }) {
                         />
                         <Area 
                             type="monotone" 
-                            dataKey="ATS Relevance" 
+                            dataKey="ATS score" 
                             stroke="#6366f1" 
                             strokeWidth={2}
                             fillOpacity={1} 
@@ -183,19 +175,11 @@ export default function ScoreHistoryChart({ records = [] }) {
                         />
                         <Area 
                             type="monotone" 
-                            dataKey="Job-Match Accuracy" 
+                            dataKey="Job relevance" 
                             stroke="#10b981" 
                             strokeWidth={2}
                             fillOpacity={1} 
                             fill="url(#matchGrad)" 
-                        />
-                        <Area 
-                            type="monotone" 
-                            dataKey="AI Relevance" 
-                            stroke="#a855f7" 
-                            strokeWidth={2}
-                            fillOpacity={1} 
-                            fill="url(#aiGrad)" 
                         />
                     </AreaChart>
                 </ResponsiveContainer>
@@ -206,14 +190,14 @@ export default function ScoreHistoryChart({ records = [] }) {
             <div style={{ background: "rgba(99,102,241,0.04)", border: "1px solid rgba(99,102,241,0.1)", borderRadius: "16px", padding: "1.25rem", display: "flex", gap: "10px", alignItems: "flex-start" }}>
                 <span style={{ fontSize: "1.25rem" }}>{deltaATS > 0 ? "📈" : deltaATS < 0 ? "📉" : "📊"}</span>
                 <div>
-                    <h4 style={{ fontSize: "0.85rem", fontWeight: "700", color: "#fff", margin: "0 0 4px 0" }}>Narrative Growth Insight</h4>
+                    <h4 style={{ fontSize: "0.85rem", fontWeight: "700", color: "#fff", margin: "0 0 4px 0" }}>Score change</h4>
                     <p style={{ margin: 0, fontSize: "0.78rem", color: "#a1a1aa", lineHeight: "1.45" }}>
                         {deltaATS > 0 ? (
-                            <>Your career profile is trending upward. <strong>ATS Relevance</strong> grew by +{deltaATS}% over the selected timeframe — keep the optimizations that got you here active.</>
+                            <>Your <strong>ATS score</strong> rose {deltaATS} points from the first to the latest check shown. Keep the changes that got you here.</>
                         ) : deltaATS < 0 ? (
-                            <>Your <strong>ATS Relevance</strong> dropped by {deltaATS}% over the selected timeframe. Revisit your most recent resume changes — the earlier versions scored higher.</>
+                            <>Your <strong>ATS score</strong> fell {Math.abs(deltaATS)} points from the first to the latest check shown. Look at what changed in your recent versions; an earlier one scored higher.</>
                         ) : (
-                            <>Your <strong>ATS Relevance</strong> held steady over the selected timeframe. Try targeted keyword and impact-metric optimizations to push the score higher.</>
+                            <>Your <strong>ATS score</strong> is the same at the first and latest check shown. Adding the job's keywords and measurable results usually moves it.</>
                         )}
                     </p>
                 </div>

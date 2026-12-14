@@ -226,7 +226,7 @@ export default function MyReports() {
                   <div className="db-table__head" style={{ gridTemplateColumns: "1fr 100px 100px 130px 130px" }}>
                     <span>Profile Name</span>
                     <span>ATS Score</span>
-                    <span>AI Score</span>
+                    <span>Job relevance</span>
                     <span>Top Match</span>
                     <span>Date</span>
                   </div>

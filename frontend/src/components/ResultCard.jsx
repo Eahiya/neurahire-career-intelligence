@@ -325,7 +325,7 @@ function ResultCardInner({ data, onReset }) {
             <div className="rc-metrics-row">
               <MetricPill label="Estimated ATS Readability" value={ats_score} accent="#6366f1" />
               <MetricPill label="Keyword Alignment" value={similarity_score} accent="#10b981" />
-              <MetricPill label="AI Relevance Factor" value={ai_score} accent="#f59e0b" />
+              <MetricPill label="Job relevance" value={ai_score} accent="#f59e0b" />
               <MetricPill label="Readability Health" value={readability_score} accent="#8b5cf6" />
             </div>
 

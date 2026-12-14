@@ -305,7 +305,7 @@ export default function SmartScoreDashboard({ analysis = {} }) {
           delay={0.1} 
         />
         <ScoreBar icon={<TrendingUp size={18} color="#10b981" />} label="Semantic Alignment" description="Estimated semantic overlap with provided role expectations" value={similarity_score} delay={0.08} />
-        <ScoreBar icon={<Cpu size={18} color="#f59e0b" />} label="Strategic Relevance Estimate" description="Calculated contextual fit based on skill coverage and trajectory" value={ai_score} delay={0.16} />
+        <ScoreBar icon={<Cpu size={18} color="#f59e0b" />} label="Job relevance" description="How closely your resume matches the role: wording, skills and experience" value={ai_score} delay={0.16} />
         <IntegrityCard score={authenticity_score} flags={adversarialWarnings} delay={0.24} />
       </div>
 

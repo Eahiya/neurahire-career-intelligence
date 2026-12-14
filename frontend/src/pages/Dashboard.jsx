@@ -187,7 +187,7 @@ export default function Dashboard() {
                 <div className="db-table__head">
                   <span>File</span>
                   <span>ATS</span>
-                  <span>AI score</span>
+                  <span>Job relevance</span>
                   <span>Date</span>
                 </div>
                 {recent.map((r, i) => (

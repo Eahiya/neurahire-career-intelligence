@@ -82,7 +82,7 @@ export default function ResumeTimeline({ timelineData }) {
 
                   <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '0.75rem', color: '#71717a', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.2rem' }}>AI Score</div>
+                      <div style={{ fontSize: '0.75rem', color: '#71717a', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.2rem' }}>Job relevance</div>
                       <div style={{ fontSize: '1.2rem', fontWeight: '800', color: '#fff' }}>{version.ai_score}%</div>
                     </div>
                     

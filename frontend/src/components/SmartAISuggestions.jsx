@@ -41,7 +41,7 @@ export default function SmartAISuggestions({ data }) {
 
   // 📊 Confidence message
   let summaryMessage = "Your resume has a strong foundation — great work!";
-  if (ai_score < 60 || ats_score < 60) summaryMessage = "Significant improvements needed for better AI & ATS match.";
+  if (ai_score < 60 || ats_score < 60) summaryMessage = "Significant improvements needed for a better ATS and job match.";
   else if (ai_score < 75) summaryMessage = "Good start — refine your structure and keyword balance.";
   else if (ai_score >= 85 && ats_score >= 85) summaryMessage = "Excellent! You’re almost job-ready.";
 
