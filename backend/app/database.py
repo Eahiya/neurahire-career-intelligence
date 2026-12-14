@@ -3,6 +3,10 @@ from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 
 import os
 
+# Loads backend/.env (local development) before DATABASE_URL is read below.
+# Alembic and the app import this module before anything else touches config.
+import app.config  # noqa: E402,F401
+
 def get_database_url() -> str:
     """DATABASE_URL, with Postgres URLs pointed at the installed psycopg (v3) driver.
 
