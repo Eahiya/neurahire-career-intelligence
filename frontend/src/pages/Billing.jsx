@@ -417,7 +417,7 @@ export default function Billing() {
                   Ready to unlock your full potential?
                 </h3>
                 <p style={{ color: "#a1a1aa", fontSize: "0.875rem", margin: 0 }}>
-                  Pro gives you 10× more AI power, recruiter simulation, and watermark-free exports.
+                  Pro gives you 10× the AI credits, a lower cost per action, and recruiter simulation.
                 </p>
               </div>
               <Link
