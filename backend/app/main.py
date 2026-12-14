@@ -160,6 +160,16 @@ def root():
 def health_check():
     return {"status": "healthy"}
 
+
+@app.get("/health/ai")
+def ai_health_check():
+    """Whether the AI provider has been answering. Built from recent real calls
+    only (no model is called here, so it costs no quota). 'failing' means the
+    most recent call to every configured provider failed; 'unknown' means no
+    AI call has happened since the last restart."""
+    from app.services.llm_gateway import llm_gateway
+    return llm_gateway.status()
+
 # ==========================================
 # DB SESSION
 # ==========================================

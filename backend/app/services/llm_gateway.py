@@ -1,5 +1,6 @@
 # backend/app/services/llm_gateway.py
 import time
+from datetime import datetime, timezone
 import json
 import uuid
 import logging
@@ -20,14 +21,37 @@ logger = logging.getLogger("neurahire.llm_gateway")
 MAX_FAILURES = 5
 FAILURE_WINDOW_SECONDS = 60
 
+def classify_llm_error(error) -> str:
+    """A short, safe category for an provider error: never the raw message,
+    which can echo request details."""
+    text = str(error or "").lower()
+    if "429" in text or "quota" in text or "rate limit" in text or "resource_exhausted" in text:
+        return "quota_exceeded"
+    if "404" in text or "no longer available" in text or "not found" in text:
+        return "model_unavailable"
+    if "401" in text or "403" in text or "api key" in text or "api_key" in text or "permission" in text:
+        return "auth_failed"
+    if "timeout" in text or "timed out" in text:
+        return "timeout"
+    if "empty" in text:
+        return "empty_reply"
+    return "error"
+
+
 class CircuitBreaker:
     def __init__(self):
         self.failures = {}
         self.is_open = {}
         self.open_until = {}
+        # For /health/ai: when each provider last answered or failed, and why.
+        self.last_success = {}
+        self.last_failure = {}
+        self.last_error = {}
 
-    def record_failure(self, provider_name: str):
+    def record_failure(self, provider_name: str, error=None):
         now = time.time()
+        self.last_failure[provider_name] = now
+        self.last_error[provider_name] = classify_llm_error(error)
         if provider_name not in self.failures:
             self.failures[provider_name] = []
         self.failures[provider_name].append(now)
@@ -40,6 +64,7 @@ class CircuitBreaker:
             logger.warning(f"CIRCUIT BREAKER OPENED for {provider_name} for {FAILURE_WINDOW_SECONDS} seconds.")
             
     def record_success(self, provider_name: str):
+        self.last_success[provider_name] = time.time()
         if self.is_open.get(provider_name) and time.time() > self.open_until.get(provider_name, 0):
             logger.info(f"CIRCUIT BREAKER CLOSED for {provider_name}. Resuming traffic.")
             self.is_open[provider_name] = False
@@ -107,6 +132,49 @@ class LLMGateway:
             
         # Fallback Local Provider always appended last
         self.mock_provider = MockProvider()
+
+    def status(self) -> dict:
+        """What /health/ai reports. Reads recorded outcomes only; it never calls
+        a model, so checking it costs no quota. No keys, no raw errors."""
+        def iso(ts):
+            return datetime.fromtimestamp(ts, tz=timezone.utc).isoformat() if ts else None
+
+        cb = self.circuit_breaker
+        providers = []
+        for p in self.providers:
+            name = p.__class__.__name__
+            ok, bad = cb.last_success.get(name), cb.last_failure.get(name)
+            if isinstance(p, MockProvider):
+                state = "mock"
+            elif not getattr(p, "api_key", None):
+                state = "not_configured"
+            elif ok is None and bad is None:
+                state = "unknown"
+            elif bad is not None and (ok is None or bad > ok):
+                state = "failing"
+            else:
+                state = "ok"
+            providers.append({
+                "name": name,
+                "model": getattr(p, "default_model", None),
+                "state": state,
+                "last_success": iso(ok),
+                "last_failure": iso(bad),
+                "last_error": cb.last_error.get(name) if state == "failing" else None,
+                "circuit_open": bool(cb.is_open.get(name)),
+            })
+        states = {p["state"] for p in providers}
+        if "ok" in states:
+            overall = "ok"
+        elif "mock" in states:
+            overall = "mock"
+        elif "failing" in states:
+            overall = "failing"
+        elif "unknown" in states:
+            overall = "unknown"
+        else:
+            overall = "not_configured"
+        return {"status": overall, "provider": self.provider_name, "providers": providers}
 
     def _inject_metadata(self, response_text: str, provider_name: str, request_id: str, degraded: bool) -> str:
         """Attempts to inject response metadata if the output is JSON."""
@@ -197,7 +265,7 @@ class LLMGateway:
                 
             except Exception as e:
                 logger.warning(f"LLM ERROR [{request_id}] - Provider {provider_name} failed: {e}")
-                self.circuit_breaker.record_failure(provider_name)
+                self.circuit_breaker.record_failure(provider_name, e)
                 
         if not provider_succeeded:
             logger.warning(f"LLM REQ [{request_id}] - All external providers failed or circuit breakers open.")
@@ -287,7 +355,7 @@ class LLMGateway:
                     first_chunk = await stream_gen.__anext__()
                 except StopAsyncIteration:
                     logger.warning(f"LLM STREAM ERROR [{request_id}] - Provider {provider_name} returned empty stream.")
-                    self.circuit_breaker.record_failure(provider_name)
+                    self.circuit_breaker.record_failure(provider_name, "empty stream")
                     continue # Try next provider
                     
                 self.circuit_breaker.record_success(provider_name)
@@ -304,7 +372,7 @@ class LLMGateway:
                 return
             except Exception as e:
                 logger.warning(f"LLM STREAM ERROR [{request_id}] - Provider {provider_name} failed: {e}")
-                self.circuit_breaker.record_failure(provider_name)
+                self.circuit_breaker.record_failure(provider_name, e)
                 
         if not provider_succeeded:
             logger.warning(f"LLM STREAM REQ [{request_id}] - All external providers failed or circuit breakers open.")
