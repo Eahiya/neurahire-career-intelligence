@@ -87,8 +87,11 @@ the pipeline. Its **scale** is the problem:
 - A strong fit averages 92, so most of the range sits above 60.
 
 A user reading "64" from the LLM and "64" from the pipeline is told different
-things. Until the model's scores are calibrated (or shown as bands rather than
-numbers), the heuristic pipeline's numbers are the more trustworthy of the two.
+things. So the numbers users see now always come from the heuristic pipeline:
+`async_resume_scoring_pipeline` keeps the LLM's written analysis (suggestions,
+skills, roles) and replaces its scores with the pipeline's (`SCORE_FIELDS` in
+`resume_scoring.py`). The response says so in `score_source` and
+`feedback_source`. Revisit this if the model's scores are ever calibrated.
 
 ## What this showed
 

@@ -58,3 +58,23 @@ def test_scoring_falls_back_to_heuristics_not_a_zero(providers_down):
     result = asyncio.run(async_resume_scoring_pipeline(resume, job))
     assert result["final_score"] == resume_scoring_pipeline(resume, job)["final_score"]
     assert result["final_score"] > 0
+
+
+def test_ai_feedback_is_kept_but_scores_come_from_the_heuristics(monkeypatch):
+    from app.services import llm_scoring_engine
+    from app.services.resume_scoring import async_resume_scoring_pipeline, resume_scoring_pipeline
+
+    async def inflated(resume_text, job_text):
+        return {"final_score": 97, "ats_score": 99, "ai_score": 95, "similarity_score": 96,
+                "suggestions": ["Lead with the payments API"], "missing_skills": ["kafka"]}
+
+    monkeypatch.setattr(llm_scoring_engine, "analyze_resume_with_llm", inflated)
+    resume = "=== SECTION: SKILLS ===\nPython, FastAPI"
+    job = "Backend engineer: Python, FastAPI, Kafka."
+    expected = resume_scoring_pipeline(resume, job)
+    result = asyncio.run(async_resume_scoring_pipeline(resume, job))
+    for field in ("final_score", "ats_score", "ai_score", "similarity_score"):
+        assert result[field] == expected[field]
+    assert result["suggestions"] == ["Lead with the payments API"]
+    assert result["missing_skills"] == ["kafka"]
+    assert result["score_source"] == "heuristic" and result["feedback_source"] == "ai"
