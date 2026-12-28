@@ -53,6 +53,7 @@ frontend/
   src/utils/apiClient.js   fetch wrapper with token refresh
   src/tests/       Vitest + Testing Library
 docs/              architecture notes, tech debt, archived reports
+agensi/            the resume scorer as an agent skill for Agensi (see agensi/README.md)
 ```
 
 ## Local development

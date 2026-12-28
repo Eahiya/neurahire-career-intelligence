@@ -1,0 +1,13 @@
+NeuraHire Resume Review skill
+Copyright (c) 2026 NeuraHire. All rights reserved.
+
+You may install and use this skill, including its scripts and data, with any
+AI agent for your own resume reviews and those you do for others.
+
+You may not resell, sublicense or redistribute the skill or its files, in
+whole or in part, or publish modified copies of it, without written
+permission from NeuraHire.
+
+The skill is provided "as is", without warranty of any kind. Scores are
+heuristic guidance, not a prediction of any hiring decision. NeuraHire is not
+liable for any claim or damages arising from its use.
