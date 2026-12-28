@@ -113,6 +113,8 @@ system, job application, career coach
 **Requirements:** Python 3.8+. Works with any agent that supports SKILL.md
 skills and can run a local command (Claude Code, Codex CLI, Cursor and others).
 
+**License:** MIT (the same as the NeuraHire repository; `LICENSE.txt` in the zip).
+
 **Price:** your call. Free makes sense as a way to bring people to the NeuraHire app.
 
 **Example output** (the scorer's text report, from the backend test's sample resume):

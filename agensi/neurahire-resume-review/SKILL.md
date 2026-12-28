@@ -1,7 +1,7 @@
 ---
 name: neurahire-resume-review
 description: Score a resume against a job description and give recruiter-style feedback. Use when someone asks to review, score, check or improve a resume or CV, asks how well it fits a job posting, asks about ATS keywords or missing skills, or wants stronger bullet points. Runs NeuraHire's resume scoring offline with Python's standard library, then writes prioritized fixes and rewrites without inventing experience.
-license: Proprietary. See LICENSE.txt
+license: MIT. See LICENSE.txt
 compatibility: Needs Python 3.8 or later to run the scorer. No network access, packages or API keys.
 metadata:
   version: "1.0.0"
