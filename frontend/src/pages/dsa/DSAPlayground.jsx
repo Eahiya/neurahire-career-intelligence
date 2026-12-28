@@ -11,10 +11,24 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Panel, Group as PanelGroup, Separator as PanelResizeHandle } from "react-resizable-panels";
 import confetti from "canvas-confetti";
 import {
-  Play, Send, Clock, ChevronLeft, Maximize2, Minimize2,
-  Lightbulb, BookOpen, BarChart2, AlertTriangle, CheckCircle2,
-  XCircle, Zap, Shield, Code2, Terminal, FileText, CheckSquare,
-  Copy, Type, Sidebar
+  Play,
+  Send,
+  Clock,
+  ChevronLeft,
+  Lightbulb,
+  BookOpen,
+  BarChart2,
+  AlertTriangle,
+  XCircle,
+  Zap,
+  Shield,
+  Code2,
+  Terminal,
+  FileText,
+  CheckSquare,
+  Copy,
+  Type,
+  Sidebar,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import CodingReportModal from "../../components/dsa/CodingReportModal";
@@ -196,8 +210,12 @@ export default function DSAPlayground() {
   }, [code, language, user]);
 
   // ── Language Change ──
+  // Runs on language switches only; reads the current problem through a ref so
+  // a refreshed problem object doesn't wipe the results.
+  const problemRef = useRef(problem);
+  problemRef.current = problem;
   useEffect(() => {
-    if (!problem) return;
+    if (!problemRef.current) return;
     // Don't auto-fill code on language switch, just clear test results
     setTestResults(null);
     setOverallStatus(null);
@@ -467,7 +485,7 @@ export default function DSAPlayground() {
     setSessionStarted(false);
     try {
       if (document.fullscreenElement) {
-        document.exitFullscreen().catch(err => {});
+        document.exitFullscreen().catch(() => {});
       }
     } catch (e) {}
   };

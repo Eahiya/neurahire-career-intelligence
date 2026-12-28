@@ -1,4 +1,3 @@
-import React from "react";
 import { motion } from "framer-motion";
 import { Brain, Target, BarChart, FileText, Wrench, FolderOpen } from "lucide-react";
 

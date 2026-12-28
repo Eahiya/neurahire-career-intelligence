@@ -285,21 +285,40 @@ def resume_scoring_pipeline(resume_text: str, job_text: str) -> Dict[str, Any]:
         "role_evidence_explanation": role_evidence_explanation,  # 🆕 Recruiter evidence breakdown
     }
 
+# Scores users see always come from the heuristic pipeline. Measured on the
+# matching evaluation (docs/EVALUATION.md), the LLM ranked resumes about as well
+# but its 0-100 scale was inflated and flat: unrelated resumes averaged 44 and
+# some scored in the 60s. The LLM still writes the feedback.
+SCORE_FIELDS = (
+    "ats_score", "similarity_score", "ai_score", "readability_score",
+    "tone_scores", "final_score", "overall_structure_score",
+)
+
+
 async def async_resume_scoring_pipeline(resume_text: str, job_text: str) -> Dict[str, Any]:
     """
-    Asynchronous wrapper that attempts to score the resume via the LLM API.
-    Gracefully falls back to the heuristic `resume_scoring_pipeline` if the LLM fails or times out.
+    Scores with the heuristic pipeline; when the LLM answers, its written
+    analysis (suggestions, skills, roles, explanations) is added on top.
+    If the LLM fails or times out, the heuristic result is returned alone.
     """
     from app.services.llm_scoring_engine import analyze_resume_with_llm
     import asyncio
-    
+
+    heuristic = await asyncio.to_thread(resume_scoring_pipeline, resume_text, job_text)
     try:
-        # Wrap the LLM call with a strict timeout so the UI doesn't hang forever
-        # Using 90 seconds as the timeout given complex OpenRouter operations and fallbacks
-        results = await asyncio.wait_for(analyze_resume_with_llm(resume_text, job_text), timeout=90.0)
-        log_event(event_type="llm_scoring_success", message="Successfully analyzed resume via LLM engine")
-        return results
+        # Strict timeout so the UI doesn't hang on a slow provider.
+        llm = await asyncio.wait_for(analyze_resume_with_llm(resume_text, job_text), timeout=90.0)
     except Exception as e:
-        log_event(event_type="llm_scoring_fallback", message=f"LLM Engine failed/timed out, falling back to heuristic parsing: {e}")
-        # Fall back to the synchronous heuristic pipeline
-        return resume_scoring_pipeline(resume_text, job_text)
+        log_event(event_type="llm_scoring_fallback", message=f"LLM engine failed/timed out, using heuristic analysis only: {e}")
+        heuristic["score_source"] = "heuristic"
+        heuristic["feedback_source"] = "heuristic"
+        return heuristic
+
+    log_event(event_type="llm_scoring_success", message="LLM analysis added to heuristic scores")
+    merged = dict(llm)
+    for field in SCORE_FIELDS:
+        if field in heuristic:
+            merged[field] = heuristic[field]
+    merged["score_source"] = "heuristic"
+    merged["feedback_source"] = "ai"
+    return merged

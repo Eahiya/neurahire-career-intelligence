@@ -1,9 +1,9 @@
 // =========================================
 // SetupWizard.jsx — V3 Immersive Onboarding
 // =========================================
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, ArrowRight, CheckCircle2, FileText, Brain, Zap } from 'lucide-react';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Sparkles, ArrowRight, FileText, Brain, Zap } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { toast } from 'react-hot-toast';
 

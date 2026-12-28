@@ -7,26 +7,26 @@
 
 .aii-app-container {
   /* Brand tokens (single source of truth for the whole flow) */
-  --aii-accent: #6366f1;
-  --aii-accent-light: #818cf8;
-  --aii-accent-2: #c084fc;
-  --aii-grad-text: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
-  --aii-grad-btn: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --aii-accent: var(--color-primary);
+  --aii-accent-light: var(--indigo-400);
+  --aii-accent-2: var(--purple-400);
+  --aii-grad-text: linear-gradient(135deg, var(--indigo-400) 0%, var(--purple-400) 100%);
+  --aii-grad-btn: linear-gradient(135deg, var(--indigo-500) 0%, var(--violet-500) 100%);
 
   --aii-surface: rgba(255, 255, 255, 0.025);
   --aii-surface-2: rgba(255, 255, 255, 0.05);
   --aii-surface-3: rgba(255, 255, 255, 0.08);
   --aii-border: rgba(255, 255, 255, 0.08);
-  --aii-border-hover: rgba(129, 140, 248, 0.45);
+  --aii-border-hover: rgb(var(--indigo-400-rgb) / 0.45);
 
-  --aii-text: #f8fafc;
-  --aii-text-muted: #94a3b8;
-  --aii-text-dim: #64748b;
+  --aii-text: var(--slate-50);
+  --aii-text-muted: var(--slate-400);
+  --aii-text-dim: var(--slate-500);
 
   --aii-radius-card: 16px;
   --aii-radius-sm: 12px;
   --aii-shadow-card: 0 10px 30px -18px rgba(0, 0, 0, 0.55);
-  --aii-shadow-glow: 0 14px 34px -12px rgba(99, 102, 241, 0.45);
+  --aii-shadow-glow: 0 14px 34px -12px rgb(var(--indigo-500-rgb) / 0.45);
 
   font-family: 'DM Sans', 'Inter', sans-serif;
 }
@@ -81,7 +81,7 @@
 .aii-rail-node.active .aii-rail-label { color: var(--aii-text); }
 
 .aii-rail-node.done .aii-rail-dot {
-  background: rgba(99, 102, 241, 0.14);
+  background: rgb(var(--indigo-500-rgb) / 0.14);
   border-color: var(--aii-border-hover);
   color: var(--aii-accent-light);
 }
@@ -117,8 +117,8 @@
 /* ── Unified hero ───────────────────────────────────────────── */
 .aii-app-container .aii-hero-title { font-weight: 800; letter-spacing: -0.03em; }
 .aii-app-container .aii-hero-badge {
-  background: rgba(99, 102, 241, 0.1);
-  border: 1px solid rgba(99, 102, 241, 0.22);
+  background: rgb(var(--indigo-500-rgb) / 0.1);
+  border: 1px solid rgb(var(--indigo-500-rgb) / 0.22);
   color: var(--aii-accent-light);
   font-weight: 700;
   text-transform: none;
@@ -149,7 +149,7 @@
   box-shadow: var(--aii-shadow-glow);
 }
 .aii-app-container .aii-role-icon {
-  background: rgba(99, 102, 241, 0.12);
+  background: rgb(var(--indigo-500-rgb) / 0.12);
   color: var(--aii-accent-light);
   border-radius: var(--aii-radius-sm);
   width: 44px;
@@ -229,16 +229,16 @@
   color: var(--aii-text);
 }
 .aii-app-container .aii-pill.active {
-  background: rgba(99, 102, 241, 0.12);
+  background: rgb(var(--indigo-500-rgb) / 0.12);
   border-color: var(--aii-accent);
   color: var(--aii-text);
   box-shadow: inset 0 0 0 1px var(--aii-accent);
 }
 .aii-app-container .aii-pill .aii-pill-label { font-weight: 700; }
 .aii-app-container .aii-pill.stress-mode.active {
-  background: rgba(248, 113, 113, 0.12);
-  border-color: #f87171;
-  box-shadow: inset 0 0 0 1px #f87171;
+  background: rgb(var(--red-400-rgb) / 0.12);
+  border-color: var(--red-400);
+  box-shadow: inset 0 0 0 1px var(--red-400);
 }
 
 /* Interviewer persona cards — equal-size vertical cards, not ovals.
@@ -265,7 +265,7 @@
   transform: translateY(-2px);
 }
 .aii-app-container .aii-interviewer-btn.active {
-  background: rgba(99, 102, 241, 0.12);
+  background: rgb(var(--indigo-500-rgb) / 0.12);
   border-color: var(--aii-accent);
   box-shadow: var(--aii-shadow-glow), inset 0 0 0 1px var(--aii-accent);
 }
@@ -345,7 +345,7 @@
   overflow: hidden;
 }
 .aii-app-container .aii-step-num {
-  background: rgba(99, 102, 241, 0.12);
+  background: rgb(var(--indigo-500-rgb) / 0.12);
   color: var(--aii-accent-light);
   border: 1px solid var(--aii-border);
   font-weight: 700;
@@ -358,13 +358,13 @@
   transition: all 0.25s ease;
 }
 .aii-app-container .aii-check-item.done {
-  background: rgba(16, 185, 129, 0.08);
-  border-color: rgba(16, 185, 129, 0.3);
+  background: rgb(var(--emerald-500-rgb) / 0.08);
+  border-color: rgb(var(--emerald-500-rgb) / 0.3);
   color: var(--aii-text);
 }
-.aii-app-container .aii-check-item .icon-done { color: #34d399; }
+.aii-app-container .aii-check-item .icon-done { color: var(--emerald-400); }
 .aii-app-container .aii-checklist-count {
-  background: rgba(99, 102, 241, 0.12);
+  background: rgb(var(--indigo-500-rgb) / 0.12);
   color: var(--aii-accent-light);
   border: 1px solid var(--aii-border);
   border-radius: 9999px;

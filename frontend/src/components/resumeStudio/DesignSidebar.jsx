@@ -2,9 +2,9 @@
 // DesignSidebar.jsx — Premium Design Control Panel
 // Font · Color · Density · Layout — Enhancv-tier
 // =========================================
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Type, Palette, Sliders, Layout, ChevronDown, Check, Columns, AlignLeft, Mic } from 'lucide-react';
+import { X, Type, Palette, Sliders, Layout, ChevronDown, Check, Mic } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 
 const TEMPLATES = [

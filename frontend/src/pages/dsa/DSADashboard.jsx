@@ -1,9 +1,16 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Code2, Zap, Target, Flame, CheckCircle2,
-  ExternalLink, Search, BarChart2, Award, Hexagon, Circle, Brain, Calendar
+  Code2,
+  Zap,
+  CheckCircle2,
+  ExternalLink,
+  Search,
+  BarChart2,
+  Hexagon,
+  Circle,
+  Brain,
+  Calendar,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { DSA_PROBLEMS } from "../../data/dsaProblems";
@@ -14,7 +21,6 @@ import "../../styles/dsa.css";
 const DIFFICULTY_ORDER = { Easy: 1, Medium: 2, Hard: 3 };
 
 export default function DSADashboard() {
-  const navigate = useNavigate();
   const { user } = useAuth();
 
   const [filterDifficulty, setFilterDifficulty] = useState("All");

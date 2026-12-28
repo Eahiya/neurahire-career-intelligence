@@ -4,12 +4,17 @@
 // Shows current plan, credit usage, history, and actions.
 // ============================================================
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
 import {
-  CreditCard, Zap, BarChart2, Clock, ExternalLink,
-  AlertTriangle, CheckCircle, XCircle, RefreshCw, Sparkles
+  CreditCard,
+  BarChart2,
+  ExternalLink,
+  AlertTriangle,
+  CheckCircle,
+  XCircle,
+  RefreshCw,
+  Sparkles,
 } from "lucide-react";
 import { useSubscription } from "../context/SubscriptionContext";
 import {
@@ -59,7 +64,7 @@ function CreditBar({ remaining, max, isUnlimited }) {
 }
 
 export default function Billing() {
-  const { plan, credits, creditsMax, subscriptionStatus, expiresAt, isLoading, refreshSubscription, planConfig } = useSubscription();
+  const { plan, credits, creditsMax, subscriptionStatus, expiresAt, isLoading, refreshSubscription } = useSubscription();
   const [usageHistory, setUsageHistory] = useState([]);
   const [usagePage, setUsagePage] = useState(1);
   const [usageTotal, setUsageTotal] = useState(0);
@@ -412,7 +417,7 @@ export default function Billing() {
                   Ready to unlock your full potential?
                 </h3>
                 <p style={{ color: "#a1a1aa", fontSize: "0.875rem", margin: 0 }}>
-                  Pro gives you 10× more AI power, recruiter simulation, and watermark-free exports.
+                  Pro gives you 10× the AI credits, a lower cost per action, and recruiter simulation.
                 </p>
               </div>
               <Link

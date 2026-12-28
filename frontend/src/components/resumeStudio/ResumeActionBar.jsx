@@ -1,4 +1,3 @@
-import React from 'react';
 import { Sparkles, TrendingUp, Scissors, Briefcase, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 

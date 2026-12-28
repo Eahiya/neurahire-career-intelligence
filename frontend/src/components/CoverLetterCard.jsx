@@ -1,9 +1,22 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
+import { apiErrorMessage } from "../utils/apiError";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-    Sparkles, Briefcase, Building2, Zap, Target,
-    AlignLeft, CheckCircle2, Copy, RotateCw, PenTool,
-    ShieldCheck, Activity, BrainCircuit, Play, X, Check
+  Sparkles,
+  Briefcase,
+  Building2,
+  Zap,
+  Target,
+  AlignLeft,
+  CheckCircle2,
+  Copy,
+  RotateCw,
+  PenTool,
+  ShieldCheck,
+  Activity,
+  BrainCircuit,
+  X,
+  Check,
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { API_BASE } from "../config/api";
@@ -48,7 +61,6 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
 
         setIsGenerating(true);
         setContent("");
-        setAtsData(null);
         setRewriteBox({ active: false, streaming: false, text: "", instruction: "" });
 
         try {
@@ -64,7 +76,7 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                 body: formData,
             });
 
-            if (!res.ok) throw new Error("Failed to initialize AI stream.");
+            if (!res.ok) throw new Error(await apiErrorMessage(res, "Failed to initialize AI stream."));
 
             const reader = res.body.getReader();
             const decoder = new TextDecoder("utf-8");
@@ -135,7 +147,7 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                 }),
             });
 
-            if (!res.ok) throw new Error("Rewrite failed.");
+            if (!res.ok) throw new Error(await apiErrorMessage(res, "Rewrite failed."));
 
             const reader = res.body.getReader();
             const decoder = new TextDecoder("utf-8");
@@ -317,11 +329,11 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
 
             <style>{`
                 .ws-wrapper {
-                    --ws-bg: rgba(15, 23, 42, 0.4);
+                    --ws-bg: rgb(var(--slate-900-rgb) / 0.4);
                     --ws-panel: rgba(255, 255, 255, 0.02);
                     --ws-border: rgba(255, 255, 255, 0.08);
-                    --ws-accent: #6366f1;
-                    --ws-text: #f4f4f5;
+                    --ws-accent: var(--indigo-500);
+                    --ws-text: var(--zinc-100);
                     --ws-muted: #8f8f9e;
                     
                     width: 100%; max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem;
@@ -355,9 +367,9 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                 .ws-btn-ignite {
                     background: var(--ws-accent); color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px;
                     font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; height: 42px; transition: all 0.2s;
-                    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+                    box-shadow: 0 0 15px rgb(var(--indigo-500-rgb) / 0.3);
                 }
-                .ws-btn-ignite:hover:not(:disabled) { background: #4f46e5; box-shadow: 0 0 25px rgba(99, 102, 241, 0.5); }
+                .ws-btn-ignite:hover:not(:disabled) { background: var(--indigo-600); box-shadow: 0 0 25px rgb(var(--indigo-500-rgb) / 0.5); }
                 .ws-btn-ignite:disabled { opacity: 0.6; cursor: not-allowed; }
 
                 /* Workspace Grid */
@@ -378,9 +390,9 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                     background: transparent; border: none; color: var(--ws-text); font-size: 0.8rem; font-weight: 500;
                     padding: 0.4rem 0.75rem; border-radius: 4px; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: background 0.2s;
                 }
-                .ws-editor-toolbar button:hover { background: rgba(255,255,255,0.05); color: #818cf8; }
+                .ws-editor-toolbar button:hover { background: rgba(255,255,255,0.05); color: var(--indigo-400); }
 
-                .ws-rewrite-box { background: rgba(99, 102, 241, 0.05); border-bottom: 1px solid rgba(99, 102, 241, 0.2); overflow: hidden; }
+                .ws-rewrite-box { background: rgb(var(--indigo-500-rgb) / 0.05); border-bottom: 1px solid rgb(var(--indigo-500-rgb) / 0.2); overflow: hidden; }
                 .ws-rewrite-header { padding: 0.75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2); border-bottom: 1px solid rgba(255,255,255,0.05); }
                 .ws-rewrite-lbl { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600; }
                 .ws-rewrite-actions { display: flex; gap: 0.5rem; }
@@ -388,8 +400,8 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                 .ws-btn-reject { background: transparent; color: var(--ws-muted); }
                 .ws-btn-reject:hover { background: rgba(255,255,255,0.05); color: #fff; }
                 .ws-btn-accept { background: var(--ws-accent); color: #fff; }
-                .ws-btn-accept:hover { background: #4f46e5; }
-                .ws-rewrite-content { padding: 1.5rem; font-size: 0.95rem; line-height: 1.7; color: #a5b4fc; font-style: italic; }
+                .ws-btn-accept:hover { background: var(--indigo-600); }
+                .ws-rewrite-content { padding: 1.5rem; font-size: 0.95rem; line-height: 1.7; color: var(--indigo-300); font-style: italic; }
 
                 .ws-textarea-wrapper { flex: 1; position: relative; display: flex; }
                 .ws-empty-state { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; color: var(--ws-muted); text-align: center; padding: 2rem; pointer-events: none; }
@@ -397,7 +409,7 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                     flex: 1; width: 100%; background: transparent; border: none; color: var(--ws-text);
                     padding: 2rem; font-size: 1rem; line-height: 1.8; resize: none; outline: none; font-family: 'Inter', sans-serif;
                 }
-                .ws-streaming-indicator { position: absolute; bottom: 0; left: 0; height: 2px; width: 100%; background: linear-gradient(90deg, transparent, #6366f1, transparent); animation: ws-scan 2s infinite linear; opacity: 0.5; }
+                .ws-streaming-indicator { position: absolute; bottom: 0; left: 0; height: 2px; width: 100%; background: linear-gradient(90deg, transparent, var(--indigo-500), transparent); animation: ws-scan 2s infinite linear; opacity: 0.5; }
 
                 .ws-editor-footer { padding: 1rem 2rem; border-top: 1px solid var(--ws-border); display: flex; justify-content: space-between; align-items: center; background: var(--ws-panel); }
                 .ws-word-count { font-size: 0.8rem; color: var(--ws-muted); font-variant-numeric: tabular-nums; }
@@ -415,15 +427,15 @@ export default function CoverLetterCard({ resumeText, defaultRole = "" }) {
                 
                 .ws-intel-content { padding: 2rem 1.5rem; display: flex; flex-direction: column; gap: 2rem; }
                 .ws-score-ring { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
-                .ws-ring-val { width: 100px; height: 100px; border-radius: 50%; border: 4px solid #10b981; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; color: #10b981; box-shadow: 0 0 20px rgba(16, 185, 129, 0.2); }
+                .ws-ring-val { width: 100px; height: 100px; border-radius: 50%; border: 4px solid var(--emerald-500); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; color: var(--emerald-500); box-shadow: 0 0 20px rgb(var(--emerald-500-rgb) / 0.2); }
                 .ws-ring-lbl { font-size: 0.8rem; font-weight: 600; color: var(--ws-muted); text-transform: uppercase; letter-spacing: 0.05em; }
                 
                 .ws-intel-metrics { display: flex; flex-direction: column; gap: 1rem; }
                 .ws-metric { display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px dashed rgba(255,255,255,0.05); font-size: 0.85rem; }
                 .ws-metric span { color: var(--ws-muted); }
                 
-                .ws-coaching-box { background: rgba(99, 102, 241, 0.05); border: 1px solid rgba(99, 102, 241, 0.15); border-radius: 8px; padding: 1.25rem; }
-                .ws-coaching-box h4 { margin: 0 0 0.5rem 0; font-size: 0.85rem; font-weight: 700; color: #818cf8; display: flex; align-items: center; gap: 6px; }
+                .ws-coaching-box { background: rgb(var(--indigo-500-rgb) / 0.05); border: 1px solid rgb(var(--indigo-500-rgb) / 0.15); border-radius: 8px; padding: 1.25rem; }
+                .ws-coaching-box h4 { margin: 0 0 0.5rem 0; font-size: 0.85rem; font-weight: 700; color: var(--indigo-400); display: flex; align-items: center; gap: 6px; }
                 .ws-coaching-box p { margin: 0; font-size: 0.85rem; color: var(--ws-text); line-height: 1.5; }
 
                 /* Animations */

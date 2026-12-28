@@ -1,0 +1,43 @@
+{
+  "_comment": "Mirrors backend/app/billing_plans.py; backend/tests/test_plan_credits_mirror.py fails if they drift.",
+  "monthly_credits": {
+    "free": 50,
+    "pro": 500,
+    "premium": -1
+  },
+  "credit_costs": {
+    "free": {
+      "resume_scan": 5,
+      "resume_text_analyze": 3,
+      "opportunity_insight": 8,
+      "career_trajectory": 8,
+      "recruiter_simulation": 10,
+      "interview_session": 15,
+      "cover_letter": 5,
+      "role_optimizer": 5,
+      "ai_rewrite": 3
+    },
+    "pro": {
+      "resume_scan": 4,
+      "resume_text_analyze": 2,
+      "opportunity_insight": 6,
+      "career_trajectory": 6,
+      "recruiter_simulation": 8,
+      "interview_session": 12,
+      "cover_letter": 4,
+      "role_optimizer": 4,
+      "ai_rewrite": 2
+    },
+    "premium": {
+      "resume_scan": 3,
+      "resume_text_analyze": 1,
+      "opportunity_insight": 4,
+      "career_trajectory": 4,
+      "recruiter_simulation": 5,
+      "interview_session": 8,
+      "cover_letter": 3,
+      "role_optimizer": 3,
+      "ai_rewrite": 1
+    }
+  }
+}

@@ -3,6 +3,7 @@ import pytest
 import uuid
 from fastapi.testclient import TestClient
 from app.main import app
+from app.services.market_intelligence_service import DEFAULT_FALLBACK
 from app.database import SessionLocal
 from app.db.models import CandidateProfile
 
@@ -61,8 +62,10 @@ def test_market_intel_unknown_role(random_user):
     
     assert intel["target_role"] == "Quantum Computing Quantum Architect"
     assert "opportunity_score" in intel
-    # Unknown role matches default fallback demand dataset
-    assert intel["demand_signal"] == "Growing (+35% YoY)"
+    # Unknown role falls back to the curated default snapshot (which carries
+    # no fabricated growth percentages).
+    assert intel["demand_signal"] == DEFAULT_FALLBACK["demand_signal"]
+    assert "%" not in intel["demand_signal"]
 
 def test_market_intel_multiple_target_roles(random_user):
     """Verify matching works seamlessly for users listing multiple target roles."""

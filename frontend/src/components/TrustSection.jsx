@@ -1,32 +1,32 @@
 // ============================================================
 // TrustSection.jsx — Track 5
-// Authentic recruiter social proof. Restrained. Premium.
+// What the product does, as plain feature cards (these are not testimonials).
 // ============================================================
-import React from "react";
 import { motion } from "framer-motion";
+import { FileText, Video, Compass } from "lucide-react";
 
 const EASE_SMOOTH = [0.22, 1, 0.36, 1];
 
-const QUOTES = [
+const FEATURES = [
   {
     text: "NeuraHire goes beyond keyword matching. It analyzes how your resume tells a story, helping you position yourself strategically for the roles you actually want.",
     author: "Resume Intelligence",
+    icon: FileText,
     role: "How the AI reads your resume",
-    initial: "R",
     color: "#6366f1",
   },
   {
-    text: "Practice with AI interviewers that track your eye contact, posture, and communication style, then get a detailed performance report to improve before the real thing.",
+    text: "Practise with an AI interviewer that asks follow-up questions and, with your camera on, tracks eye contact and head position on your device. You get a report on what to improve.",
     author: "Interview Simulator",
+    icon: Video,
     role: "AI-powered mock interviews",
-    initial: "I",
     color: "#10b981",
   },
   {
     text: "From resume scoring to cover letters to live job discovery, every tool is connected. Your improvements in one area inform your strategy across the platform.",
     author: "Career Intelligence",
+    icon: Compass,
     role: "Unified career toolkit",
-    initial: "C",
     color: "#f59e0b",
   },
 ];
@@ -67,7 +67,7 @@ export default function TrustSection() {
             fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.1em",
             textTransform: "uppercase", color: "#4b5563", marginBottom: "1rem",
           }}>
-            How It Works
+            What you get
           </div>
           <h2 style={{
             fontFamily: "'DM Sans', sans-serif",
@@ -87,7 +87,7 @@ export default function TrustSection() {
           gap: "1.5rem",
           marginBottom: "0",
         }}>
-          {QUOTES.map((q, i) => (
+          {FEATURES.map((q, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 28 }}
@@ -111,41 +111,19 @@ export default function TrustSection() {
                 height: "100%"
               }}
             >
-              {/* Quote mark */}
               <div style={{
-                fontFamily: "Georgia, serif",
-                fontSize: "4rem", lineHeight: 0.8,
-                color: q.color, opacity: 0.3,
-                marginBottom: "1rem",
-              }}>“</div>
-
-              <p style={{
-                fontSize: "1rem", lineHeight: 1.7,
-                color: "#d1d5db", margin: "0 0 2rem",
-                fontStyle: "italic",
-                flex: 1, // Pushes author block to the bottom
-              }}>
+                width: "36px", height: "36px", borderRadius: "10px",
+                background: `${q.color}1f`, border: `1px solid ${q.color}44`,
+                marginBottom: "1.25rem",
+                display: "flex", alignItems: "center", justifyContent: "center", color: q.color,
+              }} aria-hidden="true"><q.icon size={18} /></div>
+              <h3 style={{ fontSize: "1.05rem", fontWeight: "700", color: "#f4f4f5", margin: "0 0 0.25rem" }}>
+                {q.author}
+              </h3>
+              <div style={{ fontSize: "0.78rem", color: "#94a3b8", marginBottom: "1rem" }}>{q.role}</div>
+              <p style={{ fontSize: "0.95rem", lineHeight: 1.65, color: "#d1d5db", margin: 0 }}>
                 {q.text}
               </p>
-
-              <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-                <div style={{
-                  width: "42px", height: "42px", borderRadius: "50%",
-                  background: `linear-gradient(135deg, ${q.color}33, ${q.color}55)`,
-                  border: `1px solid ${q.color}44`,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: "0.9rem", fontWeight: "800", color: q.color,
-                  flexShrink: 0,
-                }}>
-                  {q.initial}
-                </div>
-                <div>
-                  <div style={{ fontSize: "0.9rem", fontWeight: "600", color: "#f4f4f5" }}>
-                    {q.author}
-                  </div>
-                  <div style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "2px" }}>{q.role}</div>
-                </div>
-              </div>
             </motion.div>
           ))}
         </div>

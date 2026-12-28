@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { fetchRecentHistory, fetchInterviewReports, fetchInterviewReportDetail } from "../utils/apiClient";
 import EmptyState from "../components/EmptyState";
-import { FileText, ArrowLeft, Download, Plus, Star, ChevronDown, ChevronUp, AlertCircle, CheckCircle2, LayoutDashboard, Mic, Briefcase, Clock, X } from "lucide-react";
+import { FileText, ArrowLeft, Download, Star, ChevronDown, ChevronUp, AlertCircle, CheckCircle2, LayoutDashboard, Mic, Briefcase, Clock, X } from "lucide-react";
 import { generateAnalysisPDF } from "../utils/pdfGenerator";
 import "../DashboardShared.css";
 
@@ -226,7 +226,7 @@ export default function MyReports() {
                   <div className="db-table__head" style={{ gridTemplateColumns: "1fr 100px 100px 130px 130px" }}>
                     <span>Profile Name</span>
                     <span>ATS Score</span>
-                    <span>AI Score</span>
+                    <span>Job relevance</span>
                     <span>Top Match</span>
                     <span>Date</span>
                   </div>

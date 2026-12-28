@@ -1,4 +1,4 @@
-from typing import TypedDict, Optional
+from typing import TypedDict
 
 class PersonaConfig(TypedDict):
     """Configuration for a Recruiter Persona's voice characteristics."""

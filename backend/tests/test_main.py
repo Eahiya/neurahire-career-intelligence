@@ -3,7 +3,6 @@ import pytest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from app.main import app
-from app.database import Base, engine, SessionLocal, get_db
 
 client = TestClient(app)
 
@@ -47,13 +46,12 @@ def test_analyze_v2_persistence_safe():
     # Mock extraction to bypass PDF parsing issues in CI
     with (
         patch("app.routers.analyze_routes.extract_text_from_pdf") as mock_extract,
-        patch("app.routers.analyze_routes.resume_scoring_pipeline") as mock_pipeline,
+        patch("app.routers.analyze_routes.async_resume_scoring_pipeline") as mock_pipeline,
         patch("app.routers.analyze_routes.recommend_roles") as mock_roles,
         patch("app.routers.analyze_routes.recruiter_rejection_analysis") as mock_rejection,
         patch("app.routers.analyze_routes.role_mismatch_analysis") as mock_role_mismatch,
         patch("app.routers.analyze_routes.resume_risk_score") as mock_risk,
         patch("app.routers.analyze_routes.get_experimental_semantic_score_safe") as mock_intelligence,
-        patch("app.routers.analyze_routes.gemini_model", None),
     ):
         mock_extract.return_value = "This is a long enough resume text to pass the validation check for NeuraHire analysis. " * 10
         mock_pipeline.return_value = {
@@ -80,8 +78,9 @@ def test_analyze_v2_persistence_safe():
         response = client.post("/api/analyze_v2", files=files, data=data, headers=headers)
         
         assert response.status_code == 200
-        assert "final_score" in response.json()
+        assert response.json()["final_score"] == 75  # value from the mocked pipeline
         assert "analysis_id" in response.json()
+        mock_pipeline.assert_awaited_once()
 
 def test_analyze_text_auth():
     reg_data = {
@@ -97,7 +96,7 @@ def test_analyze_text_auth():
         "text": "This is a long enough resume text to pass the validation check for NeuraHire analysis.",
         "job_description": "Software Engineer"
     }
-    with patch("app.routers.analyze_routes.resume_scoring_pipeline") as mock_pipeline:
+    with patch("app.routers.analyze_routes.async_resume_scoring_pipeline") as mock_pipeline:
         mock_pipeline.return_value = {
             "ats_score": 80,
             "similarity_score": 72,
@@ -111,5 +110,6 @@ def test_analyze_text_auth():
             "final_score": 74,
         }
         response = client.post("/api/analyze-text", json=payload, headers={"Authorization": f"Bearer {token}"})
+        mock_pipeline.assert_awaited_once()
     assert response.status_code == 200
     assert "data" in response.json()

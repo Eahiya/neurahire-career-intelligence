@@ -1,7 +1,7 @@
 // ============================================
 // BackToTop.jsx — Smooth Scroll to Top Button
 // ============================================
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { ArrowUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -37,7 +37,7 @@ export default function BackToTop() {
           right: 2rem;
           width: 48px;
           height: 48px;
-          background: linear-gradient(135deg, #6366f1, #8b5cf6);
+          background: linear-gradient(135deg, var(--indigo-500), var(--violet-500));
           color: white;
           border: none;
           border-radius: 50%;
@@ -45,7 +45,7 @@ export default function BackToTop() {
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+          box-shadow: 0 4px 20px rgb(var(--indigo-500-rgb) / 0.3);
           z-index: 1000;
           transition: all 0.3s ease;
           backdrop-filter: blur(10px);
@@ -53,8 +53,8 @@ export default function BackToTop() {
         }
 
         .back-to-top:hover {
-          background: linear-gradient(135deg, #4f52d9, #7c3aed);
-          box-shadow: 0 6px 30px rgba(99, 102, 241, 0.4);
+          background: linear-gradient(135deg, #4f52d9, var(--violet-600));
+          box-shadow: 0 6px 30px rgb(var(--indigo-500-rgb) / 0.4);
           transform: translateY(-2px);
         }
 

@@ -1,8 +1,8 @@
 # backend/app/services/career_streak_service.py
 from sqlalchemy.orm import Session
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 import json
-from app.db.models import CareerStreak, CareerInsight, CareerAchievement
+from app.db.models import CareerStreak, CareerInsight
 from app.services.achievement_service import evaluate_and_unlock_achievements
 
 def get_streak(user_id: int, db: Session) -> CareerStreak:

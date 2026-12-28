@@ -72,10 +72,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
         "solidity", "ethereum", "smart contracts", "web3", "truffle",
         "hardhat", "defi", "nft", "cryptocurrency", "rust", "go"
     ],
-    "Embedded Systems Engineer": [
-        "c", "c++", "microcontrollers", "arduino", "raspberry pi",
-        "rtos", "firmware", "iot", "hardware", "circuit design"
-    ],
     "Game Developer": [
         "unity", "unreal engine", "c#", "c++", "3d modeling", "blender",
         "maya", "physics", "ai programming", "shader programming"
@@ -84,16 +80,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
         "selenium", "cypress", "automated testing", "manual testing",
         "test cases", "bug tracking", "jira", "api testing", "postman",
         "performance testing", "load testing", "regression testing"
-    ],
-    "Technical Lead": [
-        "architecture", "system design", "code review", "mentoring",
-        "agile", "scrum", "team leadership", "project management",
-        "technical documentation", "stakeholder management"
-    ],
-    "Engineering Manager": [
-        "team management", "hiring", "performance review", "agile", "scrum",
-        "project management", "budgeting", "stakeholder management",
-        "engineering culture", "1-on-1s", "career development"
     ],
     
     # Data & Analytics
@@ -115,11 +101,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
         "llm", "openai", "langchain", "vector databases", "embedding",
         "prompt engineering", "fine-tuning", "model deployment"
     ],
-    "Research Scientist": [
-        "python", "r", "matlab", "statistics", "machine learning",
-        "deep learning", "experimental design", "hypothesis testing",
-        "academic writing", "latex", "data analysis"
-    ],
     
     # Design & Creative
     "UI/UX Designer": [
@@ -127,39 +108,9 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
         "prototype", "usability testing", "design system", "interaction design",
         "information architecture", "visual design", "accessibility"
     ],
-    "Product Designer": [
-        "figma", "sketch", "design thinking", "user research", "prototyping",
-        "product strategy", "design system", "interaction design",
-        "a/b testing", "data-driven design"
-    ],
-    "Graphic Designer": [
-        "photoshop", "illustrator", "indesign", "typography", "color theory",
-        "layout design", "branding", "logo design", "print design",
-        "adobe creative suite"
-    ],
-    "Motion Designer": [
-        "after effects", "cinema 4d", "blender", "animation", "keyframe",
-        "storyboarding", "video editing", "premiere pro", "motion graphics"
-    ],
-    "3D Artist": [
-        "blender", "maya", "3ds max", "zbrush", "substance painter",
-        "texturing", "modeling", "rigging", "lighting", "rendering"
-    ],
-    "Video Editor": [
-        "premiere pro", "final cut pro", "davinci resolve", "after effects",
-        "color grading", "audio editing", "storytelling", "video compression"
-    ],
-    "Photographer": [
-        "lightroom", "photoshop", "composition", "lighting", "camera operation",
-        "photo editing", "retouching", "color correction"
-    ],
     "Copywriter": [
         "content writing", "seo", "brand voice", "storytelling",
         "marketing copy", "email marketing", "social media", "editing"
-    ],
-    "Content Strategist": [
-        "content planning", "seo", "content calendar", "editorial strategy",
-        "analytics", "audience research", "content audit", "brand voice"
     ],
     
     # Product & Project Management
@@ -167,11 +118,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
         "product strategy", "roadmap", "user stories", "agile", "scrum",
         "stakeholder management", "prioritization", "a/b testing", "analytics",
         "market research", "competitive analysis", "mvp"
-    ],
-    "Technical Product Manager": [
-        "product strategy", "technical architecture", "api design",
-        "agile", "scrum", "engineering collaboration", "technical documentation",
-        "system design", "data modeling"
     ],
     "Project Manager": [
         "project planning", "risk management", "stakeholder management",
@@ -216,11 +162,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
         "paid acquisition", "analytics", "user retention", "viral marketing",
         "product-led growth"
     ],
-    "Brand Manager": [
-        "brand strategy", "brand positioning", "market research",
-        "competitive analysis", "brand guidelines", "campaign management",
-        "creative direction", "pr"
-    ],
     "Sales Manager": [
         "sales strategy", "pipeline management", "crm", "salesforce",
         "hubspot", "negotiation", "forecasting", "team leadership",
@@ -260,10 +201,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
         "mergers & acquisitions", "financial planning", "risk management",
         "board presentation", "strategic planning"
     ],
-    "Investment Banker": [
-        "financial modeling", "valuation", "m&a", "capital markets",
-        "due diligence", "pitch books", "excel", "powerpoint"
-    ],
     "Risk Analyst": [
         "risk assessment", "var", "stress testing", "compliance",
         "regulatory reporting", "python", "sql", "financial modeling"
@@ -300,49 +237,15 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     ],
     
     # Operations & Supply Chain
-    "Operations Manager": [
-        "process improvement", "lean", "six sigma", "supply chain",
-        "inventory management", "logistics", "kpi", "budgeting",
-        "team leadership"
-    ],
-    "Supply Chain Manager": [
-        "supply chain optimization", "procurement", "logistics",
-        "inventory management", "demand planning", "vendor management",
-        "erp", "sap", "lean"
-    ],
-    "Procurement Manager": [
-        "strategic sourcing", "vendor management", "negotiation",
-        "contract management", "rfp", "rfq", "cost reduction", "spend analysis"
-    ],
-    "Logistics Manager": [
-        "transportation", "warehousing", "distribution", "inventory",
-        "3pl", "freight", "customs", "route optimization", "wms"
-    ],
-    "Warehouse Manager": [
-        "inventory management", "wms", "forklift", "safety",
-        "team supervision", "shipping", "receiving", "cycle counting"
-    ],
     
     # Healthcare
     "Nurse": [
         "patient care", "clinical documentation", "medication administration",
         "vital signs", "emr", "epic", "cerner", "cpr", "acls"
     ],
-    "Physician": [
-        "diagnosis", "treatment planning", "medical documentation",
-        "emr", "epic", "patient care", "clinical research"
-    ],
-    "Pharmacist": [
-        "pharmacy operations", "medication therapy management",
-        "drug interactions", "compounding", "pharmacy software", "regulatory compliance"
-    ],
     "Medical Technician": [
         "laboratory procedures", "diagnostic testing", "medical equipment",
         "quality control", "phlebotomy", "emr"
-    ],
-    "Healthcare Administrator": [
-        "healthcare operations", "emr", "hipaa", "compliance",
-        "budgeting", "staffing", "quality improvement", "patient satisfaction"
     ],
     
     # Education
@@ -355,24 +258,12 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
         "academic research", "curriculum design", "lecturing", "mentoring",
         "grant writing", "publication", "peer review", "academic service"
     ],
-    "Instructional Designer": [
-        "curriculum design", "e-learning", "lms", "adobe captivate",
-        "articulate", "storyline", "assessment design", "learning objectives"
-    ],
     "Education Administrator": [
         "school leadership", "curriculum oversight", "teacher evaluation",
         "budgeting", "policy", "accreditation", "community engagement"
     ],
     
     # Legal
-    "Lawyer": [
-        "legal research", "contract drafting", "litigation", "negotiation",
-        "compliance", "regulatory analysis", "legal writing", "case management"
-    ],
-    "Paralegal": [
-        "legal research", "document preparation", "case management",
-        "discovery", "legal software", "filing", "client communication"
-    ],
     "Legal Counsel": [
         "contract negotiation", "risk assessment", "compliance",
         "corporate governance", "ip", "data privacy", "regulatory affairs"
@@ -401,10 +292,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Database Administrator": [
         "sql", "postgresql", "mysql", "oracle", "sql server",
         "database tuning", "backup", "recovery", "replication", "nosql"
-    ],
-    "Systems Administrator": [
-        "linux", "windows server", "active directory", "powershell",
-        "bash", "vmware", "hyper-v", "backup", "monitoring"
     ],
     "IT Support Specialist": [
         "troubleshooting", "help desk", "ticketing systems", "hardware",
@@ -498,7 +385,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "IoT Developer": ["iot", "embedded systems", "mqtt", "coap", "arduino", "raspberry pi", "sensors", "actuators", "cloud connectivity"],
     "IoT Architect": ["iot architecture", "edge computing", "mqtt", "azure iot", "aws iot", "gateway", "security"],
     "Robotics Engineer": ["robotics", "ros", "c++", "python", "computer vision", "kinematics", "path planning", "sensors"],
-    "Automation Engineer": ["automation", "python", "ansible", "jenkins", "ci/cd", "infrastructure", "scripting"],
     "Industrial Automation Engineer": ["plc", "scada", "hmi", "ladder logic", "industrial networks", "automation"],
     "PLC Programmer": ["plc", "ladder logic", "siemens", "allen-bradley", "industrial automation", "hmi", "scada"],
     "SCADA Engineer": ["scada", "industrial control", "wonderware", "ignition", "telemetry", "automation"],
@@ -735,7 +621,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Enterprise Agile Coach": ["agile transformation", "coaching", "organizational change", "executive coaching", "metrics", "culture change"],
     "Release Train Engineer": ["safe", "agile release train", "program increment", "scrum of scrums", "facilitation", "metrics"],
     "Delivery Manager": ["delivery", "project management", "agile", "team management", "stakeholder management", "risk", "quality"],
-    "Portfolio Manager": ["portfolio management", "strategy", "prioritization", "resource allocation", "governance", "benefits realization"],
     "PMO Manager": ["pmo", "project management office", "governance", "standards", "reporting", "tools", "methodology"],
     "PMO Analyst": ["pmo", "project management", "reporting", "analytics", "tools", "governance", "documentation"],
     "Benefits Realization Manager": ["benefits realization", "value management", "kpi", "measurement", "business case", "tracking"],
@@ -747,7 +632,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Director of Engineering": ["engineering leadership", "strategy", "budgeting", "hiring", "organization design", "technical vision", "cross-functional", "executive communication"],
     "VP of Engineering": ["engineering strategy", "executive leadership", "technical vision", "budget management", "scaling teams", "organizational design", "board presentation"],
     "CTO": ["technical strategy", "product strategy", "executive leadership", "fundraising", "team building", "architecture", "innovation", "business strategy"],
-    "Development Manager": ["team management", "project management", "agile", "scrum", "hiring", "performance management", "technical leadership"],
     "Team Lead": ["technical leadership", "mentoring", "code review", "agile", "scrum", "collaboration", "conflict resolution"],
     "Principal Engineer": ["technical leadership", "architecture", "innovation", "cross-team", "technical strategy", "mentoring", "system design"],
     "Fellow Engineer": ["technical leadership", "research", "innovation", "architecture", "company-wide impact", "industry recognition"],
@@ -804,7 +688,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Commodities Analyst": ["commodities", "trading", "research", "supply demand", "modeling", "forecasting"],
     "FX Analyst": ["fx", "forex", "currencies", "trading", "hedging", "modeling", "research"],
     "Derivatives Analyst": ["derivatives", "options", "futures", "swaps", "pricing", "risk", "modeling"],
-    "Real Estate Analyst": ["real estate", "modeling", "valuation", "underwriting", "research", "excel"],
     "Real Estate Associate": ["real estate", "modeling", "valuation", "transactions", "due diligence", "closing"],
     "Investment Banking Analyst": ["financial modeling", "valuation", "m&a", "capital markets", "due diligence", "pitch books", "excel", "powerpoint"],
     "Investment Banking Associate": ["investment banking", "modeling", "valuation", "execution", "client", "mentoring"],
@@ -833,9 +716,7 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Healthcare Financial Analyst": ["healthcare finance", "reimbursement", "cost accounting", "budgeting", "reporting"],
     "Healthcare Controller": ["healthcare controller", "hospital", "clinic", "revenue cycle", "compliance", "reporting"],
     "Revenue Cycle Analyst": ["revenue cycle", "healthcare", "billing", "coding", "denials", "compliance"],
-    "Revenue Cycle Manager": ["revenue cycle", "healthcare", "billing", "coding", "denials", "team"],
     "Medical Billing Specialist": ["medical billing", "coding", "insurance", "claims", "compliance", "reimbursement"],
-    "Medical Coder": ["medical coding", "icd-10", "cpt", "hcpcs", "compliance", "audit"],
     "Insurance Analyst": ["insurance", "underwriting", "actuarial", "claims", "risk", "modeling"],
     "Insurance Underwriter": ["underwriting", "risk assessment", "policy", "pricing", "guidelines", "decision"],
     "Claims Analyst": ["claims", "investigation", "settlement", "fraud", "documentation", "customer"],
@@ -851,14 +732,11 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Investment Banker": ["investment banking", "m&a", "capital markets", "modeling", "valuation", "execution"],
     "Retail Banker": ["retail banking", "consumer lending", "deposits", "relationships", "sales", "compliance"],
     "Relationship Manager": ["relationship management", "portfolio", "credit", "cross-sell", "retention", "strategy"],
-    "Loan Officer": ["lending", "origination", "underwriting", "compliance", "sales", "customer"],
     "Mortgage Broker": ["mortgage", "origination", "compliance", "sales", "documentation", "processing"],
-    "Mortgage Underwriter": ["mortgage", "underwriting", "guidelines", "compliance", "risk", "decision"],
     "Credit Officer": ["credit", "underwriting", "risk", "approval", "portfolio", "monitoring"],
     "Treasury Analyst": ["treasury", "cash", "fx", "investments", "forecasting", "reporting", "banking"],
     "Cash Management Specialist": ["cash management", "liquidity", "forecasting", "wire transfers", "reporting"],
     "Trade Finance Specialist": ["trade finance", "lc", "letters credit", "collections", "documentary", "risk"],
-    "Compliance Officer": ["compliance", "regulation", "policy", "monitoring", "reporting", "training", "audit"],
     "Bank Compliance Manager": ["bank compliance", "regulation", "policy", "monitoring", "team", "audit"],
     "Anti-Money Laundering Analyst": ["aml", "bsa", "ofac", "transaction monitoring", "investigation", "sars"],
     "AML Manager": ["aml", "bsa", "compliance", "team", "investigation", "reporting", "regulators"],
@@ -889,7 +767,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Senior HR Manager": ["hr strategy", "team leadership", "employee relations", "compensation", "benefits", "compliance", "stakeholder"],
     "Director of HR": ["hr leadership", "strategy", "team building", "executive", "culture", "org design", "compliance"],
     "VP of HR": ["hr strategy", "executive", "culture", "org design", "compensation", "benefits", "employee experience"],
-    "Chief People Officer": ["people strategy", "executive", "culture", "talent", "org design", "board", "compensation", "employee experience"],
     "Chief Human Resources Officer": ["hr strategy", "executive", "compliance", "culture", "talent", "board", "mergers"],
     "Senior HR Business Partner": ["hrbp", "executive", "org design", "talent strategy", "change", "coaching"],
     "HR Generalist": ["hr generalist", "recruiting", "employee relations", "onboarding", "benefits", "compliance", "hris"],
@@ -941,7 +818,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Learning Experience Designer": ["learning design", "instructional design", "lxp", "engagement", "microlearning"],
     "Corporate Trainer": ["training", "facilitation", "presentation", "adult learning", "onboarding", "soft skills"],
     "Technical Trainer": ["technical training", "facilitation", "documentation", "hands-on", "assessment", "labs"],
-    "Sales Trainer": ["sales training", "facilitation", "coaching", "role-play", "methodology", "enablement"],
     "Leadership Development Specialist": ["leadership", "development", "coaching", "assessment", "360", "succession"],
     "Leadership Development Manager": ["leadership dev", "strategy", "programs", "coaching", "executive", "team"],
     "Executive Coach": ["executive coaching", "leadership", "360", "development", "confidentiality", "goal setting"],
@@ -976,15 +852,12 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Immigration Manager": ["immigration", "global mobility", "compliance", "strategy", "vendors", "team"],
     "Global Mobility Specialist": ["global mobility", "relocation", "immigration", "tax", "policy", "coordination"],
     "Relocation Specialist": ["relocation", "housing", "immigration", "tax", "coordination", "vendor"],
-    "Facilities Manager": ["facilities", "operations", "safety", "vendor", "budget", "maintenance", "projects"],
-    "Senior Facilities Manager": ["facilities", "strategy", "operations", "capital projects", "team", "executive"],
     "Workplace Experience Manager": ["workplace", "office", "amenities", "events", "safety", "sustainability"],
     "Workplace Operations Manager": ["workplace ops", "facilities", "food", "events", "transportation", "safety"],
     "Safety Manager": ["safety", "osha", "training", "incident", "investigation", "compliance", "ergonomics"],
     "Safety Specialist": ["safety", "osha", "inspections", "training", "documentation", "compliance"],
     "Environmental Health Safety Manager": ["ehs", "environmental", "health", "safety", "compliance", "training"],
     "Ergonomist": ["ergonomics", "assessment", "workstation", "injury prevention", "training", "design"],
-    "Occupational Health Nurse": ["occupational health", "nursing", "injuries", "wellness", "compliance"],
     "Background Check Specialist": ["background checks", "verification", "compliance", "confidentiality", "vendor"],
     "HR Data Entry Clerk": ["data entry", "hris", "confidentiality", "accuracy", "processing"],
     "HR Receptionist": ["reception", "hr", "scheduling", "greeting", "confidentiality", " phones"],
@@ -1057,14 +930,12 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Senior Social Media Manager": ["social strategy", "team leadership", "content", "paid social", "influencer", "crisis management", "reporting"],
     "Director of Social Media": ["social strategy", "team leadership", "crisis", "executive", "brand"],
     "Social Media Specialist": ["social media", "content creation", "scheduling", "community", "analytics", "hashtags", "engagement"],
-    "Community Manager": ["community management", "engagement", "moderation", "events", "content", "customer support", "advocacy"],
     "Senior Community Manager": ["community", "strategy", "engagement", "moderation", "advocacy", "crisis"],
     "Influencer Marketing Manager": ["influencer marketing", "outreach", "negotiation", "contracts", "content", "tracking", "relationships"],
     "Senior Influencer Marketing Manager": ["influencer marketing", "strategy", "talent", "roi", "team", "executive"],
     "Social Media Analyst": ["social analytics", "reporting", "insights", "listening", "sentiment", "competitive"],
     "Brand Manager": ["brand strategy", "brand positioning", "market research", "competitive analysis", "brand guidelines", "campaign management", "creative direction", "pr"],
     "Senior Brand Manager": ["brand strategy", "portfolio", "research", "campaigns", "budget", "team leadership", "executive"],
-    "Brand Strategist": ["brand strategy", "positioning", "messaging", "research", "competitive analysis", "narrative"],
     "Senior Brand Strategist": ["brand strategy", "portfolio", "transformation", "research", "executive"],
     "Brand Director": ["brand leadership", "strategy", "portfolio", "team", "executive", "revenue"],
     "Associate Brand Manager": ["brand", "marketing", "campaigns", "analysis", "learning", "coordination"],
@@ -1109,8 +980,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Video Marketing Manager": ["video marketing", "youtube", "production", "optimization", "ads", "analytics"],
     "Podcast Producer": ["podcast production", "recording", "editing", "distribution", "promotion", "analytics", "guests"],
     "Marketing Creative Director": ["creative direction", "brand", "campaigns", "design", "copy", "video", "team leadership"],
-    "Creative Director": ["creative strategy", "brand", "campaigns", "design leadership", "team building", "client relations", "creative excellence"],
-    "Art Director": ["art direction", "creative direction", "visual design", "branding", "campaigns", "photography", "team leadership"],
     "Associate Creative Director": ["creative direction", "concept", "design", "copy", "team", "client"],
     "Group Creative Director": ["creative leadership", "multiple teams", "strategy", "executive", "portfolio"],
     "Executive Creative Director": ["creative leadership", "executive", "strategy", "portfolio", "board", "revenue"],
@@ -1139,7 +1008,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     
     # Sales & Customer Success Extended (100+ roles)
     "Senior Sales Manager": ["sales strategy", "team leadership", "forecasting", "crm", "account strategy", "executive presence"],
-    "Director of Sales": ["sales leadership", "strategy", "team building", "forecasting", "territory", "compensation", "enablement"],
     "VP of Sales": ["sales strategy", "executive leadership", "revenue", "team building", "forecasting", "board presentation"],
     "Chief Revenue Officer": ["revenue strategy", "executive", "sales", "marketing", "customer success", "growth", "board"],
     "Senior Account Executive": ["enterprise sales", "complex deals", "negotiation", "forecasting", "strategy", "mentoring"],
@@ -1316,10 +1184,7 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Clinical Instructor": ["clinical instruction", "nursing students", "evaluation", "supervision", "teaching"],
     "Nursing Professor": ["nursing faculty", "research", "curriculum", "graduate", "scholarship", "tenure"],
     "Research Nurse": ["research nurse", "clinical trials", "protocols", "data", "regulatory", "patients"],
-    "Clinical Research Coordinator": ["crc", "clinical trials", "protocols", "regulatory", "data", "patients"],
-    "Clinical Research Associate": ["cra", "monitoring", "clinical trials", "regulatory", "site management"],
     "Senior CRA": ["cra", "lead", "mentoring", "complex", "regulatory", "quality"],
-    "Clinical Trial Manager": ["ctm", "clinical trials", "operations", "budget", "team", "regulatory"],
     "Director of Clinical Research": ["clinical research", "strategy", "team", "regulatory", "executive"],
     "Physician": ["physician", "diagnosis", "treatment", "patient care", "documentation", "medical knowledge"],
     "Primary Care Physician": ["primary care", "family medicine", "internal medicine", "preventive", "chronic"],
@@ -1483,7 +1348,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Healthcare Economist": ["health economics", "cost", "outcomes", "policy", "modeling", "research"],
     "Public Health Analyst": ["public health", "epidemiology", "data", "policy", "interventions", "surveillance"],
     "Epidemiologist": ["epidemiology", "disease", "surveillance", "outbreak", "research", "statistics"],
-    "Biostatistician": ["biostatistics", "statistics", "clinical trials", "sas", "r", "study design"],
     "Biomedical Engineer": ["biomedical engineering", "medical devices", "design", "testing", "fda", "regulatory"],
     "Clinical Engineer": ["clinical engineering", "medical equipment", "maintenance", "safety", "purchasing"],
     "Healthcare Architect": ["healthcare architecture", "design", "facilities", "regulatory", "patient flow"],
@@ -1557,14 +1421,11 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Research Professor": ["research professor", "research", "grant", "publication", "lab", "mentoring"],
     "Clinical Professor": ["clinical professor", "practice", "teaching", "supervision", "field", "partnerships"],
     "Graduate Teaching Assistant": ["gta", "teaching", "grading", "office hours", "lab", "mentoring"],
-    "Research Assistant": ["ra", "research", "data", "literature", "experiments", "publication"],
-    "Postdoctoral Researcher": ["postdoc", "research", "publication", "grant", "lab", "mentoring", "independent"],
     "Research Fellow": ["research fellow", "research", "publication", "grant", "collaboration", "expertise"],
     "Graduate Researcher": ["graduate researcher", "research", "data", "analysis", "literature", "thesis"],
     "Undergraduate Researcher": ["undergraduate researcher", "research", "lab", "data", "learning", "publication"],
     "Lab Manager": ["lab manager", "operations", "ordering", "safety", "equipment", "students"],
     "Research Coordinator": ["research coordination", "irb", "participants", "data", "scheduling", "protocols"],
-    "Grant Writer": ["grant writing", "nih", "nsf", "foundation", "budget", "narrative", "research"],
     "Research Administrator": ["research admin", "grants", "compliance", "irb", "budget", "reporting"],
     "Institutional Review Board Coordinator": ["irb", "ethics", "compliance", "review", "training", "documentation"],
     "Registrar": ["registrar", "records", "enrollment", "transcripts", "compliance", "fERPA"],
@@ -1683,8 +1544,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "International Attorney": ["international law", "cross border", "trade", "sanctions", "arbitration", "treaties"],
     "Immigration Attorney": ["immigration law", "visas", "green cards", "citizenship", "deportation", "compliance"],
     "Criminal Defense Attorney": ["criminal defense", "trial", "constitutional", "sentencing", "appeals", "investigation"],
-    "Prosecutor": ["prosecution", "criminal", "trial", "investigation", "grand jury", "plea", "sentencing"],
-    "Public Defender": ["public defense", "criminal", "indigent", "trial", "constitutional", "investigation"],
     "Family Law Attorney": ["family law", "divorce", "custody", "support", "adoption", "domestic violence"],
     "Estate Planning Attorney": ["estate planning", "wills", "trusts", "probate", "tax", "elder law"],
     "Trusts and Estates Attorney": ["trusts estates", "fiduciary", "probate", "tax", "administration", "litigation"],
@@ -1694,7 +1553,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "White Collar Attorney": ["white collar", "fraud", "fcpa", "investigation", "compliance", "doj"],
     "Compliance Attorney": ["compliance", "regulatory", "investigation", "policy", "training", "ethics"],
     "Government Affairs Attorney": ["government affairs", "lobbying", "legislation", "regulatory", "policy"],
-    "Legislative Counsel": ["legislative", "drafting", "policy", "analysis", "advocacy", "regulatory"],
     "Administrative Law Attorney": ["administrative law", "agency", "rulemaking", "hearings", "appeals", "compliance"],
     "Regulatory Affairs Attorney": ["regulatory", "compliance", "policy", "submissions", "lobbying", "enforcement"],
     "Contract Attorney": ["contracts", "drafting", "negotiation", "review", "risk", "commercial"],
@@ -1712,7 +1570,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Case Manager": ["case management", "files", "deadlines", "client", "court", "organization"],
     "Legal Secretary": ["legal secretary", "typing", "filing", "scheduling", "phones", "document prep"],
     "Legal Assistant": ["legal assistant", "admin", "research", "filing", "scheduling", "client"],
-    "Court Reporter": ["court reporting", "stenography", "transcription", "verbatim", "certification"],
     "Legal Translator": ["legal translation", "bilingual", "certified", "terminology", "accuracy", "confidential"],
     "Legal Interpreter": ["legal interpreter", "court", "certified", "simultaneous", "consecutive", "accuracy"],
     "E-Discovery Specialist": ["e-discovery", "edrm", "processing", "review", "forensics", "relativity"],
@@ -1904,7 +1761,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Production Designer": ["production design", "sets", "props", "art direction", "budget", "collaboration"],
     "Set Designer": ["set design", "drafting", "construction", "art direction", "scale", "materials"],
     "Prop Master": ["props", "sourcing", "construction", "continuity", "budget", "collaboration"],
-    "Costume Designer": ["costume design", "research", "fabric", "construction", "fitting", "character"],
     "Wardrobe Stylist": ["wardrobe", "styling", "fashion", "shopping", "fitting", "photoshoot"],
     "Hair Stylist": ["hair", "cutting", "coloring", "styling", "products", "client"],
     "Makeup Artist": ["makeup", "beauty", "special effects", "products", "hygiene", "client"],
@@ -1936,7 +1792,6 @@ ROLE_SKILLS_DATABASE: Dict[str, List[str]] = {
     "Interior Designer": ["interior design", "space planning", "materials", "rendering", "client", "codes"],
     "Interior Decorator": ["interior decoration", "color", "furniture", "textiles", "accessories", "client"],
     "Architect": ["architecture", "design", "drafting", "codes", "construction", "client"],
-    "Landscape Architect": ["landscape architecture", "site", "plants", "hardscape", "sustainability", "codes"],
     "Urban Planner": ["urban planning", "zoning", "transportation", "environmental", "community", "policy"],
     "Industrial Designer": ["industrial design", "product", "sketching", "modeling", "prototyping", "manufacturing"],
     "Furniture Designer": ["furniture design", "sketching", "prototyping", "materials", "ergonomics", "production"],

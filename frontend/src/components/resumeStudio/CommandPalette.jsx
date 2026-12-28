@@ -1,7 +1,7 @@
 // =========================================
 // CommandPalette.jsx — ⌘K Arc Browser-style
 // =========================================
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   User, Briefcase, BookOpen, Star, Code, Award,
@@ -99,10 +99,10 @@ export default function CommandPalette() {
 
   const close = () => setShowCommandPalette(false);
 
-  const runItem = (item) => {
+  const runItem = useCallback((item) => {
     item.action();
-    close();
-  };
+    setShowCommandPalette(false);
+  }, [setShowCommandPalette]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -120,7 +120,7 @@ export default function CommandPalette() {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [showCommandPalette, filtered, focusedIdx]);
+  }, [showCommandPalette, filtered, focusedIdx, runItem]);
 
   // Group filtered results
   const groupedFiltered = query.trim()

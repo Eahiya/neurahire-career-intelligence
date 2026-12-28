@@ -6,7 +6,7 @@
 // Open programmatically from anywhere:
 //   window.dispatchEvent(new CustomEvent("nh:command-palette"))
 // ================================================================
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -147,7 +147,12 @@ export default function GlobalCommandPalette() {
   useEffect(() => { setActive(0); }, [query]);
 
   /* Close palette automatically on route change */
-  useEffect(() => { if (open) close(); /* eslint-disable-next-line */ }, [location.pathname]);
+  const lastPathRef = useRef(location.pathname);
+  useEffect(() => {
+    if (lastPathRef.current === location.pathname) return;
+    lastPathRef.current = location.pathname;
+    close();
+  }, [location.pathname, close]);
 
   const onKeyDown = (e) => {
     if (e.key === "Escape") { e.preventDefault(); close(); return; }
@@ -251,7 +256,7 @@ export default function GlobalCommandPalette() {
           background: #0d0d12;
           border: 1px solid rgba(255,255,255,0.1);
           border-radius: 16px;
-          box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(99,102,241,0.08);
+          box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgb(var(--indigo-500-rgb) / 0.08);
           overflow: hidden;
           display: flex; flex-direction: column;
           max-height: min(70vh, 560px);
@@ -263,14 +268,14 @@ export default function GlobalCommandPalette() {
           border-bottom: 1px solid rgba(255,255,255,0.07);
           flex-shrink: 0;
         }
-        .nh-cmdk__search-icon { color: #71717a; flex-shrink: 0; }
+        .nh-cmdk__search-icon { color: var(--zinc-500); flex-shrink: 0; }
         .nh-cmdk__input {
           flex: 1; background: transparent; border: none; outline: none;
-          color: #f4f4f5; font-size: 1rem; font-family: inherit;
+          color: var(--zinc-100); font-size: 1rem; font-family: inherit;
         }
-        .nh-cmdk__input::placeholder { color: #52525b; }
+        .nh-cmdk__input::placeholder { color: var(--zinc-600); }
         .nh-cmdk__esc {
-          font-size: 0.62rem; font-weight: 600; color: #71717a;
+          font-size: 0.62rem; font-weight: 600; color: var(--zinc-500);
           background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
           border-radius: 6px; padding: 3px 6px; letter-spacing: 0.05em;
         }
@@ -280,35 +285,35 @@ export default function GlobalCommandPalette() {
         .nh-cmdk__group { margin-bottom: 6px; }
         .nh-cmdk__group-label {
           font-size: 0.66rem; font-weight: 600; letter-spacing: 0.08em;
-          text-transform: uppercase; color: #52525b;
+          text-transform: uppercase; color: var(--zinc-600);
           padding: 8px 10px 4px;
         }
         .nh-cmdk__item {
           display: flex; align-items: center; gap: 11px; width: 100%;
           padding: 9px 10px; border-radius: 9px;
           background: transparent; border: none; cursor: pointer;
-          color: #d4d4d8; font-size: 0.9rem; font-family: inherit;
+          color: var(--zinc-300); font-size: 0.9rem; font-family: inherit;
           text-align: left; transition: background 0.12s ease, color 0.12s ease;
         }
-        .nh-cmdk__item.is-active { background: rgba(99,102,241,0.16); color: #fff; }
+        .nh-cmdk__item.is-active { background: rgb(var(--indigo-500-rgb) / 0.16); color: #fff; }
         .nh-cmdk__item-icon {
           display: flex; align-items: center; justify-content: center;
           width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
-          background: rgba(255,255,255,0.05); color: #a5b4fc;
+          background: rgba(255,255,255,0.05); color: var(--indigo-300);
         }
         .nh-cmdk__item.is-active .nh-cmdk__item-icon {
-          background: rgba(99,102,241,0.28); color: #c7d2fe;
+          background: rgb(var(--indigo-500-rgb) / 0.28); color: var(--indigo-200);
         }
         .nh-cmdk__item-label { flex: 1; }
         .nh-cmdk__badge {
           font-size: 0.6rem; font-weight: 700; letter-spacing: 0.03em;
-          background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+          background: linear-gradient(135deg, var(--indigo-500), var(--violet-500)); color: #fff;
           padding: 2px 6px; border-radius: 5px;
         }
-        .nh-cmdk__enter { color: #a5b4fc; flex-shrink: 0; }
+        .nh-cmdk__enter { color: var(--indigo-300); flex-shrink: 0; }
         .nh-cmdk__empty {
           display: flex; flex-direction: column; align-items: center; gap: 10px;
-          padding: 3rem 1rem; color: #71717a; font-size: 0.88rem;
+          padding: 3rem 1rem; color: var(--zinc-500); font-size: 0.88rem;
         }
         .nh-cmdk__footer {
           display: flex; align-items: center; gap: 16px;
@@ -317,9 +322,9 @@ export default function GlobalCommandPalette() {
         }
         .nh-cmdk__hint {
           display: inline-flex; align-items: center; gap: 4px;
-          font-size: 0.68rem; color: #52525b;
+          font-size: 0.68rem; color: var(--zinc-600);
         }
-        .nh-cmdk__hint--right { margin-left: auto; color: #6366f1; font-weight: 600; }
+        .nh-cmdk__hint--right { margin-left: auto; color: var(--indigo-500); font-weight: 600; }
 
         @keyframes nh-cmdk-fade { from { opacity: 0; } to { opacity: 1; } }
         @keyframes nh-cmdk-pop {

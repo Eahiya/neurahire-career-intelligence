@@ -6,7 +6,6 @@
 
 import json
 import logging
-from typing import Optional
 from app.config import settings
 
 logger = logging.getLogger("neurahire.dsa_intelligence")

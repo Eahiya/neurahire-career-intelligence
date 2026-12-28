@@ -1,6 +1,6 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { Shield, Lock, Server, CheckCircle2, Key, Database, Globe } from "lucide-react";
+import { Shield, Lock, Server, Key, Database, Globe } from "lucide-react";
 import Footer from "../components/Footer";
 
 const EASE = [0.22, 1, 0.36, 1];

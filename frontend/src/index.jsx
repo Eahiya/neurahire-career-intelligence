@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import "./styles/tokens.css"; // design tokens — load before everything else
 import App from "./App.jsx";
-import "./global.css";
 import "./styles/ResumeStudioV2.css";
 import * as Sentry from "@sentry/react";
 

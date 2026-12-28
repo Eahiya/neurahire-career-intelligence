@@ -1,5 +1,4 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { X, CheckCircle2, AlertTriangle, Info, Zap } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 

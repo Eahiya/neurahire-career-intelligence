@@ -4,7 +4,7 @@
 // heatmap. Fully client-side & derived from existing signals, so it
 // needs no backend changes. Animations run once on mount (no loops).
 // ================================================================
-import React, { useMemo, useEffect, useState, useRef } from "react";
+import { useMemo, useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Flame, Trophy, Star, Zap, Target, Rocket, Award, Code2,
@@ -318,7 +318,7 @@ export default function GamificationPanel({ stats, recent = [] }) {
 
       <style>{`
         .nh-gamify {
-          background: linear-gradient(160deg, rgba(99,102,241,0.06), rgba(255,255,255,0.02));
+          background: linear-gradient(160deg, rgb(var(--indigo-500-rgb) / 0.06), rgba(255,255,255,0.02));
           border: 1px solid var(--border, rgba(255,255,255,0.07));
           border-radius: var(--radius-xl, 24px);
           padding: 1.5rem;
@@ -334,12 +334,12 @@ export default function GamificationPanel({ stats, recent = [] }) {
           position: absolute; inset: 0; display: flex; flex-direction: column;
           align-items: center; justify-content: center;
         }
-        .nh-gamify__ring-lvl { font-size: 0.6rem; letter-spacing: 0.15em; color: var(--text-3, #71717a); font-weight: 600; }
+        .nh-gamify__ring-lvl { font-size: 0.6rem; letter-spacing: 0.15em; color: var(--text-3, var(--zinc-500)); font-weight: 600; }
         .nh-gamify__ring-num { font-size: 2rem; font-weight: 800; line-height: 1; font-family: var(--font-display, sans-serif); }
         .nh-gamify__level-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
         .nh-gamify__rank { font-size: 0.95rem; font-weight: 700; }
-        .nh-gamify__xp { font-size: 1.35rem; color: var(--text-1, #f4f4f5); }
-        .nh-gamify__tonext { font-size: 0.75rem; color: var(--text-3, #71717a); }
+        .nh-gamify__xp { font-size: 1.35rem; color: var(--text-1, var(--zinc-100)); }
+        .nh-gamify__tonext { font-size: 0.75rem; color: var(--text-3, var(--zinc-500)); }
         .nh-gamify__bar { margin-top: 6px; height: 6px; background: rgba(255,255,255,0.07); border-radius: 99px; overflow: hidden; }
         .nh-gamify__bar-fill { height: 100%; border-radius: 99px; transition: width 1s cubic-bezier(0.16,1,0.3,1); }
 
@@ -355,14 +355,14 @@ export default function GamificationPanel({ stats, recent = [] }) {
           width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
         }
-        .nh-gamify__stat strong { display: block; font-size: 1.05rem; color: var(--text-1, #f4f4f5); }
-        .nh-gamify__stat span { font-size: 0.72rem; color: var(--text-3, #71717a); }
+        .nh-gamify__stat strong { display: block; font-size: 1.05rem; color: var(--text-1, var(--zinc-100)); }
+        .nh-gamify__stat span { font-size: 0.72rem; color: var(--text-3, var(--zinc-500)); }
 
         .nh-gamify__section-title {
-          font-size: 0.8rem; font-weight: 600; color: var(--text-2, #a1a1aa);
+          font-size: 0.8rem; font-weight: 600; color: var(--text-2, var(--zinc-400));
           margin: 1.4rem 0 0.7rem; letter-spacing: 0.01em;
         }
-        .nh-gamify__muted { color: var(--text-3, #71717a); font-weight: 400; }
+        .nh-gamify__muted { color: var(--text-3, var(--zinc-500)); font-weight: 400; }
 
         .nh-gamify__badges { display: flex; gap: 0.6rem; padding-bottom: 4px; }
         .nh-gamify__badge {
@@ -373,40 +373,40 @@ export default function GamificationPanel({ stats, recent = [] }) {
         }
         .nh-gamify__badge.is-unlocked {
           opacity: 1; filter: none;
-          background: linear-gradient(160deg, rgba(250,204,21,0.1), rgba(255,255,255,0.02));
-          border-color: rgba(250,204,21,0.25);
+          background: linear-gradient(160deg, rgb(var(--yellow-400-rgb) / 0.1), rgba(255,255,255,0.02));
+          border-color: rgb(var(--yellow-400-rgb) / 0.25);
         }
         .nh-gamify__badge.is-unlocked:hover { transform: translateY(-3px); }
         .nh-gamify__badge-icon {
           width: 38px; height: 38px; border-radius: 50%;
           display: flex; align-items: center; justify-content: center;
-          background: rgba(255,255,255,0.05); color: var(--text-3, #71717a);
+          background: rgba(255,255,255,0.05); color: var(--text-3, var(--zinc-500));
         }
-        .nh-gamify__badge.is-unlocked .nh-gamify__badge-icon { background: rgba(250,204,21,0.15); color: #facc15; }
-        .nh-gamify__badge-label { font-size: 0.66rem; font-weight: 600; color: var(--text-2, #a1a1aa); text-align: center; line-height: 1.2; }
+        .nh-gamify__badge.is-unlocked .nh-gamify__badge-icon { background: rgb(var(--yellow-400-rgb) / 0.15); color: var(--yellow-400); }
+        .nh-gamify__badge-label { font-size: 0.66rem; font-weight: 600; color: var(--text-2, var(--zinc-400)); text-align: center; line-height: 1.2; }
 
         .nh-gamify__heat-grid { display: flex; gap: 3px; }
         .nh-gamify__heat-col { display: flex; flex-direction: column; gap: 3px; }
         .nh-gamify__heat-cell { width: 13px; height: 13px; border-radius: 3px; background: rgba(255,255,255,0.05); display: inline-block; }
-        .nh-gamify__heat-cell.i1 { background: rgba(99,102,241,0.35); }
-        .nh-gamify__heat-cell.i2 { background: rgba(99,102,241,0.55); }
-        .nh-gamify__heat-cell.i3 { background: rgba(99,102,241,0.78); }
-        .nh-gamify__heat-cell.i4 { background: #818cf8; }
-        .nh-gamify__heat-legend { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 0.68rem; color: var(--text-3, #71717a); }
+        .nh-gamify__heat-cell.i1 { background: rgb(var(--indigo-500-rgb) / 0.35); }
+        .nh-gamify__heat-cell.i2 { background: rgb(var(--indigo-500-rgb) / 0.55); }
+        .nh-gamify__heat-cell.i3 { background: rgb(var(--indigo-500-rgb) / 0.78); }
+        .nh-gamify__heat-cell.i4 { background: var(--indigo-400); }
+        .nh-gamify__heat-legend { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 0.68rem; color: var(--text-3, var(--zinc-500)); }
 
         .nh-gamify__actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.7rem; }
         .nh-gamify__action {
           display: flex; align-items: center; gap: 11px; text-align: left;
           background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
           border-radius: 14px; padding: 0.85rem 0.95rem; cursor: pointer;
-          color: var(--text-1, #f4f4f5); font-family: inherit; width: 100%;
+          color: var(--text-1, var(--zinc-100)); font-family: inherit; width: 100%;
         }
-        .nh-gamify__action:hover { border-color: rgba(99,102,241,0.3); background: rgba(99,102,241,0.06); }
+        .nh-gamify__action:hover { border-color: rgb(var(--indigo-500-rgb) / 0.3); background: rgb(var(--indigo-500-rgb) / 0.06); }
         .nh-gamify__action-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .nh-gamify__action-body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .nh-gamify__action-body strong { font-size: 0.85rem; font-weight: 600; }
         .nh-gamify__action-body span { font-size: 0.72rem; font-weight: 600; }
-        .nh-gamify__action-arrow { color: var(--text-3, #71717a); flex-shrink: 0; }
+        .nh-gamify__action-arrow { color: var(--text-3, var(--zinc-500)); flex-shrink: 0; }
 
         @media (max-width: 760px) {
           .nh-gamify { padding: 1.1rem; }

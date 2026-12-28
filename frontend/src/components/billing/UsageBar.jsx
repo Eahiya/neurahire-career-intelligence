@@ -3,7 +3,6 @@
 // Visual credit usage progress bar
 // =========================================
 
-import React from "react";
 
 function getBarStyles(pct) {
   if (pct > 20) {

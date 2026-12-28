@@ -3,7 +3,7 @@ import pytest
 import uuid
 from fastapi.testclient import TestClient
 from app.main import app
-from app.database import SessionLocal, User
+from app.database import SessionLocal
 from app.db.models import AnalysisHistory, IntelligenceMetadata
 
 client = TestClient(app)

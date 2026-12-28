@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { Eye, BrainCircuit, Activity, Cpu, ShieldCheck } from "lucide-react";
 import Footer from "../components/Footer";

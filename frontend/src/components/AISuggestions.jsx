@@ -1,6 +1,6 @@
 //components/AISuggestions.jsx
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 export default function AISuggestions({ result }) {

@@ -4,7 +4,7 @@
 // Derived client-side from history + localStorage, so no backend work.
 // Reveal animation is staggered and runs once.
 // ================================================================
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FileText, Code2, Trophy, Flame, Target, Activity as ActivityIcon,
@@ -170,10 +170,10 @@ export default function ActivityFeed({ recent = [], limit = 14 }) {
         }
         .nh-feed__title {
           display: inline-flex; align-items: center; gap: 8px;
-          font-size: 1rem; font-weight: 700; color: var(--text-1, #f4f4f5);
+          font-size: 1rem; font-weight: 700; color: var(--text-1, var(--zinc-100));
           font-family: var(--font-display, sans-serif);
         }
-        .nh-feed__count { font-size: 0.72rem; color: var(--text-3, #71717a); }
+        .nh-feed__count { font-size: 0.72rem; color: var(--text-3, var(--zinc-500)); }
 
         .nh-feed__list { list-style: none; margin: 0; padding: 0; position: relative; }
         /* connector line */
@@ -188,7 +188,7 @@ export default function ActivityFeed({ recent = [], limit = 14 }) {
           transition: background 0.15s ease;
         }
         .nh-feed__item:hover { background: rgba(255,255,255,0.04); }
-        .nh-feed__item.is-highlight { background: rgba(245,158,11,0.05); }
+        .nh-feed__item.is-highlight { background: rgb(var(--amber-500-rgb) / 0.05); }
         .nh-feed__dot {
           width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
@@ -196,19 +196,19 @@ export default function ActivityFeed({ recent = [], limit = 14 }) {
         }
         .nh-feed__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
         .nh-feed__text {
-          font-size: 0.87rem; color: var(--text-1, #f4f4f5); font-weight: 500;
+          font-size: 0.87rem; color: var(--text-1, var(--zinc-100)); font-weight: 500;
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .nh-feed__sub { display: flex; align-items: center; gap: 8px; }
         .nh-feed__tag { font-size: 0.72rem; font-weight: 600; font-style: normal; }
-        .nh-feed__time { font-size: 0.72rem; color: var(--text-3, #71717a); }
-        .nh-feed__arrow { color: var(--text-3, #71717a); flex-shrink: 0; align-self: center; opacity: 0; transition: opacity 0.15s ease; }
+        .nh-feed__time { font-size: 0.72rem; color: var(--text-3, var(--zinc-500)); }
+        .nh-feed__arrow { color: var(--text-3, var(--zinc-500)); flex-shrink: 0; align-self: center; opacity: 0; transition: opacity 0.15s ease; }
         .nh-feed__item:hover .nh-feed__arrow { opacity: 1; }
 
         .nh-feed__empty {
           display: flex; flex-direction: column; align-items: center; gap: 10px;
           text-align: center; padding: 1.5rem 1rem;
-          color: var(--text-3, #71717a); font-size: 0.85rem;
+          color: var(--text-3, var(--zinc-500)); font-size: 0.85rem;
         }
         .nh-feed__empty p { max-width: 280px; line-height: 1.5; }
 

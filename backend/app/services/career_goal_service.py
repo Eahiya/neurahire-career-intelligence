@@ -3,6 +3,10 @@ from sqlalchemy.orm import Session
 from datetime import datetime, timezone
 from app.db.models import CareerGoal, AnalysisHistory, IntelligenceMetadata
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 def get_career_goals(user_id: int, db: Session):
     """
     Fetches all active and completed career goals for a user.
@@ -108,7 +112,7 @@ def create_career_goal(user_id: int, target_role: str, target_score: float, dead
         from app.services.career_streak_service import record_activity
         record_activity(user_id, "goal_update", db)
     except Exception as e:
-        pass
+        logger.warning(f"Could not record goal_update streak activity for user {user_id}: {e}")
 
     # Trigger a dynamic status mapping
     return get_career_goals(user_id, db)[-1]

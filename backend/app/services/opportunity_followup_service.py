@@ -92,7 +92,7 @@ def generate_pipeline_followups(user_id: int, db: Session) -> dict:
                 action = "Send follow-up"
             else:
                 urgency = "low"
-                insight = f"Interview stage active."
+                insight = "Interview stage active."
                 action = "Send follow-up"
 
         elif status == "Offer":
@@ -102,7 +102,7 @@ def generate_pipeline_followups(user_id: int, db: Session) -> dict:
                 action = "Send follow-up"
             else:
                 urgency = "low"
-                insight = f"Offer decision pending."
+                insight = "Offer decision pending."
                 action = "Send follow-up"
 
         elif status in ("Rejected", "Archived"):
@@ -112,7 +112,7 @@ def generate_pipeline_followups(user_id: int, db: Session) -> dict:
                 action = "Archive"
             else:
                 urgency = "low"
-                insight = f"Resolved recently."
+                insight = "Resolved recently."
                 action = "Archive"
 
         followups.append({

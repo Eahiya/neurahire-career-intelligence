@@ -1,8 +1,7 @@
-import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { ContactEditor, SummaryEditor, ExperienceEditor, EducationEditor, SkillsEditor, ProjectsEditor, CertificationsEditor } from './ResumeSectionRenderer';
-import { User, FileText, Briefcase, Star, BookOpen, ChevronDown, ChevronRight, Settings2, Rocket, Trophy } from 'lucide-react';
+import { User, FileText, Briefcase, Star, BookOpen, ChevronDown, Settings2, Rocket, Trophy } from 'lucide-react';
 
 const SECTIONS = [
   { id: 'contact', icon: User, label: 'Personal details', Component: ContactEditor, desc: 'Keep your contact information current so hiring managers can reach you quickly.' },
@@ -15,7 +14,7 @@ const SECTIONS = [
 ];
 
 export default function ResumeEditorPanel() {
-  const { activeSection, setActiveSection, resumeData, liveScore, isScoring } = useResumeStudio();
+  const { activeSection, setActiveSection, liveScore, isScoring } = useResumeStudio();
 
   // Real, debounced ATS score from the backend (null until first computed)
   const score = liveScore ? Math.round(liveScore.ats_score ?? liveScore.final_score ?? 0) : null;

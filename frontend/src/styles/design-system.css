@@ -3,43 +3,6 @@
    Layers on top of global.css via App.jsx import
    ================================================ */
 
-/* ── Design Tokens ── */
-:root {
-    --bg-base: #08090a;
-    --bg-surface: #111117;
-    --bg-elevated: #18181f;
-    --bg-card: rgba(255, 255, 255, 0.035);
-    --border: rgba(255, 255, 255, 0.07);
-    --border-hover: rgba(99, 102, 241, 0.4);
-
-    --primary: #6366f1;
-    --primary-hover: #4f52d9;
-    --primary-glow: rgba(99, 102, 241, 0.25);
-    --accent: #10b981;
-    --accent-amber: #f59e0b;
-    --danger: #ef4444;
-
-    --text-1: #f4f4f5;
-    --text-2: #a1a1aa;
-    --text-3: #71717a;
-
-    --font-display: 'DM Sans', 'Inter', sans-serif;
-    --font-body: 'Inter', sans-serif;
-
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 18px;
-    --radius-xl: 24px;
-    --radius-full: 9999px;
-
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
-    --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.6);
-    --shadow-glow: 0 0 40px var(--primary-glow);
-
-    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 /* ── Base Reset / Override ── */
 *,
 *::before,
@@ -96,7 +59,7 @@ h4 {
     border: none;
     cursor: pointer;
     transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
-    box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 0 0 1px rgb(var(--indigo-500-rgb) / 0.3);
     text-decoration: none;
 }
 
@@ -152,8 +115,8 @@ h4 {
 
 .ds-input:focus {
     border-color: var(--primary);
-    background: rgba(99, 102, 241, 0.05);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    background: rgb(var(--indigo-500-rgb) / 0.05);
+    box-shadow: 0 0 0 3px rgb(var(--indigo-500-rgb) / 0.12);
 }
 
 .ds-label {
@@ -174,8 +137,8 @@ h4 {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--primary);
-    background: rgba(99, 102, 241, 0.1);
-    border: 1px solid rgba(99, 102, 241, 0.2);
+    background: rgb(var(--indigo-500-rgb) / 0.1);
+    border: 1px solid rgb(var(--indigo-500-rgb) / 0.2);
     border-radius: var(--radius-full);
     padding: 0.3rem 0.85rem;
     margin-bottom: 1.2rem;
@@ -194,27 +157,27 @@ h4 {
 }
 
 .ds-grade.excellent {
-    background: rgba(16, 185, 129, 0.12);
-    color: #34d399;
-    border: 1px solid rgba(16, 185, 129, 0.25);
+    background: rgb(var(--emerald-500-rgb) / 0.12);
+    color: var(--emerald-400);
+    border: 1px solid rgb(var(--emerald-500-rgb) / 0.25);
 }
 
 .ds-grade.good {
-    background: rgba(99, 102, 241, 0.12);
-    color: #818cf8;
-    border: 1px solid rgba(99, 102, 241, 0.25);
+    background: rgb(var(--indigo-500-rgb) / 0.12);
+    color: var(--indigo-400);
+    border: 1px solid rgb(var(--indigo-500-rgb) / 0.25);
 }
 
 .ds-grade.average {
-    background: rgba(245, 158, 11, 0.12);
-    color: #fbbf24;
-    border: 1px solid rgba(245, 158, 11, 0.25);
+    background: rgb(var(--amber-500-rgb) / 0.12);
+    color: var(--amber-400);
+    border: 1px solid rgb(var(--amber-500-rgb) / 0.25);
 }
 
 .ds-grade.low {
-    background: rgba(239, 68, 68, 0.10);
-    color: #f87171;
-    border: 1px solid rgba(239, 68, 68, 0.25);
+    background: rgb(var(--red-500-rgb) / 0.10);
+    color: var(--red-400);
+    border: 1px solid rgb(var(--red-500-rgb) / 0.25);
 }
 
 /* ── Progress Bar ── */
@@ -233,19 +196,19 @@ h4 {
 }
 
 .ds-progress-fill.indigo {
-    background: linear-gradient(90deg, #6366f1, #818cf8);
+    background: linear-gradient(90deg, var(--indigo-500), var(--indigo-400));
 }
 
 .ds-progress-fill.emerald {
-    background: linear-gradient(90deg, #10b981, #34d399);
+    background: linear-gradient(90deg, var(--emerald-500), var(--emerald-400));
 }
 
 .ds-progress-fill.amber {
-    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    background: linear-gradient(90deg, var(--amber-500), var(--amber-400));
 }
 
 .ds-progress-fill.red {
-    background: linear-gradient(90deg, #ef4444, #f87171);
+    background: linear-gradient(90deg, var(--red-500), var(--red-400));
 }
 
 /* ── Skill Pill ── */
@@ -260,15 +223,15 @@ h4 {
 }
 
 .ds-pill.matched {
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px solid rgba(16, 185, 129, 0.25);
-    color: #34d399;
+    background: rgb(var(--emerald-500-rgb) / 0.1);
+    border: 1px solid rgb(var(--emerald-500-rgb) / 0.25);
+    color: var(--emerald-400);
 }
 
 .ds-pill.missing {
-    background: rgba(245, 158, 11, 0.08);
-    border: 1px solid rgba(245, 158, 11, 0.2);
-    color: #fbbf24;
+    background: rgb(var(--amber-500-rgb) / 0.08);
+    border: 1px solid rgb(var(--amber-500-rgb) / 0.2);
+    color: var(--amber-400);
 }
 
 /* ── Divider ── */

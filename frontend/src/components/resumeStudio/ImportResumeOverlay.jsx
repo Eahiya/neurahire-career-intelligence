@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { UploadCloud, FileText, Loader2, CheckCircle2, X, Linkedin } from 'lucide-react';

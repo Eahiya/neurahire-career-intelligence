@@ -3,8 +3,6 @@ import pytest
 import uuid
 from fastapi.testclient import TestClient
 from app.main import app
-from app.database import SessionLocal, User
-from app.db.models import CareerGoal, AnalysisHistory
 
 client = TestClient(app)
 
@@ -32,14 +30,14 @@ def test_goals_new_user_empty(random_user):
     assert res_data["status"] == "success"
     assert res_data["goals"] == []
 
-def test_goals_creation_and_health_tracking(random_user):
+def test_goals_creation_and_health_tracking(random_user, future_deadline):
     """Verify user can create goals and automatically initialize health tracking."""
     # First goal creation
     payload = {
         "target_role": "Senior AI Architect",
         "target_score": 90.0,
-        "deadline": "2026-12-31"
-      }
+        "deadline": future_deadline,
+    }
     response = client.post(
         "/api/profile/goals",
         json=payload,
@@ -78,3 +76,24 @@ def test_goals_multiple_goals(random_user):
     assert response.status_code == 200
     res_data = response.json()
     assert len(res_data["goals"]) >= 2
+
+
+def test_goal_near_deadline_with_low_progress_is_behind():
+    """A goal due within 30 days and under 75% complete is flagged as Behind."""
+    from datetime import date, timedelta
+
+    email = f"goal_behind_{uuid.uuid4()}@example.com"
+    client.post("/api/auth/register", data={"name": "Behind User", "email": email, "password": "p"})
+    token = client.post("/api/auth/login", data={"email": email, "password": "p"}).json()["token"]
+
+    response = client.post(
+        "/api/profile/goals",
+        json={
+            "target_role": "Platform Engineer",
+            "target_score": 90.0,
+            "deadline": (date.today() + timedelta(days=10)).isoformat(),
+        },
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    assert response.json()["goal"]["status"] == "Behind"

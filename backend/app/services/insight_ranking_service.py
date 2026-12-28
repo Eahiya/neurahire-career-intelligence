@@ -103,7 +103,7 @@ def deduplicate_and_rank_insights(raw_insights: list) -> list:
         # Regex search to extract skills or metrics for intelligent aggregation
         skill_match = re.search(r"(\w+)\s+skill", title, re.IGNORECASE)
         if skill_match:
-            dedup_key = f"skill_detected_agg"
+            dedup_key = "skill_detected_agg"
         elif "readiness" in title.lower() or itype == "readiness":
             dedup_key = "readiness_agg"
         elif "momentum" in title.lower() or itype == "momentum":

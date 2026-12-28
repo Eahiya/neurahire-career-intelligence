@@ -1,4 +1,3 @@
-import React from 'react';
 import { PieChart, Trash2, Plus, GripVertical } from 'lucide-react';
 import { Reorder } from 'framer-motion';
 

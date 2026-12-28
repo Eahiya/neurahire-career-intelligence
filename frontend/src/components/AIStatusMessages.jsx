@@ -1,7 +1,7 @@
 // ============================================================================
 // AIStatusMessages.jsx — Premium Processing Status Ticker
 // ============================================================================
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FileSearch, GitBranch, Brain, BarChart2, Lightbulb } from "lucide-react";
 
@@ -131,7 +131,7 @@ export default function AIStatusMessages({ active = true }) {
         /* Animated shimmer at top */
         .asm-shimmer-top {
           position: absolute; top: 0; left: 0; right: 0; height: 1.5px;
-          background: linear-gradient(90deg, transparent, #6366f1, #a855f7, transparent);
+          background: linear-gradient(90deg, transparent, var(--indigo-500), var(--purple-500), transparent);
           background-size: 200% auto;
           animation: asm-shimmer 2.5s linear infinite;
         }
@@ -147,13 +147,13 @@ export default function AIStatusMessages({ active = true }) {
         }
         .asm-status-badge {
           display: inline-flex; align-items: center; gap: 6px;
-          background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2);
+          background: rgb(var(--indigo-500-rgb) / 0.1); border: 1px solid rgb(var(--indigo-500-rgb) / 0.2);
           border-radius: 999px; padding: 3px 10px;
-          font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; color: #818cf8;
+          font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; color: var(--indigo-400);
         }
         .asm-pulse-dot {
-          width: 5px; height: 5px; border-radius: 50%; background: #818cf8;
-          box-shadow: 0 0 6px #818cf8;
+          width: 5px; height: 5px; border-radius: 50%; background: var(--indigo-400);
+          box-shadow: 0 0 6px var(--indigo-400);
           animation: asm-blink 1.5s ease-in-out infinite;
           display: inline-block;
         }
@@ -161,7 +161,7 @@ export default function AIStatusMessages({ active = true }) {
           0%, 100% { opacity: 1; } 50% { opacity: 0.2; }
         }
         .asm-step-count {
-          font-size: 0.7rem; font-weight: 600; color: #52525b;
+          font-size: 0.7rem; font-weight: 600; color: var(--zinc-600);
           letter-spacing: 0.03em;
         }
 
@@ -171,18 +171,18 @@ export default function AIStatusMessages({ active = true }) {
         }
         .asm-active-icon {
           width: 40px; height: 40px; flex-shrink: 0; border-radius: 11px;
-          background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(168,85,247,0.1));
-          border: 1px solid rgba(99,102,241,0.2);
+          background: linear-gradient(135deg, rgb(var(--indigo-500-rgb) / 0.15), rgb(var(--purple-500-rgb) / 0.1));
+          border: 1px solid rgb(var(--indigo-500-rgb) / 0.2);
           display: flex; align-items: center; justify-content: center;
-          color: #818cf8;
-          box-shadow: 0 0 20px rgba(99,102,241,0.15);
+          color: var(--indigo-400);
+          box-shadow: 0 0 20px rgb(var(--indigo-500-rgb) / 0.15);
         }
         .asm-active-label {
-          font-size: 0.95rem; font-weight: 700; color: #f4f4f5;
+          font-size: 0.95rem; font-weight: 700; color: var(--zinc-100);
           letter-spacing: -0.02em; line-height: 1.2;
         }
         .asm-active-sub {
-          font-size: 0.73rem; color: #52525b; margin-top: 2px;
+          font-size: 0.73rem; color: var(--zinc-600); margin-top: 2px;
         }
 
         /* Progress bar */
@@ -192,8 +192,8 @@ export default function AIStatusMessages({ active = true }) {
         }
         .asm-bar-fill {
           height: 100%; border-radius: 999px;
-          background: linear-gradient(90deg, #6366f1, #a855f7);
-          box-shadow: 0 0 8px rgba(99,102,241,0.5);
+          background: linear-gradient(90deg, var(--indigo-500), var(--purple-500));
+          box-shadow: 0 0 8px rgb(var(--indigo-500-rgb) / 0.5);
         }
 
         /* Dots row */
@@ -207,20 +207,20 @@ export default function AIStatusMessages({ active = true }) {
         }
         .asm-dot-wrap.pending {
           background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
-          color: #3f3f46; opacity: 0.5;
+          color: var(--zinc-700); opacity: 0.5;
         }
         .asm-dot-wrap.active {
-          background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3);
-          color: #818cf8; box-shadow: 0 0 12px rgba(99,102,241,0.2);
+          background: rgb(var(--indigo-500-rgb) / 0.12); border: 1px solid rgb(var(--indigo-500-rgb) / 0.3);
+          color: var(--indigo-400); box-shadow: 0 0 12px rgb(var(--indigo-500-rgb) / 0.2);
           animation: asm-pulse-active 1.8s ease-in-out infinite;
         }
         @keyframes asm-pulse-active {
-          0%, 100% { box-shadow: 0 0 8px rgba(99,102,241,0.15); }
-          50%       { box-shadow: 0 0 18px rgba(99,102,241,0.35); }
+          0%, 100% { box-shadow: 0 0 8px rgb(var(--indigo-500-rgb) / 0.15); }
+          50%       { box-shadow: 0 0 18px rgb(var(--indigo-500-rgb) / 0.35); }
         }
         .asm-dot-wrap.done {
-          background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25);
-          color: #34d399;
+          background: rgb(var(--emerald-500-rgb) / 0.1); border: 1px solid rgb(var(--emerald-500-rgb) / 0.25);
+          color: var(--emerald-400);
         }
         .asm-dot-check { font-size: 0.75rem; font-weight: 700; }
       `}</style>

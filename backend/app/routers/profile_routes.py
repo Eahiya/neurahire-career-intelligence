@@ -1,5 +1,6 @@
 # backend/app/routers/profile_routes.py
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from app.limiter_config import limiter
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.auth import get_current_user
@@ -827,7 +828,9 @@ def get_coach_message_types(
     }
 
 @router.post("/communications/generate")
+@limiter.limit("10/minute")
 async def generate_coach_message(
+    request: Request,
     payload: NetworkingCoachRequest,
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),

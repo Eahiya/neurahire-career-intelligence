@@ -1,0 +1,10 @@
+# Ruff lint config for the backend.
+# Scope: the application and its tests. One-off scripts at the backend root
+# are not linted.
+target-version = "py311"
+include = ["app/**/*.py", "tests/**/*.py"]
+
+[lint]
+# F  = pyflakes (undefined names, unused imports/variables, duplicate keys…)
+# E9 = syntax / IO errors
+select = ["F", "E9"]

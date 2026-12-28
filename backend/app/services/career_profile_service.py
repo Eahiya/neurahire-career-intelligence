@@ -7,12 +7,16 @@ from app.db.models import AnalysisHistory, IntelligenceMetadata, CandidateProfil
 from app.services.career_growth_engine import generate_career_growth_insights
 from app.services.career_memory_service import get_career_memory
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 def get_career_profile(user_id: int, db: Session):
     try:
         from app.services.career_streak_service import record_activity
         record_activity(user_id, "profile_progress", db)
     except Exception as e:
-        pass
+        logger.warning(f"Could not record profile_progress streak activity for user {user_id}: {e}")
 
     # Fetch all history for user
     histories = db.query(AnalysisHistory).filter(AnalysisHistory.user_id == user_id).order_by(desc(AnalysisHistory.created_at)).all()
@@ -134,7 +138,7 @@ def get_career_profile(user_id: int, db: Session):
     for gap in top_gaps:
         recommendations.append({
             "topic": gap,
-            "reason": f"Frequently identified as a gap in your target roles.",
+            "reason": "Frequently identified as a gap in your target roles.",
             "action": f"Consider exploring courses or projects involving {gap}."
         })
         

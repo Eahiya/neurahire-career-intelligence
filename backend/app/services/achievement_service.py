@@ -1,6 +1,5 @@
 # backend/app/services/achievement_service.py
 from sqlalchemy.orm import Session
-from datetime import datetime, timezone
 import json
 from app.db.models import (
     CareerAchievement,

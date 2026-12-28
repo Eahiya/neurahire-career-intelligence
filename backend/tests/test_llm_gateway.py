@@ -1,6 +1,4 @@
 import pytest
-import asyncio
-import time
 from app.services.llm_gateway import LLMGateway
 
 class FailingProvider:

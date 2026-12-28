@@ -3,11 +3,23 @@
 // Left Sidebar — Sections, Templates, Versions, AI Tools
 // =========================================
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
-  User, Briefcase, BookOpen, Star, Code, Award,
-  Layout, History, Cpu, ChevronRight, Clock, RotateCcw,
-  Sparkles, FileText, Layers, Loader2
+  User,
+  Briefcase,
+  BookOpen,
+  Star,
+  Code,
+  Award,
+  Layout,
+  History,
+  ChevronRight,
+  Clock,
+  RotateCcw,
+  Sparkles,
+  FileText,
+  Layers,
+  Loader2,
 } from 'lucide-react';
 import { useResumeStudio } from '../../context/ResumeStudioContext';
 import { importResumeFromPDF } from '../../utils/studioAPI';
@@ -175,7 +187,7 @@ function VersionHistoryPanel({ versions, onRestore, onSave }) {
         {versions.length === 0 && (
           <div className="version-empty">No saved versions yet.</div>
         )}
-        {[...versions].reverse().map((v, i) => (
+        {[...versions].reverse().map((v) => (
           <div className="version-item" key={v.id}>
             <div className="version-item-info">
               <span className="version-item-label">{v.label}</span>

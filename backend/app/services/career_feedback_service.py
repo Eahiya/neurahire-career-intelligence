@@ -25,7 +25,6 @@ def generate_feedback_intelligence(user_id: int, db: Session) -> dict:
     
     missing_skills_all = []
     missing_skills_rejected = []
-    role_types = []
     role_success = {} # {role_category: {"success": 0, "total": 0}}
 
     for item in tracked:

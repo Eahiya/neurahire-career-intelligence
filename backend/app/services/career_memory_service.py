@@ -1,9 +1,12 @@
 # backend/app/services/career_memory_service.py
 from sqlalchemy.orm import Session
-from sqlalchemy import desc
 from datetime import datetime
-from app.db.models import AnalysisHistory, IntelligenceMetadata, CareerMemory, CandidateProfile
+from app.db.models import AnalysisHistory, IntelligenceMetadata, CareerMemory
 from app.database import User
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 def get_career_memory(user_id: int, db: Session):
     """
@@ -16,7 +19,6 @@ def get_career_memory(user_id: int, db: Session):
     
     # Chronological history (oldest first for forward story evolution)
     histories = db.query(AnalysisHistory).filter(AnalysisHistory.user_id == user_id).order_by(AnalysisHistory.created_at.asc()).all()
-    candidate_profile = db.query(CandidateProfile).filter(CandidateProfile.user_id == user_id).first()
     
     # Fallback/Graceful bounds if completely new or no history
     if not histories:
@@ -161,6 +163,7 @@ def get_career_memory(user_id: int, db: Session):
     except Exception as e:
         db.rollback()
         # Non-blocking, continue with dynamic values
+        logger.warning(f"Could not persist career memory for user {user_id}: {e}")
 
     return {
         "growth_story": growth_story,

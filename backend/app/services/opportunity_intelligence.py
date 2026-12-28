@@ -1,5 +1,4 @@
 # backend/app/services/opportunity_intelligence.py
-import json
 
 def build_opportunity_insight_prompt(
     opportunity: dict, 

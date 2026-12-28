@@ -75,7 +75,7 @@ async def analyze_resume_with_llm(resume_text: str, job_description: str) -> Dic
         raw_text = await llm_gateway.generate(
             prompt=prompt,
             system_instruction=SYSTEM_PROMPT,
-            temperature=0.3  # Low temperature for deterministic JSON output
+            temperature=0.3,  # Low temperature for deterministic JSON output
         )
         
         # Clean markdown fences if the LLM ignored the instruction

@@ -43,7 +43,7 @@ export const generateAnalysisPDF = (report) => {
   // Metrics Boxes
   const metrics = [
     { label: "ATS Score", val: `${Math.round(report.ats_score || 0)}%` },
-    { label: "AI Score", val: `${Math.round(report.ai_score || 0)}%` },
+    { label: "Job relevance", val: `${Math.round(report.ai_score || 0)}%` },
     { label: "Match Rate", val: `${Math.round(report.similarity_score || 0)}%` },
     { label: "Readability", val: `${Math.round(report.readability_score || 0)}%` }
   ];

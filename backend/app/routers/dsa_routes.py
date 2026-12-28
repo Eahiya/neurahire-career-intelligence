@@ -107,7 +107,6 @@ def _update_profile_after_acceptance(profile: DSAProfile, problem: DSAProblem, l
 def _bump_career_streak(user_id: int, activity_type: str, db: Session):
     """Also update the career-wide streak when DSA activity happens."""
     from app.db.models import CareerStreak
-    from datetime import timedelta
 
     streak = db.query(CareerStreak).filter(CareerStreak.user_id == user_id).first()
     if not streak:

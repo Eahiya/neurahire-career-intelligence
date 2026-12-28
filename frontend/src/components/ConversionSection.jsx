@@ -2,7 +2,6 @@
 // ConversionSection.jsx — Track 5
 // Elegant aspirational closing CTA. No desperation, no manipulation.
 // ============================================================
-import React from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles } from "lucide-react";
@@ -154,12 +153,12 @@ export default function ConversionSection() {
       <style>{`
         .nh5-final-cta:hover {
           transform: translateY(-2px);
-          box-shadow: 0 8px 40px rgba(99,102,241,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+          box-shadow: 0 8px 40px rgb(var(--indigo-500-rgb) / 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
         }
         .nh5-final-ghost:hover {
           background: rgba(255,255,255,0.07);
           border-color: rgba(255,255,255,0.18);
-          color: #f4f4f5;
+          color: var(--zinc-100);
         }
       `}</style>
     </section>

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion'; // eslint-disable-line no-unused-vars
+import { useState } from 'react';
+import { motion } from 'framer-motion';  
 import { Search, Zap, Code2, Database, LayoutTemplate, Briefcase, TrendingUp, BarChart3, Presentation, Users, Shield, ChevronRight } from 'lucide-react';
 
 const CATEGORIES = [
@@ -65,7 +65,7 @@ export default function RoleSelectionStep({ onSelectRole }) {
       {activeTab === 'role' && (
         <>
           <div className="aii-hero-header">
-            <div className="aii-hero-badge">⚡ 3000+ ROLES AVAILABLE</div>
+            <div className="aii-hero-badge">⚡ ANY ROLE: PICK ONE OR TYPE YOUR OWN</div>
             <h1 className="aii-hero-title">
               Role-Specific<br/>
               <span className="text-gradient">AI Mock Interviews</span>
@@ -261,8 +261,8 @@ export default function RoleSelectionStep({ onSelectRole }) {
             <div className="aii-hiw-content left">
               <div className="aii-hiw-step-label">STEP 01</div>
               <h3>Choose your Role</h3>
-              <p>Search from 3000+ roles or browse by category. Pick the exact role you are preparing for, from software engineer to sales executive.</p>
-              <div className="aii-hiw-badge">3000+ Roles Available</div>
+              <p>Pick a common role, or use Create Your Own to type the exact role you are preparing for.</p>
+              <div className="aii-hiw-badge">Any role</div>
             </div>
             <div className="aii-hiw-marker">1</div>
             <div className="aii-hiw-image right">

@@ -1,7 +1,7 @@
 # backend/app/experimental/candidate_profile_builder.py
 import re
 from datetime import datetime
-from typing import List, Dict, Optional
+from typing import List, Dict
 from pydantic import BaseModel
 
 class CandidateProfilePrototype(BaseModel):
@@ -66,14 +66,6 @@ def build_profile_from_extraction(extraction_data: Dict) -> CandidateProfileProt
     # 1. Parse and extract all chronological intervals
     intervals = []
     current_year = datetime.now().year
-    current_month = datetime.now().month
-
-    month_map = {
-        "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
-        "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
-        "january": 1, "february": 2, "march": 3, "april": 4, "june": 6,
-        "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12
-    }
 
     for exp in experience:
         duration_str = exp.get("duration", "")

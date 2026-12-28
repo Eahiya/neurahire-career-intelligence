@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, MessageSquare, Building2, Send, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
 
