@@ -173,7 +173,20 @@ def root():
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy"}
+    """Readiness: the server is up and can reach its database. 503 when the
+    database can't be reached, so uptime monitors see an outage that only
+    shows up as failed logins otherwise. The error is logged, never returned:
+    driver messages can name hosts. Render's own liveness probe is HEAD /."""
+    from sqlalchemy import text
+    db = SessionLocal()
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception as exc:
+        logger.error(f"Health check: database unreachable ({type(exc).__name__}: {exc})")
+        return JSONResponse(status_code=503, content={"status": "unhealthy", "database": "unreachable"})
+    finally:
+        db.close()
+    return {"status": "healthy", "database": "ok"}
 
 
 @app.get("/health/ai")

@@ -350,7 +350,9 @@ Production checklist:
 - **Backend:** set `ENVIRONMENT=production`, `JWT_SECRET_KEY`, a PostgreSQL
   `DATABASE_URL`, `ALLOWED_ORIGINS`, `FRONTEND_URL` and the API keys you use.
 - **Frontend:** set `VITE_API_BASE_URL` to the backend's URL.
-- **Check:** open `/health` and `/health/ai` on the backend after deploying.
+- **Check:** after deploying, open these on the backend:
+  - `/health` answers `200` only when the database is reachable, and `503` otherwise. Point an uptime monitor at it.
+  - `/health/ai` shows each AI provider's state. Its `last_error` is one of `quota_exceeded`, `model_unavailable`, `billing_required` (the account needs billing or credits), `auth_failed` (the key was rejected), `timeout`, `empty_reply` or `error`.
 
 ## Security and privacy
 
