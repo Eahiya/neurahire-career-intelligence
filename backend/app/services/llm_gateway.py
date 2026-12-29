@@ -30,6 +30,11 @@ def classify_llm_error(error) -> str:
         return "quota_exceeded"
     if "404" in text or "no longer available" in text or "not found" in text:
         return "model_unavailable"
+    # Checked before auth: Gemini refuses a project with no free tier with a
+    # 403, and the key is fine. OpenRouter answers 402 when credits run out.
+    if ("402" in text or "billing" in text or "free tier" in text
+            or "payment required" in text or "credits" in text):
+        return "billing_required"
     if "401" in text or "403" in text or "api key" in text or "api_key" in text or "permission" in text:
         return "auth_failed"
     if "timeout" in text or "timed out" in text:

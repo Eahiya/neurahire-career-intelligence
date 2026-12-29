@@ -33,6 +33,17 @@ def test_errors_are_reported_as_categories():
     assert classify_llm_error("429 You exceeded your current quota") == "quota_exceeded"
     assert classify_llm_error("404 models/x is no longer available to new users") == "model_unavailable"
     assert classify_llm_error("401 API key not valid") == "auth_failed"
+    # Real production replies: the key is valid in both, the account can't pay.
+    assert classify_llm_error(
+        "403 The Gemini API free tier is not available for this project. To use the "
+        "Gemini API, please set up billing to upgrade to the paid tier at "
+        "https://aistudio.google.com/billing."
+    ) == "billing_required"
+    assert classify_llm_error(
+        'OpenRouter API error: HTTP 402 - {"error":{"message":"This request\'s maximum '
+        'cost exceeds your available credits. Add credits, or lower max_tokens."}}'
+    ) == "billing_required"
+    assert classify_llm_error("403 Permission denied on resource project") == "auth_failed"
     assert classify_llm_error("something odd") == "error"
 
 
